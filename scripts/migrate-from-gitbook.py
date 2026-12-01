@@ -421,6 +421,48 @@ flowchart LR
     classDef step fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
     class Register,Draft,Claim,Attest,Attest2,Artefact,Retired step
 ```"""),
+        # the consent authentication flow (a screenshot with unlabelled numbered arrows), redrawn as a Mermaid
+        # sequence diagram; the step labels follow the partner API in sunbird-rc-core (getEntityWithConsent)
+        ('![](/images/screenshot-2021-09-09-at-3-48-47-pm-1f1d6e72.png)',
+         """```mermaid
+%%{init: {"sequence": {"messageAlign": "left"}}}%%
+sequenceDiagram
+    autonumber
+    actor User
+    participant App as Application
+    participant Registry
+
+    User->>App: Open the application
+    App-->>Registry: Redirect the user to the registry<br/>with the requested scopes
+    User->>Registry: Sign in and approve the<br/>attributes to share
+    Registry-->>App: Redirect back with a token<br/>carrying the consented scopes
+    App->>Registry: GET /partner/api/v1/{entityName}<br/>with the token
+    Registry-->>App: Only the attributes<br/>the user consented to
+```"""),
+    ],
+    "help/comprehensive-overview-electronic-registries-and-verifiable-credentials/what-are-the-key-roles-in-verifiable-credentials": [
+        # the W3C roles diagram (an image), redrawn as Mermaid with the same roles, arrows and labels; credit kept
+        ('<figure><img src="/images/image-1-1-1-1-1-49d0995f.png" alt=""><figcaption><p>Daniel H Hardman, CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0">https://creativecommons.org/licenses/by-sa/4.0</a>, via Wikimedia Commons</p></figcaption></figure>',
+         """```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart LR
+    Issuer[\"<b>Issuer</b><br/>digitally signs<br/>attestations; packages<br/>and gives credentials<br/>to the Holder\"]
+    Holder[\"<b>Holder</b><br/>manages credentials;<br/>uses them to create<br/>presentations of proof<br/>for Verifiers\"]
+    Verifier[\"<b>Verifier</b><br/>requests proof;<br/>verifies that issuer<br/>attestations satisfy<br/>requirements\"]
+    VDR[(\"Verifiable<br/>Data Registry\")]
+
+    Issuer -- issue --> Holder
+    Holder -- present --> Verifier
+    Issuer -. write .-> VDR
+    VDR -. read .-> Verifier
+
+    classDef role fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
+    classDef registry fill:#fbeaa5,stroke:#b8962e,color:#1d1d1f
+    class Issuer,Holder,Verifier role
+    class VDR registry
+```
+
+<p class=\"rc-legend\"><span class=\"rc-credit\">Adapted from a diagram by Daniel H Hardman, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\">CC BY-SA 4.0</a>, via Wikimedia Commons</span></p>"""),
     ],
     "learn/readme/core-capabilities": [
         # an old slide (a wallet Sunbird RC no longer ships, no OID4VC, typos), replaced by a themed
@@ -1120,5 +1162,16 @@ if unsorted:
 for sec, items in (("registry", reg), ("credentials", cred)):
     first = items[0]["path"].split("/", 1)[1]
     (OUT / sec / "index.md").write_text(f"<!--@include: ./{first}.md-->\n")
+
+# Remove images and videos nothing references any more: GitBook images that a CONTENT_FIXES redraw replaced
+# (they are downloaded before the fix swaps them out) and files left behind by earlier runs
+SOURCES = [f for f in OUT.rglob("*") if f.suffix in {".md", ".vue", ".ts", ".mts", ".css", ".json"}
+           and f.is_file() and not {"node_modules", "public", "dist", "cache"} & set(f.parts)]
+referenced = "\n".join(f.read_text(errors="ignore") for f in SOURCES)
+for d in (IMG_DIR, MEDIA_DIR):
+    for f in sorted(d.iterdir()) if d.exists() else []:
+        if f.is_file() and f"/{d.name}/{f.name}" not in referenced:
+            f.unlink()
+            report.setdefault("removed_unused_assets", []).append(f"{d.name}/{f.name}")
 
 print(json.dumps(report, indent=1))

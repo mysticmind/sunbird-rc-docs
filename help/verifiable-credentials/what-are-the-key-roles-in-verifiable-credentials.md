@@ -4,7 +4,26 @@ title: "What are the key roles in Verifiable Credentials?"
 
 # What are the key roles in Verifiable Credentials?
 
-<figure><img src="/images/image-1-1-1-1-1-49d0995f.png" alt=""><figcaption><p>Daniel H Hardman, CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0">https://creativecommons.org/licenses/by-sa/4.0</a>, via Wikimedia Commons</p></figcaption></figure>
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 300}}}%%
+flowchart LR
+    Issuer["<b>Issuer</b><br/>digitally signs<br/>attestations; packages<br/>and gives credentials<br/>to the Holder"]
+    Holder["<b>Holder</b><br/>manages credentials;<br/>uses them to create<br/>presentations of proof<br/>for Verifiers"]
+    Verifier["<b>Verifier</b><br/>requests proof;<br/>verifies that issuer<br/>attestations satisfy<br/>requirements"]
+    VDR[("Verifiable<br/>Data Registry")]
+
+    Issuer -- issue --> Holder
+    Holder -- present --> Verifier
+    Issuer -. write .-> VDR
+    VDR -. read .-> Verifier
+
+    classDef role fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
+    classDef registry fill:#fbeaa5,stroke:#b8962e,color:#1d1d1f
+    class Issuer,Holder,Verifier role
+    class VDR registry
+```
+
+<p class="rc-legend"><span class="rc-credit">Adapted from a diagram by Daniel H Hardman, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons</span></p>
 
 The Key roles involved in the Verifiable Credentials ecosystem are:
 

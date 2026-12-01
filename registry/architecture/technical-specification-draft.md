@@ -242,7 +242,21 @@ POST /api/v1/search { "state":"Karnataka" }
 
 ### Authentication flow
 
-![](/images/screenshot-2021-09-09-at-3-48-47-pm-1f1d6e72.png)
+```mermaid
+%%{init: {"sequence": {"messageAlign": "left"}}}%%
+sequenceDiagram
+    autonumber
+    actor User
+    participant App as Application
+    participant Registry
+
+    User->>App: Open the application
+    App-->>Registry: Redirect the user to the registry<br/>with the requested scopes
+    User->>Registry: Sign in and approve the<br/>attributes to share
+    Registry-->>App: Redirect back with a token<br/>carrying the consented scopes
+    App->>Registry: GET /partner/api/v1/{entityName}<br/>with the token
+    Registry-->>App: Only the attributes<br/>the user consented to
+```
 
 ### Request scopes and sharing attributes
 

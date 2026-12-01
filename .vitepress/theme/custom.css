@@ -325,6 +325,7 @@
   color: var(--vp-c-text-2);
 }
 .rc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.rc-legend .rc-credit { display: inline; } /* a credit line is running text, not a swatch row */
 .rc-swatch {
   display: inline-block;
   width: 14px;
