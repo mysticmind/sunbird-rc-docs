@@ -469,6 +469,10 @@ flowchart LR
         # with the same eras, types and wording
         ('<figure><img src="/images/evaluation-b77a8c91.png" alt=""><figcaption></figcaption></figure>', '<RegistryEvolution />'),
     ],
+    "help/comprehensive-overview-electronic-registries-and-verifiable-credentials/verifiable-credentials/what-are-the-benefits-of-verifiable-credentials": [
+        # the benefits slide (an image), rebuilt as a themed grid with the same eight benefits
+        ('<figure><img src="/images/artboard-7-1-703a2766.png" alt=""><figcaption></figcaption></figure>', '<VcBenefits />'),
+    ],
     "learn/readme/core-capabilities": [
         # an old slide (a wallet Sunbird RC no longer ships, no OID4VC, typos), replaced by a themed
         # component that lists the same capabilities and statuses as the capability matrix on the page

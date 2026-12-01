@@ -4,7 +4,7 @@ title: "What are the benefits of Verifiable Credentials?"
 
 # What are the benefits of Verifiable Credentials?
 
-<figure><img src="/images/artboard-7-1-703a2766.png" alt=""><figcaption></figcaption></figure>
+<VcBenefits />
 
 Verifiable credentials offer several benefits over traditional forms of identity and credential verification:
 
