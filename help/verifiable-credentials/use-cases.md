@@ -4,7 +4,7 @@ title: "Use Cases"
 
 # Use Cases
 
-<figure><img src="/images/artboard-8-1-92d8c97b.png" alt=""><figcaption></figcaption></figure>
+<VcUseCases />
 
 Verifiable Credentials have several use cases across different industries and domains, including:
 

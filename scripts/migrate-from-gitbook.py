@@ -473,6 +473,10 @@ flowchart LR
         # the benefits slide (an image), rebuilt as a themed grid with the same eight benefits
         ('<figure><img src="/images/artboard-7-1-703a2766.png" alt=""><figcaption></figcaption></figure>', '<VcBenefits />'),
     ],
+    "help/comprehensive-overview-electronic-registries-and-verifiable-credentials/verifiable-credentials/use-cases": [
+        # the use-cases slide (illustrations), rebuilt as a themed grid with the same eight use cases
+        ('<figure><img src="/images/artboard-8-1-92d8c97b.png" alt=""><figcaption></figcaption></figure>', '<VcUseCases />'),
+    ],
     "learn/readme/core-capabilities": [
         # an old slide (a wallet Sunbird RC no longer ships, no OID4VC, typos), replaced by a themed
         # component that lists the same capabilities and statuses as the capability matrix on the page
