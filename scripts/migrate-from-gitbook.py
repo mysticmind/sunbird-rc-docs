@@ -440,7 +440,7 @@ sequenceDiagram
     Registry-->>App: Only the attributes<br/>the user consented to
 ```"""),
     ],
-    "help/comprehensive-overview-electronic-registries-and-verifiable-credentials/what-are-the-key-roles-in-verifiable-credentials": [
+    "help/comprehensive-overview-electronic-registries-and-verifiable-credentials/verifiable-credentials/what-are-the-key-roles-in-verifiable-credentials": [
         # the W3C roles diagram (an image), redrawn as Mermaid with the same roles, arrows and labels; credit kept
         ('<figure><img src="/images/image-1-1-1-1-1-49d0995f.png" alt=""><figcaption><p>Daniel H Hardman, CC BY-SA 4.0 <a href="https://creativecommons.org/licenses/by-sa/4.0">https://creativecommons.org/licenses/by-sa/4.0</a>, via Wikimedia Commons</p></figcaption></figure>',
          """```mermaid
@@ -463,6 +463,11 @@ flowchart LR
 ```
 
 <p class=\"rc-legend\"><span class=\"rc-credit\">Adapted from a diagram by Daniel H Hardman, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\">CC BY-SA 4.0</a>, via Wikimedia Commons</span></p>"""),
+    ],
+    "help/comprehensive-overview-electronic-registries-and-verifiable-credentials/electronic-registries/evolution-electronic-registries": [
+        # the isometric staircase illustration of the four registry types, rebuilt as a themed component
+        # with the same eras, types and wording
+        ('<figure><img src="/images/evaluation-b77a8c91.png" alt=""><figcaption></figcaption></figure>', '<RegistryEvolution />'),
     ],
     "learn/readme/core-capabilities": [
         # an old slide (a wallet Sunbird RC no longer ships, no OID4VC, typos), replaced by a themed

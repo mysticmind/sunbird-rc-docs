@@ -9,6 +9,7 @@ import CornerBadges from './components/CornerBadges.vue'
 import CoreCapabilities from './components/CoreCapabilities.vue'
 import WorkflowDiagram from './components/WorkflowDiagram.vue'
 import PossibilitiesDiagram from './components/PossibilitiesDiagram.vue'
+import RegistryEvolution from './components/RegistryEvolution.vue'
 import CopyOrDownloadAsMarkdownButtons from 'vitepress-plugin-llms/vitepress-components/CopyOrDownloadAsMarkdownButtons.vue'
 import './custom.css'
 
@@ -75,6 +76,7 @@ export default {
     app.component('CoreCapabilities', CoreCapabilities)
     app.component('WorkflowDiagram', WorkflowDiagram)
     app.component('PossibilitiesDiagram', PossibilitiesDiagram)
+    app.component('RegistryEvolution', RegistryEvolution)
     app.component('CopyOrDownloadAsMarkdownButtons', CopyOrDownloadAsMarkdownButtons)
   },
   setup() {

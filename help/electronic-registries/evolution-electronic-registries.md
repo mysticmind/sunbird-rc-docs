@@ -8,7 +8,7 @@ The 1st generation of registries were purely a paper-based list maintained in re
 
 With the advent of the Internet and smartphones, as more systems went online, data also migrated to 3rd generation portal based systems. They partially addressed liveness and reuse. But such portals can only be used by humans by visiting a portal or mobile app, making it non-scalable and costly by not allowing other systems to access data in an automated and trustworthy manner.
 
-<figure><img src="/images/evaluation-b77a8c91.png" alt=""><figcaption></figcaption></figure>
+<RegistryEvolution />
 
 ### **Evolution of Registries**
 
