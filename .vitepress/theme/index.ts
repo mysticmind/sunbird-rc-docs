@@ -6,6 +6,9 @@ import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import ApiOperation from './components/ApiOperation.vue'
 import Mermaid from './components/Mermaid.vue'
 import CornerBadges from './components/CornerBadges.vue'
+import CoreCapabilities from './components/CoreCapabilities.vue'
+import WorkflowDiagram from './components/WorkflowDiagram.vue'
+import PossibilitiesDiagram from './components/PossibilitiesDiagram.vue'
 import CopyOrDownloadAsMarkdownButtons from 'vitepress-plugin-llms/vitepress-components/CopyOrDownloadAsMarkdownButtons.vue'
 import './custom.css'
 
@@ -69,6 +72,9 @@ export default {
     enhanceAppWithTabs(app)
     app.component('ApiOperation', ApiOperation)
     app.component('Mermaid', Mermaid)
+    app.component('CoreCapabilities', CoreCapabilities)
+    app.component('WorkflowDiagram', WorkflowDiagram)
+    app.component('PossibilitiesDiagram', PossibilitiesDiagram)
     app.component('CopyOrDownloadAsMarkdownButtons', CopyOrDownloadAsMarkdownButtons)
   },
   setup() {

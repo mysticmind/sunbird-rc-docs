@@ -422,6 +422,20 @@ flowchart LR
     class Register,Draft,Claim,Attest,Attest2,Artefact,Retired step
 ```"""),
     ],
+    "learn/readme/core-capabilities": [
+        # an old slide (a wallet Sunbird RC no longer ships, no OID4VC, typos), replaced by a themed
+        # component that lists the same capabilities and statuses as the capability matrix on the page
+        ('<figure><img src="/images/core-3c5bce15.png" alt=""><figcaption></figcaption></figure>', '<CoreCapabilities />'),
+    ],
+    "learn/readme/workflows": [
+        # the framework slide (an image), rebuilt as a themed component with the same steps, labels and arrows
+        ('<figure><img src="/images/workflow-6b65f886.png" alt=""><figcaption></figcaption></figure>',
+         '<WorkflowDiagram />'),
+    ],
+    "learn/readme/possibilities": [
+        # the "Imagine Possibilities" slide, rebuilt as a themed component with the same registries and credentials
+        ('<figure><img src="/images/possibilities-e4fd85e3.png" alt=""><figcaption></figcaption></figure>', '<PossibilitiesDiagram />'),
+    ],
     "use/releases/registry": [
         # the old GitBook version this pointed to is gone (404); the release notes are on GitHub
         ('href="https://rc.sunbird.org/v0.0.14/use/releases"',

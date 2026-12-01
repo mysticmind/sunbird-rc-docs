@@ -7,7 +7,7 @@ description: "How users, issuers, holders and verifiers move through Sunbird RC 
 
 How users, issuers, holders and verifiers move through Sunbird RC — from onboarding to verification.
 
-<figure><img src="/images/workflow-6b65f886.png" alt=""><figcaption></figcaption></figure>
+<WorkflowDiagram />
 
 The full flow runs from a trusted record to a verified credential. Each step is handled by one of Sunbird RC's two components:
 

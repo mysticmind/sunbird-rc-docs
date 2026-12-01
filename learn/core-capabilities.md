@@ -7,7 +7,7 @@ description: "What Sunbird RC can do out of the box — with Registry and Creden
 
 What Sunbird RC can do out of the box — with Registry and Credentials, used on their own or together.
 
-<figure><img src="/images/core-3c5bce15.png" alt=""><figcaption></figcaption></figure>
+<CoreCapabilities />
 
 Sunbird RC is one open-source package with two components, **Registry** and **Credentials**. You can use either one on its own, or both together. This page lists what each component can do and the status of each capability.
 

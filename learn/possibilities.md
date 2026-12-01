@@ -7,7 +7,7 @@ description: "Ideas for what you can build with Sunbird RC across education, hea
 
 Ideas for what you can build with Sunbird RC across education, healthcare, government and employment.
 
-<figure><img src="/images/possibilities-e4fd85e3.png" alt=""><figcaption></figcaption></figure>
+<PossibilitiesDiagram />
 
 Sunbird Registry and Credentials provides a secure, scalable way to manage digital identities and credentials. Here are some of the areas where it can be used:
 
