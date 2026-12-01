@@ -477,6 +477,9 @@ flowchart LR
         # an old slide (a wallet Sunbird RC no longer ships, no OID4VC, typos), replaced by a themed
         # component that lists the same capabilities and statuses as the capability matrix on the page
         ('<figure><img src="/images/core-3c5bce15.png" alt=""><figcaption></figcaption></figure>', '<CoreCapabilities />'),
+        # the "7 verbs" wheel (an image, the only content of its section), rebuilt as a themed hub with the
+        # same verbs and descriptions, so they can be read, searched and translated
+        ('<figure><img src="/images/image-c529abba.png" alt=""><figcaption></figcaption></figure>', '<CoreVerbs />'),
     ],
     "learn/readme/workflows": [
         # the framework slide (an image), rebuilt as a themed component with the same steps, labels and arrows

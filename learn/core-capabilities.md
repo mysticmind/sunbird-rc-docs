@@ -116,4 +116,4 @@ Definitions of each level, and how they map to existing Sunbird RC concepts such
 
 ## Core Registry Verbs
 
-<figure><img src="/images/image-c529abba.png" alt=""><figcaption></figcaption></figure>
+<CoreVerbs />

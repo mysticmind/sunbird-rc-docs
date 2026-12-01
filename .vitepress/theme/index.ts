@@ -11,6 +11,7 @@ import WorkflowDiagram from './components/WorkflowDiagram.vue'
 import PossibilitiesDiagram from './components/PossibilitiesDiagram.vue'
 import RegistryEvolution from './components/RegistryEvolution.vue'
 import VcBenefits from './components/VcBenefits.vue'
+import CoreVerbs from './components/CoreVerbs.vue'
 import CopyOrDownloadAsMarkdownButtons from 'vitepress-plugin-llms/vitepress-components/CopyOrDownloadAsMarkdownButtons.vue'
 import './custom.css'
 
@@ -79,6 +80,7 @@ export default {
     app.component('PossibilitiesDiagram', PossibilitiesDiagram)
     app.component('RegistryEvolution', RegistryEvolution)
     app.component('VcBenefits', VcBenefits)
+    app.component('CoreVerbs', CoreVerbs)
     app.component('CopyOrDownloadAsMarkdownButtons', CopyOrDownloadAsMarkdownButtons)
   },
   setup() {
