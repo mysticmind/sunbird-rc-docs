@@ -99,21 +99,22 @@ only. Set them in `ANNOUNCEMENTS` at the top of `.vitepress/config.mts`:
 
 ```ts
 const ANNOUNCEMENTS = [
-  ...(RELEASE ? [{ tag: 'New', text: `Sunbird RC ${RELEASE.version} is out.`, link: RELEASE.link, linkText: "What's new" }] : []),
+  ...(RELEASE ? [{ tag: 'New', text: `Sunbird RC ${RELEASE.version} is out.`, link: RELEASE.link, linkText: 'Release notes' }] : []),
   { tag: 'Event', text: 'Community call on 15 December.', link: '/community/discussions', linkText: 'Join the discussion' },
 ]
 ```
 
 - `tag`: a short label in the pill at the start of the row, such as "New" or "Event".
 - `text`: one short sentence. On phones, text that does not fit ends in "...", while the link always shows in full.
-- `link` and `linkText`: a page on this site (`/path`) or a full URL, and the words to link.
+- `link` and `linkText`: a page on this site (`/path`) or a full URL (which opens in a new tab), and the words to link.
 
 Remove an entry when it is no longer news. An empty list (`[]`) shows nothing and leaves no gap.
 
-The first announcement comes from `RELEASE`, just above it in `config.mts`: the current Sunbird RC release (the
-version `sunbird-rc-core` is tagged with). It also puts the version beside "Releases" in the nav bar ("Releases
-v2.1.0", with "What's new in v2.1.0" first in its menu). For a new release, change the `version` and `link` in
-`RELEASE`, and both update. Set `RELEASE` to `undefined` to show neither.
+The first announcement comes from `RELEASE`, just above it in `config.mts`: the latest
+[`sunbird-rc-core` release on GitHub](https://github.com/Sunbird-RC/sunbird-rc-core/releases), linking to its release
+notes there. It also puts the version beside "Releases" in the nav bar ("Releases v2.1.0", with the release notes
+first in its menu and all releases on GitHub last). For a new release, change `RELEASE_VERSION` in `config.mts`, and
+both update. Set `RELEASE` to `undefined` to show neither.
 
 ## API reference
 

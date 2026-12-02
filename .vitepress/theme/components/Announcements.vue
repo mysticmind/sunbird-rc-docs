@@ -10,7 +10,9 @@ const { theme, frontmatter } = useData()
 // Home page only; every other page has the normal layout, with no space reserved
 const items = computed(() =>
   frontmatter.value.layout === 'home' ? ((theme.value.announcements ?? []) as Announcement[]).slice(0, 3) : [])
-const href = (link: string) => (/^https?:\/\//.test(link) ? link : withBase(link))
+// A full URL opens in a new tab, as VitePress does for external links in the nav bar
+const external = (link: string) => /^https?:\/\//.test(link)
+const href = (link: string) => (external(link) ? link : withBase(link))
 </script>
 
 <template>
@@ -18,7 +20,7 @@ const href = (link: string) => (/^https?:\/\//.test(link) ? link : withBase(link
     <p v-for="a in items" :key="a.text" class="announcement">
       <span class="announcement-tag">{{ a.tag }}</span>
       <span class="announcement-text">{{ a.text }}</span>
-      <a class="announcement-link" :href="href(a.link)">{{ a.linkText }}<span aria-hidden="true"> →</span></a>
+      <a class="announcement-link" :href="href(a.link)" v-bind="external(a.link) ? { target: '_blank', rel: 'noopener' } : {}">{{ a.linkText }}<span aria-hidden="true"> →</span></a>
     </p>
   </div>
 </template>
