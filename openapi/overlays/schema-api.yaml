@@ -1,0 +1,143 @@
+# Additions and corrections for openapi/schema-api.yaml (credential-schema), merged in by ApiOperation.vue.
+# Checked against services/credential-schema at v2.1.0. The generated spec describes the create and update
+# bodies as the bare schema (VCModelSchema), but the service takes it wrapped with tags, status and
+# oid4vciConfig (CreateCredentialDTO); it also gets several parameters wrong.
+components:
+  schemas:
+    CreateCredentialSchemaBody:
+      type: object
+      required: [schema, tags]
+      properties:
+        schema:
+          type: object
+          description: The credential schema
+          required: [type, name, author, authored, schema]
+          properties:
+            type: { type: string, example: 'https://w3c-ccg.github.io/vc-json-schemas/' }
+            version: { type: string, description: Defaults to 0.0.0, example: 1.0.0 }
+            id: { type: string, description: Ignored on create; the service generates a did:schema id }
+            name: { type: string, example: Proof of Academic Evaluation Credential }
+            author: { type: string, description: DID of the schema's author, example: 'did:rcw:author-id' }
+            authored: { type: string, example: '2026-01-01T00:00:00.000Z' }
+            schema:
+              type: object
+              description: 'The JSON Schema for credentialSubject: $id, $schema, type, properties, required'
+              example:
+                $id: Proof-of-Academic-Evaluation-Credential-1.0
+                $schema: https://json-schema.org/draft/2019-09/schema
+                type: object
+                properties: { grade: { type: string }, programme: { type: string } }
+                required: [grade, programme]
+        tags:
+          type: array
+          items: { type: string }
+          example: [academic]
+        status:
+          type: string
+          enum: [DRAFT, PUBLISHED, DEPRECATED, REVOKED]
+        oid4vciConfig:
+          type: object
+          description: Optional. Set it to issue credentials of this schema to wallets through the OID4VC service.
+          properties:
+            oid4vciEnabled: { type: boolean, example: true }
+            oid4vciFormats:
+              type: array
+              items: { type: string }
+              description: Any of ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc
+              example: [ldp_vc, jwt_vc_json]
+            vct: { type: string, description: (vc+sd-jwt) the credential type identifier }
+            display: { type: array, items: { type: object }, description: Display metadata shown by wallets }
+            renderMethod: { type: object, description: 'W3C VC Render Method template: type, name, and url or svg' }
+            mdoc: { type: object, description: '(mso_mdoc) docType and namespace; required for mso_mdoc' }
+    TemplateBody:
+      required: [schemaId, schemaVersion, template, type]
+      properties:
+        schemaVersion: { type: string, description: Schema version, example: 1.0.0 }
+paths:
+  /credential-schema:
+    get:
+      summary: List schemas by tags
+      responses:
+        '200': { description: The matching schemas }
+      parameters:
+        - { name: tags, in: query, required: true, description: Comma-separated list of tags, schema: { type: string } }
+        - { name: page, in: query, required: false, description: Page number. Defaults to 1., schema: { type: string } }
+        - { name: limit, in: query, required: false, description: Results per page. Defaults to 10., schema: { type: string } }
+    post:
+      summary: Create a schema
+      description: The service gives the schema a did:schema id. The version defaults to 0.0.0.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCredentialSchemaBody' }
+  /credential-schema/{id}:
+    get:
+      summary: Get every version of a schema
+      responses:
+        '200': { description: Every version of the schema }
+  /credential-schema/{id}/{ver}:
+    get:
+      summary: Get a schema version
+      responses:
+        '200': { description: The schema version }
+      parameters:
+        - { name: id, in: path, required: true, description: Schema id, schema: { type: string } }
+        - { name: ver, in: path, required: true, description: Schema version, schema: { type: string } }
+    put:
+      summary: Update a schema version
+      description: >-
+        A body with only a status changes that version's status in place. Anything else creates a new version
+        with the same id and deprecates the current one. For a DRAFT or DEPRECATED schema, a changed schema
+        bumps the minor version and other changes the patch version; for a PUBLISHED schema, a changed schema
+        bumps the major version and other changes the minor version. A REVOKED schema cannot be updated.
+      parameters:
+        - { name: id, in: path, required: true, description: Schema id, schema: { type: string } }
+        - { name: ver, in: path, required: true, description: Schema version, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCredentialSchemaBody' }
+      responses:
+        '400': { description: There was some problem with the request. }
+  /credential-schema/publish/{id}/{ver}:
+    put:
+      summary: Publish a schema version
+      description: Sets the version's status to PUBLISHED.
+  /credential-schema/deprecate/{id}/{ver}:
+    put:
+      summary: Deprecate a schema version
+      description: Sets the version's status to DEPRECATED.
+  /credential-schema/revoke/{id}/{ver}:
+    put:
+      summary: Revoke a schema version
+      description: Sets the version's status to REVOKED.
+  /credential-schema/oid4vci-configs:
+    get:
+      summary: List schemas enabled for OID4VCI
+  /template:
+    get:
+      summary: List a schema's rendering templates
+    post:
+      summary: Create a rendering template
+  /template/{templateId}:
+    get:
+      summary: Get a rendering template
+      responses:
+        '200': { description: The template }
+      parameters:
+        - { name: templateId, in: path, required: true, schema: { type: string } }
+    put:
+      summary: Update a rendering template
+      responses:
+        '200': { description: The record has been successfully updated. }
+      parameters:
+        - { name: templateId, in: path, required: true, schema: { type: string } }
+    delete:
+      summary: Delete a rendering template
+      parameters:
+        - { name: templateId, in: path, required: true, schema: { type: string } }
+  /health:
+    get:
+      summary: Health check

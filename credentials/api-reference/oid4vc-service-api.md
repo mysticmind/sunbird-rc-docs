@@ -27,33 +27,53 @@ Read-only endpoints for service health and OID4VC/OIDC metadata discovery.
 
 #### Health check
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{{oid4vc_base}}/health'
 ```
-GET {{oid4vc_base}}/health
+```shell [HTTPie]
+http GET '{{oid4vc_base}}/health'
 ```
+:::
 
 Returns `200 OK` when the service is up.
 
 #### Issuer metadata
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{{oid4vc_base}}/.well-known/openid-credential-issuer'
 ```
-GET {{oid4vc_base}}/.well-known/openid-credential-issuer
+```shell [HTTPie]
+http GET '{{oid4vc_base}}/.well-known/openid-credential-issuer'
 ```
+:::
 
 Returns the OID4VCI Credential Issuer Metadata document (supported credential configurations, formats, endpoints).
 
 #### Authorization Server metadata
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{{oid4vc_base}}/.well-known/openid-configuration'
 ```
-GET {{oid4vc_base}}/.well-known/openid-configuration
+```shell [HTTPie]
+http GET '{{oid4vc_base}}/.well-known/openid-configuration'
 ```
+:::
 
 Returns the OAuth2/OIDC Authorization Server metadata document.
 
 #### JWKS
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{{oid4vc_base}}/.well-known/jwks.json'
 ```
-GET {{oid4vc_base}}/.well-known/jwks.json
+```shell [HTTPie]
+http GET '{{oid4vc_base}}/.well-known/jwks.json'
 ```
+:::
 
 Returns the issuer's public JSON Web Key Set, used by wallets/verifiers to validate signatures.
 
@@ -65,15 +85,11 @@ Endpoints on `identity-service` and `credential-schema` used to prepare issuer/h
 
 #### Generate a DID
 
-```
-POST {{identity_base}}/did/generate
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{identity_base}}/did/generate' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "content": [
     {
       "alsoKnownAs": ["postman-issuer"],
@@ -81,8 +97,21 @@ Content-Type: application/json
       "method": "rcw"
     }
   ]
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "content": [
+    {
+      "alsoKnownAs": ["postman-issuer"],
+      "services": [],
+      "method": "rcw"
+    }
+  ]
+}'| http POST '{{identity_base}}/did/generate' \
+ Content-Type:'application/json'
+```
+:::
 
 > Pass `"keyPairType": "JsonWebKey2020"` to generate an EC P-256 key pair (required for `mso_mdoc` issuer DIDs — see Section 6).
 
@@ -90,15 +119,11 @@ Content-Type: application/json
 
 #### Create an OID4VCI-enabled credential schema
 
-```
-POST {{schema_base}}/credential-schema
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{schema_base}}/credential-schema' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
@@ -123,8 +148,38 @@ Content-Type: application/json
     "oid4vciFormats": ["ldp_vc", "jwt_vc_json"],
     "display": [{ "name": "OID4VC Pilot Credential", "locale": "en-US" }]
   }
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "schema": {
+    "type": "https://w3c-ccg.github.io/vc-json-schemas/",
+    "version": "1.0.0",
+    "id": "{{$guid}}",
+    "name": "OID4VC Pilot Credential",
+    "author": "{{issuer_did}}",
+    "authored": "2026-01-01T00:00:00.000Z",
+    "schema": {
+      "$id": "OID4VC-Pilot-Credential-1.0",
+      "$schema": "https://json-schema.org/draft/2019-09/schema",
+      "description": "Pilot credential for OID4VC Postman collection testing",
+      "type": "object",
+      "properties": { "name": { "type": "string" } },
+      "required": ["name"],
+      "additionalProperties": true
+    }
+  },
+  "tags": ["oid4vc-pilot"],
+  "status": "PUBLISHED",
+  "oid4vciConfig": {
+    "oid4vciEnabled": true,
+    "oid4vciFormats": ["ldp_vc", "jwt_vc_json"],
+    "display": [{ "name": "OID4VC Pilot Credential", "locale": "en-US" }]
+  }
+}'| http POST '{{schema_base}}/credential-schema' \
+ Content-Type:'application/json'
+```
+:::
 
 The key part enabling OID4VCI is the `oid4vciConfig` block:
 
@@ -141,9 +196,14 @@ The key part enabling OID4VCI is the `oid4vciConfig` block:
 
 #### List OID4VCI-enabled schemas
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{{schema_base}}/credential-schema/oid4vci-configs'
 ```
-GET {{schema_base}}/credential-schema/oid4vci-configs
+```shell [HTTPie]
+http GET '{{schema_base}}/credential-schema/oid4vci-configs'
 ```
+:::
 
 Returns an array of schemas that have `oid4vciEnabled: true`, each including `schemaId`, `formats`, and (where applicable) `mdoc.docType` / `mdoc.namespace`. Used by wallets/issuers to discover what can be offered.
 
@@ -155,20 +215,25 @@ The core issuance flow (pre-authorized code grant), demonstrated here for `jwt_v
 
 #### Create a credential offer
 
-```
-POST {{oid4vc_base}}/oid4vc/offer
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{oid4vc_base}}/oid4vc/offer' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "credential_configuration_id": "{{schema_id}}",
   "format": "jwt_vc_json",
   "claims": { "name": "Postman Test Holder" }
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "credential_configuration_id": "{{schema_id}}",
+  "format": "jwt_vc_json",
+  "claims": { "name": "Postman Test Holder" }
+}'| http POST '{{oid4vc_base}}/oid4vc/offer' \
+ Content-Type:'application/json'
+```
+:::
 
 **Response** — `201 Created`
 
@@ -190,9 +255,14 @@ Content-Type: application/json
 
 #### Dereference an offer (wallet-side)
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{{oid4vc_base}}/oid4vc/offer/{offer_id}'
 ```
-GET {{oid4vc_base}}/oid4vc/offer/{offer_id}
+```shell [HTTPie]
+http GET '{{oid4vc_base}}/oid4vc/offer/{offer_id}'
 ```
+:::
 
 Returns the full `credential_offer` payload (grants, `pre-authorized_code`) for a wallet that received only the `offer_id`/ offer URI.
 
@@ -200,18 +270,17 @@ Returns the full `credential_offer` payload (grants, `pre-authorized_code`) for 
 
 #### Exchange the pre-authorized code for a token
 
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{oid4vc_base}}/oid4vc/token' \
+--data-urlencode 'grant_type=urn:ietf:params:oauth:grant-type:pre-authorized_code' \
+--data-urlencode 'pre-authorized_code={{pre_auth_code}}'
 ```
-POST {{oid4vc_base}}/oid4vc/token
-Content-Type: application/x-www-form-urlencoded
+```shell [HTTPie]
+http --form POST '{{oid4vc_base}}/oid4vc/token' \
+ 'grant_type=urn:ietf:params:oauth:grant-type:pre-authorized_code' \
+ 'pre-authorized_code={{pre_auth_code}}'
 ```
-
-**Body (form-urlencoded)**
-
-::: v-pre
-| Key                   | Value                                                  |
-| --------------------- | ------------------------------------------------------ |
-| `grant_type`          | `urn:ietf:params:oauth:grant-type:pre-authorized_code` |
-| `pre-authorized_code` | `{{pre_auth_code}}`                                    |
 :::
 
 **Response** — `200 OK`
@@ -227,38 +296,47 @@ Content-Type: application/x-www-form-urlencoded
 
 #### Sign a proof-of-possession JWT (wallet stand-in)
 
-```
-POST {{identity_base}}/utils/sign-jwt
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{identity_base}}/utils/sign-jwt' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "DID": "{{holder_did}}",
   "payload": { "aud": "{{oid4vc_base}}", "nonce": "{{c_nonce}}" },
   "header": { "typ": "openid4vci-proof+jwt" }
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "DID": "{{holder_did}}",
+  "payload": { "aud": "{{oid4vc_base}}", "nonce": "{{c_nonce}}" },
+  "header": { "typ": "openid4vci-proof+jwt" }
+}'| http POST '{{identity_base}}/utils/sign-jwt' \
+ Content-Type:'application/json'
+```
+:::
 
 This is a test/dev convenience — in production the wallet signs this proof itself with the holder's private key. Returns `{ "jwt": "..." }`.
 
 #### Request the credential
 
-```
-POST {{oid4vc_base}}/oid4vc/credential
-Authorization: Bearer {{access_token}}
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{oid4vc_base}}/oid4vc/credential' \
+--header 'Authorization: Bearer {{access_token}}' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "proof": { "proof_type": "jwt", "jwt": "{{pop_jwt}}" }
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "proof": { "proof_type": "jwt", "jwt": "{{pop_jwt}}" }
+}'| http POST '{{oid4vc_base}}/oid4vc/credential' \
+ Authorization:'Bearer {{access_token}}' \
+ Content-Type:'application/json'
+```
+:::
 
 **Response** — `200 OK`
 
@@ -273,18 +351,21 @@ Content-Type: application/json
 
 #### Verify an issued credential
 
-```
-POST {{credential_base}}/credentials/verify
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{credential_base}}/credentials/verify' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "verifiableCredential": "{{issued_credential}}"
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "verifiableCredential": "{{issued_credential}}"
+}'| http POST '{{credential_base}}/credentials/verify' \
+ Content-Type:'application/json'
+```
+:::
 
 **Response** — `200 OK`, with per-check results, e.g.:
 
@@ -310,12 +391,17 @@ Documents expected error responses for common failure conditions.
 
 Example — unsupported format:
 
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{oid4vc_base}}/oid4vc/offer' \
+--header 'Content-Type: application/json' \
+--data-raw '{ "credential_configuration_id": "{{schema_id}}", "format": "vc+sd-jwt", "claims": {} }'
 ```
-POST {{oid4vc_base}}/oid4vc/offer
-Content-Type: application/json
-
-{ "credential_configuration_id": "{{schema_id}}", "format": "vc+sd-jwt", "claims": {} }
+```shell [HTTPie]
+printf '{ "credential_configuration_id": "{{schema_id}}", "format": "vc+sd-jwt", "claims": {} }'| http POST '{{oid4vc_base}}/oid4vc/offer' \
+ Content-Type:'application/json'
 ```
+:::
 
 → `400 Bad Request`
 
@@ -327,15 +413,11 @@ Verifier-initiated presentation flow using [DCQL](https://openid.net/specs/openi
 
 #### Verifier creates a presentation request
 
-```
-POST {{oid4vc_base}}/vp/request
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{oid4vc_base}}/vp/request' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "dcql_query": {
     "credentials": [
       {
@@ -345,8 +427,23 @@ Content-Type: application/json
       }
     ]
   }
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "dcql_query": {
+    "credentials": [
+      {
+        "id": "pilot_cred",
+        "format": "jwt_vc_json",
+        "claims": [{ "path": ["credentialSubject", "name"] }]
+      }
+    ]
+  }
+}'| http POST '{{oid4vc_base}}/vp/request' \
+ Content-Type:'application/json'
+```
+:::
 
 **Response**
 
@@ -362,9 +459,14 @@ Pass `"signed": false` in the body to get an unsigned request object for this tr
 
 #### Wallet fetches the request object
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{{vp_request_uri}}'
 ```
-GET {{vp_request_uri}}
+```shell [HTTPie]
+http GET '{{vp_request_uri}}'
 ```
+:::
 
 By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request object (JAR, `application/oauth-authz-req+jwt`) with a `did:`-prefixed `client_id`. It returns plain JSON instead when the request was created with `"signed": false`, when `OID4VP_SIGN_REQUEST=false` (the default in the shipped Docker Compose files), or when `OID4VP_LEGACY_CLIENT_ID_SCHEME=true`. See [Wallet Integration](/credentials/wallets/wallet-integration) for the modes. Either way the payload includes:
 
@@ -378,15 +480,11 @@ By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request
 
 #### Sign the VP token (wallet stand-in)
 
-```
-POST {{identity_base}}/utils/sign-jwt
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{identity_base}}/utils/sign-jwt' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "DID": "{{holder_did}}",
   "payload": {
     "aud": "{{oid4vc_base}}",
@@ -394,32 +492,54 @@ Content-Type: application/json
     "vp": { "verifiableCredential": ["{{issued_credential}}"] }
   },
   "header": { "typ": "JWT" }
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "DID": "{{holder_did}}",
+  "payload": {
+    "aud": "{{oid4vc_base}}",
+    "nonce": "{{vp_nonce}}",
+    "vp": { "verifiableCredential": ["{{issued_credential}}"] }
+  },
+  "header": { "typ": "JWT" }
+}'| http POST '{{identity_base}}/utils/sign-jwt' \
+ Content-Type:'application/json'
+```
+:::
 
 #### Submit the Verifiable Presentation (`direct_post`)
 
-```
-POST {{oid4vc_base}}/vp/response
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{oid4vc_base}}/vp/response' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "state": "{{vp_state}}",
   "vp_token": "{{vp_jwt}}"
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "state": "{{vp_state}}",
+  "vp_token": "{{vp_jwt}}"
+}'| http POST '{{oid4vc_base}}/vp/response' \
+ Content-Type:'application/json'
+```
+:::
 
 **Response** — `200 OK`, `{ "status": "ok" }`.
 
 #### Verifier polls the transaction status
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{{oid4vc_base}}/vp/status/{transaction_id}'
 ```
-GET {{oid4vc_base}}/vp/status/{transaction_id}
+```shell [HTTPie]
+http GET '{{oid4vc_base}}/vp/status/{transaction_id}'
 ```
+:::
 
 **Response** — `200 OK`
 
@@ -466,15 +586,11 @@ ISO/IEC 18013-5 mobile-document (mDL) format issuance and verification, using an
 
 #### Generate an mdoc issuer DID (EC P-256 / JsonWebKey2020)
 
-```
-POST {{identity_base}}/did/generate
-Content-Type: application/json
-```
-
-**Body**
-
-```json
-{
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{identity_base}}/did/generate' \
+--header 'Content-Type: application/json' \
+--data-raw '{
   "content": [
     {
       "alsoKnownAs": ["postman-mdoc-issuer"],
@@ -483,30 +599,128 @@ Content-Type: application/json
       "keyPairType": "JsonWebKey2020"
     }
   ]
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "content": [
+    {
+      "alsoKnownAs": ["postman-mdoc-issuer"],
+      "services": [],
+      "method": "rcw",
+      "keyPairType": "JsonWebKey2020"
+    }
+  ]
+}'| http POST '{{identity_base}}/did/generate' \
+ Content-Type:'application/json'
+```
+:::
 
 Response DID's `verificationMethod[0].type` is `JsonWebKey2020` with `publicKeyJwk.crv: "P-256"`.
 
 #### Create an `mso_mdoc` schema
 
-```
-POST {{schema_base}}/credential-schema
-```
+The same request as in Section 1, with a different `oid4vciConfig`:
 
-Same shape as Section 1, with:
-
-```json
-"oid4vciConfig": {
-  "oid4vciEnabled": true,
-  "oid4vciFormats": ["mso_mdoc"],
-  "display": [{ "name": "Postman mDL Credential", "locale": "en-US" }],
-  "mdoc": {
-    "docType": "org.iso.18013.5.1.mDL",
-    "namespace": "org.iso.18013.5.1"
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{schema_base}}/credential-schema' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "schema": {
+    "type": "https://w3c-ccg.github.io/vc-json-schemas/",
+    "version": "1.0.0",
+    "id": "{{$guid}}",
+    "name": "OID4VC Pilot Credential",
+    "author": "{{issuer_did}}",
+    "authored": "2026-01-01T00:00:00.000Z",
+    "schema": {
+      "$id": "OID4VC-Pilot-Credential-1.0",
+      "$schema": "https://json-schema.org/draft/2019-09/schema",
+      "description": "Pilot credential for OID4VC Postman collection testing",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "tags": [
+    "oid4vc-pilot"
+  ],
+  "status": "PUBLISHED",
+  "oid4vciConfig": {
+    "oid4vciEnabled": true,
+    "oid4vciFormats": [
+      "mso_mdoc"
+    ],
+    "display": [
+      {
+        "name": "Postman mDL Credential",
+        "locale": "en-US"
+      }
+    ],
+    "mdoc": {
+      "docType": "org.iso.18013.5.1.mDL",
+      "namespace": "org.iso.18013.5.1"
+    }
   }
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "schema": {
+    "type": "https://w3c-ccg.github.io/vc-json-schemas/",
+    "version": "1.0.0",
+    "id": "{{$guid}}",
+    "name": "OID4VC Pilot Credential",
+    "author": "{{issuer_did}}",
+    "authored": "2026-01-01T00:00:00.000Z",
+    "schema": {
+      "$id": "OID4VC-Pilot-Credential-1.0",
+      "$schema": "https://json-schema.org/draft/2019-09/schema",
+      "description": "Pilot credential for OID4VC Postman collection testing",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "tags": [
+    "oid4vc-pilot"
+  ],
+  "status": "PUBLISHED",
+  "oid4vciConfig": {
+    "oid4vciEnabled": true,
+    "oid4vciFormats": [
+      "mso_mdoc"
+    ],
+    "display": [
+      {
+        "name": "Postman mDL Credential",
+        "locale": "en-US"
+      }
+    ],
+    "mdoc": {
+      "docType": "org.iso.18013.5.1.mDL",
+      "namespace": "org.iso.18013.5.1"
+    }
+  }
+}'| http POST '{{schema_base}}/credential-schema' \
+ Content-Type:'application/json'
+```
+:::
 
 ::: v-pre
 `GET {{schema_base}}/credential-schema/oid4vci-configs` will list this schema with `formats: ["mso_mdoc"]` and the `mdoc.docType`/`mdoc.namespace` echoed back.
@@ -522,16 +736,17 @@ Identical to the core issuance flow (`/oid4vc/offer` → `/oid4vc/token` → sig
 
 #### Verify an issued mdoc credential
 
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{credential_base}}/credentials/verify' \
+--header 'Content-Type: application/json' \
+--data-raw '{ "verifiableCredential": "{{mdoc_credential}}" }'
 ```
-POST {{credential_base}}/credentials/verify
-Content-Type: application/json
+```shell [HTTPie]
+printf '{ "verifiableCredential": "{{mdoc_credential}}" }'| http POST '{{credential_base}}/credentials/verify' \
+ Content-Type:'application/json'
 ```
-
-**Body**
-
-```json
-{ "verifiableCredential": "{{mdoc_credential}}" }
-```
+:::
 
 **Response**
 
@@ -554,22 +769,109 @@ Demonstrates the [W3C VC Render Method](https://www.w3.org/TR/vc-render-method/)
 
 #### Create a schema with an inline SVG `renderMethod`
 
-```
-POST {{schema_base}}/credential-schema
-```
+The same request as in Section 1, with a different `oid4vciConfig`:
 
-```json
-"oid4vciConfig": {
-  "oid4vciEnabled": true,
-  "oid4vciFormats": ["jwt_vc_json"],
-  "display": [{ "name": "Postman Render Method Credential", "locale": "en-US" }],
-  "renderMethod": {
-    "type": "SvgRenderingTemplate",
-    "name": "Postman Card",
-    "svg": "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='150'><text x='10' y='50'>{{credentialSubject.name}}</text></svg>"
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{schema_base}}/credential-schema' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "schema": {
+    "type": "https://w3c-ccg.github.io/vc-json-schemas/",
+    "version": "1.0.0",
+    "id": "{{$guid}}",
+    "name": "OID4VC Pilot Credential",
+    "author": "{{issuer_did}}",
+    "authored": "2026-01-01T00:00:00.000Z",
+    "schema": {
+      "$id": "OID4VC-Pilot-Credential-1.0",
+      "$schema": "https://json-schema.org/draft/2019-09/schema",
+      "description": "Pilot credential for OID4VC Postman collection testing",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "tags": [
+    "oid4vc-pilot"
+  ],
+  "status": "PUBLISHED",
+  "oid4vciConfig": {
+    "oid4vciEnabled": true,
+    "oid4vciFormats": [
+      "jwt_vc_json"
+    ],
+    "display": [
+      {
+        "name": "Postman Render Method Credential",
+        "locale": "en-US"
+      }
+    ],
+    "renderMethod": {
+      "type": "SvgRenderingTemplate",
+      "name": "Postman Card",
+      "svg": "<svg xmlns='\''http://www.w3.org/2000/svg'\'' width='\''300'\'' height='\''150'\''><text x='\''10'\'' y='\''50'\''>{{credentialSubject.name}}</text></svg>"
+    }
   }
-}
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "schema": {
+    "type": "https://w3c-ccg.github.io/vc-json-schemas/",
+    "version": "1.0.0",
+    "id": "{{$guid}}",
+    "name": "OID4VC Pilot Credential",
+    "author": "{{issuer_did}}",
+    "authored": "2026-01-01T00:00:00.000Z",
+    "schema": {
+      "$id": "OID4VC-Pilot-Credential-1.0",
+      "$schema": "https://json-schema.org/draft/2019-09/schema",
+      "description": "Pilot credential for OID4VC Postman collection testing",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "tags": [
+    "oid4vc-pilot"
+  ],
+  "status": "PUBLISHED",
+  "oid4vciConfig": {
+    "oid4vciEnabled": true,
+    "oid4vciFormats": [
+      "jwt_vc_json"
+    ],
+    "display": [
+      {
+        "name": "Postman Render Method Credential",
+        "locale": "en-US"
+      }
+    ],
+    "renderMethod": {
+      "type": "SvgRenderingTemplate",
+      "name": "Postman Card",
+      "svg": "<svg xmlns='\''http://www.w3.org/2000/svg'\'' width='\''300'\'' height='\''150'\''><text x='\''10'\'' y='\''50'\''>{{credentialSubject.name}}</text></svg>"
+    }
+  }
+}'| http POST '{{schema_base}}/credential-schema' \
+ Content-Type:'application/json'
+```
+:::
 
 #### Issue the credential
 
@@ -590,9 +892,14 @@ Standard offer → token → PoP → `/oid4vc/credential` flow (Section 2). The 
 
 #### Fetch the hosted render template & verify its digest
 
+::: code-group
+```shell [cURL]
+curl --location --request GET '{render_template_url}'
 ```
-GET {render_template_url}
+```shell [HTTPie]
+http GET '{render_template_url}'
 ```
+:::
 
 **Response** — `200 OK`, `Content-Type: image/svg+xml`, body containing `<svg`.
 
@@ -606,18 +913,101 @@ IETF **SD-JWT VC** format ([draft-ietf-oauth-sd-jwt-vc](https://datatracker.ietf
 
 #### Create a `vc+sd-jwt` schema
 
-```
-POST {{schema_base}}/credential-schema
-```
+The same request as in Section 1, with a different `oid4vciConfig`:
 
-```json
-"oid4vciConfig": {
-  "oid4vciEnabled": true,
-  "oid4vciFormats": ["vc+sd-jwt"],
-  "vct": "Postman SD-JWT Credential",
-  "display": [{ "name": "Postman SD-JWT Credential", "locale": "en-US" }]
-}
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{schema_base}}/credential-schema' \
+--header 'Content-Type: application/json' \
+--data-raw '{
+  "schema": {
+    "type": "https://w3c-ccg.github.io/vc-json-schemas/",
+    "version": "1.0.0",
+    "id": "{{$guid}}",
+    "name": "OID4VC Pilot Credential",
+    "author": "{{issuer_did}}",
+    "authored": "2026-01-01T00:00:00.000Z",
+    "schema": {
+      "$id": "OID4VC-Pilot-Credential-1.0",
+      "$schema": "https://json-schema.org/draft/2019-09/schema",
+      "description": "Pilot credential for OID4VC Postman collection testing",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "tags": [
+    "oid4vc-pilot"
+  ],
+  "status": "PUBLISHED",
+  "oid4vciConfig": {
+    "oid4vciEnabled": true,
+    "oid4vciFormats": [
+      "vc+sd-jwt"
+    ],
+    "vct": "Postman SD-JWT Credential",
+    "display": [
+      {
+        "name": "Postman SD-JWT Credential",
+        "locale": "en-US"
+      }
+    ]
+  }
+}'
 ```
+```shell [HTTPie]
+printf '{
+  "schema": {
+    "type": "https://w3c-ccg.github.io/vc-json-schemas/",
+    "version": "1.0.0",
+    "id": "{{$guid}}",
+    "name": "OID4VC Pilot Credential",
+    "author": "{{issuer_did}}",
+    "authored": "2026-01-01T00:00:00.000Z",
+    "schema": {
+      "$id": "OID4VC-Pilot-Credential-1.0",
+      "$schema": "https://json-schema.org/draft/2019-09/schema",
+      "description": "Pilot credential for OID4VC Postman collection testing",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    }
+  },
+  "tags": [
+    "oid4vc-pilot"
+  ],
+  "status": "PUBLISHED",
+  "oid4vciConfig": {
+    "oid4vciEnabled": true,
+    "oid4vciFormats": [
+      "vc+sd-jwt"
+    ],
+    "vct": "Postman SD-JWT Credential",
+    "display": [
+      {
+        "name": "Postman SD-JWT Credential",
+        "locale": "en-US"
+      }
+    ]
+  }
+}'| http POST '{{schema_base}}/credential-schema' \
+ Content-Type:'application/json'
+```
+:::
 
 Note the additional `vct` field (Verifiable Credential Type), required for SD-JWT VC.
 
@@ -646,14 +1036,17 @@ The `~`-separated suffix segments are the selective disclosures per the SD-JWT f
 
 #### Verify the issued SD-JWT credential
 
+::: code-group
+```shell [cURL]
+curl --location --request POST '{{credential_base}}/credentials/verify' \
+--header 'Content-Type: application/json' \
+--data-raw '{ "verifiableCredential": "{{sdjwt_credential}}" }'
 ```
-POST {{credential_base}}/credentials/verify
-Content-Type: application/json
+```shell [HTTPie]
+printf '{ "verifiableCredential": "{{sdjwt_credential}}" }'| http POST '{{credential_base}}/credentials/verify' \
+ Content-Type:'application/json'
 ```
-
-```json
-{ "verifiableCredential": "{{sdjwt_credential}}" }
-```
+:::
 
 **Response** — `{ "checks": [{ "proof": "OK" }] }`.
 
@@ -676,3 +1069,47 @@ The Postman collection uses these variables to pass state between requests. When
 | `vp_nonce`, `vp_state`                                                          | `GET {vp_request_uri}`                               | VP JWT payload, `POST /vp/response`                              |
 | `vp_jwt`                                                                        | `POST /utils/sign-jwt`                               | `POST /vp/response` (`vp_token`)                                 |
 | `render_template_url`, `render_digest`                                          | Decoded from issued render-method credential         | `GET {render_template_url}` digest check                         |
+
+***
+
+### Endpoint reference
+
+Every endpoint the service serves.
+
+<ApiOperation spec="oid4vc-api" path="/.well-known/openid-credential-issuer" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/.well-known/openid-configuration" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/.well-known/jwks.json" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/oid4vc/offer" method="post" />
+
+<ApiOperation spec="oid4vc-api" path="/oid4vc/offer/{id}" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/oid4vc/token" method="post" />
+
+<ApiOperation spec="oid4vc-api" path="/oid4vc/nonce" method="post" />
+
+<ApiOperation spec="oid4vc-api" path="/oid4vc/credential" method="post" />
+
+<ApiOperation spec="oid4vc-api" path="/oid4vc/deferred" method="post" />
+
+<ApiOperation spec="oid4vc-api" path="/oid4vc/notification" method="post" />
+
+<ApiOperation spec="oid4vc-api" path="/vp/request" method="post" />
+
+<ApiOperation spec="oid4vc-api" path="/vp/request-object/{id}" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/vp/response" method="post" />
+
+<ApiOperation spec="oid4vc-api" path="/vp/status/{id}" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/render-templates/{schemaId}" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/contexts/{typeName}" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/vct/{slug}" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/.well-known/vct/vct/{slug}" method="get" />
+
+<ApiOperation spec="oid4vc-api" path="/health" method="get" />

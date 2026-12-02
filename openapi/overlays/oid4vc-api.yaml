@@ -1,0 +1,175 @@
+# Additions for openapi/oid4vc-api.yaml (oid4vc-service), merged in by ApiOperation.vue.
+# Checked against services/oid4vc-service at v2.1.0. Its controllers take untyped bodies, so the generated spec
+# has none. The issuer and verifier routes (offer, vp/request, vp/status) need a bearer token only when
+# ENABLE_AUTH=true; credential, deferred and notification take the access token from the token endpoint.
+x-wallet-token: &wallet-token
+  - { name: authorization, in: header, required: true, description: 'Bearer {access_token} from POST /oid4vc/token', schema: { type: string } }
+paths:
+  /oid4vc/offer:
+    post:
+      summary: Create a credential offer
+      description: Called by the issuer (or the Registry). Needs a bearer token when ENABLE_AUTH=true.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential_configuration_id]
+              properties:
+                credential_configuration_id:
+                  type: string
+                  description: >-
+                    The schema id, or schemaId_<format> for a schema with several formats, as listed in the issuer
+                    metadata
+                  example: did:schema:schema-id
+                format: { type: string, enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc], description: Defaults to the schema's first format }
+                claims: { type: object, description: The credentialSubject claims to issue, example: { name: Jane Doe } }
+                tags: { type: array, items: { type: string }, description: Tags for the issued credential }
+                deferred_claim_id: { type: string, description: Ties the offer to a Registry claim; issuance waits until the claim is resolved }
+      responses:
+        '201':
+          description: The offer, with a QR payload for the wallet
+          content:
+            application/json:
+              example:
+                offer_id: 4f1c...
+                credential_offer_uri: openid-credential-offer://?credential_offer_uri=...
+                credential_offer:
+                  credential_issuer: http://localhost:3400
+                  credential_configuration_ids: [did:schema:schema-id]
+                  grants: { 'urn:ietf:params:oauth:grant-type:pre-authorized_code': { pre-authorized_code: ... } }
+                qr_data: openid-credential-offer://...
+  /oid4vc/token:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, pre-authorized_code]
+              properties:
+                grant_type: { type: string, example: 'urn:ietf:params:oauth:grant-type:pre-authorized_code' }
+                pre-authorized_code: { type: string, description: From the offer's grants, example: '{pre-authorized-code}' }
+      responses:
+        '200':
+          description: Access token and nonce
+          content:
+            application/json:
+              example: { access_token: ..., token_type: Bearer, expires_in: 300, c_nonce: ..., c_nonce_expires_in: 300 }
+  /oid4vc/nonce:
+    post:
+      responses:
+        '200':
+          description: A fresh single-use nonce
+          content:
+            application/json:
+              example: { c_nonce: ... }
+  /oid4vc/credential:
+    post:
+      parameters: *wallet-token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [proof]
+              properties:
+                proof:
+                  type: object
+                  description: Proof of possession, signed by the holder's key over the c_nonce
+                  properties:
+                    proof_type: { type: string, example: jwt }
+                    jwt: { type: string, example: eyJhbGciOiJFZERTQSJ9... }
+      responses:
+        '200':
+          description: The credential, or a transaction_id to poll when issuance is deferred
+          content:
+            application/json:
+              example: { credential: eyJhbGciOiJFZERTQSJ9..., c_nonce: ..., format: jwt_vc_json }
+  /oid4vc/deferred:
+    post:
+      parameters: *wallet-token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [transaction_id]
+              properties:
+                transaction_id: { type: string, description: From the credential endpoint }
+      responses:
+        '201':
+          description: 'The credential. While it is still pending: HTTP 202 with {"pending": true, "interval": 60}.'
+  /oid4vc/notification:
+    post:
+      parameters: *wallet-token
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                notification_id: { type: string }
+                event: { type: string, example: credential_accepted }
+      responses:
+        '204':
+          description: Logged; no body
+  /vp/request:
+    post:
+      summary: Create a presentation request (DCQL)
+      description: >-
+        Called by the verifier. Needs a bearer token when ENABLE_AUTH=true. The request object is signed (JAR)
+        unless OID4VP_SIGN_REQUEST=false or the body has "signed": false.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [dcql_query]
+              properties:
+                dcql_query:
+                  type: object
+                  description: The credentials and claims requested
+                  example:
+                    credentials:
+                      - { id: pilot_cred, format: jwt_vc_json, claims: [{ path: [credentialSubject, name] }] }
+                signed: { type: boolean, description: Set false for an unsigned request object }
+      responses:
+        '201':
+          description: The transaction, with the request URI to show as a QR code
+          content:
+            application/json:
+              example: { transaction_id: ..., request_uri: ..., qr_data: openid4vp://... }
+  /vp/request-object/{id}:
+    get:
+      summary: Fetch the request object
+      description: >-
+        Called by the wallet. Signed requests return a JWS (application/oauth-authz-req+jwt); unsigned or legacy
+        requests return plain JSON.
+  /vp/response:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [state, vp_token]
+              properties:
+                state: { type: string, description: From the request object, example: '{state}' }
+                vp_token: { type: string, description: The verifiable presentation, example: '{vp-token}' }
+                mdoc_generated_nonce: { type: string, description: (mso_mdoc) the wallet's nonce }
+      responses:
+        '200':
+          description: Accepted
+          content:
+            application/json:
+              example: { status: ok }
+  /vp/status/{id}:
+    get:
+      description: Needs a bearer token when ENABLE_AUTH=true. Returns the checks and the disclosed claims.

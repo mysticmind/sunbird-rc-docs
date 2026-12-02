@@ -1,0 +1,201 @@
+# Additions and corrections for openapi/issue-api.yaml (credentials-service), merged in by ApiOperation.vue.
+# The generated spec has no summaries and empty request bodies, because the service's DTOs carry no Swagger
+# decorators. Checked against services/credentials-service at v2.1.0.
+paths:
+  /credentials/issue:
+    post:
+      summary: Issue a credential
+      description: >-
+        Validates the credential against its schema, gives it a DID, signs it with the issuer's key in the
+        requested format and stores it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [credential, credentialSchemaId, credentialSchemaVersion, tags]
+              properties:
+                credential:
+                  type: object
+                  description: >-
+                    The unsigned W3C credential: @context, type, issuer (the issuer DID), credentialSubject and, for
+                    VC 1.1, issuanceDate and expirationDate (validFrom and validUntil for VC 2.0). The issuance
+                    date defaults to now.
+                  example:
+                    '@context': ['https://www.w3.org/2018/credentials/v1', 'https://www.w3.org/2018/credentials/examples/v1']
+                    type: [VerifiableCredential, UniversityDegreeCredential]
+                    issuer: did:rcw:issuer-id
+                    issuanceDate: '2026-01-01T00:00:00.000Z'
+                    expirationDate: '2027-01-01T00:00:00.000Z'
+                    credentialSubject:
+                      id: did:rcw:subject-id
+                      name: Jane Doe
+                credentialSchemaId:
+                  type: string
+                  description: Id of the credential schema the credential is validated against
+                  example: did:schema:schema-id
+                credentialSchemaVersion:
+                  type: string
+                  example: 1.0.0
+                tags:
+                  type: array
+                  items: { type: string }
+                  example: [degree]
+                method:
+                  type: string
+                  description: DID method for the credential's own DID
+                  example: rcw
+                format:
+                  type: string
+                  enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc]
+                  description: Signing format. Defaults to ldp_vc.
+                disclosable:
+                  type: array
+                  items: { type: string }
+                  description: (vc+sd-jwt) claims to make selectively disclosable
+                vct:
+                  type: string
+                  description: (vc+sd-jwt) the credential type identifier
+                holderJwk:
+                  type: object
+                  description: (vc+sd-jwt, mso_mdoc) the holder's public key, to bind the credential to the holder
+                holderKid:
+                  type: string
+                  description: Key id for the holder's key
+                docType:
+                  type: string
+                  description: (mso_mdoc) document type, for example org.iso.18013.5.1.mDL
+                namespaces:
+                  type: object
+                  description: '(mso_mdoc) claims grouped as {namespace: {element: value}}'
+      responses:
+        '201':
+          description: Credential issued
+          content:
+            application/json:
+              example:
+                credential:
+                  '@context': ['https://www.w3.org/2018/credentials/v1']
+                  id: did:rcw:credential-id
+                  type: [VerifiableCredential, UniversityDegreeCredential]
+                  issuer: did:rcw:issuer-id
+                  credentialSubject: { id: did:rcw:subject-id, name: Jane Doe }
+                  proof: { type: Ed25519Signature2020, proofPurpose: assertionMethod, verificationMethod: 'did:rcw:issuer-id#key-0', proofValue: z3Ex... }
+                credentialSchemaId: did:schema:schema-id
+                createdAt: '2026-01-01T00:00:00.000Z'
+                updatedAt: '2026-01-01T00:00:00.000Z'
+                createdBy: ''
+                updatedBy: ''
+                tags: [degree]
+                format: ldp_vc
+  /credentials:
+    get:
+      summary: List credentials by tags
+      parameters:
+        - { name: tags, in: query, required: true, description: Comma-separated list of tags, schema: { type: string } }
+        - { name: page, in: query, required: false, description: Page number. Defaults to 1., schema: { type: string } }
+        - { name: limit, in: query, required: false, description: Results per page. Defaults to 10., schema: { type: string } }
+  /credentials/search:
+    post:
+      summary: Search credentials by issuer or subject
+      parameters:
+        - { name: page, in: query, required: false, description: Page number. Defaults to 1., schema: { type: string } }
+        - { name: limit, in: query, required: false, description: Results per page. Defaults to 10., schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                issuer:
+                  type: object
+                  properties:
+                    id: { type: string, description: Issuer DID, example: 'did:rcw:issuer-id' }
+                subject:
+                  type: object
+                  description: Fields of credentialSubject to match exactly, for example id
+                  properties:
+                    id: { type: string, example: 'did:rcw:subject-id' }
+      responses:
+        '201':
+          description: The matching signed credentials, newest first, each with its id
+  /credentials/{id}:
+    get:
+      summary: Get a credential
+      description: >-
+        Returns the credential as JSON by default. For another output, set Accept and pass a rendering template,
+        either by id (templateid) or inline (template). PDF and HTML need one of them.
+      parameters:
+        - { name: id, in: path, required: true, description: Credential id, schema: { type: string } }
+        - name: accept
+          in: header
+          required: false
+          schema: { type: string }
+          description: 'application/json (default), application/pdf, text/html, text/plain, or image/svg+xml for a QR code'
+        - { name: templateid, in: header, required: false, description: Id of a rendering template in credential-schema, schema: { type: string } }
+        - { name: template, in: header, required: false, description: The rendering template itself, schema: { type: string } }
+    delete:
+      summary: Revoke a credential
+      description: >-
+        Marks the credential revoked. With status lists on (STATUS_LIST_ENABLED=true) it also sets the
+        credential's bit in its status list.
+      responses:
+        '200':
+          description: The revoked credential record
+  /credentials/{id}/verify:
+    get:
+      summary: Verify a stored credential
+      responses:
+        '200':
+          description: Verification result
+          content:
+            application/json:
+              example:
+                status: ISSUED
+                checks: [{ revoked: OK, expired: OK, proof: OK }]
+  /credentials/verify:
+    post:
+      summary: Verify a credential passed in the body
+      description: >-
+        Verifies a credential in any supported format without it being stored in this service: an ldp_vc
+        object, or a jwt_vc_json, vc+sd-jwt or mso_mdoc string.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [verifiableCredential]
+              properties:
+                verifiableCredential:
+                  description: The signed credential, as an object (ldp_vc) or a compact string
+                  example: eyJhbGciOiJFUzI1NiJ9...
+                options:
+                  type: object
+                  description: For ldp_vc, the challenge and domain the proof must carry
+                  properties:
+                    challenge: { type: string }
+                    domain: { type: string }
+      responses:
+        '201':
+          description: Verification result. Failures come back in errors.
+          content:
+            application/json:
+              example:
+                checks: [{ expired: OK, proof: OK }]
+  /credentials/status-list/{id}:
+    get:
+      summary: Get a status list credential
+      description: The signed status list credential that credentials point to when STATUS_LIST_ENABLED=true.
+  /credentials/revocation-list:
+    get:
+      summary: List revoked credentials
+      parameters:
+        - { name: issuerId, in: query, required: true, description: Issuer DID, schema: { type: string } }
+        - { name: page, in: query, required: false, description: Page number. Defaults to 1., schema: { type: string } }
+        - { name: limit, in: query, required: false, description: Results per page. Defaults to 1000., schema: { type: string } }
+  /health:
+    get:
+      summary: Health check

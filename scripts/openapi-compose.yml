@@ -1,0 +1,68 @@
+# Runs the Credentials services of one sunbird-rc-core release so that `npm run sync-openapi` can read
+# the OpenAPI spec each one generates. Dev-mode Vault and throwaway Postgres: not for real use.
+# Usage: RELEASE_VERSION=v2.1.0 docker compose -f scripts/openapi-compose.yml up -d
+name: rc-openapi
+x-common: &common
+  DATABASE_URL: postgres://postgres:postgres@db:5432/registry
+  IDENTITY_BASE_URL: http://identity:3332
+  SCHEMA_BASE_URL: http://credential-schema:3333
+  CREDENTIAL_SERVICE_BASE_URL: http://credential:3000
+  ENABLE_AUTH: "false"
+  JWKS_URI: ""
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_DB: registry, POSTGRES_USER: postgres, POSTGRES_PASSWORD: postgres }
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres"], interval: 3s, retries: 20 }
+  vault:
+    image: hashicorp/vault:1.13.3
+    cap_add: [IPC_LOCK]
+    environment: { VAULT_DEV_ROOT_TOKEN_ID: root, VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200 }
+  vault-init:
+    image: hashicorp/vault:1.13.3
+    depends_on: [vault]
+    environment: { VAULT_ADDR: http://vault:8200, VAULT_TOKEN: root }
+    entrypoint: ["sh", "-c", "sleep 3; vault secrets enable -path=kv kv-v2 || true"]
+  identity:
+    platform: linux/amd64
+    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:${RELEASE_VERSION:?set RELEASE_VERSION, for example v2.1.0}
+    depends_on: { db: { condition: service_healthy }, vault-init: { condition: service_completed_successfully } }
+    environment:
+      <<: *common
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: root
+      VAULT_BASE_URL: http://vault:8200/v1/
+      VAULT_ROOT_PATH: kv
+      VAULT_TIMEOUT: "5000"
+      VAULT_PROXY: "false"
+      SIGNING_ALGORITHM: Ed25519Signature2020
+      WEB_DID_BASE_URL: http://localhost:3332
+    ports: ["13332:3332"]
+  credential-schema:
+    platform: linux/amd64
+    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:${RELEASE_VERSION:?set RELEASE_VERSION, for example v2.1.0}
+    depends_on: { db: { condition: service_healthy }, identity: { condition: service_started } }
+    environment: *common
+    ports: ["13333:3333"]
+  credential:
+    platform: linux/amd64
+    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:${RELEASE_VERSION:?set RELEASE_VERSION, for example v2.1.0}
+    depends_on: { db: { condition: service_healthy }, credential-schema: { condition: service_started } }
+    environment:
+      <<: *common
+      QR_TYPE: W3C_VC
+      STATUS_LIST_ENABLED: "false"
+    ports: ["13000:3000"]
+  oid4vc-service:
+    platform: linux/amd64
+    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:${RELEASE_VERSION:?set RELEASE_VERSION, for example v2.1.0}
+    depends_on: [credential]
+    environment:
+      <<: *common
+      PORT: "3400"
+      PUBLIC_URL: http://localhost:3400
+      INTERNAL_URL: http://oid4vc-service:3400
+      SESSION_STORE: memory
+      OID4VP_ENABLED: "true"
+      OID4VP_SIGN_REQUEST: "false"
+    ports: ["13400:3400"]
