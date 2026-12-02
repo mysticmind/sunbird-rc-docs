@@ -82,12 +82,38 @@ VitePress pages are Vue templates. Fenced code blocks need nothing.
 
 These need nothing in the page:
 
+- Announcements below the header on the home page (`Announcements.vue`), and the current version beside "Releases"
+  in the nav bar (see "Announcements" below).
 - The Digital Public Good badge in the bottom-right corner of every page (`CornerBadges.vue`).
 - Click an image or a Mermaid diagram to see it full size.
 - For visitors who ask for reduced motion, demo recordings start paused, with controls.
 - The sidebar scrolls to the current page.
 - Each page has a **Copy page** button, and every build publishes `llms.txt` (see "For AI agents").
 - Old GitBook URLs redirect to their new pages (`.vitepress/redirects.json`).
+
+## Announcements
+
+The home page can show up to three announcements, each in its own full-width row just below the header: a new
+release, an event, a call for feedback. They are always shown (there is nothing to close) and appear on the home page
+only. Set them in `ANNOUNCEMENTS` at the top of `.vitepress/config.mts`:
+
+```ts
+const ANNOUNCEMENTS = [
+  ...(RELEASE ? [{ tag: 'New', text: `Sunbird RC ${RELEASE.version} is out.`, link: RELEASE.link, linkText: "What's new" }] : []),
+  { tag: 'Event', text: 'Community call on 15 December.', link: '/community/discussions', linkText: 'Join the discussion' },
+]
+```
+
+- `tag`: a short label in the pill at the start of the row, such as "New" or "Event".
+- `text`: one short sentence. On phones, text that does not fit ends in "...", while the link always shows in full.
+- `link` and `linkText`: a page on this site (`/path`) or a full URL, and the words to link.
+
+Remove an entry when it is no longer news. An empty list (`[]`) shows nothing and leaves no gap.
+
+The first announcement comes from `RELEASE`, just above it in `config.mts`: the current Sunbird RC release (the
+version `sunbird-rc-core` is tagged with). It also puts the version beside "Releases" in the nav bar ("Releases
+v2.1.0", with "What's new in v2.1.0" first in its menu). For a new release, change the `version` and `link` in
+`RELEASE`, and both update. Set `RELEASE` to `undefined` to show neither.
 
 ## API reference
 

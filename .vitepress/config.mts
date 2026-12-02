@@ -11,6 +11,20 @@ import redirects from './redirects.json'
 const REPO = 'https://github.com/mysticmind/sunbird-rc-docs'
 const BRANCH = 'main'
 
+// The current Sunbird RC release (the version sunbird-rc-core is tagged with). When set, the version shows beside
+// "Releases" in the nav bar, with "What's new" first in its menu, and the first announcement is built from it.
+// For a new release, change the version and the link; set it to undefined to show neither.
+const RELEASE: { version: string; link: string } | undefined = {
+  version: 'v2.1.0',
+  link: '/use/releases',
+}
+
+// Announcements below the header on the home page (Announcements.vue), one full-width row each, up to three. A link
+// can be a page on this site or a full URL. Remove an entry when it is no longer news; an empty list shows nothing.
+const ANNOUNCEMENTS = [
+  ...(RELEASE ? [{ tag: 'New', text: `Sunbird RC ${RELEASE.version} is out.`, link: RELEASE.link, linkText: "What's new" }] : []),
+]
+
 // Where the site is served. Defaults are for rc.sunbird.org; the deploy workflow overrides them when the
 // site is published as a project page under a sub-path (for example a personal github.io demo).
 const BASE = process.env.DOCS_BASE || '/'
@@ -119,6 +133,7 @@ export default defineConfig({
   },
 
   themeConfig: {
+    announcements: ANNOUNCEMENTS,
     logo: { src: '/logo-rc.svg', alt: 'Sunbird RC' },
     siteTitle: false,
     nav: [
@@ -127,8 +142,10 @@ export default defineConfig({
       { text: 'Registry', link: '/registry/architecture/high-level-architecture', activeMatch: '^/registry/' },
       { text: 'Credentials', link: '/credentials/architecture/high-level-architecture', activeMatch: '^/credentials/' },
       {
-        text: 'Releases',
+        // With the current version beside it (styled in custom.css), when there is one
+        text: RELEASE ? `Releases <span class="nav-version">${RELEASE.version}</span>` : 'Releases',
         items: [
+          ...(RELEASE ? [{ text: `What's new in ${RELEASE.version}`, link: RELEASE.link }] : []),
           { text: 'Registry releases', link: '/registry/releases' },
           { text: 'Credentialing releases', link: '/credentials/releases' },
         ],

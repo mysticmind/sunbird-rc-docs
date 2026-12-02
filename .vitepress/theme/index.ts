@@ -6,6 +6,7 @@ import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import ApiOperation from './components/ApiOperation.vue'
 import Mermaid from './components/Mermaid.vue'
 import CornerBadges from './components/CornerBadges.vue'
+import Announcements from './components/Announcements.vue'
 import CoreCapabilities from './components/CoreCapabilities.vue'
 import WorkflowDiagram from './components/WorkflowDiagram.vue'
 import PossibilitiesDiagram from './components/PossibilitiesDiagram.vue'
@@ -72,6 +73,8 @@ export default {
   // Digital Public Good badge in the bottom-right corner of every page
   // The home page hero logo links to the Overview, like the main call to action
   Layout: () => h(DefaultTheme.Layout, null, {
+    // Announcements below the header on the home page (set in config.mts)
+    'layout-top': () => h(Announcements),
     'layout-bottom': () => h(CornerBadges),
     'home-hero-image': () => h('a', { class: 'rc-hero-link', href: withBase('/learn/overview'), 'aria-label': 'Sunbird RC overview' },
       [h('img', { class: 'VPImage image-src', src: withBase('/logo-rc.svg'), alt: 'Sunbird RC' })]),
