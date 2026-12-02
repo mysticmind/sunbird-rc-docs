@@ -11,11 +11,11 @@ const failed = ref(false)
 const { isDark } = useData()
 let count = 0
 
-// Diagram colours that match the site theme: orange outlines, soft fill, muted lines
+// Diagram colours that match the site theme: rust outlines (the Spark palette), soft fill, muted lines
 const LIGHT = {
   fontSize: '14px',
-  primaryColor: '#fff4ec',
-  primaryBorderColor: '#e06a00',
+  primaryColor: '#fdefeb',
+  primaryBorderColor: '#994c38',
   primaryTextColor: '#3c3c43',
   secondaryColor: '#f6f6f7',
   tertiaryColor: '#ffffff',
@@ -27,9 +27,9 @@ const LIGHT = {
   // Sequence diagrams, set explicitly because Mermaid's derived colours are too faint on white.
   // Follows WCAG 2.2: text at least 4.5:1, lines and shapes at least 3:1 against what they sit on.
   // Structure (lifelines, loop frames, activation bars) is neutral grey so the messages stand out;
-  // the site orange is kept as an accent on the participant boxes only.
-  actorBkg: '#fff4ec',
-  actorBorder: '#c25700',        // 4.2:1 on the box fill, 4.5:1 on white
+  // the site's rust is kept as an accent on the participant boxes only.
+  actorBkg: '#fdefeb',
+  actorBorder: '#994c38',        // 5.4:1 on the box fill, 6.1:1 on white
   actorTextColor: '#1d1d1f',
   actorLineColor: '#767680',     // lifelines, 4.5:1
   signalColor: '#3c3c43',        // arrows, 10.9:1
@@ -49,8 +49,8 @@ const DARK = {
   fontSize: '14px',
   darkMode: true,
   background: '#1b1b1f',
-  primaryColor: '#2a1f17',
-  primaryBorderColor: '#ff8a24',
+  primaryColor: '#2b1e1a',
+  primaryBorderColor: '#e5927b',
   primaryTextColor: '#dfdfd6',
   secondaryColor: '#202127',
   tertiaryColor: '#1b1b1f',
@@ -60,7 +60,7 @@ const DARK = {
   clusterBorder: '#9fa3ff', // 7.5:1 on the #1b1b1f page
   edgeLabelBackground: '#1b1b1f',
   // Sequence diagrams: same approach as LIGHT. All pairs are measured against the #1b1b1f page.
-  // Structure is neutral grey so the light arrows stand out; orange stays on the participant boxes.
+  // Structure is neutral grey so the light arrows stand out; rust stays on the participant boxes.
   actorLineColor: '#8e8e93',     // lifelines, 5.3:1
   labelBoxBkgColor: '#202127',   // the "loop" tab
   labelBoxBorderColor: '#8e8e93', // loop frames, 5.3:1

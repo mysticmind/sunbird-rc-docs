@@ -1,14 +1,27 @@
-/* Sunbird RC brand colours, taken from the GitBook site */
+/* Colours from the Sunbird Spark docs (sunbird.gitbook.io/sunbird-spark): a rust primary and warm neutrals.
+   Spark is light only; dark mode keeps VitePress's neutrals, with a lighter rust that reads on dark. */
 :root {
-  --vp-c-brand-1: #c25a00;
-  --vp-c-brand-2: #e06a00;
-  --vp-c-brand-3: #fb7600;
-  --vp-c-brand-soft: rgba(251, 118, 0, 0.14);
+  --vp-c-brand-1: #994c38;   /* links and accents, 6.1:1 on white */
+  --vp-c-brand-2: #b0604b;   /* hover, 4.5:1 on white */
+  --vp-c-brand-3: #994c38;   /* buttons and step numbers, white text on it 6.1:1 */
+  --vp-c-brand-soft: rgba(153, 76, 56, 0.12);
+}
+/* Warm neutrals in light mode only (a plain :root here would also override VitePress's dark ones) */
+:root:not(.dark) {
+  --vp-c-bg-alt: #fbfaf9;    /* sidebar */
+  --vp-c-bg-soft: #f9f7f6;
+  --vp-c-gutter: #f4f1f1;
+  --vp-c-divider: #e9e4e3;
+  --vp-c-border: #ddd7d6;
+  --vp-c-text-1: #1e1d1c;
+  --vp-c-text-2: #686260;
+  --vp-c-text-3: #7d6d69;    /* Spark's #867571 darkened to reach 4.5:1 on the sidebar */
 }
 .dark {
-  --vp-c-brand-1: #ff9a40;
-  --vp-c-brand-2: #ff8a24;
-  --vp-c-brand-3: #fb7600;
+  --vp-c-brand-1: #e5927b;
+  --vp-c-brand-2: #d27c64;
+  --vp-c-brand-3: #994c38;
+  --vp-c-brand-soft: rgba(229, 146, 123, 0.16);
 }
 
 /* Sunbird wordmark: larger in the nav bar, sized for the home page hero */
@@ -134,7 +147,7 @@
   display: inline-block;
   max-width: 100%;
   padding: 2px 14px;
-  background: #fb7600;
+  background: var(--vp-c-brand-3); /* rust: white on it is 6.1:1 (the old orange #fb7600 was 2.7:1) */
   color: #fff;
   font-size: clamp(18px, 2vw, 26px);
   font-weight: 800;
@@ -205,7 +218,7 @@
 }
 /* Caution in gold rather than VitePress's brownish yellow, which reads as the site's orange brand colour */
 .vp-doc .custom-block.warning {
-  --rc-callout-bg: rgba(234, 179, 8, 0.14); --rc-callout-bar: #eab308; --rc-callout-accent: #a16207;
+  --rc-callout-bg: rgba(234, 179, 8, 0.14); --rc-callout-bar: #eab308; --rc-callout-accent: #9e6007; /* title 4.6:1 */
 }
 .dark .vp-doc .custom-block.warning {
   --rc-callout-bg: rgba(250, 204, 21, 0.12); --rc-callout-bar: #facc15; --rc-callout-accent: #fde047;
