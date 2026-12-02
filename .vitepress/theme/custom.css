@@ -300,9 +300,9 @@
 .dark .mermaid-diagram rect.composite,
 .dark .mermaid-zoom rect.composite { fill: #262a4a !important; stroke: #9fa3ff !important; }
 
-/* Tablets and small laptops: the top menu is too wide to fit below about 1180px, so use the
+/* Tablets and small laptops: the top menu is too wide to fit below about 1260px, so use the
    phone-style menu button (and its full-screen menu) until there is room for every link */
-@media (min-width: 768px) and (max-width: 1179px) {
+@media (min-width: 768px) and (max-width: 1259px) {
   .VPNavBarMenu, .VPNavBarExtra { display: none !important; }
   .VPNavBarHamburger { display: flex !important; }
   .VPNavScreen { display: block !important; }

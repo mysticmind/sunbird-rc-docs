@@ -808,7 +808,7 @@ def v_pre(body):
 
 
 def required_column(body):
-    """GitBook marks a required parameter with an asterisk after its name (name\*). In a table whose first
+    """GitBook marks a required parameter with an asterisk after its name (name\\*). In a table whose first
     column has such names, say it in words instead: a Required column (Yes or No) after the Type column
     (or after the name), and the name without the asterisk."""
     def cells(row):
@@ -1152,7 +1152,7 @@ def section(title, items):
 #   ("group", label, [children])          a heading without a page
 #   ("api", label, space, segment)        an API reference tree, built from the live page order
 SIDEBAR = [
-    ("group", "Introduction", [
+    ("group", "Learn", [
         ("learn/overview", "Overview"),
         ("learn/why-do-we-need-sunbird-rc", "Why Sunbird RC"),
         ("learn/what-you-get-and-what-you-build", "What you get and what you build"),
@@ -1162,7 +1162,7 @@ SIDEBAR = [
         ("learn/use-case-walkthroughs", "Use case Walkthroughs"),
         ("learn/adopters", "Adopters"),
     ]),
-    ("group", "Get started", [
+    ("group", "Use", [
         ("use/getting-started", "Choose your path"),
         ("use/developer-setup", "Prerequisites"),
         ("use/installation", "Installation options"),
@@ -1253,7 +1253,7 @@ SIDEBAR = [
 # Landing pages that only link to their sub-pages; still published, but the sidebar lists the sub-pages instead
 UNLISTED = {"use/developer-guide", "use/integrations", "use/connectors"}
 # Sections shown open; the rest start collapsed and open when the current page is inside them
-OPEN = {"Introduction", "Get started", "Registry", "Credentials", "Community", "Reference"}
+OPEN = {"Learn", "Use", "Registry", "Credentials", "Community", "Reference"}
 
 API_GROUPS = {"Schema": "Schema APIs", "Registry": "Entity APIs", "Attestation API": "Attestation APIs",
               "Claims API": "Claims APIs", "Discovery API": "Discovery APIs", "File storage API": "File storage APIs"}
@@ -1336,7 +1336,7 @@ def render_sidebar(entries, depth=0):
     return out
 
 
-# Order: Introduction, Get started, Registry, Credentials, Community, Reference (as listed in SIDEBAR)
+# Order: Learn, Use, Registry, Credentials, Community, Reference (as listed in SIDEBAR)
 sidebar = render_sidebar(SIDEBAR)
 # Any page the plan does not mention (for example, one added on GitBook later) goes in a visible group
 unsorted = [p for p in pages if p["path"] not in placed and p["path"] not in UNLISTED]

@@ -12,10 +12,10 @@ hero:
     alt: Sunbird RC
   actions:
     - theme: brand
-      text: Overview
+      text: Learn
       link: /learn/overview
     - theme: alt
-      text: Get started
+      text: Use
       link: /use/getting-started
     - theme: alt
       text: Contribute

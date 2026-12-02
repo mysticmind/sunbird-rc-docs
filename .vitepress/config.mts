@@ -122,7 +122,8 @@ export default defineConfig({
     logo: { src: '/logo-rc.svg', alt: 'Sunbird RC' },
     siteTitle: false,
     nav: [
-      { text: 'Introduction', link: '/learn/overview', activeMatch: '^/(learn|use|community|help)/' },
+      { text: 'Learn', link: '/learn/overview', activeMatch: '^/(learn|community|help)/' },
+      { text: 'Use', link: '/use/getting-started', activeMatch: '^/use/' },
       { text: 'Registry', link: '/registry/architecture/high-level-architecture', activeMatch: '^/registry/' },
       { text: 'Credentials', link: '/credentials/architecture/high-level-architecture', activeMatch: '^/credentials/' },
       {
