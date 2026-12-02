@@ -39,6 +39,7 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 
 | Path | Contents |
 | --- | --- |
+| `index.md` | The home page: one card per role ("Choose your path") with where to start, then the intro and "Why Sunbird RC" |
 | `learn/`, `use/`, `community/`, `help/` | Learn, Use, Community and Reference pages |
 | `registry/` | Everything for the Registry: `architecture/`, `install/`, `schemas/`, `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
 | `credentials/` | Everything for Credentials: `architecture/`, `install/`, `wallets/`, `api-reference/`, `releases/` |
@@ -185,8 +186,8 @@ python3 scripts/migrate-from-gitbook.py /tmp/rc-gitbook . --fetch
 
 Rerun it only while the GitBook site is still being edited. Once this repo is live, edit here.
 
-The GitBook **Welcome Aboard!** page was merged into the home page (`index.md`): its cards are the home page
-feature cards, and its intro and newsletter box sit below them. The script skips that page, and
+The GitBook **Welcome Aboard!** page was merged into the home page (`index.md`): its intro, its cards (as the
+"Why Sunbird RC" list) and its newsletter box sit below the home page cards. The script skips that page, and
 `public/learn/welcome-aboard.html` redirects its old URL to the home page.
 
 ### Pages not migrated
