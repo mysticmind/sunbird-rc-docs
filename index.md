@@ -18,8 +18,8 @@ hero:
       text: Get Started →
       link: /use/getting-started
     - theme: alt
-      text: Contribute →
-      link: /community/contributing
+      text: View on GitHub →
+      link: https://github.com/Sunbird-RC
 
 # From the former Welcome Aboard page. Icons: Lucide (lucide.dev, ISC licence)
 features:
