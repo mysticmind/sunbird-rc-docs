@@ -320,4 +320,6 @@ Use one of these test accounts to get the credentials in the wallet:
 
 ## More demos
 
+* **[Sunbird RC Reference Implementations](https://github.com/Sunbird-RC/sunbird-rc-reference-implementations):** three complete showcases built on v2.1.0 (age verification, agriculture and rural credit, education and employment). They cover issuing, consent, presentation and verification, with guides to run each one locally.
+
 Have a demo of Sunbird RC for another domain? Share it on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).

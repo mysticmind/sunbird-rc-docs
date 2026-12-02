@@ -176,9 +176,12 @@ The schema needs to be created first, before seeding the data to the registry
 
 The registry requires a main DB that is used as the main store for storing all data. The following DB providers can be used:
 
-* Graph database (Neo4J)
-* Relational databases (Postgresql, HSQLDB, H2, MariaDB, MySQL, MSSQLServer)
-* NoSQL databases (Cassandra)
+* Relational databases through Sqlg (`database_provider=SQLG`, the default): PostgreSQL and Microsoft SQL Server
+* Graph database: Neo4j (`NEO4J`) or OrientDB (`ORIENTDB`)
+* NoSQL: Cassandra, through JanusGraph (`CASSANDRA`)
+* In memory, for tests only: TinkerGraph (`TINKERGRAPH`)
+
+Choose one with the `database_provider` setting. Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and HSQLDB), but the registry build only includes the PostgreSQL and SQL Server drivers.
 
 ### The registry is throwing unauthorized issues (401) on retrieving entity. The registry throws "getaddrinfo ENOTFOUND keycloak" error.
 
@@ -254,9 +257,12 @@ We have three services that uses Postgres.
 
 Sunbird RC can work on the below DBs:
 
-1. Graph database (Neo4J)
-2. Relational databases (Postgresql, HSQLDB, H2, MariaDB, MySQL, MSSQLServer)
-3. NoSQL databases (Cassandra)
+* Relational databases through Sqlg (`database_provider=SQLG`, the default): PostgreSQL and Microsoft SQL Server
+* Graph database: Neo4j (`NEO4J`) or OrientDB (`ORIENTDB`)
+* NoSQL: Cassandra, through JanusGraph (`CASSANDRA`)
+* In memory, for tests only: TinkerGraph (`TINKERGRAPH`)
+
+Choose one with the `database_provider` setting. Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and HSQLDB), but the registry build only includes the PostgreSQL and SQL Server drivers.
 
 ## Keycloak Section
 
