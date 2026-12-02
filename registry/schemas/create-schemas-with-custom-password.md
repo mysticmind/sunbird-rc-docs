@@ -42,45 +42,64 @@ If `password` isn't set as an ownership attribute, Sunbird RC falls back to the 
 :::
 ::::
 
-::: step
+:::: step
 ### Invite the entity
 
 Via the [Invite Entity API Endpoint](/registry/api-reference/registry/invite-an-entity):
 
-```bash
-curl --location --request POST \
-  --header 'content-type: application/json' \
-  --data-raw '{ "name": "Pranav Agate", "phoneNumber": "1234567890", "email": "pranav@upps.in", "school": "UP Public School", "password": "pranav@1234" }' \
-  'http://localhost:8081/api/v1/Student/invite'
+::: code-group
+```shell [cURL]
+curl --location --request POST 'http://localhost:8091/api/v1/Student/invite' \
+--header 'Content-Type: application/json' \
+--data-raw '{ "name": "Pranav Agate", "phoneNumber": "1234567890", "email": "pranav@upps.in", "school": "UP Public School", "password": "pranav@1234" }'
 ```
+```shell [HTTPie]
+printf '{ "name": "Pranav Agate", "phoneNumber": "1234567890", "email": "pranav@upps.in", "school": "UP Public School", "password": "pranav@1234" }'| http POST 'http://localhost:8091/api/v1/Student/invite' \
+ Content-Type:'application/json'
+```
+:::
 
 This creates the entity and a matching IAM (Keycloak) user with that password.
-:::
+::::
 
-::: step
+:::: step
 ### Get an access token
 
-```bash
-curl --location --request POST \
-  --header 'content-type: application/x-www-form-urlencoded' \
-  --data 'client_id=registry-frontend' --data 'username=1234567890' --data 'password=pranav@1234' --data 'grant_type=password' \
-  'http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token'
+::: code-group
+```shell [cURL]
+curl --location --request POST 'http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
+--data-urlencode 'client_id=registry-frontend' \
+--data-urlencode 'username=1234567890' \
+--data-urlencode 'password=pranav@1234' \
+--data-urlencode 'grant_type=password'
+```
+```shell [HTTPie]
+http --form POST 'http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
+ 'client_id=registry-frontend' \
+ 'username=1234567890' \
+ 'password=pranav@1234' \
+ 'grant_type=password'
 ```
 :::
+::::
 
-::: step
+:::: step
 ### Retrieve the entity
 
 Via the [Retrieve Entity API Endpoint](/registry/api-reference/registry/get-an-entity):
 
-```bash
-curl --location --request GET \
-  --header 'content-type: application/json' \
-  --header 'authorization: bearer {access-token}' \
-  'http://localhost:8081/api/v1/Student'
+::: code-group
+```shell [cURL]
+curl --location --request GET 'http://localhost:8091/api/v1/Student' \
+--header 'Authorization: Bearer {access-token}'
 ```
+```shell [HTTPie]
+http GET 'http://localhost:8091/api/v1/Student' \
+ Authorization:'Bearer {access-token}'
+```
+:::
 
 The password is never returned — it's only used at Keycloak account creation and isn't stored in the entity record.
-:::
+::::
 :::::
 

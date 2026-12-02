@@ -120,10 +120,16 @@ Fields default to `"display": true`; set `"display": false` to hide a field whil
 
 **Applying a template** — to GET APIs (Get An Entity, Get An Entity By Id) via a `viewTemplateId` header:
 
-```bash
-curl --location 'localhost:8081/api/v1/StudentWithPassword/1-2ee0c034-0a81-4c7f-a971-058af35911cb' \
-  --header 'viewTemplateId: student_view_template.json'
+::: code-group
+```shell [cURL]
+curl --location --request GET 'http://localhost:8091/api/v1/StudentWithPassword/1-2ee0c034-0a81-4c7f-a971-058af35911cb' \
+--header 'viewTemplateId: student_view_template.json'
 ```
+```shell [HTTPie]
+http GET 'http://localhost:8091/api/v1/StudentWithPassword/1-2ee0c034-0a81-4c7f-a971-058af35911cb' \
+ viewTemplateId:'student_view_template.json'
+```
+:::
 
 ...and to search/discovery APIs via the request body:
 
