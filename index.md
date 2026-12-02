@@ -12,13 +12,13 @@ hero:
     alt: Sunbird RC
   actions:
     - theme: brand
-      text: Learn
+      text: Overview →
       link: /learn/overview
     - theme: alt
-      text: Use
+      text: Get Started →
       link: /use/getting-started
     - theme: alt
-      text: Contribute
+      text: Contribute →
       link: /community/contributing
 
 # From the former Welcome Aboard page. Icons: Lucide (lucide.dev, ISC licence)
