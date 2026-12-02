@@ -86,6 +86,8 @@ These need nothing in the page:
   in the nav bar (see "Announcements" below).
 - The Digital Public Good badge in the bottom-right corner of every page (`CornerBadges.vue`). To hide it, set
   `DPG_BADGE` to `false` in `.vitepress/config.mts`.
+- A "Subscribe to the newsletter" box at the end of the home page (`NewsletterBox.vue`, placed by `<NewsletterBox />`
+  in `index.md`). It is hidden for now: set `NEWSLETTER` to `true` in `.vitepress/config.mts` to show it.
 - Click an image or a Mermaid diagram to see it full size.
 - For visitors who ask for reduced motion, demo recordings start paused, with controls.
 - The sidebar scrolls to the current page.

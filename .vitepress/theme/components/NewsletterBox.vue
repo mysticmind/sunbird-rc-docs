@@ -1,9 +1,13 @@
 <script setup lang="ts">
-// The newsletter sign-up box at the bottom of the home page (from the former GitBook Welcome Aboard page).
+// The newsletter sign-up box at the end of the home page (from the former GitBook Welcome Aboard page): the
+// Sunbird newsletter, shared by all Sunbird products. Shown unless NEWSLETTER in config.mts is false.
+import { useData } from 'vitepress'
+
+const { theme } = useData()
 </script>
 
 <template>
-  <div class="rc-newsletter">
+  <div v-if="theme.newsletter !== false" class="rc-newsletter">
     <div>
       <strong>Stay up to date</strong>
       <span>Releases, events and stories from the Sunbird community, in the Sunbird newsletter.</span>
