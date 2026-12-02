@@ -21,7 +21,10 @@ Thank you for your interest in contributing to Sunbird Registry and Credentials 
 
    You can engage using [Discussions](https://github.com/Sunbird-RC/community/discussions) for general questions, Ideas & Enhancement suggestions, Show & tell, etc.
 
-   <figure><img src="/images/image-139a7471.png" alt="GitHub Discussions categories for Sunbird RC"><figcaption></figcaption></figure>
+   
+
+![GitHub Discussions categories for Sunbird RC](/images/image-139a7471.png)
+
 2. **Create an issue (or a ticket)**
    1. Provide sufficient details i.e. Title, Description, Screenshots, Videos, Environment, etc
    2. Create it in the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) by selecting the issue type (template) - Bug or Feature

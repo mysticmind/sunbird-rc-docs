@@ -7,31 +7,19 @@ description: "The microservices behind Sunbird RC credentialling, and how identi
 
 The microservices behind Sunbird RC credentialling, and how identity, schema, issuance and verification flows work.
 
-Sunbird RC's credentialling service is made up of three microservices. Expand each to learn what it does.
+Sunbird RC's credentialling service is made up of three microservices.
 
-<details>
-
-<summary>Identity microservice</summary>
+## Identity microservice
 
 The central lynchpin for maintaining identities across the system. All identities in Sunbird RC are DID-compliant and web-resolvable. The other two microservices (Credential Schema and Credential Issuance) depend on it to generate any identity.
 
-</details>
-
-<details>
-
-<summary>Credential Schema microservice</summary>
+## Credential Schema microservice
 
 Stores the schema of each verifiable credential, along with its associated view template.
 
-</details>
-
-<details>
-
-<summary>Credential Issuance microservice</summary>
+## Credential Issuance microservice
 
 The core issuance service. It takes a payload, transforms it into a W3C-compliant verifiable credential in JSON-LD format, and signs it using the private key generated when the issuer was created.
-
-</details>
 
 ## High-level component diagram
 
@@ -77,7 +65,7 @@ flowchart TB
     class IssuanceDB,IdentityDB,SchemaDB db
 ```
 
-<p class="rc-legend"><span><i class="rc-swatch ingress"></i>Entry point</span><span><i class="rc-swatch core"></i>Core credentialling services</span><span><i class="rc-swatch scale"></i>Auxiliary services</span><span><i class="rc-swatch db"></i>Databases</span></p>
+<DiagramKey keys="ingress: Entry point, core: Core credentialling services, scale: Auxiliary services, db: Databases" />
 
 ## How it works
 

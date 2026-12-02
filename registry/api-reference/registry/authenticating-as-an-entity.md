@@ -10,22 +10,22 @@ We can authenticate with the registry as a particular entity to perform operatio
 
 To authenticate as an entity, we need to make the following request:
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `http:/keycloak-url/auth/realms/{realm}/protocol/openid-connect/token`
+`POST` `http:/keycloak-url/auth/realms/{realm}/protocol/openid-connect/token`
 
 #### Headers
 
-| Name                                           | Type   | Description                                |
-| ---------------------------------------------- | ------ | ------------------------------------------ |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/x-www-form-urlencoded` |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/x-www-form-urlencoded` |
 
 #### Request Body
 
-| Name                                          | Type   | Description                                                                                       |
-| --------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- |
-| grant\_type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `password`                                                                                 |
-| client\_id<mark style="color:var(--vp-c-red-1);">\*</mark>  | String | Set to `registry-frontend`                                                                        |
-| username<mark style="color:var(--vp-c-red-1);">\*</mark>    | String | The `_osConfig.ownershipAttributes.userId` of the entity according to the schema                  |
-| password<mark style="color:var(--vp-c-red-1);">\*</mark>    | String | Set to `abcd@123` (default password, specified in registry's application.yml/docker compose file) |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| grant\_type | String | Yes | Set to `password` |
+| client\_id | String | Yes | Set to `registry-frontend` |
+| username | String | Yes | The `_osConfig.ownershipAttributes.userId` of the entity according to the schema |
+| password | String | Yes | Set to `abcd@123` (default password, specified in registry's application.yml/docker compose file) |
 
 :::: tabs
 == 200: OK
@@ -77,6 +77,6 @@ http --form post \
 ```
 :::
 
-> `{keycloak-url}` is usually <a href="http://localhost:8080">http://localhost:8080</a>, and `{realm}` is usually `sunbird-rc`.
+> `{keycloak-url}` is usually [http://localhost:8080](http://localhost:8080), and `{realm}` is usually `sunbird-rc`.
 >
 > The `{keycloak-url}` is usually `localhost:{port}`. The port can be found under the `keycloak` section in the `docker-compose.yml` file. The `{realm}` can be found at the top of the `realm-export.json` file used to configure keycloak.

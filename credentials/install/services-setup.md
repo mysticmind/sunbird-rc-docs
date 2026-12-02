@@ -76,8 +76,10 @@ Credentialling Services use HashiCorp Vault as the keystore. Follow [HashiCorp's
 
 In `values.yaml`, base64-encoded:
 
+::: v-pre
 * `VAULT_SECRET_TOKEN` — the initial root token *(mandatory)*
-* `DB_URL` — e.g. <code v-pre>postgres://{{username}}:{{password}}@localhost:5432/{{database_name:sunbirdrc}}</code> *(mandatory)*
+* `DB_URL` — e.g. `postgres://{{username}}:{{password}}@localhost:5432/{{database_name:sunbirdrc}}` *(mandatory)*
+:::
 
 ```bash
 helm upgrade --install --namespace=demo-registry demo-registry helm_charts --create-namespace

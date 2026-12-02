@@ -19,17 +19,35 @@ Sunbird RC's credentialing subsystem builds, signs, stores and verifies these cr
 
 ## Core principles
 
-<table data-search="false"><thead><tr><th width="200">Principle</th><th>What it means</th></tr></thead><tbody><tr><td><strong>Portable</strong></td><td>Once issued, a credential is controlled by its holder and can be carried, stored and presented independently of the issuer's systems.</td></tr><tr><td><strong>Tamper-evident</strong></td><td>Every credential is cryptographically signed by the issuer. Any modification after issuance invalidates the signature.</td></tr><tr><td><strong>Interoperable</strong></td><td>Issuance and verification run over open protocols (W3C VC Data Model, OpenID4VCI, OpenID4VP), so credentials from one deployment can be verified by any conformant party — not just other Sunbird RC instances.</td></tr></tbody></table>
+| Principle | What it means |
+| --- | --- |
+| **Portable** | Once issued, a credential is controlled by its holder and can be carried, stored and presented independently of the issuer's systems. |
+| **Tamper-evident** | Every credential is cryptographically signed by the issuer. Any modification after issuance invalidates the signature. |
+| **Interoperable** | Issuance and verification run over open protocols (W3C VC Data Model, OpenID4VCI, OpenID4VP), so credentials from one deployment can be verified by any conformant party — not just other Sunbird RC instances. |
 
 ## Terminology
 
-<table data-search="false"><thead><tr><th width="262.05859375">Term</th><th>Definition</th></tr></thead><tbody><tr><td><strong>Issuer</strong></td><td>The entity that creates and digitally signs a credential.</td></tr><tr><td><strong>Holder</strong></td><td>The entity (usually the subject) that receives and stores a credential, typically in a wallet.</td></tr><tr><td><strong>Verifier</strong></td><td>The entity that checks a credential's or presentation's validity.</td></tr><tr><td><strong>Verifiable Credential (VC)</strong></td><td>A signed, machine-verifiable statement about a subject, per the W3C VC Data Model.</td></tr><tr><td><strong>Verifiable Presentation (VP)</strong></td><td>A holder-constructed, signed bundle of one or more credentials (or selected claims from them) shared with a verifier.</td></tr><tr><td><strong>DID</strong></td><td>Decentralized Identifier — a web-resolvable identifier used for issuers, and minted per-credential as the credential's own id.</td></tr><tr><td><strong>Proof</strong></td><td>The cryptographic signature block attached to a credential, binding it to the issuer's key.</td></tr><tr><td><strong>Credential Schema</strong></td><td>The JSON Schema defining a credential type's structure, stored and versioned in the Credential Schema service.</td></tr><tr><td><strong>Status List</strong></td><td>A bitstring-based revocation mechanism (RevocationList2020-style) — one bit per credential, one list per issuer.</td></tr><tr><td><strong>DCQL</strong></td><td>Digital Credentials Query Language — how a verifier describes which claims/credentials it needs in an OpenID4VP request.</td></tr></tbody></table>
+| Term | Definition |
+| --- | --- |
+| **Issuer** | The entity that creates and digitally signs a credential. |
+| **Holder** | The entity (usually the subject) that receives and stores a credential, typically in a wallet. |
+| **Verifier** | The entity that checks a credential's or presentation's validity. |
+| **Verifiable Credential (VC)** | A signed, machine-verifiable statement about a subject, per the W3C VC Data Model. |
+| **Verifiable Presentation (VP)** | A holder-constructed, signed bundle of one or more credentials (or selected claims from them) shared with a verifier. |
+| **DID** | Decentralized Identifier — a web-resolvable identifier used for issuers, and minted per-credential as the credential's own id. |
+| **Proof** | The cryptographic signature block attached to a credential, binding it to the issuer's key. |
+| **Credential Schema** | The JSON Schema defining a credential type's structure, stored and versioned in the Credential Schema service. |
+| **Status List** | A bitstring-based revocation mechanism (RevocationList2020-style) — one bit per credential, one list per issuer. |
+| **DCQL** | Digital Credentials Query Language — how a verifier describes which claims/credentials it needs in an OpenID4VP request. |
 
 ## Data model versions
 
 Sunbird RC issues and verifies credentials against both the **W3C VC Data Model 1.1** and **2.0** contexts:
 
-<table><thead><tr><th width="160">Version</th><th>Validity fields</th></tr></thead><tbody><tr><td><strong>1.1</strong></td><td><code>issuanceDate</code> / <code>expirationDate</code></td></tr><tr><td><strong>2.0</strong></td><td><code>validFrom</code> / <code>validUntil</code></td></tr></tbody></table>
+| Version | Validity fields |
+| --- | --- |
+| **1.1** | `issuanceDate` / `expirationDate` |
+| **2.0** | `validFrom` / `validUntil` |
 
 Both field sets are optional on the internal credential type, so either context validates.
 

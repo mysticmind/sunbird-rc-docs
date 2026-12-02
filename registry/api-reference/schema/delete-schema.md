@@ -8,20 +8,20 @@ title: "Delete Schema"
 
 ## Delete a Schema
 
-<mark style="color:var(--vp-c-red-1);">`DELETE`</mark> `/api/v1/Schema/{id}`
+`DELETE` `/api/v1/Schema/{id}`
 
 #### Path Parameters
 
-| Name                                 | Type   | Description                |
-| ------------------------------------ | ------ | -------------------------- |
-| id<mark style="color:var(--vp-c-red-1);">\*</mark> | String | ID of Schema to be fetched |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| id | String | Yes | ID of Schema to be fetched |
 
 #### Headers
 
-| Name                                           | Type   | Description                                                        |
-| ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json`                                          |
-| authorization                                  | String | Set to `Bearer {access-token}` . The token should be a admin token |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/json` |
+| authorization | String | No | Set to `Bearer {access-token}` . The token should be a admin token |
 
 :::: tabs
 == 200: OK Success Response
@@ -58,4 +58,4 @@ http  DELETE '{registry-url}/api/v1/Schema/{id}' \
 ```
 :::
 
-`{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`
+`{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`

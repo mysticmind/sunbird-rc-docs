@@ -6,7 +6,7 @@ title: "Setup Frontend"
 
 Get the latest code from the Sunbird RC UI repository — an **Angular 10** project. Install dependencies and run.
 
-<a href="https://github.com/Sunbird-RC/sunbird-rc-ui" class="button primary" data-icon="github">Sunbird RC/sunbird-rc-ui</a>
+[Sunbird RC/sunbird-rc-ui](https://github.com/Sunbird-RC/sunbird-rc-ui)
 
 ## Configuration
 

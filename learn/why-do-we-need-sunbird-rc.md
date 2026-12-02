@@ -7,7 +7,7 @@ description: "Stand up trusted registries and verifiable credentials quickly —
 
 Stand up trusted registries and verifiable credentials quickly — for any domain.
 
-<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/zWDyQWuB_lw" title="Video" allowfullscreen loading="lazy"></iframe></div>
+<YouTube id="zWDyQWuB_lw" title="Video" />
 
 Sunbird RC lets you quickly build registries of individuals, objects and entities for a wide variety of domains.
 
@@ -31,7 +31,11 @@ Along the way, Sunbird RC handles enrolment, authentication, data ownership, sea
 
 ## Built to scale and integrate
 
-<table data-search="false"><thead><tr><th width="200">Quality</th><th>What it means</th></tr></thead><tbody><tr><td><strong>Scalable</strong></td><td>Built from independently deployable microservices that can be scaled horizontally as volumes grow.</td></tr><tr><td><strong>Always up to date</strong></td><td>Supports both synchronous and asynchronous updates, so data stays current.</td></tr><tr><td><strong>Interoperable</strong></td><td>Built on open standards and protocols, so it integrates with other systems and applications without reinventing the wheel.</td></tr></tbody></table>
+| Quality | What it means |
+| --- | --- |
+| **Scalable** | Built from independently deployable microservices that can be scaled horizontally as volumes grow. |
+| **Always up to date** | Supports both synchronous and asynchronous updates, so data stays current. |
+| **Interoperable** | Built on open standards and protocols, so it integrates with other systems and applications without reinventing the wheel. |
 
 ::: info
 **In short:** Sunbird RC gives organizations a secure, scalable way to manage and verify digital identities and credentials — making access and permissions easier to manage, and giving individuals greater control over their own data.

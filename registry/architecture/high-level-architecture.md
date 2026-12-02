@@ -50,13 +50,24 @@ flowchart LR
     class Database,Datastore db
 ```
 
-<p class="rc-legend"><span><i class="rc-swatch core"></i>Core services</span><span><i class="rc-swatch aux"></i>Auxiliary services</span><span><i class="rc-swatch scale"></i>Scalability</span><span><i class="rc-swatch db"></i>Data stores</span></p>
+<DiagramKey keys="core: Core services, aux: Auxiliary services, scale: Scalability, db: Data stores" />
 
 The microservices built as part of Sunbird RC, and their purpose, are explained below.
 
 ## At a glance
 
-<table data-search="false"><thead><tr><th width="200">Service</th><th>When you need it</th></tr></thead><tbody><tr><td><strong>Registry (core)</strong></td><td>Always — the core service</td></tr><tr><td><strong>Claim ms</strong></td><td>If attestation or workflows are required</td></tr><tr><td><strong>Notification ms</strong></td><td>To send SMS or email (invites, OTPs)</td></tr><tr><td><strong>Metrics service + ClickHouse</strong></td><td>To capture and query registry events</td></tr><tr><td><strong>DB</strong></td><td>Always — the main data store</td></tr><tr><td><strong>Elasticsearch</strong></td><td>To enable discovery of public data</td></tr><tr><td><strong>Keycloak</strong></td><td>For authentication and authorization (replaceable)</td></tr><tr><td><strong>Kafka</strong></td><td>For asynchronous entity creation under high load</td></tr><tr><td><strong>Encryption</strong></td><td>To store private fields encrypted</td></tr><tr><td><strong>ID Gen</strong></td><td>To generate formatted IDs for schema fields</td></tr></tbody></table>
+| Service | When you need it |
+| --- | --- |
+| **Registry (core)** | Always — the core service |
+| **Claim ms** | If attestation or workflows are required |
+| **Notification ms** | To send SMS or email (invites, OTPs) |
+| **Metrics service + ClickHouse** | To capture and query registry events |
+| **DB** | Always — the main data store |
+| **Elasticsearch** | To enable discovery of public data |
+| **Keycloak** | For authentication and authorization (replaceable) |
+| **Kafka** | For asynchronous entity creation under high load |
+| **Encryption** | To store private fields encrypted |
+| **ID Gen** | To generate formatted IDs for schema fields |
 
 ## Core service
 
@@ -124,6 +135,7 @@ Required to create entities asynchronously. If the system needs to handle high l
 This video was recorded on Dec 22 for **v0.0.13**, so some details may differ from the current release.
 :::
 
-<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/mZjYgdxu0gU" title="Video recorded on Dec 22. The video is recorded for v0.0.13" allowfullscreen loading="lazy"></iframe></div>
-<p class="embed-caption">Video recorded on Dec 22. The video is recorded for v0.0.13</p>
+<YouTube id="mZjYgdxu0gU" title="Video recorded on Dec 22. The video is recorded for v0.0.13" />
+
+*Video recorded on Dec 22. The video is recorded for v0.0.13*
 

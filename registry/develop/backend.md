@@ -4,7 +4,7 @@ title: "Setup Backend"
 
 # Setup Backend
 
-<a href="https://github.com/Sunbird-RC" class="button primary" data-icon="github">Sunbird RC on GitHub</a> <a href="https://github.com/Sunbird-RC/devops/tree/main/deploy-as-code/helm" class="button secondary" data-icon="github">Deployment files</a>
+[Sunbird RC on GitHub](https://github.com/Sunbird-RC) [Deployment files](https://github.com/Sunbird-RC/devops/tree/main/deploy-as-code/helm)
 
 | What                        | Where                                                                                                                                                                                              |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

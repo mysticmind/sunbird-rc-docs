@@ -12,5 +12,5 @@ Electronic registries are commonly used to increase transparency, reduce fraud, 
 
 Overall, electronic registries provide a digital solution for managing information and transactions, making them faster, more efficient, and more secure than traditional paper-based systems.
 
-<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/r86n8RPemaM" title="Video" allowfullscreen loading="lazy"></iframe></div>
+<YouTube id="r86n8RPemaM" title="Video" />
 

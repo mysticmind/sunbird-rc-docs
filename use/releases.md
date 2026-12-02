@@ -17,6 +17,6 @@ The headline is **OpenID Connect for Verifiable Credentials**. A new `oid4vc-ser
 :::
 
 ::: info
-**Checkout other** <a href="https://github.com/orgs/Sunbird-RC/packages?repo_name=sunbird-rc-core" class="button primary small" data-icon="box-isometric">Releases & Changelogs</a>
+**Checkout other** [Releases & Changelogs](https://github.com/orgs/Sunbird-RC/packages?repo_name=sunbird-rc-core)
 :::
 

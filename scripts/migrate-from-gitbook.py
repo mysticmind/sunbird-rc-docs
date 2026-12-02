@@ -112,6 +112,8 @@ CONTENT_FIXES = {
         ("[What Sunbird RC is and what it's not](", "[What you get and what you build]("),
     ],
     "credentials/technical-overview/high-level-architecture": [
+        # The expandable sections become headings (html_to_markdown), so there is nothing to expand
+        (" Expand each to learn what it does.", ""),
         # the hand-drawn component diagram (an image with tiny text), redrawn as Mermaid: sharp, themed, editable
         ('<figure><img src="/images/component-85b96f5b.png" alt=""><figcaption></figcaption></figure>',
          """```mermaid
@@ -156,7 +158,7 @@ flowchart TB
     class IssuanceDB,IdentityDB,SchemaDB db
 ```
 
-<p class=\"rc-legend\"><span><i class=\"rc-swatch ingress\"></i>Entry point</span><span><i class=\"rc-swatch core\"></i>Core credentialling services</span><span><i class=\"rc-swatch scale\"></i>Auxiliary services</span><span><i class=\"rc-swatch db\"></i>Databases</span></p>"""),
+<DiagramKey keys=\"ingress: Entry point, core: Core credentialling services, scale: Auxiliary services, db: Databases\" />"""),
         # the Direct API flow sequence diagram (an image), redrawn as Mermaid with the same steps, arrows and wording
         ('<figure><img src="/images/credential-sequence-1-4c1b8440.png" alt=""><figcaption></figcaption></figure>',
          """```mermaid
@@ -403,7 +405,7 @@ flowchart LR
     class Database,Datastore db
 ```
 
-<p class=\"rc-legend\"><span><i class=\"rc-swatch core\"></i>Core services</span><span><i class=\"rc-swatch aux\"></i>Auxiliary services</span><span><i class=\"rc-swatch scale\"></i>Scalability</span><span><i class=\"rc-swatch db\"></i>Data stores</span></p>"""),
+<DiagramKey keys=\"core: Core services, aux: Auxiliary services, scale: Scalability, db: Data stores\" />"""),
     ],
     "registry/technical-overview/technical-specification-draft": [
         # the workflow diagram (a screenshot), redrawn as Mermaid with the same boxes, labels and arrows
@@ -462,7 +464,7 @@ flowchart LR
     class VDR registry
 ```
 
-<p class=\"rc-legend\"><span class=\"rc-credit\">Adapted from a diagram by Daniel H Hardman, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\">CC BY-SA 4.0</a>, via Wikimedia Commons</span></p>"""),
+*Adapted from a diagram by Daniel H Hardman, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons*"""),
     ],
     "help/comprehensive-overview-electronic-registries-and-verifiable-credentials/electronic-registries/evolution-electronic-registries": [
         # the isometric staircase illustration of the four registry types, rebuilt as a themed component
@@ -526,9 +528,8 @@ def language_tabs(text):
         blocks = re.findall(DETAILS, m.group(0), re.S)
         if len(blocks) < 2 or not all(lang.strip() in LANGUAGES for lang, _ in blocks):
             return m.group(0)
-        tabs = "".join(f'<PluginTabsTab label="{html.escape(lang.strip())}">\n\n{body}\n\n</PluginTabsTab>\n'
-                       for lang, body in blocks)
-        return f'<PluginTabs sharedStateKey="language">\n{tabs}</PluginTabs>\n'
+        tabs = "".join(f"== {lang.strip()}\n\n{body}\n\n" for lang, body in blocks)
+        return f"::: tabs key:language\n{tabs}:::\n"
     return re.sub(r"(?:" + DETAILS + r"\s*){2,}", swap, text, flags=re.S)
 
 
@@ -550,9 +551,8 @@ def gif_to_video(text):
             report["gifs_converted"] = report.get("gifs_converted", 0) + 1
         gif.unlink(missing_ok=True)  # the MP4 replaces it; the GIF is not kept in the repo
         alt = re.search(r'alt="([^"]*)"', tag)
-        label = f' aria-label="{alt.group(1)}"' if alt and alt.group(1) else ""
-        return (f'<video class="gif-video" autoplay muted loop playsinline preload="auto"{label} '
-                f'src="/{MEDIA_DIR.name}/{mp4.name}"></video>')
+        label = f' label="{alt.group(1)}"' if alt and alt.group(1) else ""
+        return f'<DemoVideo src="/{MEDIA_DIR.name}/{mp4.name}"{label} />'
     return re.sub(r'<img src="(/images/[^"]+\.gif)"[^>]*>', swap, text)
 
 
@@ -657,6 +657,8 @@ def render_block(n):
     name, a = n["name"], n["attrs"]
     inner = render(n)
     fence = ":" * (2 + height(n))  # outer containers get more colons than nested ones
+    if name in ("columns", "column"):
+        fence += ":"  # room for the ::: tabs that language_tabs adds inside a column later
     if name == "hint":
         return f"\n{fence} {HINT.get(a.get('style'), 'info')}\n{inner.strip()}\n{fence}\n"
     if name == "tabs":
@@ -677,7 +679,7 @@ def render_block(n):
         return f"\n{inner.strip()}\n"
     if name == "update":
         tags = ", ".join(t.replace("-", " ") for t in a.get("tags", "").split(",") if t)
-        meta = f'<p class="update-meta">{a.get("date", "")}{" · " + tags if tags else ""}</p>'
+        meta = f'*{a.get("date", "")}{" · " + tags if tags else ""}*'
         body = inner.strip()
         # put the date line after the release heading
         body = re.sub(r"^(## .*\n)", lambda m: m.group(1) + "\n" + meta + "\n", body, count=1) if body.startswith("## ") else meta + "\n\n" + body
@@ -700,15 +702,14 @@ def render_block(n):
         caption = inner.strip()
         yt = re.search(r"(?:youtube\.com/watch\?(?:.*&)?v=|youtu\.be/)([\w-]{11})", url)
         if yt:
-            html = (f'<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{yt.group(1)}" '
-                    f'title="{caption or "Video"}" allowfullscreen loading="lazy"></iframe></div>')
+            embed = f'<YouTube id="{yt.group(1)}" title="{caption or "Video"}" />'
         elif re.search(r"\.(mp4|webm|mov)(\?|$)", url):
-            html = f'<video class="video-file" controls preload="metadata" src="{fetch(url, MEDIA_DIR, "media")}"></video>'
+            embed = f'<DemoVideo src="{fetch(url, MEDIA_DIR, "media")}" controls />'
         else:
-            html = f'<p><a href="{url}">{caption or url}</a></p>'
+            embed = f"[{caption or url}]({url})"
         if caption and not yt:
             caption = ""
-        return f"\n{html}\n" + (f'<p class="embed-caption">{caption}</p>\n' if caption else "")
+        return f"\n{embed}\n" + (f"\n*{caption}*\n" if caption else "")
     if name == "openapi":
         src = unwrap_url(a.get("src", ""))
         spec = src.rsplit("/", 1)[-1].rsplit(".", 1)[0]
@@ -717,16 +718,155 @@ def render_block(n):
     return inner
 
 
+# ---------------------------------------------------------------- HTML to Markdown
+# GitBook's export mixes HTML into the Markdown: tables, figures, links, bold and code, coloured text and
+# expandable sections. Pages here are plain Markdown, so everything that has a Markdown form is converted.
+# What Markdown cannot express (a video, a YouTube player, the redrawn diagrams) is a component, not HTML.
+CODE_TOKEN = "\x02{}\x03"
+
+
+def code_span(text):
+    text = html.unescape(text)
+    fence = "``" if "`" in text else "`"
+    pad = " " if fence == "``" else ""
+    return f"{fence}{pad}{text}{pad}{fence}"
+
+
+def md_inline(s, in_table=False):
+    """Inline HTML -> Markdown. Code spans are set aside first so their text is never touched."""
+    codes = []
+
+    def keep(text):
+        codes.append(text)
+        return CODE_TOKEN.format(len(codes) - 1)
+
+    s = re.sub(r"`+[^`\n]*?`+", lambda m: keep(m.group(0)), s)
+    s = re.sub(r"<code>(.*?)</code>", lambda m: keep(code_span(m.group(1))), s, flags=re.S)
+    previous = None
+    while previous != s:  # innermost tags first, until nothing changes
+        previous = s
+        s = re.sub(r"<mark\b[^>]*>(.*?)</mark>", r"\1", s, flags=re.S)  # GitBook text colour: keep the text
+        s = re.sub(r"<span\b[^>]*>([^<]*?)</span>", r"\1", s)
+        s = re.sub(r"<(strong|b)>([^<]*?)</\1>", lambda m: f"**{m.group(2).strip()}**" if m.group(2).strip() else "", s)
+        s = re.sub(r"<(em|i)>([^<]*?)</\1>", lambda m: f"*{m.group(2).strip()}*" if m.group(2).strip() else "", s)
+        s = re.sub(r"\s*<a\b[^>]*>\s*</a>", "", s)  # empty anchors (GitBook's heading ids; nothing links to them)
+        s = re.sub(r'<a href="([^"]*)"[^>]*>([^<]*?)</a>', lambda m: f"[{m.group(2).strip() or m.group(1)}]({m.group(1)})", s)
+        s = re.sub(r"<img ([^>]*?)/?>", lambda m: image(m.group(1)), s)
+    s = re.sub(r"</?p>", " " if in_table else "\n\n", s)
+    s = re.sub(r"<br\s*/?>", " " if in_table else "\\\\\n", s)
+    return re.sub(r"\x02(\d+)\x03", lambda m: codes[int(m.group(1))], s)
+
+
+def image(attrs):
+    src = re.search(r'src="([^"]*)"', attrs)
+    alt = re.search(r'alt="([^"]*)"', attrs)
+    return f"![{alt.group(1) if alt else ''}]({src.group(1) if src else ''})"
+
+
+def md_table(table):
+    """A GitBook HTML table (one row per <tr>, no nested tables) as a GFM table. A cell keeps its text, links,
+    bold, code and images; its paragraphs run together, since a Markdown table cell is one line."""
+    rows = []
+    for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", table, re.S):
+        cells = []
+        for _, cell in re.findall(r"<(t[hd])\b[^>]*>(.*?)</\1>", tr, re.S):
+            text = " ".join(md_inline(cell, in_table=True).split())
+            cells.append(re.sub(r"(?<!\\)\|", r"\\|", text))
+        rows.append(cells)
+    if not rows:
+        return table
+    width = max(len(r) for r in rows)
+    rows = [r + [""] * (width - len(r)) for r in rows]
+    line = lambda r: "| " + " | ".join(r) + " |"
+    return "\n".join([line(rows[0]), line(["---"] * width)] + [line(r) for r in rows[1:]])
+
+
+def md_details(text):
+    """<details><summary>Title</summary> body </details> -> a heading one level below the section it is in."""
+    def swap(m):
+        before = text[:m.start()]
+        levels = re.findall(r"^(#{1,6}) ", before, re.M)
+        level = min(len(levels[-1]) + 1 if levels else 3, 6)
+        title = " ".join(re.sub(r"<[^>]+>|\*\*", "", m.group(1)).split())
+        # \x04 marks the new heading until all are done, so the next section is not placed under this one
+        return f"\n\x04{'#' * level} {title}\n\n{m.group(2).strip()}\n"
+    previous = None
+    while previous != text:  # one at a time: a section's level comes from the page's own heading before it
+        previous = text
+        text = re.sub(r"<details(?: open)?>\s*<summary>(.*?)</summary>(.*?)</details>", swap, text, count=1, flags=re.S)
+    return text.replace("\x04", "")
+
+
+def v_pre(body):
+    """Vue reads {{ }} as template code, also in inline code. Wrap each paragraph, list or table that has one
+    in VitePress's ::: v-pre container, which shows it as written. (Fenced code blocks need nothing.)"""
+    parts = re.split(r"(^[ \t]*```.*?^[ \t]*```[^\n]*$)", body, flags=re.S | re.M)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"(?:^[^\n]+\n?)+", lambda m: f"::: v-pre\n{m.group(0).rstrip()}\n:::\n" if "{{" in m.group(0)
+                          and not m.group(0).lstrip().startswith(":::") else m.group(0), parts[i], flags=re.M)
+    return "".join(parts)
+
+
+def required_column(body):
+    """GitBook marks a required parameter with an asterisk after its name (name\*). In a table whose first
+    column has such names, say it in words instead: a Required column (Yes or No) after the Type column
+    (or after the name), and the name without the asterisk."""
+    def cells(row):
+        return [c.strip() for c in re.split(r"(?<!\\)\|", row.strip())[1:-1]]
+
+    def table(m):
+        rows = [cells(r) for r in m.group(0).rstrip("\n").split("\n")]
+        head, body_rows = rows[0], rows[2:]
+        if len(rows) < 3 or not any(r and r[0].endswith("\\*") for r in body_rows):
+            return m.group(0)
+        at = next((i + 1 for i, h in enumerate(head) if h.strip("* ").lower() == "type"), 1)
+        out = [head[:at] + ["Required"] + head[at:], ["---"] * (len(head) + 1)]
+        for r in body_rows:
+            req = bool(r) and r[0].endswith("\\*")
+            if req:
+                r = [r[0][:-2].rstrip()] + r[1:]
+            out.append(r[:at] + ["Yes" if req else "No"] + r[at:])
+        return "\n".join("| " + " | ".join(r) + " |" for r in out) + "\n"
+
+    parts = re.split(r"(^[ \t]*```.*?^[ \t]*```[^\n]*$)", body, flags=re.S | re.M)
+    for i in range(0, len(parts), 2):
+        parts[i] = re.sub(r"(?:^\|.*\|[ \t]*\n?)+", table, parts[i], flags=re.M)
+    return "".join(parts)
+
+
+def html_to_markdown(body):
+    body = md_details(body)  # first: an expandable section can hold a code block
+    parts = re.split(r"(^[ \t]*```.*?^[ \t]*```[^\n]*$)", body, flags=re.S | re.M)
+    for i in range(0, len(parts), 2):
+        t = parts[i]
+        t = re.sub(r"<table\b.*?</table>", lambda m: "\n\n" + md_table(m.group(0)) + "\n\n", t, flags=re.S)
+        t = re.sub(r'<div data-with-frame="true">(.*?)</div>', r"\1", t, flags=re.S)
+
+        def figure(m):
+            inner = m.group(1)
+            cap = re.search(r"<figcaption>(.*?)</figcaption>", inner, re.S)
+            caption = " ".join(md_inline(cap.group(1), in_table=True).split()) if cap else ""
+            inner = re.sub(r"<figcaption>.*?</figcaption>", "", inner, flags=re.S)
+            return "\n\n" + md_inline(inner).strip() + (f"\n\n*{caption}*" if caption else "") + "\n\n"
+        t = re.sub(r"<figure>(.*?)</figure>", figure, t, flags=re.S)
+        t = md_inline(t)
+        parts[i] = t
+    body = re.sub(r"\n{3,}", "\n\n", "".join(parts))
+    # Anything left over is reported, so it can be handled here rather than slip through
+    text = re.sub(r"`[^`\n]*`", "", re.sub(r"^[ \t]*```.*?^[ \t]*```", "", body, flags=re.S | re.M))
+    text = re.sub(r"<[\w.+-]+@[\w.-]+>", "", text)  # email autolinks are Markdown
+    for tag in sorted(set(re.findall(r"(?<!\\)<([a-z][a-z0-9]*)\b", text))):
+        report["unhandled"].append(f"HTML left in page: <{tag}>")
+    return body
+
+
 # ---------------------------------------------------------------- text fixes outside code
 def outside_code(text, fn):
     parts = re.split(r"(^```.*?^```[^\n]*$)", text, flags=re.S | re.M)
     for i in range(0, len(parts), 2):
         segs = re.split(r"(`[^`\n]+`)", parts[i])
-        for j in range(len(segs)):
-            if j % 2 == 0:
-                segs[j] = fn(segs[j])
-            elif "{{" in segs[j]:  # inline code is still compiled by Vue
-                segs[j] = "<code v-pre>" + html.escape(segs[j][1:-1], quote=False) + "</code>"
+        for j in range(0, len(segs), 2):
+            segs[j] = fn(segs[j])
         parts[i] = "".join(segs)
     return "".join(parts)
 
@@ -786,6 +926,8 @@ PREFIX_MOVES = {
 # Link-only landing pages dropped entirely; their URLs redirect to the given page
 DROPPED = {
     "help/comprehensive-overview-electronic-registries-and-verifiable-credentials": "help/verifiable-credentials",
+    # Schema Setup only listed the four schema pages, all with broken links; the sidebar group does that job
+    "use/developer-guide/schema-setup": "registry/schemas/introduction-to-schemas",
 }
 
 
@@ -808,7 +950,8 @@ def fix_links(t):
         path = LINK_FIXES.get(path, path)
         path = PATH_MOVES.get(path, path)
         return "/" + path + frag
-    t = re.sub(r"https://rc\.sunbird\.org/([^\s)\"'#>]*?)(?:\.md)?(#[^\s)\"'>]*)?(?=[\s)\"'>])", site_link, t)
+    # (a URL ends at a space, quote, bracket or parenthesis, so [url](url) is read as two URLs)
+    t = re.sub(r"https://rc\.sunbird\.org/([^\s()\[\]\"'#>]*?)(?:\.md)?(#[^\s()\[\]\"'>]*)?(?=[\s()\[\]\"'>])", site_link, t)
     return t
 
 
@@ -826,12 +969,36 @@ def fix_mark_colours(t):
                   lambda m: m.group(1) + MARK_COLOURS.get(m.group(2), m.group(2)) + m.group(3), t)
 
 
+def autolinks(text):
+    """GitBook autolinks <https://x>. On a line of raw HTML (a table, say) they become <a> tags, since Markdown
+    is not read there. Elsewhere they become Markdown links: markdown-it would link the URL text of an <a> tag a
+    second time, nesting a link inside the link."""
+    def link(url, html_line):
+        if "{" in url:
+            # A URL with a placeholder, such as http://localhost:{port}, is not an address anyone can open:
+            # show it as code, like the {registry-url} placeholders beside it
+            return f"<code>{url}</code>" if html_line else f"`{url}`"
+        if html_line:
+            return f'<a href="{url}">{url}</a>'
+        return f"[{url}]({url})"
+
+    parts = re.split(r"(^```.*?^```[^\n]*$)", text, flags=re.S | re.M)
+    for i in range(0, len(parts), 2):
+        lines = parts[i].split("\n")
+        for n, line in enumerate(lines):
+            # raw HTML only when the line starts with a block-level tag; a line starting <a> is still Markdown
+            html_line = re.match(r"\s*</?(?:table|thead|tbody|tr|td|th|div|p|details|summary|figure|figcaption|ul|ol|li"
+                                 r"|blockquote|pre|h[1-6])\b", line)
+            segs = re.split(r"(`[^`\n]+`)", line)
+            for j in range(0, len(segs), 2):
+                segs[j] = re.sub(r"<(https?://[^>\s]+)>", lambda m: link(m.group(1), html_line), segs[j])
+            lines[n] = "".join(segs)
+        parts[i] = "\n".join(lines)
+    return "".join(parts)
+
+
 def text_fixes(t):
     t = fix_mark_colours(t)
-    # autolinks <https://x> -> <a> so they also work inside raw HTML blocks
-    t = re.sub(r"<(https?://[^>\s]+)>", r'<a href="\1">\1</a>', t)
-    # Vue would treat {{ }} as template interpolation
-    t = re.sub(r"\{\{.*?\}\}", lambda m: f"<span v-pre>{m.group(0)}</span>", t)
     return t
 
 
@@ -867,8 +1034,12 @@ def convert(raw, page):
     body = gif_to_video(body)
     body = language_tabs(body)
     body = content_fixes(body, page.get("live_path", page["path"]))  # keyed by the GitBook path
+    body = autolinks(body)
     body = outside_code(body, text_fixes)
     body = fix_links(body)
+    body = html_to_markdown(body)
+    body = required_column(body)
+    body = v_pre(body)
     body = re.sub(r"\n{3,}", "\n\n", body)
     # GitBook page covers are not in the Markdown export; add the ones we rebuilt as components
     if page["path"] in PAGE_COVERS:
@@ -899,6 +1070,7 @@ for old_path in PATH_MOVES:
 # prefixed with the site's base path, so they work on rc.sunbird.org and under a sub-path alike.
 REDIRECTS = dict(PATH_MOVES)
 REDIRECTS.update({old: "" for old in MERGED_INTO_HOME})  # merged into the home page
+REDIRECTS["registry/schemas"] = DROPPED["use/developer-guide/schema-setup"]  # this site's URL for the dropped page
 (OUT / ".vitepress").mkdir(exist_ok=True)
 (OUT / ".vitepress" / "redirects.json").write_text(json.dumps(dict(sorted(REDIRECTS.items())), indent=2) + "\n")
 
@@ -1008,7 +1180,7 @@ SIDEBAR = [
             ("registry/install/docker-compose", "Docker Compose"),
             ("registry/install/helm", "Helm (Kubernetes)"),
         ]),
-        ("registry/schemas", "Schemas", [
+        ("group", "Schemas", [
             ("registry/schemas/introduction-to-schemas", "Introduction"),
             ("registry/schemas/creating-your-own-schemas", "Create your own"),
             ("registry/schemas/schema-configuration", "Configuration"),

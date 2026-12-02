@@ -9,27 +9,27 @@ To update an entity, we need to make the following HTTP request
 
 ## Updating an Entity
 
-<mark style="color:var(--vp-c-brand-1);">`PUT`</mark> `/api/v1/{entity-type}/{id}`
+`PUT` `/api/v1/{entity-type}/{id}`
 
 #### Path Parameters
 
-| Name                                          | Type   | Description                  |
-| --------------------------------------------- | ------ | ---------------------------- |
-| entity-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | The type of entity to modify |
-| id<mark style="color:var(--vp-c-red-1);">\*</mark>          | String | The ID of entity to modify   |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-type | String | Yes | The type of entity to modify |
+| id | String | Yes | The ID of entity to modify |
 
 #### Headers
 
-| Name                                           | Type   | Description                                                                               |
-| ---------------------------------------------- | ------ | ----------------------------------------------------------------------------------------- |
-| authorization                                  | String | Set to Bearer {access-token} if roles in schema is not anonymous. Else token can be empty |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json`                                                                 |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| authorization | String | No | Set to Bearer {access-token} if roles in schema is not anonymous. Else token can be empty |
+| content-type | String | Yes | Set to `application/json` |
 
 #### Request Body
 
-| Name                                  | Type   | Description       |
-| ------------------------------------- | ------ | ----------------- |
-| ...<mark style="color:var(--vp-c-red-1);">\*</mark> | String | The entity's data |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| ... | String | Yes | The entity's data |
 
 :::: tabs
 == 200: OK Updated Entity Success Response
@@ -80,4 +80,4 @@ printf '{
 ```
 :::
 
-> `{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.
+> `{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.

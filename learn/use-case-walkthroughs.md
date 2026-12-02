@@ -11,10 +11,10 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 
 ## Education
 
-:::: columns
-::: column
-<PluginTabs sharedStateKey="language">
-<PluginTabsTab label="English">
+::::: columns
+:::: column
+::: tabs key:language
+== English
 
 **Where the student’s journey begins ?**
 
@@ -23,8 +23,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Fingerprint unlock can be added for faster, everyday access
 * Three registries are ready to issue: School, College, and University
 
-</PluginTabsTab>
-<PluginTabsTab label="Português (Brasil)">
+== Português (Brasil)
 
 **Onde a jornada do estudante começa ?**
 
@@ -33,8 +32,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * A digital pode ser adicionada para um desbloqueio mais rápido no dia a dia
 * Três registros prontos para emitir: Escola, Faculdade e Universidade
 
-</PluginTabsTab>
-<PluginTabsTab label="Español">
+== Español
 
 **¿Dónde comienza el recorrido del estudiante?**
 
@@ -43,23 +41,23 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Se puede agregar el desbloqueo con huella digital para un acceso más rápido en el día a día
 * Tres registros listos para emitir: Escuela, Instituto y Universidad
 
-</PluginTabsTab>
-</PluginTabs>
-:::
-
-::: column
-&#x20;
-
-<div data-with-frame="true"><figure><video class="gif-video" autoplay muted loop playsinline preload="auto" aria-label="Education demo, part 1" src="/media/gdrive-1idwvxqxvzwn.mp4"></video><figcaption></figcaption></figure></div>
 :::
 ::::
 
+:::: column
+&#x20;
+
+<DemoVideo src="/media/gdrive-1idwvxqxvzwn.mp4" label="Education demo, part 1" />
+
+::::
+:::::
+
 ***
 
-:::: columns
-::: column
-<PluginTabs sharedStateKey="language">
-<PluginTabsTab label="English">
+::::: columns
+:::: column
+::: tabs key:language
+== English
 
 **Credentials that belong to the student**
 
@@ -68,8 +66,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * The wallet is closed and reopened, and all three credentials are still there
 * No re-downloading, no requesting copies from each institution again
 
-</PluginTabsTab>
-<PluginTabsTab label="Português (Brasil)">
+== Português (Brasil)
 
 **Credenciais que pertencem ao estudante**
 
@@ -78,8 +75,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * A carteira é fechada e reaberta, e as três credenciais continuam lá
 * Sem baixar de novo, sem pedir cópias a cada instituição
 
-</PluginTabsTab>
-<PluginTabsTab label="Español">
+== Español
 
 **Credenciales que pertenecen al estudiante**
 
@@ -88,23 +84,23 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * La billetera se cierra y se vuelve a abrir, y las tres credenciales siguen ahí
 * Sin volver a descargar, sin pedir copias a cada institución
 
-</PluginTabsTab>
-</PluginTabs>
-:::
-
-::: column
-&#x20;
-
-<div data-with-frame="true"><figure><video class="gif-video" autoplay muted loop playsinline preload="auto" src="/media/1792048329677995-db140535.mp4"></video><figcaption></figcaption></figure></div>
 :::
 ::::
 
+:::: column
+&#x20;
+
+<DemoVideo src="/media/1792048329677995-db140535.mp4" />
+
+::::
+:::::
+
 ***
 
-:::: columns
-::: column
-<PluginTabs sharedStateKey="language">
-<PluginTabsTab label="English">
+::::: columns
+:::: column
+::: tabs key:language
+== English
 
 **Verified in seconds, with the student’s consent**
 
@@ -114,8 +110,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * One approval sends all three at once
 * The credentials are verified instantly and the result appears on screen
 
-</PluginTabsTab>
-<PluginTabsTab label="Português (Brasil)">
+== Português (Brasil)
 
 **Verificado em segundos, com o consentimento do estudante**
 
@@ -124,8 +119,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Uma única aprovação envia as três de uma vez
 * As credenciais são verificadas na hora e o resultado aparece na tela
 
-</PluginTabsTab>
-<PluginTabsTab label="Español">
+== Español
 
 **Verificado en segundos, con el consentimiento del estudiante**
 
@@ -134,23 +128,23 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Una sola aprobación envía las tres a la vez
 * Las credenciales se verifican al instante y el resultado aparece en pantalla
 
-</PluginTabsTab>
-</PluginTabs>
-:::
-
-::: column
-&#x20;
-
-<div data-with-frame="true"><figure><video class="gif-video" autoplay muted loop playsinline preload="auto" src="/media/qr-presentation-7f43080d.mp4"></video><figcaption></figcaption></figure></div>
 :::
 ::::
 
+:::: column
+&#x20;
+
+<DemoVideo src="/media/qr-presentation-7f43080d.mp4" />
+
+::::
+:::::
+
 ## Agriculture
 
-:::: columns
-::: column
-<PluginTabs sharedStateKey="language">
-<PluginTabsTab label="English">
+::::: columns
+:::: column
+::: tabs key:language
+== English
 
 **Where the farmer’s journey begins**
 
@@ -159,8 +153,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * The farmer signs in to the Farmer Registry and reviews the card before accepting it
 * A Farmer Identity Credential, with farmer ID, district and category, lands in the wallet
 
-</PluginTabsTab>
-<PluginTabsTab label="Português (Brasil)">
+== Português (Brasil)
 
 **Onde a jornada do agricultor começa**
 
@@ -169,8 +162,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * O agricultor entra no Registro de Agricultores e revisa o cartão antes de aceitá-lo
 * Uma Credencial de Identidade do Agricultor, com ID, distrito e categoria, chega à carteira
 
-</PluginTabsTab>
-<PluginTabsTab label="Español">
+== Español
 
 **Dónde comienza el recorrido del agricultor**
 
@@ -179,23 +171,23 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * El agricultor inicia sesión en el Registro de Agricultores y revisa la tarjeta antes de aceptarla
 * Una Credencial de Identidad del Agricultor, con su ID, distrito y categoría, llega a la billetera
 
-</PluginTabsTab>
-</PluginTabs>
-:::
-
-::: column
-&#x20;
-
-<div data-with-frame="true"><figure><video class="gif-video" autoplay muted loop playsinline preload="auto" src="/media/farmer-intro-7ee20e53.mp4"></video><figcaption></figcaption></figure></div>
 :::
 ::::
 
+:::: column
+&#x20;
+
+<DemoVideo src="/media/farmer-intro-7ee20e53.mp4" />
+
+::::
+:::::
+
 ***
 
-:::: columns
-::: column
-<PluginTabs sharedStateKey="language">
-<PluginTabsTab label="English">
+::::: columns
+:::: column
+::: tabs key:language
+== English
 
 **One consent, two cards, one loan decision**
 
@@ -204,8 +196,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Gramin Bank shows a QR code on a laptop, and the farmer’s phone answers it
 * One consent shares both cards, and the bank shows the farmer is eligible, with the maximum loan worked out
 
-</PluginTabsTab>
-<PluginTabsTab label="Português (Brasil)">
+== Português (Brasil)
 
 **Um consentimento, dois cartões, uma decisão de crédito**
 
@@ -214,8 +205,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * O Gramin Bank exibe um QR code em um notebook, e o celular do agricultor responde
 * Um único consentimento compartilha os dois cartões, e o banco mostra que o agricultor é elegível, com o valor máximo do empréstimo calculado
 
-</PluginTabsTab>
-<PluginTabsTab label="Español">
+== Español
 
 **Un consentimiento, dos tarjetas, una decisión de crédito**
 
@@ -224,23 +214,23 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Gramin Bank muestra un código QR en una computadora portátil, y el teléfono del agricultor lo responde
 * Un solo consentimiento comparte ambas tarjetas, y el banco muestra que el agricultor es elegible, con el monto máximo del préstamo calculado
 
-</PluginTabsTab>
-</PluginTabs>
-:::
-
-::: column
-&#x20;
-
-<div data-with-frame="true"><figure><video class="gif-video" autoplay muted loop playsinline preload="auto" aria-label="Agriculture demo, part 2" src="/media/farmer-cred-17a640a7.mp4"></video><figcaption></figcaption></figure></div>
 :::
 ::::
 
+:::: column
+&#x20;
+
+<DemoVideo src="/media/farmer-cred-17a640a7.mp4" label="Agriculture demo, part 2" />
+
+::::
+:::::
+
 ***
 
-:::: columns
-::: column
-<PluginTabs sharedStateKey="language">
-<PluginTabsTab label="English">
+::::: columns
+:::: column
+::: tabs key:language
+== English
 
 **The same check, different outcomes**
 
@@ -249,8 +239,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * A second farmer passes every cryptographic check but is refused, because the land is not actively owned
 * Two genuine cards that don’t belong together are refused, even though every check passes
 
-</PluginTabsTab>
-<PluginTabsTab label="Português (Brasil)">
+== Português (Brasil)
 
 **A mesma verificação, resultados diferentes**
 
@@ -259,8 +248,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Um segundo agricultor passa em todas as verificações criptográficas, mas é recusado, porque a terra não está com posse ativa
 * Dois cartões legítimos que não combinam entre si são recusados, mesmo com todas as verificações aprovadas
 
-</PluginTabsTab>
-<PluginTabsTab label="Español">
+== Español
 
 **La misma verificación, resultados distintos**
 
@@ -269,20 +257,20 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Un segundo agricultor pasa todas las verificaciones criptográficas, pero es rechazado, porque la tierra no tiene propiedad activa
 * Dos tarjetas auténticas que no corresponden entre sí son rechazadas, aunque se cumplan todas las verificaciones
 
-</PluginTabsTab>
-</PluginTabs>
-:::
-
-::: column
-&#x20;
-
-<div data-with-frame="true"><figure><video class="gif-video" autoplay muted loop playsinline preload="auto" aria-label="Agriculture demo, part 3" src="/media/gdrive-1t7lyv2ueb9l.mp4"></video><figcaption></figcaption></figure></div>
 :::
 ::::
 
+:::: column
+&#x20;
+
+<DemoVideo src="/media/gdrive-1t7lyv2ueb9l.mp4" label="Agriculture demo, part 3" />
+
+::::
+:::::
+
 ## Presentation
 
-<video class="video-file" controls preload="metadata" src="/media/presentation-8ee7c962.mp4"></video>
+<DemoVideo src="/media/presentation-8ee7c962.mp4" controls />
 
 :::: tabs
 == English

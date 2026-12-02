@@ -11,13 +11,13 @@ To create an entity, we need to make the following HTTP request
 
 ## Create a record for entity-type
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `/api/v1/{entity-type}`
+`POST` `/api/v1/{entity-type}`
 
 #### Path Parameters
 
-| Name                                          | Type   | Description                  |
-| --------------------------------------------- | ------ | ---------------------------- |
-| entity-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | The type of entity to create |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-type | String | Yes | The type of entity to create |
 
 #### Query Parameters
 
@@ -28,16 +28,16 @@ To create an entity, we need to make the following HTTP request
 
 #### Headers
 
-| Name                                           | Type   | Description                                                                                        |
-| ---------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json`                                                                          |
-| authorization                                  | String | Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/json` |
+| authorization | String | No | Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty |
 
 #### Request Body
 
-| Name                                  | Type | Description       |
-| ------------------------------------- | ---- | ----------------- |
-| ...<mark style="color:var(--vp-c-red-1);">\*</mark> |      | The entity's data |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| ... |  | Yes | The entity's data |
 
 :::: tabs
 == 200: OK Success Response of entity Created
@@ -73,7 +73,9 @@ Sample Request Body for Teacher as Entity-Type
 
 Important Fields in Response Body
 
-<table><thead><tr><th width="261.3333333333333">Field</th><th>Type</th><th>Description</th></tr></thead><tbody><tr><td><code>result.{entity-type}.osid</code></td><td><code>string</code></td><td>The ID of the create entity in the registry, used for retrieval and modification of the entity</td></tr></tbody></table>
+| Field | Type | Description |
+| --- | --- | --- |
+| `result.{entity-type}.osid` | `string` | The ID of the create entity in the registry, used for retrieval and modification of the entity |
 
 ### Usage
 
@@ -106,4 +108,4 @@ printf '{
 ```
 :::
 
-`{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`
+`{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`

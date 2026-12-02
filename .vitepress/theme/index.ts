@@ -13,6 +13,10 @@ import RegistryEvolution from './components/RegistryEvolution.vue'
 import VcBenefits from './components/VcBenefits.vue'
 import CoreVerbs from './components/CoreVerbs.vue'
 import VcUseCases from './components/VcUseCases.vue'
+import YouTube from './components/YouTube.vue'
+import DemoVideo from './components/DemoVideo.vue'
+import NewsletterBox from './components/NewsletterBox.vue'
+import DiagramKey from './components/DiagramKey.vue'
 import CopyOrDownloadAsMarkdownButtons from 'vitepress-plugin-llms/vitepress-components/CopyOrDownloadAsMarkdownButtons.vue'
 import './custom.css'
 
@@ -83,6 +87,10 @@ export default {
     app.component('VcBenefits', VcBenefits)
     app.component('CoreVerbs', CoreVerbs)
     app.component('VcUseCases', VcUseCases)
+    app.component('YouTube', YouTube)
+    app.component('DemoVideo', DemoVideo)
+    app.component('NewsletterBox', NewsletterBox)
+    app.component('DiagramKey', DiagramKey)
     app.component('CopyOrDownloadAsMarkdownButtons', CopyOrDownloadAsMarkdownButtons)
   },
   setup() {

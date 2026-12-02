@@ -69,6 +69,9 @@ const responses = computed(() =>
   })
 )
 const pretty = (v: any) => JSON.stringify(v, null, 2)
+// A Required column only when the spec marks something required; otherwise it would say No to everything
+const paramsReq = computed(() => (op.value?.parameters ?? []).some((p: any) => p.required))
+const bodyReq = computed(() => body.value ? flatten(body.value.schema).some((r) => r.required) : false)
 </script>
 
 <template>
@@ -88,12 +91,13 @@ const pretty = (v: any) => JSON.stringify(v, null, 2)
       <template v-if="op.parameters?.length">
         <h4>Parameters</h4>
         <table>
-          <thead><tr><th>Name</th><th>In</th><th>Type</th><th>Description</th></tr></thead>
+          <thead><tr><th>Name</th><th>In</th><th>Type</th><th v-if="paramsReq">Required</th><th>Description</th></tr></thead>
           <tbody>
             <tr v-for="p in op.parameters" :key="p.in + p.name">
-              <td><code>{{ p.name }}</code><span v-if="p.required" class="api-req">*</span></td>
+              <td><code>{{ p.name }}</code></td>
               <td>{{ p.in }}</td>
               <td>{{ p.schema?.type ?? p.type ?? '' }}</td>
+              <td v-if="paramsReq">{{ p.required ? 'Yes' : 'No' }}</td>
               <td>{{ p.description ?? '' }}</td>
             </tr>
           </tbody>
@@ -103,11 +107,12 @@ const pretty = (v: any) => JSON.stringify(v, null, 2)
       <template v-if="body">
         <h4>Request body <span class="api-ctype">{{ body.type }}</span></h4>
         <table v-if="flatten(body.schema).length">
-          <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+          <thead><tr><th>Field</th><th>Type</th><th v-if="bodyReq">Required</th><th>Description</th></tr></thead>
           <tbody>
             <tr v-for="r in flatten(body.schema)" :key="r.name">
-              <td><code>{{ r.name }}</code><span v-if="r.required" class="api-req">*</span></td>
+              <td><code>{{ r.name }}</code></td>
               <td>{{ r.type }}</td>
+              <td v-if="bodyReq">{{ r.required ? 'Yes' : 'No' }}</td>
               <td>{{ r.description }}</td>
             </tr>
           </tbody>
@@ -141,7 +146,6 @@ const pretty = (v: any) => JSON.stringify(v, null, 2)
 .api-path { font-size: 15px; }
 .api-summary { font-weight: 600; margin: 12px 0 4px; }
 .api-desc, .api-server { color: var(--vp-c-text-2); margin: 4px 0; }
-.api-req { color: #dc2626; margin-left: 2px; }
 .api-ctype { font-weight: 400; font-size: 13px; color: var(--vp-c-text-2); margin-left: 6px; }
 .api-response, .api-example { margin: 8px 0; }
 .api-response summary, .api-example summary { cursor: pointer; }

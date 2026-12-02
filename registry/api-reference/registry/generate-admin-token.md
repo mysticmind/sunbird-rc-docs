@@ -31,22 +31,22 @@ To authenticate as an entity, we need to make the following request:
 
 ## Generate token API &#x20;
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `http:/keycloak-url/auth/realms/{realm}/protocol/openid-connect/token`
+`POST` `http:/keycloak-url/auth/realms/{realm}/protocol/openid-connect/token`
 
 #### Headers
 
-| Name                                           | Type   | Description                                |
-| ---------------------------------------------- | ------ | ------------------------------------------ |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/x-www-form-urlencoded` |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/x-www-form-urlencoded` |
 
 #### Request Body
 
-| Name                                          | Type   | Description                                                                                       |
-| --------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- |
-| grant\_type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `password`                                                                                 |
-| client\_id<mark style="color:var(--vp-c-red-1);">\*</mark>  | String | Set to `registry-frontend`                                                                        |
-| username<mark style="color:var(--vp-c-red-1);">\*</mark>    | String | The `_osConfig.ownershipAttributes.userId` of the entity according to the schema                  |
-| password<mark style="color:var(--vp-c-red-1);">\*</mark>    | String | Set to `abcd@123` (default password, specified in registry's application.yml/docker compose file) |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| grant\_type | String | Yes | Set to `password` |
+| client\_id | String | Yes | Set to `registry-frontend` |
+| username | String | Yes | The `_osConfig.ownershipAttributes.userId` of the entity according to the schema |
+| password | String | Yes | Set to `abcd@123` (default password, specified in registry's application.yml/docker compose file) |
 
 :::: tabs
 == 200: OK
@@ -98,7 +98,7 @@ http --form post \
 ```
 :::
 
-> `{keycloak-url}` is usually <a href="http://localhost:8080">http://localhost:8080</a>, and `{realm}` is usually `sunbird-rc`.
+> `{keycloak-url}` is usually [http://localhost:8080](http://localhost:8080), and `{realm}` is usually `sunbird-rc`.
 >
 > The `{keycloak-url}` is usually `localhost:{port}`. The port can be found under the `keycloak` section in the `docker-compose.yml` file. The `{realm}` can be found at the top of the `realm-export.json` file used to configure keycloak.
 
@@ -109,7 +109,7 @@ http --form post \
 * Give a new client id and click on the save button
 * Update the `access type` to `confidential`.
 * Turn on `Service Accounts Enabled` button.
-* Add a `Valid Redirect Url` Ex: <a href="http://localhost:8081/auth">http://localhost:8081/auth</a>
+* Add a `Valid Redirect Url` Ex: [http://localhost:8081/auth](http://localhost:8081/auth)
 * And click on the save button
 * Goto `Service Account Roles` tab
 * Select `admin` role from the `Available Roles` and click on `Add selected`
@@ -119,21 +119,21 @@ http --form post \
 
 ## Generate token api
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `http:/keycloak-url/auth/realms/{realm}/protocol/openid-connect/token`
+`POST` `http:/keycloak-url/auth/realms/{realm}/protocol/openid-connect/token`
 
 #### Headers
 
-| Name                                           | Type   | Description                       |
-| ---------------------------------------------- | ------ | --------------------------------- |
-| Content-Type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | application/x-www-form-urlencoded |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| Content-Type | String | Yes | application/x-www-form-urlencoded |
 
 #### Request Body
 
-| Name                                             | Type   | Description                                                 |
-| ------------------------------------------------ | ------ | ----------------------------------------------------------- |
-| grant\_type<mark style="color:var(--vp-c-red-1);">\*</mark>    |        | client\_credentials                                         |
-| client\_id<mark style="color:var(--vp-c-red-1);">\*</mark>     | String | Use the client name that was used above                     |
-| client\_secret<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Use the client secret that was generated in the above steps |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| grant\_type |  | Yes | client\_credentials |
+| client\_id | String | Yes | Use the client name that was used above |
+| client\_secret | String | Yes | Use the client secret that was generated in the above steps |
 
 :::: tabs
 == 200: OK

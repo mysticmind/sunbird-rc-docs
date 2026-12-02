@@ -138,7 +138,17 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 
 ## Metrics Service
 
-<table data-search="false"><thead><tr><th>Property</th><th>Description</th></tr></thead><tbody><tr><td><code>CLICK_HOUSE_URL</code></td><td>Clickhouse URL + port</td></tr><tr><td><code>CLICKHOUSE_DATABASE</code></td><td>database name events are stored in</td></tr><tr><td><code>KAFKA_BOOTSTRAP_SERVERS</code></td><td>Kafka URL + port</td></tr><tr><td><code>KAFKA_METRICS_TOPIC</code></td><td>topic the registry publishes events to</td></tr><tr><td><code>DATABASE_PROVIDER_NAME</code></td><td>e.g. <code>clickhouse</code></td></tr><tr><td><code>REDIS_URL</code></td><td>Redis host</td></tr><tr><td><code>CRON_ENABLE</code></td><td>run the aggregation cron job</td></tr><tr><td><code>SCHEDULE_INTERVAL</code></td><td>days between cron runs</td></tr><tr><td><code>SCHEDULE_TIME</code></td><td>time (GMT) to run the cron job</td></tr></tbody></table>
+| Property | Description |
+| --- | --- |
+| `CLICK_HOUSE_URL` | Clickhouse URL + port |
+| `CLICKHOUSE_DATABASE` | database name events are stored in |
+| `KAFKA_BOOTSTRAP_SERVERS` | Kafka URL + port |
+| `KAFKA_METRICS_TOPIC` | topic the registry publishes events to |
+| `DATABASE_PROVIDER_NAME` | e.g. `clickhouse` |
+| `REDIS_URL` | Redis host |
+| `CRON_ENABLE` | run the aggregation cron job |
+| `SCHEDULE_INTERVAL` | days between cron runs |
+| `SCHEDULE_TIME` | time (GMT) to run the cron job |
 
 ## Bulk Issuance Service
 
@@ -150,7 +160,15 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 
 ## Digilocker Certificate API
 
-<table data-search="false"><thead><tr><th>Property</th><th>Description</th></tr></thead><tbody><tr><td><code>DIGILOCKER_HMAC_AUTHKEY</code></td><td>random string used to verify the request HMAC — this is DigiLocker's API key</td></tr><tr><td><code>DIGILOCKER_AUTH_KEYNAME</code></td><td>header name to read the HMAC from (default <code>x-digilocker-hmac</code>)</td></tr><tr><td><code>DIGILOCKER_DOC_ID_PREFIX</code></td><td>document prefix sent in the response, mapping to the correct DigiLocker document (varies per issuer)</td></tr><tr><td><code>KEYCLOAK_TOKEN_URL</code></td><td>Keycloak connection URL</td></tr><tr><td><code>KEYCLOAK_CLIENT_SECRET</code></td><td>secret for the admin client</td></tr><tr><td><code>KEYCLOAK_CLIENT_ID</code></td><td>admin client id</td></tr><tr><td><code>REGISTRY_URL</code></td><td>registry URL</td></tr></tbody></table>
+| Property | Description |
+| --- | --- |
+| `DIGILOCKER_HMAC_AUTHKEY` | random string used to verify the request HMAC — this is DigiLocker's API key |
+| `DIGILOCKER_AUTH_KEYNAME` | header name to read the HMAC from (default `x-digilocker-hmac`) |
+| `DIGILOCKER_DOC_ID_PREFIX` | document prefix sent in the response, mapping to the correct DigiLocker document (varies per issuer) |
+| `KEYCLOAK_TOKEN_URL` | Keycloak connection URL |
+| `KEYCLOAK_CLIENT_SECRET` | secret for the admin client |
+| `KEYCLOAK_CLIENT_ID` | admin client id |
+| `REGISTRY_URL` | registry URL |
 
 ## Encryption Service
 

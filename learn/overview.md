@@ -13,7 +13,11 @@ Every digital platform runs on **master data** — structured, validated records
 
 As registries scale, most of them run into the same three problems:
 
-<table data-view="cards"><thead><tr><th></th><th></th><th data-type="image"></th></tr></thead><tbody><tr><td><strong>Live</strong></td><td>Data goes stale fast. Contact details, credentials and records change constantly, and re-collecting them is slow and expensive.</td><td></td></tr><tr><td><strong>Reusable</strong></td><td>Data trapped in one system can't be reused by another, so every department repeats the same collection and maintenance work.</td><td></td></tr><tr><td><strong>Trustworthy</strong></td><td>Data without a digital signature or attestation can't be trusted elsewhere. A CSV exported from a portal offers no guarantee it's authentic or unedited.</td><td></td></tr></tbody></table>
+|  |  |  |
+| --- | --- | --- |
+| **Live** | Data goes stale fast. Contact details, credentials and records change constantly, and re-collecting them is slow and expensive. |  |
+| **Reusable** | Data trapped in one system can't be reused by another, so every department repeats the same collection and maintenance work. |  |
+| **Trustworthy** | Data without a digital signature or attestation can't be trusted elsewhere. A CSV exported from a portal offers no guarantee it's authentic or unedited. |  |
 
 What's needed is an interoperable, unified registry infrastructure that makes registries live, reusable and trustworthy at once — a single source of truth that other systems can rely on without re-verifying it.
 
@@ -57,12 +61,21 @@ Because the Credentials component does not depend on where the data lives, you c
 
 Hear Dr Pramod Varma, CTO of EkStep Foundation, explain the thinking behind Sunbird RC.
 
-<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/HsQK5uSUnDk" title="What is Sunbird RC? by Dr Pramod Varma" allowfullscreen loading="lazy"></iframe></div>
-<p class="embed-caption">What is Sunbird RC? by Dr Pramod Varma</p>
+<YouTube id="HsQK5uSUnDk" title="What is Sunbird RC? by Dr Pramod Varma" />
+
+*What is Sunbird RC? by Dr Pramod Varma*
 
 ## What Sunbird RC provides
 
-<table data-search="false"><thead><tr><th width="220">Feature</th><th>What it does</th></tr></thead><tbody><tr><td><strong>Master data store</strong></td><td>Model entities with flexible schemas (JSON/JSON-LD); attach validation, lifecycle and relationship rules</td></tr><tr><td><strong>Data operations</strong></td><td>Secure, API-driven CRUD; open APIs for publishing, access, and key-value or attribute search</td></tr><tr><td><strong>Data protection</strong></td><td>Encryption, masking, pluggable custom encryption services, audit trails and logging</td></tr><tr><td><strong>Single source of truth</strong></td><td>Digital signatures for trust and non-repudiation across every registry record</td></tr><tr><td><strong>Your choice of database</strong></td><td>Out-of-the-box adapters for multiple databases, including Postgres and graph DBs like Neo4j</td></tr><tr><td><strong>Modular and configurable</strong></td><td>Tailor the platform to your needs; supports multiple languages and multi-cloud deployment</td></tr><tr><td><strong>Observability</strong></td><td>Telemetry and analytics for monitoring system health, with audit logs to catch issues early</td></tr></tbody></table>
+| Feature | What it does |
+| --- | --- |
+| **Master data store** | Model entities with flexible schemas (JSON/JSON-LD); attach validation, lifecycle and relationship rules |
+| **Data operations** | Secure, API-driven CRUD; open APIs for publishing, access, and key-value or attribute search |
+| **Data protection** | Encryption, masking, pluggable custom encryption services, audit trails and logging |
+| **Single source of truth** | Digital signatures for trust and non-repudiation across every registry record |
+| **Your choice of database** | Out-of-the-box adapters for multiple databases, including Postgres and graph DBs like Neo4j |
+| **Modular and configurable** | Tailor the platform to your needs; supports multiple languages and multi-cloud deployment |
+| **Observability** | Telemetry and analytics for monitoring system health, with audit logs to catch issues early |
 
 ## Explore further
 

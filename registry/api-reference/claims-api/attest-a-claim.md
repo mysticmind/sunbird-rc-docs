@@ -6,21 +6,21 @@ title: "Attest A Claim"
 
 ## Attest a particular claim
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `/api/v1/{entity-type}/claims/{claimId}/attest`
+`POST` `/api/v1/{entity-type}/claims/{claimId}/attest`
 
 #### Path Parameters
 
-| Name                                          | Type   | Description                            |
-| --------------------------------------------- | ------ | -------------------------------------- |
-| entity-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Type of entity to which claim was sent |
-| claimId<mark style="color:var(--vp-c-red-1);">\*</mark>     | String | ID of claim that is to be attested     |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-type | String | Yes | Type of entity to which claim was sent |
+| claimId | String | Yes | ID of claim that is to be attested |
 
 #### Headers
 
-| Name                                            | Type   | Description                                                                                |
-| ----------------------------------------------- | ------ | ------------------------------------------------------------------------------------------ |
-| authorization<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `Bearer {access-token}`. `access-token` should have a role with name as entity-type |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark>  | String | Set to `application/json`                                                                  |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| authorization | String | Yes | Set to `Bearer {access-token}`. `access-token` should have a role with name as entity-type |
+| content-type | String | Yes | Set to `application/json` |
 
 #### Request Body
 
@@ -48,4 +48,4 @@ printf '{
 ```
 :::
 
-`{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`
+`{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`

@@ -6,9 +6,9 @@ title: "Credentialling"
 
 Release history for the Credentialling Services — Identity, Credential Schema, and Credential.
 
-## v2.1.0 — Standards-based wallet interoperability <a href="#v2.1.0" id="v2.1.0"></a>
+## v2.1.0 — Standards-based wallet interoperability
 
-<p class="update-meta">2026-08-10 · new release, improvements</p>
+*2026-08-10 · new release, improvements*
 
 ::: card
 [v2.1.0 — Latest release](/credentials/releases/v2.1.0-latest-release)
@@ -20,9 +20,9 @@ Read the full v2.1.0 release notes
 
 ---
 
-## v2.0.3 — Security and stability <a href="#v2.0.3" id="v2.0.3"></a>
+## v2.0.3 — Security and stability
 
-<p class="update-meta">2026-05-21 · fixes</p>
+*2026-05-21 · fixes*
 
 ::: card
 [v2.0.3](/credentials/releases/v2.0.3)
@@ -32,9 +32,9 @@ The platform-wide maintenance release, as it applied to the credentialling stack
 
 ---
 
-## v2.0.0-beta3 — Initial Credentialling Services release <a href="#v2.0.0-beta3" id="v2.0.0-beta3"></a>
+## v2.0.0-beta3 — Initial Credentialling Services release
 
-<p class="update-meta">2024-02-13 · improvements</p>
+*2024-02-13 · improvements*
 
 ::: card
 [v2.0.0](/credentials/releases/v2.0.0)

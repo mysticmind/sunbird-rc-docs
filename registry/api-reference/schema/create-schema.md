@@ -8,22 +8,22 @@ title: "Create Schema"
 
 ## Create a Schema
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `/api/v1/Schema`
+`POST` `/api/v1/Schema`
 
 #### Headers
 
-| Name                                           | Type   | Description                                                        |
-| ---------------------------------------------- | ------ | ------------------------------------------------------------------ |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json`                                          |
-| authorization                                  | String | Set to `Bearer {access-token}` . The token should be a admin token |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/json` |
+| authorization | String | No | Set to `Bearer {access-token}` . The token should be a admin token |
 
 #### Request Body
 
-| Name                                     | Type   | Description        |
-| ---------------------------------------- | ------ | ------------------ |
-| name<mark style="color:var(--vp-c-red-1);">\*</mark>   | string | schema name        |
-| schema<mark style="color:var(--vp-c-red-1);">\*</mark> | string | json schema        |
-| status                                   | String | DRAFT \| PUBLISHED |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| name | string | Yes | schema name |
+| schema | string | Yes | json schema |
+| status | String | No | DRAFT \| PUBLISHED |
 
 :::: tabs
 == 200: OK Success Response of entity Created
@@ -87,4 +87,4 @@ printf '{
 ```
 :::
 
-`{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`
+`{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`

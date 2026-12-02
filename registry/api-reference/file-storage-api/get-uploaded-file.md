@@ -4,23 +4,23 @@ title: "Get Uploaded File"
 
 # Get Uploaded File
 
-<mark style="color:var(--vp-c-indigo-1);">`GET`</mark> `/api/v1/{entity-type}/{entity-id}/{property}/documents/{document-id}`
+`GET` `/api/v1/{entity-type}/{entity-id}/{property}/documents/{document-id}`
 
 #### Path Parameters
 
-| Name                                          | Type   | Description                                             |
-| --------------------------------------------- | ------ | ------------------------------------------------------- |
-| entity-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Entity for which file was uploaded                      |
-| entity-id<mark style="color:var(--vp-c-red-1);">\*</mark>   | String | Entity ID of corresponding entity                       |
-| property<mark style="color:var(--vp-c-red-1);">\*</mark>    | String | any String for eg templates for uploading html template |
-| document-id<mark style="color:var(--vp-c-red-1);">\*</mark> | String | ID of document that was uploaded                        |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-type | String | Yes | Entity for which file was uploaded |
+| entity-id | String | Yes | Entity ID of corresponding entity |
+| property | String | Yes | any String for eg templates for uploading html template |
+| document-id | String | Yes | ID of document that was uploaded |
 
 #### Headers
 
-| Name                                            | Type   | Description                                                                                        |
-| ----------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark>  | String | Set to `application/octet-stream`                                                                  |
-| authorization<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/octet-stream` |
+| authorization | String | Yes | Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty |
 
 :::: tabs
 == 200: OK Success response of uploaded file
@@ -44,4 +44,4 @@ http '{registry-url}/api/v1/{entity-type/{entity-id}/{property}/documents/{docum
 ```
 :::
 
-> `{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.
+> `{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.

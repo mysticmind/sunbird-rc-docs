@@ -102,24 +102,6 @@
   .rc-columns { grid-template-columns: 1fr; }
 }
 
-/* GitBook content-ref -> link card */
-.rc-card {
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-  padding: 4px 16px;
-  margin: 12px 0;
-  transition: border-color 0.2s;
-}
-.rc-card:hover { border-color: var(--vp-c-brand-1); }
-.rc-card a { font-weight: 600; text-decoration: none; }
-
-/* Release notes */
-.update-meta {
-  color: var(--vp-c-text-2);
-  font-size: 14px;
-  margin-top: -8px;
-}
-
 /* Embeds */
 .video-embed {
   position: relative;
@@ -135,11 +117,9 @@
   border-radius: 8px;
 }
 .video-file { width: 100%; border-radius: 8px; margin: 16px 0; }
-.embed-caption { color: var(--vp-c-text-2); font-size: 14px; margin-top: -8px; }
 
 .vp-doc figure { margin: 16px 0; }
 .vp-doc figure img { border-radius: 6px; }
-.vp-doc mark { background: transparent; color: inherit; } /* GitBook coloured text; never the browser's black highlight */
 
 
 /* Home hero subtitle in the style of the "Digital Public Good" cover: tilted orange labels */
@@ -169,45 +149,15 @@
   .VPHero .text { align-items: center; }
 }
 
-/* Home page: intro text and release line under the feature cards (from the former Welcome Aboard page) */
-.rc-home-about {
-  max-width: 1152px;
-  margin: 0 auto;
-  padding: 48px 0 64px; /* VitePress already pads the home content area, so line up with the cards */
+/* Home page: the intro text under the feature cards (from the former Welcome Aboard page), and the
+   newsletter box (NewsletterBox.vue). VitePress sizes and pads this area to line up with the cards already. */
+.VPHome .vp-doc.container {
+  padding-top: 48px;
+  padding-bottom: 64px;
   color: var(--vp-c-text-2);
   font-size: 16px;
   line-height: 1.7;
 }
-.rc-newsletter {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-  margin-top: 32px;
-  padding: 20px 24px;
-  border-radius: 12px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
-}
-.rc-newsletter strong { display: block; color: var(--vp-c-text-1); font-size: 16px; margin-bottom: 2px; }
-.rc-newsletter span { font-size: 14px; }
-/* Same look as the hero's main button (.vp-doc prefix beats VitePress's link colour and underline) */
-.vp-doc .rc-newsletter-button {
-  display: inline-block;
-  padding: 0 20px;
-  line-height: 40px;
-  border-radius: 20px;
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--vp-button-brand-text);
-  background: var(--vp-button-brand-bg);
-  text-decoration: none;
-  transition: background-color 0.25s;
-}
-
-.vp-doc .rc-newsletter-button:hover { background: var(--vp-button-brand-hover-bg); color: var(--vp-button-brand-hover-text); }
 
 /* Home feature card icons: orange line icons on a soft tile */
 .VPFeature .icon {
@@ -313,31 +263,6 @@
 .mermaid-zoom rect.composite { fill: #eef0ff !important; stroke: #5b5fc7 !important; }
 .dark .mermaid-diagram rect.composite,
 .dark .mermaid-zoom rect.composite { fill: #262a4a !important; stroke: #9fa3ff !important; }
-
-/* Colour key under Mermaid diagrams; swatches match the diagram's node colours */
-.vp-doc .rc-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px 18px;
-  margin: -4px 0 20px;
-  font-size: 13px;
-  color: var(--vp-c-text-2);
-}
-.rc-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.rc-legend .rc-credit { display: inline; } /* a credit line is running text, not a swatch row */
-.rc-swatch {
-  display: inline-block;
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-  border: 1px solid;
-}
-.rc-swatch.ingress { background: #fcd9d9; border-color: #c0504d; }
-.rc-swatch.core { background: #dbe8f6; border-color: #4a7bab; }
-.rc-swatch.aux { background: #ebe0f5; border-color: #8a63b0; }
-.rc-swatch.scale { background: #d9f2d9; border-color: #3f8f3f; }
-.rc-swatch.db { background: #fbeaa5; border-color: #b8962e; }
 
 /* Tablets and small laptops: the top menu is too wide to fit below about 1180px, so use the
    phone-style menu button (and its full-screen menu) until there is room for every link */

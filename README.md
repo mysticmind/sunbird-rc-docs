@@ -51,7 +51,8 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 
 ## Writing syntax
 
-Standard Markdown plus these VitePress blocks:
+Pages are plain Markdown, with no HTML: use Markdown tables, links, images and emphasis. Where Markdown has
+no form for something (a video, a redrawn diagram), use a component. On top of standard Markdown:
 
 | Use | Syntax |
 | --- | --- |
@@ -62,9 +63,12 @@ Standard Markdown plus these VitePress blocks:
 | Two columns | `:::: columns` wrapping two `::: column` blocks |
 | Link card | `::: card` around a single link |
 | API operation | `<ApiOperation spec="issue-api" path="/credentials/issue" method="post" />` |
+| YouTube video | `<YouTube id="HsQK5uSUnDk" title="What is Sunbird RC?" />` |
+| Demo recording (plays like a GIF) | `<DemoVideo src="/media/demo.mp4" label="What it shows" />` |
 
 When blocks are nested, the outer block needs more colons than the inner one.
-To show `{{ }}` in text, wrap it in `<span v-pre>...</span>`, because VitePress pages are Vue templates.
+To show `{{ }}` (even in inline code), put the paragraph, list or table in a `::: v-pre` block, because
+VitePress pages are Vue templates. Fenced code blocks need nothing.
 
 ## API reference
 

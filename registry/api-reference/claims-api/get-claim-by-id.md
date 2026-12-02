@@ -4,21 +4,21 @@ title: "Get Claim by ID"
 
 # Get Claim by ID
 
-<mark style="color:var(--vp-c-indigo-1);">`GET`</mark> `/api/v1/{entity-name}/claims/{claimId}`
+`GET` `/api/v1/{entity-name}/claims/{claimId}`
 
 #### Path Parameters
 
-| Name                                          | Type   | Description                                              |
-| --------------------------------------------- | ------ | -------------------------------------------------------- |
-| entity-name<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Name of the entity to which attestation request was sent |
-| claimId<mark style="color:var(--vp-c-red-1);">\*</mark>     | String | ID of the claim to be returned                           |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-name | String | Yes | Name of the entity to which attestation request was sent |
+| claimId | String | Yes | ID of the claim to be returned |
 
 #### Headers
 
-| Name                                           | Type   | Description                                                                                        |
-| ---------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------- |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json`                                                                          |
-| authorization                                  | String | Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/json` |
+| authorization | String | No | Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty |
 
 :::: tabs
 == 200: OK
@@ -49,4 +49,4 @@ http GET '{registry-url}/api/v1/{entity-name}/claims/{claimId}' \
 ```
 :::
 
-`{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`
+`{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`

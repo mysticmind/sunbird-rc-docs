@@ -23,7 +23,7 @@ flowchart LR
     class VDR registry
 ```
 
-<p class="rc-legend"><span class="rc-credit">Adapted from a diagram by Daniel H Hardman, <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>, via Wikimedia Commons</span></p>
+*Adapted from a diagram by Daniel H Hardman, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons*
 
 The Key roles involved in the Verifiable Credentials ecosystem are:
 

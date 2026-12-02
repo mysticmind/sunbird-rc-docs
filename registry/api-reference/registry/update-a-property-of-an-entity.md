@@ -9,23 +9,23 @@ To update the property of an existing entity, we need to make the following HTTP
 
 ## Update a property which is already added to entity
 
-<mark style="color:var(--vp-c-brand-1);">`PUT`</mark> `/api/v1/{entity-type}/{id}/{entity-property}/{property-id}`
+`PUT` `/api/v1/{entity-type}/{id}/{entity-property}/{property-id}`
 
 #### Path Parameters
 
-| Name                                              | Type   | Description                                                                        |
-| ------------------------------------------------- | ------ | ---------------------------------------------------------------------------------- |
-| entity-type<mark style="color:var(--vp-c-red-1);">\*</mark>     | String | Type of entity to update                                                           |
-| id<mark style="color:var(--vp-c-red-1);">\*</mark>              | String | id of the entity to update                                                         |
-| entity-property<mark style="color:var(--vp-c-red-1);">\*</mark> | String | entity Property which to be updated in already existing entity                     |
-| property-id<mark style="color:var(--vp-c-red-1);">\*</mark>     | String | entity property osid which is to be updated in already existing property in entity |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-type | String | Yes | Type of entity to update |
+| id | String | Yes | id of the entity to update |
+| entity-property | String | Yes | entity Property which to be updated in already existing entity |
+| property-id | String | Yes | entity property osid which is to be updated in already existing property in entity |
 
 #### Headers
 
-| Name                                           | Type   | Description                                                                                 |
-| ---------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json`                                                                   |
-| authorization                                  | String | Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/json` |
+| authorization | String | No | Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty |
 
 :::: tabs
 == 200: OK
@@ -70,4 +70,4 @@ printf '{
 ```
 :::
 
-> `{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.
+> `{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.

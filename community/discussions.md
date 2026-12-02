@@ -15,6 +15,6 @@ We encourage you to participate in the discussion forum, ask questions, and shar
 
 General questions, ideas and enhancement suggestions, show-and-tell — anything worth keeping searchable. Discussions here often become issues, so it's the right place to float something before it's a formal request.
 
-<a href="https://github.com/Sunbird-RC/community/discussions" class="button primary" data-icon="github">Join GitHub Discussions</a>
+[Join GitHub Discussions](https://github.com/Sunbird-RC/community/discussions)
 
-Real-time chat — quick questions, debugging help, and informal conversation. <a href="https://discord.gg/Q5mvw2mGC8" class="button primary small" data-icon="discord">Discord Invite</a>
+Real-time chat — quick questions, debugging help, and informal conversation. [Discord Invite](https://discord.gg/Q5mvw2mGC8)

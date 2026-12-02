@@ -9,28 +9,28 @@ To add property to an existing entity, we need to make the following HTTP reques
 
 ## Create a property in already existing entity
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `/api/v1/{entity-type}/{id}/{entity-property}`
+`POST` `/api/v1/{entity-type}/{id}/{entity-property}`
 
 #### Path Parameters
 
-| Name                                              | Type   | Description                                                  |
-| ------------------------------------------------- | ------ | ------------------------------------------------------------ |
-| entity-type<mark style="color:var(--vp-c-red-1);">\*</mark>     | String | Type of entity to update                                     |
-| id<mark style="color:var(--vp-c-red-1);">\*</mark>              | String | id of the entity to update                                   |
-| entity-property<mark style="color:var(--vp-c-red-1);">\*</mark> | String | entity Property which to be added in already existing entity |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-type | String | Yes | Type of entity to update |
+| id | String | Yes | id of the entity to update |
+| entity-property | String | Yes | entity Property which to be added in already existing entity |
 
 #### Headers
 
-| Name                                           | Type   | Description                                                                                 |
-| ---------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- |
-| authorization                                  | String | Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json`                                                                   |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| authorization | String | No | Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty |
+| content-type | String | Yes | Set to `application/json` |
 
 #### Request Body
 
-| Name                                  | Type   | Description            |
-| ------------------------------------- | ------ | ---------------------- |
-| ...<mark style="color:var(--vp-c-red-1);">\*</mark> | Object | Property to be updated |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| ... | Object | Yes | Property to be updated |
 
 :::: tabs
 == 200: OK
@@ -75,4 +75,4 @@ printf '{
 ```
 :::
 
-> `{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.
+> `{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.

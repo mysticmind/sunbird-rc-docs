@@ -4,33 +4,39 @@ title: "Search An Entity"
 
 # Search An Entity
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `/api/v1/{entity-name}/search`
+`POST` `/api/v1/{entity-name}/search`
 
-Or <mark style="color:var(--vp-c-indigo-1);">`GET`</mark> `/api/v1/{entity-name}/search?search=<base64 encoded payload>`
+Or `GET` `/api/v1/{entity-name}/search?search=<base64 encoded payload>`
 
 #### Path Parameters
 
-| Name                                          | Type   | Description                       |
-| --------------------------------------------- | ------ | --------------------------------- |
-| entity-name<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Name of the entity to be searched |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-name | String | Yes | Name of the entity to be searched |
 
 #### Headers
 
-| Name                                           | Type   | Description               |
-| ---------------------------------------------- | ------ | ------------------------- |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json` |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/json` |
 
 #### Query Parameters
 
 | Name   | Type                   | Description                                                                                                                                                                                                                            |
 | ------ | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| search | base64 encoded payload | <p>Sets the query for searching and pagination of the data.<br>example: <br><code>eyJvZmZzZXQiOjIsImxpbWl0IjoyLCJmaWx0ZXJzIjp7fSwiZW50aXR5VHlwZSI6WyJJbnN1cmFuY2UiXX0=</code> contains { "offset": 2, "limit": 2, "filters": { } }</p> |
+| search | base64 encoded payload | 
+
+Sets the query for searching and pagination of the data.\
+example: \
+`eyJvZmZzZXQiOjIsImxpbWl0IjoyLCJmaWx0ZXJzIjp7fSwiZW50aXR5VHlwZSI6WyJJbnN1cmFuY2UiXX0=` contains { "offset": 2, "limit": 2, "filters": { } }
+
+ |
 
 #### Request Body
 
-| Name                                  | Type   | Description                                       |
-| ------------------------------------- | ------ | ------------------------------------------------- |
-| ...<mark style="color:var(--vp-c-red-1);">\*</mark> | Object | Filters to be sent in order to identify an entity |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| ... | Object | Yes | Filters to be sent in order to identify an entity |
 
 :::: tabs
 == 200: OK Success Response of Search
@@ -107,4 +113,4 @@ printf '{
 ```
 :::
 
-> `{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.
+> `{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.

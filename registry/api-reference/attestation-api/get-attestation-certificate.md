@@ -6,25 +6,25 @@ title: "Get Attestation Certificate"
 
 ## Retrieve Attestation Certificate
 
-<mark style="color:var(--vp-c-indigo-1);">`GET`</mark> `/api/v1/{entity-type}/{entity-id}/attestation/{attestation-name}/{attestation-id}`
+`GET` `/api/v1/{entity-type}/{entity-id}/attestation/{attestation-name}/{attestation-id}`
 
 #### Path Parameters
 
-| Name                                               | Type   | Description                                     |
-| -------------------------------------------------- | ------ | ----------------------------------------------- |
-| entity-name<mark style="color:var(--vp-c-red-1);">\*</mark>      | String | Name of Entity for which attestation was raised |
-| entity-id<mark style="color:var(--vp-c-red-1);">\*</mark>        | String | ID of entity for which attestation was raised   |
-| attestation-name<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Name of attestation for that entity-type        |
-| attestation-id<mark style="color:var(--vp-c-red-1);">\*</mark>   | String | ID of the attestation for that record of entity |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-name | String | Yes | Name of Entity for which attestation was raised |
+| entity-id | String | Yes | ID of entity for which attestation was raised |
+| attestation-name | String | Yes | Name of attestation for that entity-type |
+| attestation-id | String | Yes | ID of the attestation for that record of entity |
 
 #### Headers
 
-| Name                                     | Type   | Description                                                                                         |
-| ---------------------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
-| accept<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/pdf, application/json, text/html, image/svg+xml`                                |
-| template                                 | String | if `enable_external_templates` is set to true, send in a url which has html template                |
-| template-key                             | String | A key pointing to html template which is present in `Schema`                                        |
-| access-token                             | String | Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| accept | String | Yes | Set to `application/pdf, application/json, text/html, image/svg+xml` |
+| template | String | No | if `enable_external_templates` is set to true, send in a url which has html template |
+| template-key | String | No | A key pointing to html template which is present in `Schema` |
+| access-token | String | No | Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty |
 
 :::: tabs
 == 200: OK Successful retrieval of certification
@@ -51,4 +51,4 @@ http GET '{registry-url}/api/v1/{entity-type}/{entity-id}/attestation/{attestati
 ```
 :::
 
-> `{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`
+> `{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`

@@ -4,19 +4,19 @@ title: "Verify API"
 
 # Verify API
 
-<mark style="color:var(--vp-c-green-1);">`POST`</mark> `/api/v1/verify`
+`POST` `/api/v1/verify`
 
 #### Headers
 
-| Name                                            | Type   | Description                    |
-| ----------------------------------------------- | ------ | ------------------------------ |
-| authorization<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `Bearer {access-token}` |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| authorization | String | Yes | Set to `Bearer {access-token}` |
 
 #### Request Body
 
-| Name                                  | Type   | Description        |
-| ------------------------------------- | ------ | ------------------ |
-| ...<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Signed Credentials |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| ... | String | Yes | Signed Credentials |
 
 :::: tabs
 == 200: OK Verified Signature Response
@@ -126,4 +126,4 @@ printf '{
 ```
 :::
 
-> `{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`
+> `{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`

@@ -9,7 +9,24 @@ Terminology, schemas, configuration, attestation, enrolment, discovery and conse
 
 ## Terminology
 
-<table data-search="false"><thead><tr><th width="260">Term</th><th>Definition</th></tr></thead><tbody><tr><td><strong>Data</strong></td><td>Electronic data of any type. It could be simple data or composite data.</td></tr><tr><td><strong>Database</strong></td><td>A software system that stores and manages data.</td></tr><tr><td><strong>Schema</strong></td><td>Machine-readable definition of data.</td></tr><tr><td><strong>Actor (Subject)</strong></td><td>A person, entity or thing that has been identified.</td></tr><tr><td><strong>Transaction / Interaction Data</strong></td><td>Data representing details of an interaction or transaction done among one or more actors within a system.</td></tr><tr><td><strong>SoR (System of Record)</strong></td><td>A software system that is the primary system enabling a specific set of transactions/interactions through a set of workflows and user interfaces. Identities of actors participating in these transactions/interactions may be linked to a registry.</td></tr><tr><td><strong>Registration</strong></td><td>The act of registering or enrolling an actor into a system.</td></tr><tr><td><strong>Claim</strong></td><td>A statement made by an actor which can be verified.</td></tr><tr><td><strong>Attestation</strong></td><td>The act of verifying and authorizing specific data in a digitally signed fashion by an authorized individual/entity (whose identities are typically linked to some other registries).</td></tr><tr><td><strong>Discovery</strong></td><td>The act of finding specific entries in a registry through a search/find mechanism.</td></tr><tr><td><strong>Assertion</strong></td><td>The act of verifying a claim.</td></tr><tr><td><strong>Consent</strong></td><td>Approval given by an actor to another person/system to access the actor's data for purposes of a transaction/interaction.</td></tr><tr><td><strong>Credential</strong></td><td>A digitally represented, verifiable artifact containing a qualification, achievement, milestone, fact, etc., issued to an actor so they can make claims.</td></tr><tr><td><strong>Registry</strong></td><td>An electronic registry is a system acting as a single source of truth. It houses a set of common attributes of the actor in a trustable (attested) and non-repudiable (audited) fashion, under the actor's control — enabling actors to authenticate themselves and make claims about themselves, with their consent, which can be electronically verified by third-party systems.</td></tr><tr><td><strong>Information Provider</strong></td><td>An authorized entity or person who manages a SoR to enable specific transactions/interactions among various actors. Using their systems of record, this entity provides digitally verifiable credentials, documents, certificates, transaction/interaction data, etc. back to actors.</td></tr><tr><td><strong>Information Users</strong></td><td>An entity accessing credentials/data of an actor, with the actor's consent, to make assertions and provide various services/products.</td></tr></tbody></table>
+| Term | Definition |
+| --- | --- |
+| **Data** | Electronic data of any type. It could be simple data or composite data. |
+| **Database** | A software system that stores and manages data. |
+| **Schema** | Machine-readable definition of data. |
+| **Actor (Subject)** | A person, entity or thing that has been identified. |
+| **Transaction / Interaction Data** | Data representing details of an interaction or transaction done among one or more actors within a system. |
+| **SoR (System of Record)** | A software system that is the primary system enabling a specific set of transactions/interactions through a set of workflows and user interfaces. Identities of actors participating in these transactions/interactions may be linked to a registry. |
+| **Registration** | The act of registering or enrolling an actor into a system. |
+| **Claim** | A statement made by an actor which can be verified. |
+| **Attestation** | The act of verifying and authorizing specific data in a digitally signed fashion by an authorized individual/entity (whose identities are typically linked to some other registries). |
+| **Discovery** | The act of finding specific entries in a registry through a search/find mechanism. |
+| **Assertion** | The act of verifying a claim. |
+| **Consent** | Approval given by an actor to another person/system to access the actor's data for purposes of a transaction/interaction. |
+| **Credential** | A digitally represented, verifiable artifact containing a qualification, achievement, milestone, fact, etc., issued to an actor so they can make claims. |
+| **Registry** | An electronic registry is a system acting as a single source of truth. It houses a set of common attributes of the actor in a trustable (attested) and non-repudiable (audited) fashion, under the actor's control — enabling actors to authenticate themselves and make claims about themselves, with their consent, which can be electronically verified by third-party systems. |
+| **Information Provider** | An authorized entity or person who manages a SoR to enable specific transactions/interactions among various actors. Using their systems of record, this entity provides digitally verifiable credentials, documents, certificates, transaction/interaction data, etc. back to actors. |
+| **Information Users** | An entity accessing credentials/data of an actor, with the actor's consent, to make assertions and provide various services/products. |
 
 ## Workflow
 
@@ -106,7 +123,11 @@ Collections of data values are also supported, as multiple values might represen
 
 There are three types of visibility on attributes:
 
-<table data-search="false"><thead><tr><th width="220">Visibility</th><th>Who can access it</th></tr></thead><tbody><tr><td><strong>Public</strong></td><td>Available in discovery by default — no permission or authorization is needed.</td></tr><tr><td><strong>Private</strong> (<code>privateFields</code>)</td><td>Accessible by the owner by default; third parties can access the field with consent.</td></tr><tr><td><strong>Internal</strong></td><td>System fields that only serve internal functionality. These can never be accessed by any actor in the system.</td></tr></tbody></table>
+| Visibility | Who can access it |
+| --- | --- |
+| **Public** | Available in discovery by default — no permission or authorization is needed. |
+| **Private** (`privateFields`) | Accessible by the owner by default; third parties can access the field with consent. |
+| **Internal** | System fields that only serve internal functionality. These can never be accessed by any actor in the system. |
 
 ### Primary keys for entities
 

@@ -6,7 +6,7 @@ title: "VC Verification Module"
 
 A common library for VC verification, usable across Sunbird RC frontends. Scans QR codes inside Angular apps.
 
-<a href="https://github.com/Sunbird-RC/vc-verification" class="button primary" data-icon="github">View the source on GitHub</a>
+[View the source on GitHub](https://github.com/Sunbird-RC/vc-verification)
 
 ::::: steps
 ::: step

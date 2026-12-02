@@ -9,21 +9,21 @@ To soft delete an entity, we need to make the following HTTP request
 
 ## Deleting an Entity
 
-<mark style="color:var(--vp-c-red-1);">`DELETE`</mark> `/api/v1/{entity-type}/{id}`
+`DELETE` `/api/v1/{entity-type}/{id}`
 
 #### Path Parameters
 
-| Name                                          | Type   | Description                  |
-| --------------------------------------------- | ------ | ---------------------------- |
-| entity-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | The type of entity to modify |
-| entity-id<mark style="color:var(--vp-c-red-1);">\*</mark>   | String | The ID of entity to modify   |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| entity-type | String | Yes | The type of entity to modify |
+| entity-id | String | Yes | The ID of entity to modify |
 
 #### Headers
 
-| Name                                           | Type   | Description                                                                               |
-| ---------------------------------------------- | ------ | ----------------------------------------------------------------------------------------- |
-| content-type<mark style="color:var(--vp-c-red-1);">\*</mark> | String | Set to `application/json`                                                                 |
-| authorization                                  | String | Set to Bearer {access-token} if roles in Schema is not anonymous. Else token can be empty |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| content-type | String | Yes | Set to `application/json` |
+| authorization | String | No | Set to Bearer {access-token} if roles in Schema is not anonymous. Else token can be empty |
 
 :::: tabs
 == 200: OK Entity Deleted Success Response
@@ -53,4 +53,4 @@ http DELETE \
 	'authorization: Bearer {access-token}'
 ```
 
-> `{registry-url}` is usually <a href="http://localhost:{port}">http://localhost:{port}</a>. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.
+> `{registry-url}` is usually `http://localhost:{port}`. The port can be found under the `registry` section in the `docker-compose.yml` file and is usually `8081`.

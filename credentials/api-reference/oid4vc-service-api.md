@@ -126,7 +126,14 @@ Content-Type: application/json
 
 The key part enabling OID4VCI is the `oid4vciConfig` block:
 
-<table><thead><tr><th width="169">Field</th><th>Description</th></tr></thead><tbody><tr><td><code>oid4vciEnabled</code></td><td>Must be <code>true</code> for the schema to be offerable via <code>/oid4vc/offer</code>.</td></tr><tr><td><code>oid4vciFormats</code></td><td>One or more of <code>jwt_vc_json</code>, <code>ldp_vc</code>, <code>vc+sd-jwt</code>, <code>mso_mdoc</code>.</td></tr><tr><td><code>display</code></td><td>Human-readable display metadata surfaced in issuer metadata / wallets.</td></tr><tr><td><code>vct</code></td><td>(SD-JWT only) the Verifiable Credential Type identifier.</td></tr><tr><td><code>mdoc</code></td><td>(mso_mdoc only) <code>{ docType, namespace }</code> per ISO/IEC 18013-5.</td></tr><tr><td><code>renderMethod</code></td><td>(optional) embeds a W3C VC Render Method template.</td></tr></tbody></table>
+| Field | Description |
+| --- | --- |
+| `oid4vciEnabled` | Must be `true` for the schema to be offerable via `/oid4vc/offer`. |
+| `oid4vciFormats` | One or more of `jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, `mso_mdoc`. |
+| `display` | Human-readable display metadata surfaced in issuer metadata / wallets. |
+| `vct` | (SD-JWT only) the Verifiable Credential Type identifier. |
+| `mdoc` | (mso_mdoc only) `{ docType, namespace }` per ISO/IEC 18013-5. |
+| `renderMethod` | (optional) embeds a W3C VC Render Method template. |
 
 **Response** — `201 Created` with the persisted schema, including `schema.id`.
 
@@ -198,10 +205,12 @@ Content-Type: application/x-www-form-urlencoded
 
 **Body (form-urlencoded)**
 
+::: v-pre
 | Key                   | Value                                                  |
 | --------------------- | ------------------------------------------------------ |
 | `grant_type`          | `urn:ietf:params:oauth:grant-type:pre-authorized_code` |
-| `pre-authorized_code` | <code v-pre>{{pre_auth_code}}</code>                                    |
+| `pre-authorized_code` | `{{pre_auth_code}}`                                    |
+:::
 
 **Response** — `200 OK`
 
@@ -488,7 +497,9 @@ Same shape as Section 1, with:
 }
 ```
 
-<code v-pre>GET {{schema_base}}/credential-schema/oid4vci-configs</code> will list this schema with `formats: ["mso_mdoc"]` and the `mdoc.docType`/`mdoc.namespace` echoed back.
+::: v-pre
+`GET {{schema_base}}/credential-schema/oid4vci-configs` will list this schema with `formats: ["mso_mdoc"]` and the `mdoc.docType`/`mdoc.namespace` echoed back.
+:::
 
 #### Create an mdoc offer, exchange for token, request credential
 
