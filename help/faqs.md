@@ -8,7 +8,7 @@ title: "FAQs"
 
 ### Who is responsible for developing and maintaining Sunbird RC?
 
-Sunbird RC is available under the MIT open-source license. All components included in Sunbird RC are developed as open-source and are freely accessible to anyone across the globe. This project is maintained by EkStep Foundation, India.
+Sunbird RC is available under the MIT open-source license. All components included in Sunbird RC are developed as open-source and are freely accessible to anyone across the globe. The copyright is held by the International Institute of Information Technology, Bangalore (IIITB), on behalf of COSS, and the current maintainer is listed in the [sunbird-rc-core README](https://github.com/Sunbird-RC/sunbird-rc-core#maintainer).
 
 ### Can an entity self-host it ? What support is available to facilitate the process?
 
@@ -46,13 +46,13 @@ The process of defining the schemas is similar to designing a database or entity
 
 ### Do the private fields get stored as encrypted format?
 
-We can encrypt the private data, but the encryption service is not provided by default in the package.
+Yes, if you turn encryption on. The package includes an encryption service (`encryption-service` in `docker-compose.yml`), but encryption is off by default. Set `ENCRYPTION_ENABLED=true` for the registry to encrypt private fields through it.
 
 ### Is there a sandbox environment available for testing the Sunbird RC registry engine and API handshakes?
 
 Yes, Sunbird RC provides a number of sandboxes and demos that are available for testing and familiarizing with the platform's capabilities. ~~These sandboxes can be found in the "SAMPLES" section of the Sunbird RC documentation website and include a variety of use cases and scenarios.~~
 
-One of them is available in [education sample](https://docs.sunbirdrc.dev/sample-use-cases/edu-registries). This sample is designed to showcase how Sunbird RC can be used in an education context.
+One of them is the [education walkthrough](/learn/use-case-walkthroughs#education). This sample is designed to showcase how Sunbird RC can be used in an education context.
 
 ### Do we have the deployment scripts for running the instance in a Kubernetes cluster?
 
@@ -74,11 +74,11 @@ Sunbird RC provides multiple channels through which you can follow updates and s
 
 Sunbird RC welcomes contributions from the community. There are several ways in which you can contribute, including:
 
-**Reporting bugs/requesting features**: If you encounter any issues while using Sunbird RC or have suggestions for new features, you can [report ](https://github.com/sunbird-rc/community/issues/new/choose)them on the project's GitHub repository. This helps the Sunbird RC team identify and address issues more quickly.
+**Reporting bugs/requesting features**: If you encounter any issues while using Sunbird RC or have suggestions for new features, you can [report ](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose)them on the project's GitHub repository. This helps the Sunbird RC team identify and address issues more quickly.
 
 **Contributing to the core registry:** If you have experience with software development, you can contribute to the core registry by submitting bug fixes, code improvements, or new features. You can do this by submitting a pull request on the Sunbird RC GitHub repository.
 
-**Contributing to the registry CLI**: If you have experience with CLI development, you can [contribute to the registry CLI ](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/tools/cli/contributing.md)by submitting code improvements or new features.
+**Contributing to the registry CLI**: If you have experience with CLI development, you can [contribute to the registry CLI ](https://github.com/Sunbird-RC/registry-cli/blob/main/contributing.md)by submitting code improvements or new features.
 
 **Improving documentation:** Another way to contribute to Sunbird RC is by improving the documentation. This can include updating existing documentation, adding new sections, or improving the clarity and accuracy of the documentation.
 
@@ -129,7 +129,7 @@ Both has difference in signing services and architecture -
 | Keys used to sign should be created manually and place them in a file config.json before deploying | Keys used to sign are created when issuer is created using identity service while signing using registry. the keys are stored in db and private key part is stored in hashicorp vault |
 | To add new key, create and store them in the file manually and deploy                              | Keys are dynamically created while signing                                                                                                                                            |
 | Are not very safe are private keys also stored in the same file                                    | Are safe as private key is stored in hashicorp vault                                                                                                                                  |
-| Supports only one signature suite `RsaSignature2018`                                               | Has support for different signature suites `Ed25519Signature2020` , `Ed25519Signature2018` ,  `RsaSignature2018`                                                                      |
+| Supports only one signature suite `RsaSignature2018`                                               | Has support for different signature suites `Ed25519Signature2020` , `Ed25519Signature2018` ,  `RsaSignature2018`, and from v2.1.0 `JsonWebSignature2020` (EC P-256)               |
 | Depends on services certificate-signer, certificate-api                                            | Depends on services identity, credential-schema, credentials and the vault                                                                                                            |
 
 v2 support complete unique indexes and indexes creation
@@ -262,10 +262,10 @@ Sunbird RC can work on the below DBs:
 
 ### How to setup keycloak with sunbird RC and what are the prerequisites needed?
 
-You can check the following registry cli [https://docs.sunbirdrc.dev/developer-documentation/installation-guide.](https://docs.sunbirdrc.dev/developer-documentation/installation-guide.) All the prerequisites are mentioned here. Using this cli you will be able to bring up all the services required.\
+You can check the [Registry CLI](/registry/install/registry-cli) setup. All the prerequisites are mentioned in [Pre-requisites](/use/developer-setup). Using this cli you will be able to bring up all the services required.\
 The following keycloak configurations need to be configured in SB-RC.
 
-[https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/docker-compose.yml#L36-L40](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/docker-compose.yml#L36-L40)
+These are the `sunbird_sso_*` settings of the `registry` service in [docker-compose.yml](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/docker-compose.yml).
 
 ### How to enable password based login in keycloak instead of otp based login?
 

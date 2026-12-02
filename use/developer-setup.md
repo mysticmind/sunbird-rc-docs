@@ -13,6 +13,7 @@ Install these before starting. What you need depends on the [path you choose](/u
 | Docker            | any recent | All paths                                                     | `docker -v`              |
 | Docker Compose    | 2.x        | All paths                                                     | `docker compose version` |
 | Java              | 11         | Building the Registry from source                             | `java -version`          |
+| make and curl     | any recent | Building from source                                          | `make -v`, `curl -V`     |
 | NodeJS            | 20.x       | Registry CLI, or running the Credentials services from source | `node -v`                |
 
 ::: info
@@ -55,7 +56,7 @@ Some pages in these docs use the older `docker-compose` command. With Compose v2
 
 ## Java
 
-Only needed to build the Registry from source. Installation instructions for Java 11 can be found [here](https://adoptium.net/).
+Only needed to build the Registry from source. Installation instructions for Java 11 can be found [here](https://adoptium.net/). You don't need to install Maven: the build uses the Maven wrapper (`java/mvnw`) in `sunbird-rc-core`. A source build also needs `make` and `curl`.
 
 ```bash
 $ java -version

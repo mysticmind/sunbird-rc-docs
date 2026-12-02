@@ -17,6 +17,10 @@ Thank you for your interest in contributing to Sunbird Registry and Credentials 
 
 ## How we work as a community
 
+::: info
+For code and documentation contributions to `sunbird-rc-core`, the [contributing guide](https://github.com/Sunbird-RC/sunbird-rc-core?tab=contributing-ov-file#sunbird-rc-contributing-guide) (`CONTRIBUTING.md`) is the authoritative process. If anything on this page conflicts with it, follow `CONTRIBUTING.md`.
+:::
+
 1. **Engage with the community**
 
    You can engage using [Discussions](https://github.com/Sunbird-RC/community/discussions) for general questions, Ideas & Enhancement suggestions, Show & tell, etc.

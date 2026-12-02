@@ -55,6 +55,7 @@
   "use/developer-guide/working-with-source-code": "registry/develop/source-code",
   "use/getting-started/developer-setup": "use/developer-setup",
   "use/getting-started/for-existing-adopters": "use/for-existing-adopters",
+  "use/getting-started/install-sunbird-rc": "use/getting-started",
   "use/getting-started/installation": "use/installation",
   "use/getting-started/installation/credentialling-services-setup-dev-docker-helm": "credentials/install/services-setup",
   "use/getting-started/installation/docker-compose-setup": "registry/install/docker-compose",

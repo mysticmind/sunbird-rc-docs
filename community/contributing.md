@@ -14,7 +14,7 @@ Start with this documentation site, then search the [community discussions](http
 
 ## Report bugs or request features
 
-Search the [issue tracker](https://github.com/Sunbird-RC/sunbird-rc-core/issues) first, in case someone has already reported it. If not, [open an issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) and pick the bug report or feature request template.
+Search the [issue tracker](https://github.com/Sunbird-RC/sunbird-rc-core/issues) first, in case someone has already reported it. If not, [open an issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) and pick the bug report, feature request or documentation template. Blank issues are turned off.
 
 ::: danger
 Never report security vulnerabilities in a public issue. Use the **Security → Report a vulnerability** tab on the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/security) instead.
@@ -22,7 +22,14 @@ Never report security vulnerabilities in a public issue. Use the **Security → 
 
 ## Contribute to the core registry and services
 
-The [Sunbird RC contributing guide](https://github.com/Sunbird-RC/sunbird-rc-core?tab=contributing-ov-file#sunbird-rc-contributing-guide) in the `sunbird-rc-core` repository covers everything you need: setting up and building the stack, which branch to work from, running the tests, and the checklist to complete before opening a pull request.
+The [Sunbird RC contributing guide](https://github.com/Sunbird-RC/sunbird-rc-core?tab=contributing-ov-file#sunbird-rc-contributing-guide) (`CONTRIBUTING.md`) in the `sunbird-rc-core` repository covers everything you need: setting up and building the stack, which branch to work from, running the tests, and the checklist to complete before opening a pull request. In short:
+
+* **Agree the work first.** For features, code fixes and anything touching APIs, schemas, credential formats or configuration, fill in a copy of the Sunbird Contribution Checklist (linked from the guide) and share it with the maintainer before you write code. Small documentation and typo fixes don't need one.
+* **Use the working branch, not `main`.** Branch from the current working branch named in the guide, and open your pull request against that branch. GitHub defaults the base branch to `main`, so change it.
+* **Follow the conventions.** Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:` and so on), run `make test` before you push, and complete the pull request checklist. If AI tools helped, follow the guide's rules on attributing them.
+* **A maintainer merges.** At least one maintainer approval and green CI are needed; contributors don't merge their own pull requests.
+
+If anything here differs from the guide, follow the guide.
 
 ## Contribute to the Registry CLI
 
@@ -39,7 +46,7 @@ Useful documentation contributions include:
 * adding a section about something new
 * documenting something that was previously left out
 
-To suggest a change to this site, [open an issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) naming the page and what should change. For in-repository docs, open a pull request.
+To suggest a change to this site, [open an issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) with the **Documentation** template, naming the page and what should change. For in-repository docs, open a pull request.
 
 ## Before you start
 

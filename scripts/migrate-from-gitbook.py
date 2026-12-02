@@ -1071,6 +1071,8 @@ for old_path in PATH_MOVES:
 REDIRECTS = dict(PATH_MOVES)
 REDIRECTS.update({old: "" for old in MERGED_INTO_HOME})  # merged into the home page
 REDIRECTS["registry/schemas"] = DROPPED["use/developer-guide/schema-setup"]  # this site's URL for the dropped page
+# Linked from the sunbird-rc-core issue templates ("Installation and getting started"); not a GitBook page
+REDIRECTS["use/getting-started/install-sunbird-rc"] = "use/getting-started"
 (OUT / ".vitepress").mkdir(exist_ok=True)
 (OUT / ".vitepress" / "redirects.json").write_text(json.dumps(dict(sorted(REDIRECTS.items())), indent=2) + "\n")
 

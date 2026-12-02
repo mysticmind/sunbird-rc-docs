@@ -17,9 +17,15 @@ Already running Sunbird RC? This page brings together what you need before movin
 
 **v2.1.0** adds the **OID4VC service**, which lets any standards-compliant wallet receive credentials through OpenID4VCI 1.0 and present them through OpenID4VP 1.0 (draft-23). The service is **opt-in**: it only runs when you enable the `oid4vc` profile, so an existing deployment keeps working as before until you turn it on.
 
-The release also updates the runtime and dependencies of every service in the repository.
+The release also:
 
-* [v2.1.0 release notes](/credentials/releases/v2.1.0-latest-release)
+* adds support for the W3C Verifiable Credentials Data Model 2.0
+* adds status list support in the credentials service, turned off by default (`STATUS_LIST_ENABLED=false`)
+* adds EC P-256 (`JsonWebKey2020`) keys in the identity service, used to sign `mso_mdoc` credentials
+* fixes known CVEs and updates the runtime and dependencies of every service in the repository
+
+* [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0-latest-release)
+* [Registry v2.1.0 release notes](/registry/releases/v2.1.0)
 * [Wallet Integration](/credentials/wallets/wallet-integration) — how the OID4VC service works with wallets
 
 ## What changed from v1 to v2
@@ -30,7 +36,7 @@ The biggest change between major versions is how the Registry signs credentials.
 | -------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | **Signing keys**     | Created manually and placed in a config file before deploying                   | Created by the identity service when an issuer is created; the private key is held in HashiCorp Vault                           |
 | **Adding a key**     | Add it to the file manually and redeploy                                        | Keys are created as needed                                                                                                      |
-| **Signature suites** | `RsaSignature2018`                                                              | `Ed25519Signature2020`, `Ed25519Signature2018`, `RsaSignature2018`                                                              |
+| **Signature suites** | `RsaSignature2018`                                                              | `Ed25519Signature2020`, `Ed25519Signature2018`, `RsaSignature2018`, and from v2.1.0 `JsonWebSignature2020` (EC P-256)           |
 | **Services needed**  | certificate-signer, certificate-api                                             | identity, credential-schema, credentials, Vault                                                                                 |
 | **Setting**          | `signature_provider=dev.sunbirdrc.registry.service.impl.SignatureV1ServiceImpl` | `signature_provider=dev.sunbirdrc.registry.service.impl.SignatureV2ServiceImpl`, plus the `did_*` and `signature_v2_*` settings |
 
@@ -44,9 +50,9 @@ For more on each option, see [Signature V1 or V2](/registry/develop/source-code#
 | **Registry schemas**           | Schema versioning isn't supported. Adding or removing fields has to be managed outside Sunbird RC.                                                      | Documented      |
 | **Keys and DIDs**              | After switching from Signature V1 to V2, new credentials are signed with keys held in Vault and use V2 DIDs.                                            | Documented      |
 | **Credentials already issued** | Whether credentials issued under V1 can still be verified after switching to V2.                                                                        | Being confirmed |
-| **Data**                       | Whether existing registry data needs migrating between releases.                                                                                        | Being confirmed |
-| **Credential schemas**         | Whether existing credential schemas need changes between releases.                                                                                      | Being confirmed |
-| **Deployment configuration**   | Which environment variables and settings change between releases.                                                                                       | Being confirmed |
+| **Data**                       | v2.0.3 to v2.1.0: no registry data migration. The credential-schema and credentials services add database columns through additive migrations, which run automatically when their containers start. Existing credentials keep working and are treated as `ldp_vc`. | Documented      |
+| **Credential schemas**         | v2.0.3 to v2.1.0: existing credential schemas need no changes. A schema only needs the new, optional OID4VCI settings if you want to issue it to wallets. | Documented      |
+| **Deployment configuration**   | v2.0.3 to v2.1.0: `docker-compose.yml` adds the optional `oid4vc-service` (with its `OID4VC_*` and `OID4VP_*` settings), a `STATUS_LIST_ENABLED` setting for the credentials service (default `false`) and a mount for `nginx/nginx.conf`. `nginx/nginx.conf` adds routes for the OID4VC service. The Registry adds `oid4vc_enabled` (default `false`) and `oid4vc_offer_url`, which are not set in `docker-compose.yml`. | Documented      |
 
 ## Upgrade steps (Docker Compose)
 
@@ -64,24 +70,46 @@ Back up your databases before upgrading. See [Backup and Restore](/registry/conf
 :::
 
 ::: step
+### Update your compose files
+
+Bring your `docker-compose.yml` and `nginx/nginx.conf` up to the new release. Either check out the release tag in your `sunbird-rc-core` folder (for example `git checkout v2.1.0`), or merge the changes into your own copies of those files if you have customised them. Without the v2.1.0 `docker-compose.yml`, the `oid4vc-service` doesn't exist.
+
+The repository also has a `docker-compose.override.yml` for local development, which swaps in locally built images. Docker Compose loads it automatically, so for a release deployment pass your compose files with `-f`, as in the next step, which skips it.
+:::
+
+:::: step
 ### Update the release version
 
 In your `.env` file, set `RELEASE_VERSION` to the new release tag, for example `v2.1.0`. Then pull the new images and restart:
 
 ```bash
-docker compose pull
-docker compose up -d
+docker compose -f docker-compose.yml -f docker-compose.pins.yml pull
+docker compose -f docker-compose.yml -f docker-compose.pins.yml up -d
+```
+
+::: warning
+There are no `v2.1.0` images yet for three services, so a pull fails with `RELEASE_VERSION=v2.1.0`. Until they are published, pin those services to their newest tags in a file named `docker-compose.pins.yml`, next to `docker-compose.yml`, and pass it as shown above:
+
+```yaml
+services:
+  notification-ms:
+    image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:v2.0.2
+  id-gen-service:
+    image: ghcr.io/sunbird-rc/id-gen-service:v2.0.3
+  encryption-service:
+    image: ghcr.io/sunbird-rc/encryption-service:v2.0.3
 ```
 :::
+::::
 
 ::: step
 ### Optional: enable the OID4VC service
 
 ```bash
-docker compose --profile oid4vc up -d oid4vc-service
+docker compose -f docker-compose.yml -f docker-compose.pins.yml --profile oid4vc up -d oid4vc-service
 ```
 
-See [Wallet Integration](/credentials/wallets/wallet-integration) for the settings it needs.
+See [Wallet Integration](/credentials/wallets/wallet-integration) for the settings it needs. For the Registry to create wallet offers when it issues a credential, also set `oid4vc_enabled=true` and `oid4vc_offer_url` on the Registry. `docker-compose.yml` doesn't pass these settings to the Registry, so add them to its environment yourself.
 :::
 
 :::: step
@@ -109,6 +137,7 @@ Switching changes how new credentials are signed and which DIDs they use. Check 
 
 **Registry**
 
+* [v2.1.0](/registry/releases/v2.1.0)
 * [v2.0.3](/registry/releases/v2.0.3)
 * [v1.0.0](/registry/releases/v1.0.0)
 
