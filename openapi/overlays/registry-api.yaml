@@ -1,0 +1,1690 @@
+# Hand-written additions to openapi/registry-api.yaml (generated from the Registry at each release): summaries,
+# descriptions, examples and response descriptions the code does not carry. Merged in by openapi-merge.js.
+paths:
+  /api/v1/{entityName}/attestationPolicy:
+    post:
+      summary: Create a policy
+      responses:
+        '200':
+          description: OK
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The policy; see Policy fields above
+              example:
+                name: schoolAffiliation
+                type: MANUAL
+                attestorPlugin: did:internal:ClaimPluginActor?entity=Teacher
+                attestationProperties:
+                  school: $.school
+  /api/v1/{entityName}/attestationPolicies:
+    get:
+      summary: List policies
+      responses:
+        '200':
+          description: OK
+  /api/v1/{entityName}/attestationPolicy/{policyUUID}:
+    put:
+      summary: Update a policy
+      responses:
+        '200':
+          description: OK
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The full policy, as the list API returns it, with your changes
+              example:
+                osid: '{policy-id}'
+                name: schoolAffiliation
+                type: MANUAL
+                attestorPlugin: did:internal:ClaimPluginActor?entity=Teacher
+                attestationProperties:
+                  school: $.school
+  /api/v1/{entityName}/attestationPolicy/{policyId}:
+    delete:
+      summary: Delete a policy
+      responses:
+        '200':
+          description: OK
+  /api/v1/{entityName}/attestationPolicy/{policyId}/{status}:
+    put:
+      summary: Change a policy's status
+      responses:
+        '200':
+          description: OK
+  /api/v1/{entityName}/{entityId}/attestation/{attestationName}/{attestationId}:
+    get:
+      summary: Get Attestation Certificate
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: Name of Entity for which attestation was raised
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: ID of entity for which attestation was raised
+          schema:
+            type: string
+        - name: attestationName
+          in: path
+          required: true
+          description: Name of attestation for that entity-type
+          schema:
+            type: string
+        - name: attestationId
+          in: path
+          required: true
+          description: ID of the attestation for that record of entity
+          schema:
+            type: string
+        - name: accept
+          in: header
+          required: true
+          description: One of `application/pdf`, `application/json`, `text/html`, `image/svg+xml`
+          schema:
+            type: string
+        - name: template
+          in: header
+          required: false
+          description: if `enable_external_templates` is set to true, send in a url which has html template
+          schema:
+            type: string
+        - name: template-key
+          in: header
+          required: false
+          description: A key pointing to html template which is present in `Schema`
+          schema:
+            type: string
+        - name: template-id
+          in: header
+          required: false
+          description: Optional template ID passed to the certificate service
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful retrieval of certification
+          content:
+            application/json:
+              example: PDF File
+        '400':
+          description: The certificate could not be generated
+        '404':
+          description: The entity type is not part of the system, or the attestation was not found
+  /api/v1/send:
+    post:
+      summary: Raise An Attestation
+      parameters:
+        - name: authorization
+          in: header
+          required: false
+          description: >-
+            Set to `Bearer {access-token}` if roles in schema of which attestation is to raised does not contain
+            `anonymous` else token can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success Response of attestation sent
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.send
+                ver: '1.0'
+                ets: 1668756344546
+                params:
+                  resmsgid: ''
+                  msgid: d1ff3fa8-fac8-4b4b-a2a9-6910d395bfde
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+                result:
+                  attestationOSID: 1-c809dccf-4d93-453f-a110-d04443f5d679
+        '401':
+          description: The caller is not authorized for this entity
+        '500':
+          description: The attestation could not be raised (details in `params.errmsg`)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                entityName:
+                  type: string
+                  description: The entity type whose data is to be attested
+                entityId:
+                  type: string
+                  description: The `osid` of the entity
+                name:
+                  type: string
+                  description: The `name` of the attestation policy (from `_osConfig.attestationPolicies` in the schema)
+                propertiesOSID:
+                  type: object
+                  description: Map of property name to a list of `osid`s, selecting which items of array properties to attest
+                additionalInput:
+                  type: object
+                  description: Extra data passed along with the attestation request
+              required:
+                - entityName
+                - entityId
+                - name
+              example:
+                entityName: Teacher
+                entityId: '{id}'
+                name: schoolAffiliation
+                propertiesOSID:
+                  '{property-name}':
+                    - '{property-osid}'
+    put:
+      x-undocumented: Takes the same request as POST; noted on the Raise An Attestation page
+  /api/v1/{entityName}/claims/{claimId}/attest:
+    post:
+      summary: Attest A Claim
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: Type of entity to which claim was sent
+          schema:
+            type: string
+        - name: claimId
+          in: path
+          required: true
+          description: ID of claim that is to be attested
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: true
+          description: >-
+            Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type
+            `entity-type` (the attestor)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Claim action accepted
+          content:
+            application/json:
+              example:
+                resmsgid: ''
+                msgid: a3e4bd4e-6a4b-4c1f-9c1f-6f2a5b6f3c11
+                err: ''
+                status: SUCCESSFUL
+                errmsg: ''
+        '500':
+          description: The claim could not be attested (details in `errmsg`)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                action:
+                  type: string
+                  description: Either `GRANT_CLAIM` or `REJECT_CLAIM`
+                  example: '{action}'
+                notes:
+                  type: string
+                  description: Notes from the attestor, stored with the claim
+                  example: '{notes}'
+              required:
+                - action
+  /api/v1/{entityName}/claims:
+    get:
+      summary: Get All Claims
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: Name of the entity to which attestation request was sent
+          schema:
+            type: string
+        - name: page
+          in: query
+          required: false
+          description: Page number, starting at `0`
+          schema:
+            type: number
+        - name: size
+          in: query
+          required: false
+          description: Maximum number of claims to be returned in one page
+          schema:
+            type: number
+        - name: authorization
+          in: header
+          required: true
+          description: >-
+            Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type
+            `entity-name` (the attestor)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK. Each claim may contain more fields than shown here.
+          content:
+            application/json:
+              example:
+                totalPages: 1
+                content:
+                  - id: '{claimId}'
+                    entity: '{entityName}'
+                    entityId: '{entityId}'
+                    status: OPEN
+                    attestationId: '{attestationID}'
+                    attestationName: '{attestationName}'
+                    closed: false
+                totalElements: 1
+        '500':
+          description: The claims could not be fetched
+  /api/v1/{entityName}/claims/{claimId}:
+    get:
+      summary: Get Claim by ID
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: Name of the entity to which attestation request was sent
+          schema:
+            type: string
+        - name: claimId
+          in: path
+          required: true
+          description: ID of the claim to be returned
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: true
+          description: >-
+            Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type
+            `entity-name` (the attestor)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example:
+                id: '{claimId}'
+                entity: '{entityName}'
+                entityId: '{entityId}'
+                status: OPEN
+                attestationId: '{attestationID}'
+                attestationName: '{attestationName}'
+                closed: false
+        '500':
+          description: The claim could not be fetched (errors from the claim service are passed through with their status code)
+  /api/v1/{entityName}/search:
+    post:
+      summary: Search An Entity
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: Name of the entity to be searched
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          description: >-
+            Base64-encoded search payload for filters and pagination. For example,
+            `eyJvZmZzZXQiOjIsImxpbWl0IjoyLCJmaWx0ZXJzIjp7fSwiZW50aXR5VHlwZSI6WyJJbnN1cmFuY2UiXX0=` encodes
+            `{"offset":2,"limit":2,"filters":{},"entityType":["Insurance"]}`
+          schema:
+            type: string
+      responses:
+        '200':
+          description: >-
+            Success Response of Search. `nextPage` and `prevPage` are only present when there is a next or previous
+            page.
+          content:
+            application/json:
+              example:
+                totalCount: 10
+                nextPage: <registry-url>/api/v1/Student/search?search=<base64 encoded search payload>
+                prevPage: <registry-url>/api/v1/Student/search?search=<base64 encoded search payload>
+                data:
+                  - school: UP Public School
+                    name: Pranav Agate
+                    contact: '1234567890'
+                    subject: Math
+                    osid: '{id}'
+                    osOwner:
+                      - '{osOwner}'
+        '404':
+          description: The entity type is not part of the system
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Filters to be sent in order to identify an entity
+              example:
+                filters:
+                  school:
+                    eq: UP Public School
+                limit: 1
+                offset: 0
+    get:
+      x-undocumented: The GET form of search, with the payload in the search query parameter; mentioned on the search page
+  /api/v1/{entity}/{entityId}/{property}/documents/{documentId}:
+    delete:
+      summary: Delete a single file
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          description: Entity type for which the file was uploaded
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: Entity ID for mentioned Entity Type
+          schema:
+            type: string
+        - name: property
+          in: path
+          required: true
+          description: The property name used when uploading, for example `templates`
+          schema:
+            type: string
+        - name: documentId
+          in: path
+          required: true
+          description: >-
+            ID of the uploaded document: the last segment of its entry in `documentLocations` from the upload response
+            (`{uuid}-{file-name}`)
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: File deleted
+          content:
+            application/json:
+              example: OK
+        '403':
+          description: The caller is not authorized for this entity
+        '500':
+          description: The file could not be deleted
+          content:
+            application/json:
+              example: Failed deleting the document
+    get:
+      summary: Get Uploaded File
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          description: Entity for which file was uploaded
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: Entity ID of corresponding entity
+          schema:
+            type: string
+        - name: property
+          in: path
+          required: true
+          description: any String for eg templates for uploading html template
+          schema:
+            type: string
+        - name: documentId
+          in: path
+          required: true
+          description: >-
+            ID of document that was uploaded: the last segment of its entry in `documentLocations` from the upload
+            response
+          schema:
+            type: string
+        - name: accept
+          in: header
+          required: false
+          description: The file is returned as `application/octet-stream`
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success response of uploaded file
+          content:
+            application/json:
+              example: '{file contents that was uploaded}'
+        '403':
+          description: The caller is neither authorized for this entity nor an attestor for it
+        '500':
+          description: The file could not be fetched
+          content:
+            application/json:
+              example: Failed fetching the document
+    put:
+      summary: Replace a file
+      responses:
+        '200':
+          description: 'Same as for upload: the new file''s location, with a new `document-id`, in `documentLocations`'
+        '403':
+          description: The caller is not authorized for this entity
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          description: Entity type for which the file will be uploaded
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: Entity ID for mentioned Entity Type
+          schema:
+            type: string
+        - name: property
+          in: path
+          required: true
+          description: Any name to group the files under, for example `templates` for HTML templates
+          schema:
+            type: string
+        - name: documentId
+          in: path
+          required: true
+          description: 'The file to replace: the last segment of its location in `documentLocations`'
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: The new file. The form field is named `file` (singular)
+  /api/v1/{entity}/{entityId}/{property}/documents:
+    delete:
+      summary: Delete multiple files
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          description: Entity type for which the files were uploaded
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: Entity ID for mentioned Entity Type
+          schema:
+            type: string
+        - name: property
+          in: path
+          required: true
+          description: The property name used when uploading, for example `templates`
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Files deleted
+          content:
+            application/json:
+              example:
+                documentLocations: []
+                errors: []
+        '403':
+          description: The caller is not authorized for this entity
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                (body):
+                  type: string
+                  description: The file locations to delete, exactly as returned in `documentLocations` by the upload API
+                  example: '{(body)}'
+              required:
+                - (body)
+    post:
+      summary: Upload A File
+      parameters:
+        - name: entity
+          in: path
+          required: true
+          description: Entity type for which the file will be uploaded
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: Entity ID for mentioned Entity Type
+          schema:
+            type: string
+        - name: property
+          in: path
+          required: true
+          description: Any name to group the files under, for example `templates` for HTML templates
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: >-
+            Success Response of File uploaded. Each entry in `documentLocations` is the stored location of a file. Its
+            last segment (`{uuid}-{file-name}`) is the `document-id` used by the get and delete APIs. Files that failed
+            to upload are listed by name in `errors`.
+          content:
+            application/json:
+              example:
+                documentLocations:
+                  - '{entity-type}/{entity-id}/{property}/documents/{document-id}'
+                errors: []
+        '403':
+          description: The caller is not authorized for this entity
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                files:
+                  type: string
+                  format: binary
+                  description: >-
+                    The file(s) to upload. The form field must be named `files`; repeat it to upload several files in
+                    one request
+              required:
+                - files
+  /health:
+    get:
+      summary: Health API
+      responses:
+        '200':
+          description: Success of Health API
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.health
+                ver: '1.0'
+                ets: 1669203912229
+                params:
+                  resmsgid: ''
+                  msgid: e3deedb3-2c49-4d96-8d87-2b6f7b204e1c
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+                result:
+                  name: sunbirdrc-registry-api
+                  healthy: false
+                  checks:
+                    - name: sunbird.notification.service
+                      healthy: true
+                      err: NOTIFICATION_ENABLED
+                      errmsg: 'false'
+                    - name: sunbird.encryption.service
+                      healthy: true
+                      err: ENCRYPTION_ENABLED
+                      errmsg: 'false'
+                    - name: sunbird.signature.service
+                      healthy: true
+                      err: ''
+                      errmsg: ''
+                    - name: sunbird.certificate-api.service
+                      healthy: true
+                      err: ''
+                      errmsg: ''
+                    - name: sunbird.elastic.service
+                      healthy: true
+                      err: ''
+                      errmsg: ''
+                    - name: sunbird.keycloak.service
+                      healthy: true
+                      err: ''
+                      errmsg: ''
+                    - name: sunbird.file-storage.service
+                      healthy: false
+                      err: CONNECTION_FAILURE
+                      errmsg: The Access Key Id you provided does not exist in our records.
+  /utils/sign:
+    post:
+      summary: Sign API
+      parameters:
+        - name: authorization
+          in: header
+          required: true
+          description: Set to `Bearer {access-token}`
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successfully generated signed credentials
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.utils.sign
+                ver: '1.0'
+                ets: 1669196000115
+                params:
+                  resmsgid: ''
+                  msgid: f83bd8d6-cef5-43ff-be74-558e5f5121cc
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+                result:
+                  '@context':
+                    - https://www.w3.org/2018/credentials/v1
+                    - '{context_url}'
+                  type:
+                    - VerifiableCredential
+                  issuanceDate: '2021-08-27T10:57:57.237Z'
+                  credentialSubject:
+                    type: Beneficiary
+                    name: Ade Hastuti
+                  issuer: did:web:openg2p
+                  proof:
+                    type: RsaSignature2018
+                    created: '2022-11-23T09:33:24Z'
+                    verificationMethod: did:india
+                    proofPurpose: assertionMethod
+                    jws: >-
+                      eyJhbGciOiJQUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..WG0GIEQS6etth5CHzQfk73rtsGKuiQE3t_zYNKUuhPhTSECa34YWEOTLDDO2iUpufNO8DcLXLSme0XB2HVyS7E0j5sHOWHPDyJiCZRlIFO2cQl1dLCXO84p7KVuEat2AmgDBQjlMUFUQk3PhBhzRhQc0DP6EhGHcXlZMgizcwlN9japYcKuHGCXGj6VXkwoNKFcSAfvkUIaWLlPuy2pvYiNYqek-07PIVtBBQN0rWcGwe3MeHFvFkURwUK5adrnv9TKWv50AnopZSS750glIxFAXv5tfg71c_XQCwaTRa6FUGO-vCQgO8meN3yZ6EqS8oeu1jiRc5ohNGzbyOjQa3A
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: >-
+                Json Object with data key and its value representing what needs to be signed and its credentialTemplate
+                as another key
+              example:
+                id: sunbird-rc.utils.sign
+                request:
+                  data:
+                    name: Ade Hastuti
+                    date_of_birth: '2022-08-01'
+                    gender: Female
+                  credentialTemplate:
+                    '@context':
+                      - https://www.w3.org/2018/credentials/v1
+                      - '{context_url}'
+                    type:
+                      - VerifiableCredential
+                    issuanceDate: '2021-08-27T10:57:57.237Z'
+                    credentialSubject:
+                      type: Beneficiary
+                      name: '{{name}}'
+                    issuer: did:web:openg2p
+  /api/docs/swagger.json:
+    get:
+      summary: Swagger JSON API
+      responses:
+        '200':
+          description: Success Response
+          content:
+            application/json:
+              example: |-
+                {
+                    "consumes": [
+                        "application/json"
+                    ],
+                    "produces": [
+                        "application/json"
+                    ],
+                    "schemes": [
+                        "https"
+                    ],
+                    "swagger": "2.0",
+                    "info": {
+                        "description": "Sunbird registry and credential api (SunbirdRC)",
+                        "title": "Sunbird Registry and Credential",
+                        "version": "1.0.0"
+                    },
+                    "host": "ndear.xiv.in",
+                    "basePath": "/",
+                    "paths": {
+                        ...
+                    },
+                    "definitions": {
+                        ...
+                    }
+                }
+  /api/v1/verify:
+    post:
+      summary: Verify API
+      parameters:
+        - name: authorization
+          in: header
+          required: false
+          description: 'Not required: this endpoint is public'
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Verified Signature Response. The exact contents of `results` depend on the signature service in use.
+          content:
+            application/json:
+              example:
+                verified: true
+                results: []
+        '400':
+          description: The credential is revoked, or verification failed. For other failures the body is empty.
+          content:
+            application/json:
+              example:
+                verified: false
+                results: Credential is revoked
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                signedCredentials:
+                  type: object
+                  description: The signed credential to verify
+              required:
+                - signedCredentials
+              example:
+                signedCredentials:
+                  '@context':
+                    - https://www.w3.org/2018/credentials/v1
+                    - '{context_url}'
+                  type:
+                    - VerifiableCredential
+                  issuanceDate: '2021-08-27T10:57:57.237Z'
+                  credentialSubject:
+                    type: Beneficiary
+                    name: Ade Hastuti
+                    account_number: '229899429'
+                  issuer: did:web:openg2p
+                  proof:
+                    type: RsaSignature2018
+                    created: '2022-11-23T10:25:57Z'
+                    verificationMethod: did:india
+                    proofPurpose: assertionMethod
+                    jws: >-
+                      eyJhbGciOiJQUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..IiTScpcohbqKX61qLqf9RUDVKm0dXGREHScvOCITy86k7LSD_UH9izT8SRDg-nG9D4KI5VGQDhNahNb3g-UYcpnmUsXVnty_KdIdQE008PZPDeQRGL06V9HCz5txIUsDhGVhkaOoXUNoCV9asjIfOjMd9mZsEQlcGVZ_7NiUB6QYU0Dl4XjCXxMY3dv81Nc6wNlM4Tv_Y8QTqvwM-cir34LypwnSb8MFeBJA7k2gN2Undm0XUlgrg717Zz9t7YmDOWnCbt5_Ct1CW8MaviPkREZoo1vQs8W92piBlVyfX4TqMnysByoME7umyuJmIru5KRPO7PVrNorN8b8GCwYSXg
+  /api/v1/{entityName}/{entityId}/revoke:
+    post:
+      summary: Revoke a Credential
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: Type of entity to update
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: id of the entity to revoke
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Entity is Succesfully revoked
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.utils.revoke
+                ver: '1.0'
+                ets: 1687421017075
+                params:
+                  resmsgid: ''
+                  msgid: bbd1e0b7-aab4-4e91-988b-c832e9031bef
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+        '401':
+          description: Issue in the token authentication - unauthorised
+        '500':
+          description: Credential is already revoked
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.utils.revoke
+                ver: '1.0'
+                ets: 1687421091703
+                params:
+                  resmsgid: ''
+                  msgid: 70047a46-a0f1-453a-b6cf-c1cfe8e1a544
+                  err: ''
+                  status: UNSUCCESSFUL
+                  errmsg: Credential is already revoked
+                responseCode: OK
+  /api/v1/{entityName}/{entityId}/{property}:
+    post:
+      summary: Create A Property Of An Entity
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: Type of entity to update
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: id of the entity to update
+          schema:
+            type: string
+        - name: property
+          in: path
+          required: true
+          description: entity Property which to be added in already existing entity
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.update
+                ver: '1.0'
+                ets: 1669113170690
+                params:
+                  resmsgid: ''
+                  msgid: 85057df5-d4d6-4e7b-8bb1-a774f689e9c8
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+        '404':
+          description: The entity type is not part of the system, or the property could not be added (details in `params.errmsg`)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Property to be updated
+      x-instance-of: POST /api/v1/{entityName}/{entityId}/**
+  /api/v1/{entityName}:
+    post:
+      summary: Create An Entity
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: The type of entity to create
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty
+          schema:
+            type: string
+        - name: mode
+          in: query
+          description: Accepted but ignored; see Asynchronous mode below
+        - name: callbackUrl
+          in: query
+          description: Accepted but ignored; see Asynchronous mode below
+      responses:
+        '200':
+          description: Success Response of entity Created
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.post
+                ver: '1.0'
+                ets: 1634198998956
+                params:
+                  resmsgid: ''
+                  msgid: 3ee6a76f-d6c8-4262-a7ee-ddbe66fcb127
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+                result:
+                  '{entity-type}':
+                    osid: 1-9d6099fc-2c01-4714-bceb-55ff28c482f9
+        '400':
+          description: The data failed schema validation
+        '404':
+          description: The entity type is not part of the system
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The entity's data
+              example:
+                name: Sunbird
+                school: UP Public School
+                phoneNumber: '1234567890'
+                subject: Math
+    get:
+      summary: Get An Entity
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: The type of entity to retrieve
+          schema:
+            type: string
+        - name: search
+          in: query
+          required: false
+          description: >-
+            Base64-encoded search payload for filters and pagination. For example,
+            `eyJvZmZzZXQiOjIsImxpbWl0IjoyLCJmaWx0ZXJzIjp7fSwiZW50aXR5VHlwZSI6WyJJbnN1cmFuY2UiXX0=` encodes
+            `{"offset":2,"limit":2,"filters":{},"entityType":["Insurance"]}`
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: true
+          description: Set to `Bearer {access-token}` A valid token of the owner is required
+          schema:
+            type: string
+        - name: viewTemplateId
+          in: header
+          required: false
+          description: File name of view templates configured
+          schema:
+            type: string
+      responses:
+        '200':
+          description: >-
+            Response when content-type is application/json. `nextPage` and `prevPage` are only present when there is a
+            next or previous page.
+          content:
+            application/json:
+              example:
+                totalCount: 1
+                nextPage: <registry-url>/api/v1/Student?search=<base64 encoded search payload>
+                prevPage: <registry-url>/api/v1/Student?search=<base64 encoded search payload>
+                data:
+                  - phoneNumber: '1234567890'
+                    school: UP Public School
+                    subject: Math
+                    name: Pranav Agate
+                    osid: '{id}'
+                    osOwner:
+                      - '{owner-id}'
+                    _osState/school: DRAFT
+        '401':
+          description: The request failed, for example because the token is missing or invalid (details in `params.errmsg`)
+        '404':
+          description: No record is owned by the caller, or the entity type is not part of the system
+  /api/v1/{entityName}/{entityId}:
+    delete:
+      summary: Delete An Entity
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: The type of entity to delete
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: The ID of entity to delete
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to Bearer {access-token} if roles in Schema is not anonymous. Else token can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Entity Deleted Success Response
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.delete
+                ver: '1.0'
+                ets: 1634371946769
+                params:
+                  resmsgid: ''
+                  msgid: d51e6e6a-027d-4a42-84bb-2ce00e31d993
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+        '404':
+          description: The entity type is not part of the system
+        '500':
+          description: The entity could not be deleted (details in `params.errmsg`)
+    get:
+      summary: Get An Entity By Id
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: The type of entity to retrieve
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: The ID of the entity to retrieve
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty
+          schema:
+            type: string
+        - name: accept
+          in: header
+          required: false
+          description: >-
+            Selects the response format. Defaults to `application/json`. Other allowed values include
+            `application/vc+ld+json`, `application/ld+json`, `application/pdf`, `image/svg+xml`, `text/html` (the last
+            three need the certificate service to be enabled)
+          schema:
+            type: string
+        - name: template-key
+          in: header
+          required: false
+          description: >-
+            `template-key` is an optional header, it can be used for `pdf/html/svg` responses. It should be one of the
+            keys mentioned in certificateTemplates in the schema config.
+          schema:
+            type: string
+        - name: template
+          in: header
+          required: false
+          description: >-
+            `template` is an optional header where we can pass the URL of the external template directly in the API. To
+            use this `enable_external_templates` ENV needs to be enabled
+          schema:
+            type: string
+        - name: template-id
+          in: header
+          required: false
+          description: Optional template ID passed to the certificate service for `pdf/html/svg` responses
+          schema:
+            type: string
+        - name: viewTemplateId
+          in: header
+          required: false
+          description: File name of view templates configured
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Response when accept is application/json
+          content:
+            application/json:
+              example:
+                phoneNumber: '1234567890'
+                school: UP Public School
+                subject: Math
+                name: Pranav Agate
+                osid: '{id}'
+                osOwner:
+                  - '{owner-id}'
+                _osState/school: DRAFT
+        '403':
+          description: The caller is neither the owner nor an attestor for this entity
+        '404':
+          description: The entity type is not part of the system
+    put:
+      summary: Update An Entity
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: The type of entity to modify
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: The ID of entity to modify
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to Bearer {access-token} if roles in schema is not anonymous. Else token can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Updated Entity Success Response
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.update
+                ver: '1.0'
+                ets: 1634371946769
+                params:
+                  resmsgid: ''
+                  msgid: d51e6e6a-027d-4a42-84bb-2ce00e31d993
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The entity's data
+    patch:
+      x-undocumented: Marked in the code as a candidate for deprecation ("check the usage and deprecate the api if not used")
+  /api/v1/{entityName}/invite:
+    post:
+      summary: Invite An Entity
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: The type of entity to create
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if `inviteRoles` in schema config is not anonymous else this can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success response of entity invited
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.invite
+                ver: '1.0'
+                ets: 1634198998956
+                params:
+                  resmsgid: ''
+                  msgid: 3ee6a76f-d6c8-4262-a7ee-ddbe66fcb127
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+                result:
+                  Teacher:
+                    osid: 1-9d6099fc-2c01-4714-bceb-55ff28c482f9
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The entity's data
+  /api/v1/{entityName}/{entityId}/{property}/{propertyId}:
+    put:
+      summary: Update A Property Of An Entity
+      parameters:
+        - name: entityName
+          in: path
+          required: true
+          description: Type of entity to update
+          schema:
+            type: string
+        - name: entityId
+          in: path
+          required: true
+          description: id of the entity to update
+          schema:
+            type: string
+        - name: property
+          in: path
+          required: true
+          description: entity Property which to be updated in already existing entity
+          schema:
+            type: string
+        - name: propertyId
+          in: path
+          required: true
+          description: entity property osid which is to be updated in already existing property in entity
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: false
+          description: Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.update
+                ver: '1.0'
+                ets: 1669113253859
+                params:
+                  resmsgid: ''
+                  msgid: 129c291e-f089-4052-811f-025330c9b239
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+        '404':
+          description: The entity type is not part of the system, or the update failed (details in `params.errmsg`)
+      x-instance-of: PUT /api/v1/{entityName}/{entityId}/**
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: The fields of the property to change
+              example:
+                city: Surat
+  /api/v1/Schema:
+    post:
+      summary: Create Schema
+      parameters:
+        - name: authorization
+          in: header
+          required: true
+          description: >-
+            Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
+            token](/registry/api-reference/registry/generate-admin-token))
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success Response of entity Created
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.post
+                ver: '1.0'
+                ets: 1669113026569
+                params:
+                  resmsgid: ''
+                  msgid: 7b15f6ee-eb5b-4a13-ba79-f70b3ab54fc3
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+                result:
+                  Schema:
+                    osid: 1-1a2f15e7-6c54-40e9-a689-68628a3d69df
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                  description: schema name
+                description:
+                  type: string
+                  description: schema description
+                schema:
+                  type: string
+                  description: json schema, as a string
+                status:
+                  type: string
+                  description: '`DRAFT` (default) or `PUBLISHED`. A schema can be used to create entities only once it is published'
+              required:
+                - name
+                - schema
+              example:
+                name: '{schema-name}'
+                schema: >-
+                  {   "$schema": "http://json-schema.org/draft-07/schema",   "type": "object",   "properties": {     
+                  "Place": {         "$ref": "#/definitions/Place"      }   },   "required": [      "Place"   ],  
+                  "title": "Place",   "definitions": {      "Place": {         "$id": "#/properties/Place",        
+                  "type": "object",         "title": "The Place Schema",         "required": [           
+                  "name",            "city"],         "properties": {            "name": {               "type":
+                  "string"            },            "city": {               "type": "string"            }},  
+                  "_osConfig": {      "privateFields": [         "name"      ],      "signedFields": [],      "roles":
+                  [         "anonymous"      ],      "ownershipAttributes": [],      "attestationPolicies": [        
+                  {            "name": "schemaAttestation",            "conditions":
+                  "(ATTESTOR#$.[*]#.contains('board-cbse'))",            "type": "MANUAL",            "attestorPlugin":
+                  "did:internal:ClaimPluginActor?entity=board-cbse",            "attestationProperties": {}        
+                  }      ],      "credentialTemplate": {         "@context": [           
+                  "https://www.w3.org/2018/credentials/v1",            "{someUrlForTemplate}"         ],         "type":
+                  [            "VerifiableCredential",            "{TypeOfCertificate}"         ],         "issuer":
+                  "{issuerName}",         "issuanceDate": "{issuanceDate}",         "credentialSubject": {           
+                  "type": "Place",            "name": "{name}"},         "evidence": {            "type":
+                  "{SomeType}"}},      "certificateTemplates": {        "html": "{templateUrl}"      }   }}}}
+    get:
+      x-undocumented: A generic entity operation that also works on Schema; see the entity API pages
+  /api/v1/Schema/{entityId}:
+    delete:
+      summary: Delete Schema
+      parameters:
+        - name: entityId
+          in: path
+          required: true
+          description: ID of Schema to be deleted
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: true
+          description: >-
+            Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
+            token](/registry/api-reference/registry/generate-admin-token))
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success Response
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.delete
+                ver: '1.0'
+                ets: 1669117705369
+                params:
+                  resmsgid: ''
+                  msgid: 2ff44354-bb9a-4dce-93ba-053f97587df6
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+        '500':
+          description: The schema could not be deleted, for example because it is published (details in `params.errmsg`)
+      x-instance-of: DELETE /api/v1/{entityName}/{entityId}
+    get:
+      summary: Get Schema
+      parameters:
+        - name: entityId
+          in: path
+          required: true
+          description: ID of Schema to be fetched
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: true
+          description: >-
+            Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
+            token](/registry/api-reference/registry/generate-admin-token))
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success Response
+          content:
+            application/json:
+              example:
+                schema: ...
+                osUpdatedAt: '2022-11-22T10:30:27.602Z'
+                osCreatedAt: '2022-11-22T10:30:27.602Z'
+                osUpdatedBy: 0eaf6099-9591-42bb-ac5a-21bbc2b47493
+                name: schema
+                osCreatedBy: 0eaf6099-9591-42bb-ac5a-21bbc2b47493
+                osid: 1-1a2f15e7-6c54-40e9-a689-68628a3d69df
+                osOwner:
+                  - 0eaf6099-9591-42bb-ac5a-21bbc2b47493
+                status: '{schemaStatus}'
+    put:
+      summary: Publish A Schema
+      parameters:
+        - name: entityId
+          in: path
+          required: true
+          description: id of the schema that is to be published
+          schema:
+            type: string
+        - name: authorization
+          in: header
+          required: true
+          description: >-
+            Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
+            token](/registry/api-reference/registry/generate-admin-token))
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success Response of Published Schema
+          content:
+            application/json:
+              example:
+                id: sunbird-rc.registry.update
+                ver: '1.0'
+                ets: 1669117705369
+                params:
+                  resmsgid: ''
+                  msgid: 2ff44354-bb9a-4dce-93ba-053f97587df6
+                  err: ''
+                  status: SUCCESSFUL
+                  errmsg: ''
+                responseCode: OK
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  description: PUBLISHED
+              required:
+                - status
+              example:
+                status: PUBLISHED
+      x-variants:
+        update-schema:
+          summary: Update Schema
+          parameters:
+            - name: entityId
+              in: path
+              required: true
+              description: id of the schema that is to be updated
+              schema:
+                type: string
+            - name: authorization
+              in: header
+              required: true
+              description: >-
+                Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
+                token](/registry/api-reference/registry/generate-admin-token))
+              schema:
+                type: string
+          responses:
+            '200':
+              description: Success Response of Updated Schema
+              content:
+                application/json:
+                  example:
+                    id: sunbird-rc.registry.update
+                    ver: '1.0'
+                    ets: 1669117705369
+                    params:
+                      resmsgid: ''
+                      msgid: 2ff44354-bb9a-4dce-93ba-053f97587df6
+                      err: ''
+                      status: SUCCESSFUL
+                      errmsg: ''
+                    responseCode: OK
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema:
+                  type: object
+                  description: The schema fields to update (`name`, `description`, `schema`, `status`)
+                  example:
+                    schema: >-
+                      {   "$schema": "http://json-schema.org/draft-07/schema",   "type": "object",   "properties":
+                      {      "Place": {         "$ref": "#/definitions/Place"      }   },   "required": [      "Place"  
+                      ],   "title": "Place",   "definitions": {      "Place": {         "$id":
+                      "#/properties/Place",         "type": "object",         "title": "The Place Schema",        
+                      "required": [            "name",            "city"],         "properties": {            "name":
+                      {               "type": "string"            },            "city": {               "type":
+                      "string"            }},   "_osConfig": {      "privateFields": [         "name"      ],     
+                      "signedFields": [],      "roles": [         "anonymous"      ],      "ownershipAttributes":
+                      [],      "attestationPolicies": [         {            "name": "schemaAttestation",           
+                      "conditions": "(ATTESTOR#$.[*]#.contains('board-cbse'))",            "type": "MANUAL",           
+                      "attestorPlugin": "did:internal:ClaimPluginActor?entity=board-cbse",           
+                      "attestationProperties": {}         }      ],      "credentialTemplate": {         "@context":
+                      [            "https://www.w3.org/2018/credentials/v1",            "{someUrlForTemplate}"        
+                      ],         "type": [            "VerifiableCredential",            "{TypeOfCertificate}"        
+                      ],         "issuer": "{issuerName}",         "issuanceDate": "{issuanceDate}",        
+                      "credentialSubject": {            "type": "Place",            "name": "{name}"},        
+                      "evidence": {            "type": "{SomeType}"}},      "certificateTemplates": {        "html":
+                      "{templateUrl}"      }   }}}}
+  /search:
+    post:
+      x-undocumented: Legacy API, off unless registry_base_apis_enable=true (the default is false)
+  /delete:
+    post:
+      x-undocumented: Legacy API, off unless registry_base_apis_enable=true (the default is false)
+  /add:
+    post:
+      x-undocumented: Legacy API, off unless registry_base_apis_enable=true (the default is false)
+  /read:
+    post:
+      x-undocumented: Legacy API, off unless registry_base_apis_enable=true (the default is false)
+  /registers:
+    get:
+      x-undocumented: Legacy API, off unless registry_base_apis_enable=true (the default is false)
+  /registry/{entity}:
+    get:
+      x-undocumented: Legacy API, off unless registry_base_apis_enable=true (the default is false)
+  /update:
+    post:
+      x-undocumented: Legacy API, off unless registry_base_apis_enable=true (the default is false)
+  /partner/api/v1/{entityName}:
+    get:
+      x-undocumented: Not documented yet
+  /api/v1/{entity}/{entityId}/attestationProperties:
+    get:
+      x-undocumented: Not documented yet
+  /api/v1/system/{property}/{propertyId}:
+    post:
+      x-undocumented: Not documented yet
+  /api/v1/{property}/{propertyId}/attestation/{attestationName}/{attestationId}:
+    put:
+      x-undocumented: Not documented yet
+  /api/v1/{entityName}/sign:
+    get:
+      x-undocumented: Not documented yet
+  /api/docs/user/swagger.json:
+    get:
+      x-undocumented: Not documented yet
+  /api/docs/{file}.json:
+    get:
+      x-undocumented: Not documented yet
+  /api/v1/templates/{fileName}:
+    get:
+      x-undocumented: Not documented yet
+  /utils/verify:
+    post:
+      x-undocumented: Not documented yet
+  /utils/keys/{id}:
+    get:
+      x-undocumented: Not documented yet
+  /utils/sign/health:
+    get:
+      x-undocumented: Not documented yet
+  /swagger-ui:
+    get:
+      x-undocumented: Serves the Swagger UI page, not an API
+  /audit:
+    post:
+      x-undocumented: Not documented yet
+    get:
+      x-undocumented: Not documented yet
+  /api/v1/Schema/sign:
+    get:
+      x-undocumented: A generic entity operation that also works on Schema; see the entity API pages
+  /api/v1/Schema/search:
+    post:
+      x-undocumented: A generic entity operation that also works on Schema; see the entity API pages
+  /api/v1/Schema/invite:
+    post:
+      x-undocumented: A generic entity operation that also works on Schema; see the entity API pages
+  /api/v1/Schema/{entityId}/{property}/{propertyId}:
+    get:
+      x-undocumented: A generic entity operation that also works on Schema; see the entity API pages
+    put:
+      x-undocumented: A generic entity operation that also works on Schema; see the entity API pages
+  /api/v1/Schema/{entityId}/{property}:
+    post:
+      x-undocumented: A generic entity operation that also works on Schema; see the entity API pages
+  /api/v1/Schema/{entityId}/{property}/{propertyId}/send:
+    post:
+      x-undocumented: A generic entity operation that also works on Schema; see the entity API pages

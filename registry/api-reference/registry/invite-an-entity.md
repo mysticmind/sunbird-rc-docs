@@ -9,7 +9,7 @@ To invite an entity, we need to make the following HTTP request
 
 ## Invite an Entity
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}/invite" method="post" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/invite" method="post" />
 
 Important Fields in Response Body
 

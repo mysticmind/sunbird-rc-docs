@@ -9,4 +9,4 @@ To update the property of an existing entity, we need to make the following HTTP
 
 ## Update a property which is already added to entity
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}/{id}/{entity-property}/{property-id}" method="put" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/{entityId}/{property}/{propertyId}" method="put" />

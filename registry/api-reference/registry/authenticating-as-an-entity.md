@@ -10,7 +10,7 @@ We can authenticate with the registry as a particular entity to perform operatio
 
 To authenticate as an entity, we need to make the following request:
 
-<ApiOperation spec="registry-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" />
+<ApiOperation spec="keycloak-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" />
 
 Important variables in the response body:
 

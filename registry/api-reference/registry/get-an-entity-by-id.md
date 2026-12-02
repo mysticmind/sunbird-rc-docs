@@ -7,7 +7,7 @@ description: "To get an entity, we need to make the following HTTP request"
 
 To get an entity, we need to make the following HTTP request
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}/{id}" method="get" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/{entityId}" method="get" />
 
 Important variables in the response body:
 

@@ -10,4 +10,4 @@ title: "Delete Schema"
 
 Only a schema in `DRAFT` status can be deleted. Deleting a `PUBLISHED` schema fails.
 
-<ApiOperation spec="registry-api" path="/api/v1/Schema/{id}" method="delete" />
+<ApiOperation spec="registry-api" path="/api/v1/Schema/{entityId}" method="delete" />

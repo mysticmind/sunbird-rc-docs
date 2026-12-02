@@ -8,4 +8,4 @@ title: "Get Schema"
 
 ## Fetch a Schema
 
-<ApiOperation spec="registry-api" path="/api/v1/Schema/{id}" method="get" />
+<ApiOperation spec="registry-api" path="/api/v1/Schema/{entityId}" method="get" />

@@ -31,7 +31,7 @@ To get a token for the admin user, make the following request:
 
 ## Generate token API
 
-<ApiOperation spec="registry-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-1" />
+<ApiOperation spec="keycloak-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-1" />
 
 Important variables in the response body:
 
@@ -63,4 +63,4 @@ Important variables in the response body:
 
 ## Generate token api
 
-<ApiOperation spec="registry-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-2" />
+<ApiOperation spec="keycloak-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-2" />

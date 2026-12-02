@@ -4,7 +4,7 @@ title: "Search An Entity"
 
 # Search An Entity
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-name}/search" method="post" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/search" method="post" />
 
 Or `GET` `/api/v1/{entity-name}/search?search=<base64 encoded payload>`
 

@@ -7,4 +7,4 @@ description: "To get an entity created by the owner, we need to make the followi
 
 To get an entity created by the owner, we need to make the following HTTP request
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}" method="get" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}" method="get" />

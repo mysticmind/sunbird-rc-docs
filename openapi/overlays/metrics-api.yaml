@@ -1,0 +1,19 @@
+# Hand-written additions to openapi/metrics-api.yaml (generated from the metrics service's spec).
+paths:
+  /v1/aggregates:
+    get:
+      summary: Get Aggregates
+      responses:
+        '200':
+          description: 'Object with aggregates over the period of configured time. Eg {schema: {add: 3, delete: 1}}}'
+  /v1/metrics:
+    get:
+      summary: Get Count
+      responses:
+        '200':
+          description: >-
+            Retrieve all the events for each entityType based grouped on the basis of operationType. Eg: {schema: { add:
+            5, read: 2}}
+  /health:
+    get:
+      x-undocumented: Not documented yet

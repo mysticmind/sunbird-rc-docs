@@ -26,30 +26,30 @@ The registry sets `entity`, `createdBy`, `status` and `updatedAt` itself.
 
 ## Create a policy
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}/attestationPolicy" method="post" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/attestationPolicy" method="post" />
 
 The caller's token may only carry entity types listed in the registry setting `create_attestation_access_entities` (default `User`). The policy is created in `DRAFT` status and `result` holds the new policy's ID. If the caller is not allowed, or the name is already used, the API also returns 400 with `Invalid entity name`.
 
 ## List policies
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}/attestationPolicies" method="get" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/attestationPolicies" method="get" />
 
 If the caller's token carries `{entity-type}`, `result` lists the entity type's policies: those defined in the schema, plus stored ones when the registry's `attestationPolicy.search_enabled` setting is `true` (off by default; the `search_attestation_db` variable in `application.yml` doesn't reach it, see [Environment Variable Reference](/registry/configure/environment-variables#more-registry-settings)). Otherwise `result` lists only the policies the caller created for that entity type.
 
 ## Update a policy
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}/attestationPolicy/{policy-id}" method="put" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/attestationPolicy/{policyUUID}" method="put" />
 
 Only the user who created the policy can update it. Send the full policy, as returned by the list API, with your changes, including its `osid`.
 
 ## Change a policy's status
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}/attestationPolicy/{policy-id}/{status}" method="put" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/attestationPolicy/{policyId}/{status}" method="put" />
 
 Sets the status of a policy you created. `{status}` is `DRAFT` or `PUBLISHED`. No request body is needed.
 
 ## Delete a policy
 
-<ApiOperation spec="registry-api" path="/api/v1/{entity-type}/attestationPolicy/{policy-id}" method="delete" />
+<ApiOperation spec="registry-api" path="/api/v1/{entityName}/attestationPolicy/{policyId}" method="delete" />
 
 Deletes a policy you created. On success, `result` is `"deleted"`.

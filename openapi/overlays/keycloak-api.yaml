@@ -1,0 +1,134 @@
+# Hand-written additions to openapi/keycloak-api.yaml (generated from Keycloak's OIDC discovery): the token
+# requests the pages show, for an entity user, an admin user and an admin client.
+paths:
+  /auth/realms/{realm}/protocol/openid-connect/token:
+    post:
+      summary: Generate token
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example:
+                access_token: eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...2cSSaBKuB58I2OYDGw
+                expires_in: 300
+                not-before-policy: 0
+                refresh_expires_in: 1800
+                refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...9HulwVv12bBDUdU_nidZXo
+                scope: email profile
+                session_state: 300f8a46-e430-4fd6-92aa-a2d337d7343e
+                token_type: Bearer
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  description: The `_osConfig.ownershipAttributes.userId` of the entity according to the schema
+                  example: '{username}'
+                password:
+                  type: string
+                  description: >-
+                    The default user password: the value of `KEYCLOAK_DEFAULT_USER_PASSWORD` in your `.env` file (passed
+                    to the registry as `sunbird_keycloak_user_password`)
+                  example: '{password}'
+                grant_type:
+                  type: string
+                  description: Set to `password`
+                  example: password
+                client_id:
+                  type: string
+                  description: Set to `registry-frontend`
+                  example: registry-frontend
+              required:
+                - grant_type
+                - client_id
+                - username
+                - password
+      x-variants:
+        generate-admin-token-1:
+          summary: Generate token API
+          responses:
+            '200':
+              description: OK
+              content:
+                application/json:
+                  example:
+                    access_token: eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...2cSSaBKuB58I2OYDGw
+                    expires_in: 300
+                    not-before-policy: 0
+                    refresh_expires_in: 1800
+                    refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...9HulwVv12bBDUdU_nidZXo
+                    scope: email profile
+                    session_state: 300f8a46-e430-4fd6-92aa-a2d337d7343e
+                    token_type: Bearer
+          requestBody:
+            required: true
+            content:
+              application/x-www-form-urlencoded:
+                schema:
+                  type: object
+                  properties:
+                    username:
+                      type: string
+                      description: The username of the user with the `admin` role created above
+                      example: '{username}'
+                    password:
+                      type: string
+                      description: The password you set for that user in the `Credential` section
+                      example: '{password}'
+                    grant_type:
+                      type: string
+                      description: Set to `password`
+                      example: password
+                    client_id:
+                      type: string
+                      description: Set to `registry-frontend`
+                      example: registry-frontend
+                  required:
+                    - grant_type
+                    - client_id
+                    - username
+                    - password
+        generate-admin-token-2:
+          summary: Generate token api
+          responses:
+            '200':
+              description: OK
+              content:
+                application/json:
+                  example:
+                    access_token: eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...2cSSaBKuB58I2OYDGw
+                    expires_in: 300
+                    not-before-policy: 0
+                    refresh_expires_in: 1800
+                    refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...9HulwVv12bBDUdU_nidZXo
+                    scope: email profile
+                    session_state: 300f8a46-e430-4fd6-92aa-a2d337d7343e
+                    token_type: Bearer
+          requestBody:
+            required: true
+            content:
+              application/x-www-form-urlencoded:
+                schema:
+                  type: object
+                  properties:
+                    grant_type:
+                      type: string
+                      description: Set to `client_credentials`
+                      example: client_credentials
+                    client_id:
+                      type: string
+                      description: Use the client name that was used above
+                      example: '{client_id}'
+                    client_secret:
+                      type: string
+                      description: Use the client secret that was generated in the above steps
+                      example: '{client_secret}'
+                  required:
+                    - grant_type
+                    - client_id
+                    - client_secret
