@@ -109,6 +109,87 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `oid4vc_enabled`                                                                                                                         | default `false`: after issuing a credential, ask `oid4vc-service` to create an OpenID4VCI wallet offer (asynchronous; a failure never blocks issuance). Added in v2.1.0 |
 | `oid4vc_offer_url`                                                                                                                       | offer endpoint of `oid4vc-service`, default `http://localhost:3400/oid4vc/offer` (in Docker Compose use `http://oid4vc-service:3400/oid4vc/offer`) |
 
+### More Registry settings
+
+The registry also reads these settings (from `application.yml`). Defaults are the registry's own; `docker-compose.yml` may set different values.
+
+#### Server and requests
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `server_port` | `8081` | Port the registry listens on inside its container |
+| `max_file_size` / `max_request_size` | `5MB` | Largest file, and largest multipart request, the registry accepts |
+| `cors_allowedOrigin` | `*` | Origins allowed to call the registry. Set specific origins in production |
+| `perf_monitoring_enabled` | `false` | Turns on performance instrumentation |
+
+#### Records
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `hard_delete_enabled` | `false` | `true` removes a record from the database on delete; `false` marks it deleted |
+| `expand_reference` | `false` | Expands referenced records inline when a record is read |
+| `remove_non_public_fields_for_native_search` | `true` | Native search returns only public fields |
+| `invite_required_validation_enabled` | `true` | When `true`, an invite skips required-field validation (despite the name) |
+| `invite_signature_enabled` | `true` | When `true`, an invited record is not signed (despite the name) |
+| `create_attestation_access_entities` | `User` | Entity types allowed to create attestation policies |
+| `frame_file` | `frame.json` | JSON-LD frame file, used with `registry_context_base` to shape records |
+| `registry_context_base` / `registry_system_base` | `http://localhost:8081/` and `http://localhost:8081/sunbirdrc/` | Base URLs used for record context and audit records |
+| `registry_schema_url` | `http://localhost:8081/_schemas/` | URL the schemas are served from |
+| `template_folder_path` | `public/_schemas/templates/` | Folder of certificate templates |
+| `event_providerName` | `dev.sunbirdrc.registry.service.impl.KafkaEventService` | Where events go: `KafkaEventService` or `FileEventService` (see [Metrics](/registry/configure/metrics)) |
+| `audit_vc_enabled` | `false` | Signs audit records as credentials, when signing is on |
+| `encryption_method` | `Normal` | Encryption type sent to the encryption service |
+
+#### Database
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `database_uuidPropertyName` | `osid` | Name of the record id property. Don't change it once records exist |
+| `database_shardProperty` | `none` | Property used to pick a shard; `none` for no sharding |
+| `cassandra_host` / `cassandra_keyspace` | `localhost` / `registry_db` | Cassandra connection, when `database_provider=CASSANDRA` |
+| `cassandra_db_cache_size` / `cassandra_db_cache_clean_wait` | `0.25` / `60` | JanusGraph cache size, and cache clean wait in milliseconds |
+| `cassandr_index_storage` / `cassandra_index_hostname` | `elasticsearch` / `localhost` | JanusGraph index backend and host (the first name is spelled `cassandr_` in the code) |
+
+#### Elasticsearch
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `elastic_search_enabled` | `false` | Turns on Elasticsearch. Search uses the native provider by default |
+| `elastic_search_scheme` | `http` | Scheme for the Elasticsearch connection |
+| `elastic_search_auth_enabled` / `elastic_search_username` / `elastic_search_password` | `false` / `elastic` / no default | Elasticsearch authentication |
+| `elastic_search_add_shard_prefix` | `true` | Prefixes record ids in Elasticsearch with the shard label |
+
+#### Authentication
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `sunbird_sso_client_id` | `client` | Keycloak client the registry uses |
+| `keycloack_user_email_actions` | empty | Keycloak email actions for new users, such as `VERIFY_EMAIL` (the name is spelled `keycloack` in the code) |
+| `authentication_url` / `authentication_realm` / `authentication_publickey` | `localhost:8443/auth` / `sunbird-rc` / empty | Keycloak server, realm and public key used to check tokens |
+
+#### File storage
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `filestorage_access_key` / `filestorage_secret_key` | `XXXXX` | MinIO or S3 credentials |
+| `filestorage_bucket_key` | `dummy` | Bucket name |
+
+#### Signing (V1 and V2)
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `keys_url` / `domain_url` | `http://localhost:8013/keys/` / `https://w3id.org/security/v1/` | Signature V1 key and domain URLs |
+| `signature_v2_issue_url` / `signature_v2_get_url` / `signature_v2_delete_url` / `signature_v2_verify_url` / `signature_v2_verify_any_url` / `signature_v2_revocation_list_url` | `http://localhost:3000/credentials/...` | Credentials service endpoints used by Signature V2 |
+| `signature_v2_schema_create_url` / `signature_v2_schema_update_url` / `signature_v2_schema_get_by_id_and_version_url` / `signature_v2_schema_search_by_tags_url` | `http://localhost:3333/credential-schema...` | Credential schema service endpoints used by Signature V2 |
+
+::: info
+Three settings in `application.yml` have no effect in v2.1.0:
+
+* `registry_rootentity_type`: nothing in the registry code reads it.
+* `search_attestation_db`: it is mapped to `registry.attestationPolicy.search_enabled`, but the code reads `attestationPolicy.search_enabled`.
+* `view_template_decrypt_private_fields`: it is mapped to a top-level key of that name, but the code reads `view_template.decrypt_private_fields`.
+:::
+
 ## Claims Service
 
 | Property        | Description                                                     |

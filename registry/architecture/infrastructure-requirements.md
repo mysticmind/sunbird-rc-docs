@@ -42,6 +42,8 @@ block-beta
 | PostgreSQL | 18.6 | 14 |
 | Redis | 8.8.3 | 7.4.9 |
 | Elasticsearch | 6.8.23 | 6.8.23 |
+| HashiCorp Vault (Signature V2) | 1.13.3 | 1.13.3 |
+| ClickHouse (metrics service) | 23.4.2.11 | 23.4.2.11 |
 | Keycloak | 14.0.0 | 14.0.0 |
 | MinIO | RELEASE.2025-10-15T17-29-55Z | RELEASE.2025-10-15T17-29-55Z |
 | Kafka (Zookeeper) | 7.9.6 | 7.9.6 |

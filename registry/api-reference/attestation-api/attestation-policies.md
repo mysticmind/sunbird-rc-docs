@@ -62,7 +62,7 @@ printf '{
 
 `GET` `/api/v1/{entity-type}/attestationPolicies`
 
-If the caller's token carries `{entity-type}`, `result` lists the entity type's policies: those defined in the schema, plus stored ones when the registry setting `search_attestation_db` is `true`. Otherwise `result` lists only the policies the caller created for that entity type.
+If the caller's token carries `{entity-type}`, `result` lists the entity type's policies: those defined in the schema, plus stored ones when the registry's `attestationPolicy.search_enabled` setting is `true` (off by default; the `search_attestation_db` variable in `application.yml` doesn't reach it, see [Environment Variable Reference](/registry/configure/environment-variables#more-registry-settings)). Otherwise `result` lists only the policies the caller created for that entity type.
 
 ::: code-group
 ```shell [cURL]
