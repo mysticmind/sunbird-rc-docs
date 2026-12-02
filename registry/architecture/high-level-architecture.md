@@ -69,6 +69,10 @@ The microservices built as part of Sunbird RC, and their purpose, are explained 
 | **Encryption** | To store private fields encrypted |
 | **ID Gen** | To generate formatted IDs for schema fields |
 
+::: info
+When the registry signs credentials with Signature V2, it also relies on the Credentials services (identity, credential schema and credentials, backed by Vault). From v2.1.0 it can optionally call `oid4vc-service` to create wallet offers (`oid4vc_enabled`). See the [Credentials high-level architecture](/credentials/architecture/high-level-architecture).
+:::
+
 ## Core service
 
 ### Registry (core)
@@ -82,7 +86,7 @@ The core service that enables the major functionality of Sunbird RC. It exposes 
 The registry dynamically generates REST APIs for the schemas you create, and applies authentication and authorization to those APIs based on the schema configuration. It also provides a discovery API for searching the public data of a particular schema.
 
 ::: info
-Elasticsearch needs to be configured with the registry to enable schema discovery.
+By default the registry searches its own database (`NativeSearchService`). Configure Elasticsearch (`search_providerName=dev.sunbirdrc.registry.service.ElasticSearchService`) to serve discovery from a separate search index.
 :::
 
 ## Supporting services

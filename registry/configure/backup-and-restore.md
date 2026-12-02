@@ -12,6 +12,6 @@ Beyond the primary database, also plan backups for Kafka, ElasticSearch, and Fil
 
 |  |  |  |
 | --- | --- | --- |
-| **PostgreSQL** | SQL dump, file-system-level backup, and continuous archiving with PITR. | [Broken link](broken://pages/pNVtxcZ6eK1ynS7NtCxl) |
-| **Cassandra** | Snapshot and incremental backups, plus the two restore methods. | [Broken link](broken://pages/oYUi2uPVJrcBn6onLvOd) |
+| **PostgreSQL** | SQL dump, file-system-level backup, and continuous archiving with PITR. | [PostgreSQL](/registry/configure/backup-and-restore/postgresql) |
+| **Cassandra** | Snapshot and incremental backups, plus the two restore methods. | [Cassandra](/registry/configure/backup-and-restore/cassandra) |
 

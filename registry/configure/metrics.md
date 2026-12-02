@@ -27,7 +27,7 @@ The registry publishes to the configured topic (default `events`); a consumer st
 
 == File-based
 
-`event_providerName=dev.sunbirdrc.registry.service.impl.FileEventService.java`
+`event_providerName=dev.sunbirdrc.registry.service.impl.FileEventService`
 
 Events are appended to `metrics_log/metrics.log`, with a 30 MB rolling policy.
 ::::

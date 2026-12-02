@@ -1208,7 +1208,8 @@ SIDEBAR = [
         ]),
         ("api", "API reference", "Registry", "api-reference"),
         ("registry/releases", "Releases", [
-            ("registry/releases/v2.0.3", "v2.0.3 (latest)"),
+            ("registry/releases/v2.1.0", "v2.1.0 (latest)"),
+            ("registry/releases/v2.0.3", "v2.0.3"),
             ("registry/releases/v1.0.0", "v1.0.0"),
         ]),
     ]),

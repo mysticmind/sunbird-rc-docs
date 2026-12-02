@@ -8,6 +8,10 @@ title: "Registry CLI"
 **System requirements**: 4 cores · 8 GB RAM · 100 GB disk minimum.
 :::
 
+::: warning
+The latest Registry CLI (`@sunbird-rc/registry-cli` 2.0.0) offers only registry versions `v1.0.0` and `v2.0.0`, which install images `v1.0.1` and `v2.0.1`. It cannot set up `v2.1.0`; use the [Docker Compose Setup](/registry/install/docker-compose) for the latest release.
+:::
+
 This guide assumes some familiarity with basic Linux commands. Don't copy-paste the `$` signs — they indicate that what follows is a terminal command.
 
 :::: steps

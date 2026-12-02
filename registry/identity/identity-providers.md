@@ -29,7 +29,7 @@ SunbirdRC ships **three** submodules under [`java/middleware/registry-middleware
 | Submodule      | Keycloak                                           | auth0                                       | generic-iam                                       |
 | -------------- | -------------------------------------------------- | ------------------------------------------- | ------------------------------------------------- |
 | Path           | `java/middleware/registry-middleware/keycloak`     | `java/middleware/registry-middleware/auth0` | `java/middleware/registry-middleware/generic-iam` |
-| Provider class | `dev.sunbirdrc.auth.keycloak.KeycloakProviderImpl` | —                                           | `dev.sunbirdrc.auth.genericiam.AuthProviderImpl`  |
+| Provider class | `dev.sunbirdrc.auth.keycloak.KeycloakProviderImpl` | `dev.sunbirdrc.auth.auth0.Auth0ProviderImpl` | `dev.sunbirdrc.auth.genericiam.AuthProviderImpl`  |
 
 To support a different platform, take one of two paths.
 
@@ -46,13 +46,13 @@ Under `java/middleware/registry-middleware`.
 ::: step
 #### Implement IdentityProvider
 
-Implement the [`IdentityProvider`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/generic-auth/java/middleware/registry-middleware/identity-provider/src/main/java/dev/sunbirdrc/registry/identity_providers/providers/IdentityProvider.java) interface (returns an `IdentityManager`); see the [Keycloak implementation](https://github.com/Sunbird-RC/sunbird-rc-core/blob/generic-auth/java/middleware/registry-middleware/keycloak/src/main/java/dev/sunbirdrc/auth/keycloak/KeycloakProviderImpl.java) as an example.
+Implement the [`IdentityProvider`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/middleware/registry-middleware/identity-provider/src/main/java/dev/sunbirdrc/registry/identity_providers/providers/IdentityProvider.java) interface (returns an `IdentityManager`); see the [Keycloak implementation](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/middleware/registry-middleware/keycloak/src/main/java/dev/sunbirdrc/auth/keycloak/KeycloakProviderImpl.java) as an example.
 :::
 
 ::: step
 #### Implement IdentityManager
 
-[`IdentityManager`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/generic-auth/java/middleware/registry-middleware/identity-provider/src/main/java/dev/sunbirdrc/registry/identity_providers/pojos/IdentityManager.java) handles user creation and returns the user id.
+[`IdentityManager`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/middleware/registry-middleware/identity-provider/src/main/java/dev/sunbirdrc/registry/identity_providers/pojos/IdentityManager.java) handles user creation and returns the user id.
 :::
 
 ::: step

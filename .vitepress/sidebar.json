@@ -390,7 +390,11 @@
         "link": "/registry/releases",
         "items": [
           {
-            "text": "v2.0.3 (latest)",
+            "text": "v2.1.0 (latest)",
+            "link": "/registry/releases/v2.1.0"
+          },
+          {
+            "text": "v2.0.3",
             "link": "/registry/releases/v2.0.3"
           },
           {

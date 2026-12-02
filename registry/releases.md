@@ -6,9 +6,23 @@ title: "Registry"
 
 Release history for the Sunbird RC core registry.
 
-## v2.0.3 — Security and stability
+Registry and Credentials are currently released from the sunbird-rc-core repository, so a release tag can include both.
 
-*2026-05-21 · fixes, improvements*
+## v2.1.0: OID4VCI wallet offers, security fixes (latest)
+
+*2026-08-10 · features, fixes*
+
+Adds an optional, off-by-default hook that creates an OpenID4VCI wallet offer after the registry issues a credential (`oid4vc_enabled`, `oid4vc_offer_url`), nginx routes for the optional `oid4vc-service`, and a second round of CVE fixes. For the Credentials side of this tag, see the [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0-latest-release).
+
+::: card
+[v2.1.0](/registry/releases/v2.1.0)
+:::
+
+---
+
+## v2.0.3: Security and stability
+
+*2026-07-07 · fixes, improvements*
 
 A maintenance release: CVE remediation and platform hardening across all core services, with no new capability. Java and Spring dependencies moved onto patched versions, service images were rebuilt on Eclipse Temurin 11 as non-root with pinned tags and healthchecks, committed secrets were purged from the repository, and three concurrency fixes landed in the registry itself.
 
@@ -47,7 +61,7 @@ All images are published on GHCR. `latest` always points to the newest platform 
 | Artifact                    | Image                                                      |
 | --------------------------- | ---------------------------------------------------------- |
 | Sunbird-RC Core             | `ghcr.io/sunbird-rc/sunbird-rc-core`                       |
-| Claims services             | `ghcr.io/sunbird-rc/sunbird-rc-claims-ms`                  |
+| Claims services             | `ghcr.io/sunbird-rc/sunbird-rc-claim-ms`                   |
 | Certificate Signer services | `ghcr.io/sunbird-rc/sunbird-rc-certificate-signer`         |
 | Certificate services        | `ghcr.io/sunbird-rc/sunbird-rc-certificate-api`            |
 | Notification services       | `ghcr.io/sunbird-rc/sunbird-rc-notification-service`       |
@@ -59,8 +73,13 @@ All images are published on GHCR. `latest` always points to the newest platform 
 | Keycloak                    | `ghcr.io/sunbird-rc/sunbird-rc-keycloak`                   |
 | ID Generation services      | `ghcr.io/sunbird-rc/id-gen-service`                        |
 | Encryption services         | `ghcr.io/sunbird-rc/encryption-service`                    |
+| Nginx gateway               | `ghcr.io/sunbird-rc/sunbird-rc-nginx`                      |
+| Identity services           | `ghcr.io/sunbird-rc/sunbird-rc-identity-service`           |
+| Credential Schema services  | `ghcr.io/sunbird-rc/sunbird-rc-credential-schema`          |
+| Credentials services        | `ghcr.io/sunbird-rc/sunbird-rc-credentials-service`        |
+| OID4VC services             | `ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service`             |
 
-::: warning
-Per the Custom QR Code and LEARN-section audit findings, `certificate-signer` and `certificate-api` images may be deprecated/renamed — confirm against the current [Sunbird-RC package registry](https://github.com/orgs/Sunbird-RC/packages?repo_name=sunbird-rc-core) before relying on these image names.
+::: info
+The identity, credential schema, credentials and OID4VC images belong to Credentials. The registry uses the first three when Signature V2 is enabled, and calls `oid4vc-service` only when `oid4vc_enabled=true`. `certificate-signer` and `certificate-api` are only used by the Signature V1 stack (`docker-compose-v1.yml`). Not every image gets a tag for every release: for example, there is no `v2.1.0` tag for the notification, ID Gen and encryption images. Check the [Sunbird-RC package registry](https://github.com/orgs/Sunbird-RC/packages?repo_name=sunbird-rc-core) before pinning a tag.
 :::
 

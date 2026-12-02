@@ -8,6 +8,10 @@ title: "Helm Setup"
 **Helm charts don't live in `sunbird-rc-core` anymore.** They live in the separate [`Sunbird-RC/devops`](https://github.com/Sunbird-RC/devops) repo, under `deploy-as-code/helm/v1`. This is the single most common trip-up when following this page — an older doc revision pointed at `sunbird-rc-core/infra/...`, which no longer exists.
 :::
 
+::: info
+The `helm/v1` charts used on this page pin older images: `sunbird-rc-core` at `v1.0.1` and the other services at `v1.0.0` (see each chart's `values.yaml`). The same repo also has `deploy-as-code/helm/v2/registryAndCredentialling` (Registry plus the Credentials services, with Vault setup steps) and `deploy-as-code/helm/v2/credentialling`, each with its own README; these pin the registry and Credentials images to `v2.0.0`. There is no chart for `v2.1.0` or for the optional `oid4vc-service` yet; to run a newer release, override each chart's `image.tag`.
+:::
+
 **Prerequisites**: Kubernetes cluster (min. 3 nodes), Helm, kubectl, [ingress-nginx](https://kubernetes.github.io/ingress-nginx/deploy/), a Postgres DB (for both Keycloak and the registry), and optionally ElasticSearch, Kafka, Redis, Minio. See the [High-Level Architecture](/registry/architecture/high-level-architecture) page for what each optional service is for.
 
 ::::: steps

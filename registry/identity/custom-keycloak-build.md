@@ -19,7 +19,8 @@ NONCE validation is on by default; set `VALIDATE_NONCE=false` to disable it.
 ### Build the distribution jar
 
 ```bash
-git clone https://github.com/Sunbird-RC/keycloak/tree/configurable-nonce-validation
+git clone --branch configurable-nonce-validation https://github.com/Sunbird-RC/keycloak.git
+cd keycloak
 mvn clean install -Pdistribution
 ```
 
@@ -30,7 +31,8 @@ Output lands in `distribution/server-dist/target`.
 ### Build the Docker image
 
 ```bash
-git clone https://github.com/keycloak/keycloak-containers/tree/main/
+git clone https://github.com/keycloak/keycloak-containers.git
+cd keycloak-containers
 git checkout 14.0.0
 cd server
 python -m http.server 8001

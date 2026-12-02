@@ -172,10 +172,11 @@ Attestation on a given set of fields is configurable with schema configuration. 
 ```json
  "attestationPolicies": [
  {
-     "property": "experience/\[\]",
-     "paths": [ "experience" ],
-     "attestorEntity": "Institute",
-     "conditions": "\(ATTESTOR\#$.instituteName\#.contains\(REQUESTER\#$.institute\#\)\)"
+     "name": "experienceAttest",
+     "attestationProperties": { "experience": "$.experience" },
+     "type": "MANUAL",
+     "attestorPlugin": "did:internal:ClaimPluginActor?entity=Institute",
+     "conditions": "(ATTESTOR#$.instituteName#.contains(REQUESTER#$.institute#))"
  },
   ...
  ]
@@ -190,7 +191,7 @@ Attestation requirements will be mixed: some need human verification, while othe
 
 Manual attestation may need a workflow. By default, the registry supports raising a claim against a pre-configured attestation requirement. The claim is routed to the appropriate authority/role based on the configuration. Once the claim is approved or rejected, the respective fields in the claim show as verified or invalid.
 
-The attestor is controlled with the `attestorEntity` configuration.
+The attestor is controlled with the `attestorPlugin` configuration (for example `did:internal:ClaimPluginActor?entity=Institute`).
 
 == Automated attestation
 
@@ -202,7 +203,7 @@ Digital registries can interoperate, sharing trusted claims and information amon
 ### Attestation API
 
 ```http
-POST /api/v1/{entityName}/{entityId}/attest/{propertyID}
+POST /api/v1/{entityName}/claims/{claimId}/attest
 {
   "action":"GRANT_CLAIM"
   ...
@@ -245,9 +246,9 @@ PATCH /api/v1/{entityName}/{entityId}
 ### Search API
 
 ```http
-POST /api/v1/search
+POST /api/v1/{entityName}/search
 {
-  "email":"suresh@example.com"
+  "filters": { "email": { "eq": "suresh@example.com" } }
 }
 ```
 
@@ -256,7 +257,7 @@ POST /api/v1/search
 Example: pincode lookup
 
 ```http
-POST /api/v1/search { "state":"Karnataka" }
+POST /api/v1/{entityName}/search { "filters": { "state": { "eq": "Karnataka" } } }
 ```
 
 ## Consent API

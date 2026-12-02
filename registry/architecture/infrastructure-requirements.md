@@ -36,6 +36,7 @@ block-beta
 | --- | --- | --- |
 | Java | 11 | 11 |
 | Go | 1.25.0 | 1.25.0 |
+| Node.js (Credentials services) | 20.11.0 | 20.11.0 |
 | Linux | 24.04 LTS | 22.04 LTS |
 | Docker | 29.8.1 | 25.0.0 |
 | PostgreSQL | 18.6 | 14 |
@@ -57,7 +58,7 @@ Angular 10
 ## Deployment
 
 * **Local machine:** Docker is recommended.
-* **Development:** A single VM with Docker will work. See [Getting started](broken://pages/ZnkzbsrphUupNhUbjFau) for setup steps.
+* **Development:** A single VM with Docker will work. See [Docker Compose Setup](/registry/install/docker-compose) for setup steps.
 * **Production:** Kubernetes is recommended. See the typical requirements below.
 
 ## Typical production requirements

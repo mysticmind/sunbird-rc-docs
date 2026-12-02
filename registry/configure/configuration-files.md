@@ -67,7 +67,7 @@ Sunbird RC logs schema-level `ADD`/`READ`/`UPDATE`/`DELETE`/`SEARCH` operations.
 | `FILE`     | Files, with a 30 MB rolling policy                                | —                                                                                                                                                                                                                    |
 | `DATABASE` | The configured primary database, and ElasticSearch too if enabled | An audit schema, per [`raw_audit_schema.json`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/registry/src/main/resources/raw_audit_schema.json), placed in the registry's configured schema directory |
 
-Toggle via `audit_enabled`; see `audit_frame_store`, `audit_suffix`, `audit_suffixSeparator` in the [Environment Variable Reference](broken://pages/NsJ5yoaHhT6KFQfHVTnq).
+Toggle via `audit_enabled`; see `audit_frame_store`, `audit_suffix`, `audit_suffixSeparator` in the [Environment Variable Reference](/registry/configure/environment-variables).
 
 == Notifications
 
@@ -80,7 +80,7 @@ Both email (`subject` + `body`) and SMS (`body` only) are supported. Delivery is
 | Asynchronous (Kafka) | The registry publishes a message to the configured topic; the notification service consumes it and sends the notification. |
 | Synchronous (API)    | The registry calls the notification service directly.                                                                      |
 
-The Notification Service itself expects SMS/SMTP gateway config — see its env vars in the [Environment Variable Reference](broken://pages/NsJ5yoaHhT6KFQfHVTnq).
+The Notification Service itself expects SMS/SMTP gateway config; see its env vars in the [Environment Variable Reference](/registry/configure/environment-variables).
 
 == View Templates
 

@@ -44,12 +44,12 @@ Access, indexing, and primary-key behavior beyond plain JSON-LD.
 | `systemFields`                               | `osCreatedAt`, `osUpdatedAt`, `osCreatedBy`, `osUpdatedBy`, `_osClaimId`, `_osCredentialId`, `_osSignedData`, `_osAttestedData` |
 | `indexFields`                                | Index field set for faster lookups                                                                                              |
 | `uniqueIndexFields`                          | Primary keys — enforces uniqueness                                                                                              |
-| `roles` / `inviteRoles`                      | Gate CRUD and invite operations by Keycloak role; either can be `"anonymous"` for open access                                   |
+| `roles` / `inviteRoles` / `deleteRoles`      | Gate CRUD, invite and delete operations by Keycloak role; `roles` and `inviteRoles` can be `"anonymous"` for open access        |
 | `ownershipAttributes`                        | Email/mobile/userId/password JSON paths, with `enableLogin: true`                                                               |
 | `attestationPolicies`                        | List of attestation policies (see below)                                                                                        |
 | `credentialTemplate`                         | W3C-compliant VC template, inline object or external URL                                                                        |
 | `certificateTemplates.svg`                   | The visual-certificate template                                                                                                 |
-| `PrivateFieldConfig` / `InternalFieldConfig` | How private/internal fields get emitted                                                                                         |
+| `privateFieldConfig` / `internalFieldConfig` | How private/internal fields get emitted                                                                                         |
 | `uniqueIdentifierFields`                     | Auto-generated formatted IDs (see below)                                                                                        |
 
 Property types are String, Enum, Number, Integer, Object, Array, Boolean — see [type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type).

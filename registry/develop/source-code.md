@@ -19,7 +19,7 @@ This page is for building and running the **Registry** from source, for example 
 | Use Registry and Credentials together from source | This page, then enable **Credentials (Signature V2)** under [Feature services](#feature-services)                                                               |
 
 ::: info
-**Already running Sunbird RC?** Read the release notes for the version you're moving to before rebuilding — [Credentials v2.1.0](/credentials/releases/v2.1.0-latest-release) and [Registry v2.0.3](/registry/releases/v2.0.3). If your registry signs with the legacy signer, see **Signature V1 or V2** below before changing any signature settings.
+**Already running Sunbird RC?** Read the release notes for the version you're moving to before rebuilding: [Registry v2.1.0](/registry/releases/v2.1.0) and [Credentials v2.1.0](/credentials/releases/v2.1.0-latest-release). If your registry signs with the legacy signer, see **Signature V1 or V2** below before changing any signature settings.
 :::
 
 ::: info
@@ -62,10 +62,10 @@ Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and pl
 ```bash
 $ curl https://raw.githubusercontent.com/Sunbird-RC/registry-cli/main/src/templates/docker-compose.yml > docker-compose.yml
 $ curl https://raw.githubusercontent.com/Sunbird-RC/registry-cli/main/src/templates/config/keycloak/realm-export.json > imports/realm-export.json
-$ docker-compose up kc db es cs
+$ docker-compose up keycloak db es claim-ms
 ```
 
-This starts Keycloak (`kc`), Postgres (`db`), ElasticSearch (`es`), and the Claims Service (`cs`).
+This starts Keycloak (`keycloak`), Postgres (`db`), ElasticSearch (`es`), and the Claims Service (`claim-ms`).
 :::
 
 :::: step
@@ -110,13 +110,14 @@ Most can run via the project's `docker-compose.yml` for local dev. Enable or dis
 | Metrics Service              | `event_enabled=true`                                                      | Configure with `event_*` envs                                                                                                                                                                                                                                                       |
 | Notification Service         | `notification_enabled=true`                                               | Configure with `notification_*` envs                                                                                                                                                                                                                                                |
 | Redis Service                | `manager_type=DistributedDefinitionsManager`                              | Configure with `redis_*` envs                                                                                                                                                                                                                                                       |
+| OID4VC wallet offers         | `oid4vc_enabled=true`                                                     | Optional, added in v2.1.0. Needs `oid4vc-service` (the `oid4vc` profile in `docker-compose.yml`, port `3400`); set `oid4vc_offer_url` to its `/oid4vc/offer` endpoint |
 
 ## Signature V1 or V2
 
 The registry can sign credentials in two ways:
 
 * **Signature V1 (legacy signer)** — the registry's built-in default. Use this if you run the Registry on its own with an existing V1 signer.
-* **Signature V2 (Credentials)** — the registry hands signing and DIDs to the Credentials services. The project's `docker-compose.yml` defaults to V2, and `enable-v2.sh` switches an existing setup over.
+* **Signature V2 (Credentials)**: the registry hands signing and DIDs to the Credentials services. The project's `docker-compose.yml` selects the V2 provider by default but leaves signing and DIDs off (`SIGNATURE_ENABLED` and `DID_ENABLED` default to `false`); `enable-v2.sh` turns them on and sets up Vault and the V2 services.
 
 ::: warning
 **Existing adopters:** switching from V1 to V2 changes how new credentials are signed and which DIDs they use. Check the impact on credentials you have already issued before switching.
