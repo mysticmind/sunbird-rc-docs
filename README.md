@@ -43,7 +43,7 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | `learn/`, `use/`, `community/`, `help/` | Learn, Use, Community and Reference pages |
 | `registry/` | Everything for the Registry: `architecture/`, `install/`, `schemas/`, `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
 | `credentials/` | Everything for Credentials: `architecture/`, `install/`, `wallets/`, `api-reference/`, `releases/` |
-| `openapi/` | OpenAPI specs generated from the Credentials services of the current release, and `overlays/` with hand-written additions to them |
+| `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
 | `public/` | Images, video and the logo, served as-is |
 | `.vitepress/config.mts` | Site settings (see "Site settings"), navigation and plugins |
 | `.vitepress/sidebar.json` | The sidebar, shared by every page. Generated from the `SIDEBAR` plan in `scripts/migrate-from-gitbook.py` |
@@ -51,7 +51,7 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | `.vitepress/theme/custom.css` | Brand colours and the site's styles (callouts, steps, tables, home page) |
 | `.vitepress/theme/index.ts` | Registers the components below, and adds image zoom and the behaviour described under "Built in" |
 | `.vitepress/theme/components/` | The components listed under "Writing syntax", the Mermaid renderer, the announcements, the newsletter box and the DPG badge |
-| `scripts/` | OpenAPI sync and the one-off GitBook migration |
+| `scripts/` | API docs generation and check (`api-docs/`) and the one-off GitBook migration |
 
 ## Writing syntax
 
@@ -72,7 +72,7 @@ no form for something (a video, a redrawn diagram), use a component. On top of s
 | Diagram | A ` ```mermaid ` code block. It is drawn in the site's colours, follows light and dark mode, and opens full size on click |
 | Colour key under a diagram | `<DiagramKey keys="core: Core services, db: Data stores" />` (swatches: `ingress`, `core`, `aux`, `scale`, `db`) |
 | A redrawn slide | `<CoreCapabilities />`, `<WorkflowDiagram />`, `<PossibilitiesDiagram />`, `<CoreVerbs />`, `<RegistryEvolution />`, `<VcBenefits />`, `<VcUseCases />`. Each is used on one page; edit its text in the component |
-| Required API parameter | `required: true` on the parameter in the spec |
+| Required API parameter | Comes from the code through the generated spec; correct it in the overlay |
 
 When blocks are nested, the outer block needs more colons than the inner one.
 Components are used as tags in Markdown; Vue components need no import, as `.vitepress/theme/index.ts` registers them.
@@ -131,35 +131,51 @@ menu's release notes link all follow.
 
 ## API reference
 
-Every API operation is an `<ApiOperation>` tag that reads its spec from `openapi/`, so all API pages look the same.
+Every API operation on the site is an `<ApiOperation>` tag, which shows the operation from a spec in `openapi/`:
+its parameters, body, responses, and cURL and HTTPie examples. The specs are generated from a sunbird-rc-core
+release; never edit them by hand.
 
-The Registry has no OpenAPI spec of its own (it builds its swagger per schema at runtime and leaves out claims,
-attestation and file storage), so `openapi/registry-api.yaml` is written by hand. To change a Registry API page,
-edit the operation there; the prose around it stays in the page. The Credentials "Other APIs" pages show the same
-Registry operations.
-
-The Credentials API pages are generated from the OpenAPI specs in `openapi/`. The specs in
-`sunbird-rc-core/api-documentation` are out of date, so these come from the services themselves: each one
-generates its spec at runtime and serves it at `/api-json`. To refresh them for a release (needs Docker):
+### Regenerating for a release
 
 ```bash
-RELEASE_VERSION=v2.1.0 docker compose -f scripts/openapi-compose.yml up -d
-npm run sync-openapi -- v2.1.0
-docker compose -f scripts/openapi-compose.yml down
+npm run api-docs -- v2.2.0                          # clones the release from GitHub
+npm run api-docs -- v2.2.0 --core ../sunbird-rc-core  # or uses a local checkout's tag
 ```
 
-`scripts/openapi-compose.yml` runs identity-service, credential-schema, credentials-service and oid4vc-service
-with a throwaway database and a dev-mode Vault. The images are amd64 only, so on Apple silicon they run under
-emulation. Review the diff before committing: a route that disappears from a spec breaks the page that shows it.
+This needs Docker and git, and takes a few minutes (the images are amd64 only, so on Apple silicon they run under
+emulation). It starts the release's services with `scripts/api-docs/compose.yml` (a throwaway database, a
+dev-mode Vault and Keycloak), rewrites every spec, stops the services and runs the check below.
 
-The generated specs are only as good as the services' Swagger annotations, so each one has a hand-written
-overlay in `openapi/overlays/<spec>.yaml` that `<ApiOperation>` merges in. It adds the summaries, request bodies
-and response descriptions a spec lacks and corrects parameters it gets wrong. Objects are merged into the spec;
-an array in the overlay (such as `parameters`) replaces the spec's. Check the overlays against the code when you
-refresh the specs for a new release.
+| Spec | Generated from |
+| --- | --- |
+| `identity-api`, `schema-api`, `issue-api`, `oid4vc-api` | Each Credentials service's own spec, served at `/api-json` |
+| `registry-api` | The Registry's Spring controllers at the release tag (every route and parameter), plus the running Registry's swagger for the built-in `Schema` entity |
+| `metrics-api` | `services/metrics/interfaces/metrics-api.yaml`, which the metrics server is generated from |
+| `keycloak-api` | Keycloak's OIDC discovery document for the `sunbird-rc` realm |
 
-`<ApiOperation>` also builds the cURL and HTTPie examples for each operation from its spec, so these pages need no
-hand-written `::: code-group`.
+### Overlays
+
+The code doesn't say everything the pages need: most operations have no summary, many request bodies are untyped,
+and some parameters are declared wrongly. `openapi/overlays/<spec>.yaml` holds those additions, keyed by the
+generated paths, and `.vitepress/theme/openapi-merge.js` merges them in for both the pages and the check:
+
+* Objects merge key by key, and the overlay wins.
+* `parameters` merge by name and location; `x-remove: true` drops a parameter the code declares but ignores.
+* `x-variants` holds other requests to the same endpoint, shown with `<ApiOperation ... variant="name" />`.
+* `x-instance-of: "PUT /api/v1/{entityName}/{entityId}/**"` shows a generated operation under a concrete path.
+* `x-undocumented: <reason>` leaves a generated operation off the pages on purpose.
+
+### The check
+
+`npm run check-api-docs` runs before every build (`npm run build`). It fails when:
+
+* a page's `<ApiOperation>` names an operation or variant that doesn't exist
+* an overlay describes an operation that's no longer generated (renamed or removed upstream)
+* a generated operation is on no page and has no `x-undocumented` reason (a new route)
+* an operation on a page has no summary
+
+So after `npm run api-docs` for a new release, fix what the check reports: add new routes to a page or mark them
+undocumented, move overlay entries to renamed routes, and give new operations a summary.
 
 ## For AI agents
 
