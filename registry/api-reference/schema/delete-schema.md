@@ -8,39 +8,43 @@ title: "Delete Schema"
 
 ## Delete a Schema
 
+Only a schema in `DRAFT` status can be deleted. Deleting a `PUBLISHED` schema fails.
+
 `DELETE` `/api/v1/Schema/{id}`
 
 #### Path Parameters
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| id | String | Yes | ID of Schema to be fetched |
+| id | String | Yes | ID of Schema to be deleted |
 
 #### Headers
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | content-type | String | Yes | Set to `application/json` |
-| authorization | String | No | Set to `Bearer {access-token}` . The token should be a admin token |
+| authorization | String | Yes | Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin token](/registry/api-reference/registry/generate-admin-token)) |
 
 :::: tabs
 == 200: OK Success Response
 
-```javascript
+```json
 {
-    "schema": "...",
-    "osUpdatedAt": "2022-11-22T10:30:27.602Z",
-    "osCreatedAt": "2022-11-22T10:30:27.602Z",
-    "osUpdatedBy": "0eaf6099-9591-42bb-ac5a-21bbc2b47493",
-    "name": "schema",
-    "osCreatedBy": "0eaf6099-9591-42bb-ac5a-21bbc2b47493",
-    "osid": "1-1a2f15e7-6c54-40e9-a689-68628a3d69df",
-    "osOwner": [
-        "0eaf6099-9591-42bb-ac5a-21bbc2b47493"
-    ],
-    "status": "{schemaStatus}"
+    "id": "sunbird-rc.registry.delete",
+    "ver": "1.0",
+    "ets": 1669117705369,
+    "params": {
+        "resmsgid": "",
+        "msgid": "2ff44354-bb9a-4dce-93ba-053f97587df6",
+        "err": "",
+        "status": "SUCCESSFUL",
+        "errmsg": ""
+    },
+    "responseCode": "OK"
 }
 ```
+
+== 500: Internal Server Error The schema could not be deleted, for example because it is published (details in `params.errmsg`)
 ::::
 
 ### Usage

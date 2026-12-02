@@ -41,11 +41,11 @@ example: \
 :::: tabs
 == 200: OK Success Response of Search
 
-```javascript
+```json
 {
     "totalCount": 10,
-    "nextPage": "<registry-url>/api/v1/Student?search=<base64 encoded search payload>",
-    "prevPage": "<registry-url>/api/v1/Student?search=<base64 encoded search payload>",
+    "nextPage": "<registry-url>/api/v1/Student/search?search=<base64 encoded search payload>",
+    "prevPage": "<registry-url>/api/v1/Student/search?search=<base64 encoded search payload>",
     "data": [
         {
             "school": "UP Public School",
@@ -58,7 +58,15 @@ example: \
     ]
 }
 ```
+
+`nextPage` and `prevPage` are only present when there is a next or previous page.
+
+== 404: Not Found The entity type is not part of the system
 ::::
+
+::: info
+Search must be enabled for the entity in its schema (`_osConfig.enableSearch`, which is `true` by default). If it is not, the API returns HTTP 200 with `params.status` set to `UNSUCCESSFUL` and the message `Searching on entity {entity-name} not allowed`. Other errors are also returned as HTTP 200 with `UNSUCCESSFUL` status.
+:::
 
 Sample Request Body
 
@@ -109,7 +117,7 @@ printf '{
     "limit": 1,
     "offset": 0
 }'| http POST '{registry-url}/api/v1/Place/search' \
- Content-Type:'application/json' \
+ Content-Type:'application/json'
 ```
 :::
 

@@ -27,11 +27,7 @@ The API revokes a verifiable credential by updating the signature data attached 
 | authorization | String | No | Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty |
 | content-type | String | Yes | Set to `application/json` |
 
-#### Request Body
-
-| Name | Type   | Description |
-| ---- | ------ | ----------- |
-|      | String |             |
+No request body is needed.
 
 :::: tabs
 == 200: OK Entity is Succesfully revoked
@@ -57,7 +53,7 @@ The API revokes a verifiable credential by updating the signature data attached 
 == 500: Internal Server Error Credential is already revoked
 
 ```json
-revoked response: {
+{
     "id": "sunbird-rc.utils.revoke",
     "ver": "1.0",
     "ets": 1687421091703,

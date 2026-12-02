@@ -39,11 +39,11 @@ example: \
 ::::: tabs
 == 200: OK Response when content-type is application/json
 
-```javascript
+```json
 {
 	"totalCount": 1,
-	"nextPage": "<registry-url>/api/v1/Student?search=<base64 encoded search payload>"
-	"prevPage": "<registry-url>/api/v1/Student?search=<base64 encoded search payload>"
+	"nextPage": "<registry-url>/api/v1/Student?search=<base64 encoded search payload>",
+	"prevPage": "<registry-url>/api/v1/Student?search=<base64 encoded search payload>",
 	"data": [{
 		"phoneNumber": "1234567890",
 		"school": "UP Public School",
@@ -55,5 +55,11 @@ example: \
 	}]
 }
 ```
+
+`nextPage` and `prevPage` are only present when there is a next or previous page.
+
+== 401: Unauthorized The request failed, for example because the token is missing or invalid (details in `params.errmsg`)
+
+== 404: Not Found No record is owned by the caller, or the entity type is not part of the system
 :::::
 

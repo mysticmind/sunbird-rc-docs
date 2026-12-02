@@ -17,8 +17,7 @@ title: "Get Claim by ID"
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| content-type | String | Yes | Set to `application/json` |
-| authorization | String | No | Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty |
+| authorization | String | Yes | Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type `entity-name` (the attestor) |
 
 :::: tabs
 == 200: OK
@@ -26,14 +25,16 @@ title: "Get Claim by ID"
 ```json
 {
     "id": "{claimId}",
-    "entity": "{entityName",
+    "entity": "{entityName}",
     "entityId": "{entityId}",
     "status": "OPEN",
     "attestationId": "{attestationID}",
     "attestationName": "{attestationName}",
-    "closed": false        
+    "closed": false
 }
 ```
+
+== 500: Internal Server Error The claim could not be fetched (errors from the claim service are passed through with their status code)
 ::::
 
 ### Usage

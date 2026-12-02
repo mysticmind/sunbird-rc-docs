@@ -19,12 +19,9 @@ To create an entity, we need to make the following HTTP request
 | --- | --- | --- | --- |
 | entity-type | String | Yes | The type of entity to create |
 
-#### Query Parameters
-
-| Name        | Type   | Description                                                                                                                                                          |
-| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| mode        | String | Query parameter whose value can be `async` if creating an entity should be asynchronously handled                                                                    |
-| callbackUrl | String | Query parameter whose value will be a `web-hook url`. The webook will be called once the entity is created in the registry. This is applicable only for `async mode` |
+::: info Asynchronous mode
+Whether entities are created synchronously or asynchronously is a server setting, not a request option: set `ASYNC_ENABLED=true` (the registry's `async_enabled` environment variable) to turn it on. The `mode` and `callbackUrl` query parameters are accepted but ignored. In asynchronous mode the response returns `result.{entity-type}.transactionId` instead of `osid`.
+:::
 
 #### Headers
 
@@ -42,9 +39,9 @@ To create an entity, we need to make the following HTTP request
 :::: tabs
 == 200: OK Success Response of entity Created
 
-```javascript
+```json
 {
-	"id": "sunbird-rc.registry.create",
+	"id": "sunbird-rc.registry.post",
 	"ver": "1.0",
 	"ets": 1634198998956,
 	"params": {
@@ -55,9 +52,13 @@ To create an entity, we need to make the following HTTP request
 		"errmsg": ""
 	},
 	"responseCode": "OK",
-	"result": { "{entityName}": { "osid": "1-9d6099fc-2c01-4714-bceb-55ff28c482f9" } }
+	"result": { "{entity-type}": { "osid": "1-9d6099fc-2c01-4714-bceb-55ff28c482f9" } }
 }
 ```
+
+== 400: Bad Request The data failed schema validation
+
+== 404: Not Found The entity type is not part of the system
 ::::
 
 Sample Request Body for Teacher as Entity-Type
@@ -87,14 +88,12 @@ curl --location \
 	--request 'POST' \
 	--header 'content-type: application/json' \
 	--data-raw '{
-		{
-            "name": "Pranav Agate",
-            "school": "UP Public School",
-            "subject": "Math",
-            "contact": "1234567890"
-        }
+		"name": "Pranav Agate",
+		"school": "UP Public School",
+		"subject": "Math",
+		"contact": "1234567890"
 	}' \
-	'{registry-url}/api/v1/{entity-type}/'
+	'{registry-url}/api/v1/{entity-type}'
 ```
 ```shell [HTTPie]
 printf '{

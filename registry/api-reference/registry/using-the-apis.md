@@ -8,7 +8,7 @@ The following guide walks you through the different Registry APIs using the exam
 
 ## Inviting An Entity
 
-We can create entities in the registry using the [Invite Entity API Endpoint](https://github.com/Sunbird-RC/community/blob/v2.0.0/developer-documentation/broken-reference/README.md).
+We can create entities in the registry using the [Invite Entity API Endpoint](/registry/api-reference/registry/invite-an-entity).
 
 To create a `Teacher` entity named Pranav Agate who teaches Math at UP Public School, we would make the following API call:
 
@@ -46,7 +46,7 @@ This will store the entity in the registry and return the following object:
 
 ```json
 {
-	"id": "open-saber.registry.invite",
+	"id": "sunbird-rc.registry.invite",
 	"ver": "1.0",
 	"ets": 1634198998956,
 	"params": {
@@ -88,9 +88,9 @@ Here is what the URL looks like when it's url-encoded:
 
 `http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/auth?scope=openid&response_type=code&redirect_uri=*&client_id=registry-frontend`
 
-To go through the consent flow, click on the URL and login as an entity. In this case, we can login as the `Teacher` entity we created in the [Inviting An Entity section](#inviting-an-entity) - enter `1234567890` as the username and `test` as the password.
+To go through the consent flow, click on the URL and login as an entity. In this case, we can login as the `Teacher` entity we created in the [Inviting An Entity section](#inviting-an-entity) - enter `1234567890` as the username and the default user password as the password.
 
-> Here, `registry-frontend` is the preconfigured client we use to make requests to keycloak and `test` is the default password for all entities.
+> Here, `registry-frontend` is the preconfigured client we use to make requests to keycloak. The default password for all entities is the value of `KEYCLOAK_DEFAULT_USER_PASSWORD` in your `.env` file.
 
 Once you have authenticated yourself as the `Teacher`, you will see a consent screen, asking you to grant access to `Registry Frontend`. Click `YES` to grant access to the client and continue with the consent flow.
 
@@ -165,7 +165,7 @@ curl --location \
 	--header 'content-type: application/x-www-form-urlencoded' \
 	--data 'client_id=registry-frontend' \
 	--data 'username=1234567890' \
-	--data 'password=test' \
+	--data 'password={password}' \
 	--data 'grant_type=password' \
 	'http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token'
 ```
@@ -178,11 +178,11 @@ http --form post \
 	'content-type: application/x-www-form-urlencoded' \
 	'client_id=registry-frontend' \
 	'username=1234567890' \
-	'password=test' \
+	'password={password}' \
 	'grant_type=password'
 ```
 
-> Here, `registry-frontend` is the preconfigured client we use to make requests to keycloak and `test` is the default password for all entities.
+> Here, `registry-frontend` is the preconfigured client we use to make requests to keycloak. The default password for all entities is the value of `KEYCLOAK_DEFAULT_USER_PASSWORD` in your `.env` file.
 
 This API call should return a JSON object as follows:
 
@@ -210,7 +210,7 @@ Important variables in the response body:
 
 ## Retrieving An Entity
 
-We can retrieve entities in the registry using the [Retrieve Entity API Endpoint](https://github.com/Sunbird-RC/community/blob/v2.0.0/developer-documentation/broken-reference/README.md).
+We can retrieve entities in the registry using the [Retrieve Entity API Endpoint](/registry/api-reference/registry/get-an-entity-by-id).
 
 So to retrieve the entity we created earlier, we would make the following request:
 
@@ -257,7 +257,7 @@ Important variables in the response body:
 
 ## Updating An Entity
 
-We can update entities in the registry using the [Update Entity API Endpoint](https://github.com/Sunbird-RC/community/blob/v2.0.0/developer-documentation/broken-reference/README.md).
+We can update entities in the registry using the [Update Entity API Endpoint](/registry/api-reference/registry/update-an-entity).
 
 So to update the subject our `Teacher` entity Pranav Agate teaches to `Biology`, we would make the following API call:
 
@@ -301,7 +301,7 @@ This will update the entity in the registry and return the following object:
 
 ```json
 {
-	"id": "open-saber.registry.update",
+	"id": "sunbird-rc.registry.update",
 	"ver": "1.0",
 	"ets": 1634371946769,
 	"params": {
@@ -317,7 +317,7 @@ This will update the entity in the registry and return the following object:
 
 ## Deleting An Entity
 
-We can delete entities in the registry using the [Delete Entity API Endpoint](https://github.com/Sunbird-RC/community/blob/v2.0.0/developer-documentation/broken-reference/README.md).
+We can delete entities in the registry using the [Delete Entity API Endpoint](/registry/api-reference/registry/delete-an-entity).
 
 So to delete the subject our `Teacher` entity, we would make the following API call:
 
@@ -342,11 +342,27 @@ http DELETE \
 
 > Replace the `{id}` above with the entity's `osid` you saved from the create entity request. Replace the `{access-token}` with the `Teacher` entity's access token from the consent/authentication step.
 
-This will delete the entity in the registry and return a blank HTTP 200 response.
+This will delete the entity in the registry and return the following object:
+
+```json
+{
+	"id": "sunbird-rc.registry.delete",
+	"ver": "1.0",
+	"ets": 1634371946769,
+	"params": {
+		"resmsgid": "",
+		"msgid": "d51e6e6a-027d-4a42-84bb-2ce00e31d993",
+		"err": "",
+		"status": "SUCCESSFUL",
+		"errmsg": ""
+	},
+	"responseCode": "OK"
+}
+```
 
 ## Making A Claim
 
-To make a claim, we can use the [Claim API Endpoint](https://github.com/Sunbird-RC/community/blob/v2.0.0/developer-documentation/broken-reference/README.md).
+To make a claim, we can use the [Raise An Attestation API Endpoint](/registry/api-reference/attestation-api/raise-an-attestation). A claim is raised against one of the attestation policies defined in the entity's schema (`_osConfig.attestationPolicies`, see [Schema Configuration](/registry/schemas/schema-configuration)).
 
 First, let us create a `Student` entity named Prashant Joshi who also goes to UP Public School:
 
@@ -378,36 +394,45 @@ echo '{
 	'content-type: application/json'
 ```
 
-Next, we can get an access token for Prashant by either making a POST request to the authentication server (see the [Authenticating As An Entity section](#authenticating-as-an-entity) to know how to do that) OR by requesting entity consent to access their data (see the [Requesting Access To An Entity's Data section](#requesting-access-to-an-entitys-data) to know how to do that). The default registry instance setup by the CLI has consent enabled, so we will follow the consent flow to retrieve an access token.
+Next, we can get an access token for Prashant by either making a POST request to the authentication server (see the [Authenticating As An Entity section](#authenticating-as-an-entity) to know how to do that) OR by requesting entity consent to access their data (see the [Requesting Access To An Entity's Data section](#requesting-access-to-an-entitys-data) to know how to do that).
 
 Then, we can send the claim (that Prashant is a student at UP Public School) for attestation by making the following request:
 
+**cURL**
+
 ```
 curl --location \
-	--request 'PUT' \
+	--request 'POST' \
 	--header 'content-type: application/json' \
 	--header 'authorization: bearer {access-token}' \
-	--data-raw '"UP Public School"' \
-	'http://localhost:8081/api/v1/Student/{id}/school?send=true'
+	--data-raw '{
+		"entityName": "Student",
+		"entityId": "{id}",
+		"name": "{attestation-name}"
+	}' \
+	'http://localhost:8081/api/v1/send'
 ```
 
 **HTTPie**
 
 ```
-echo '"UP Public School"' | http put \
-	'http://localhost:8081/api/v1/Student/{id}/school' \
+echo '{
+	"entityName": "Student",
+	"entityId": "{id}",
+	"name": "{attestation-name}"
+}' | http post \
+	'http://localhost:8081/api/v1/send' \
 	'content-type: application/json' \
-	'authorization: bearer {access-token}' \
-	'send==true'
+	'authorization: bearer {access-token}'
 ```
 
-> Replace the `{id}` above with the entity's `osid` you saved from the create entity request. Replace the `{access-token}` with the `Student` entity's access token from the consent/authentication step.
+> Replace the `{id}` above with the entity's `osid` you saved from the create entity request, and `{attestation-name}` with the `name` of the attestation policy in the `Student` schema. Replace the `{access-token}` with the `Student` entity's access token from the consent/authentication step.
 
 This will send the claim for attestation and return the following object:
 
 ```json
 {
-	"id": "open-saber.registry.update",
+	"id": "sunbird-rc.registry.send",
 	"ver": "1.0",
 	"ets": 1634371946769,
 	"params": {
@@ -417,36 +442,18 @@ This will send the claim for attestation and return the following object:
 		"status": "SUCCESSFUL",
 		"errmsg": ""
 	},
-	"responseCode": "OK"
+	"responseCode": "OK",
+	"result": {
+		"attestationOSID": "1-c809dccf-4d93-453f-a110-d04443f5d679"
+	}
 }
 ```
 
-If you retrieve the `Student` entity by following the [Retrieving An Entity section](#retrieving-an-entity), you will get the following object in response:
-
-```json
-{
-	"email": "prashant@upps.in",
-	"name": "Prashant Joshi",
-	"phoneNumber": "9876543210",
-	"school": "UP Public School",
-	"osid": "{id}",
-	"osOwner": ["{owner-id}"],
-	"_osClaimId/school": "{claim-id}",
-	"_osState/school": "ATTESTATION_REQUESTED"
-}
-```
-
-Important variables in the response body:
-
-| Field                | In   | Type     | Description                                                                                                                                                                                                                            |
-| -------------------- | ---- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `osOwner`            | body | `string` | User ID of the entity in Keycloak.                                                                                                                                                                                                     |
-| `_osState/{field}`   | body | `string` | State of an attestable field. Can be `DRAFT` (when it has not been sent for attestation), `ATTESTATION_REQUESTED` (when sent for attestation), `PUBLISHED` (when successfully attested) and `REJECTED` (when rejected by the attestor) |
-| `_osClaimId/{field}` | body | `string` | ID of the claim made on a field, required when attesting the claim.                                                                                                                                                                    |
+The attestor (here, a `Teacher`) can then list the claims sent to them with the [Get All Claims API Endpoint](/registry/api-reference/claims-api/get-all-claims) (`GET /api/v1/Teacher/claims`). The `id` of each claim in the response is the `{claim-id}` used to attest it.
 
 ## Attesting/Reject A Claim
 
-We can attest/reject an entity's claim using the [Attest Claim API Endpoint](https://github.com/Sunbird-RC/community/blob/v2.0.0/api/attesting-a-calim.md).
+We can attest/reject an entity's claim using the [Attest Claim API Endpoint](/registry/api-reference/claims-api/attest-a-claim).
 
 So to attest the claim we made in the previous section (that Prashant is a student at UP Public School), we make the following request:
 
@@ -474,6 +481,6 @@ echo '{
 	'authorization: bearer {access-token}'
 ```
 
-> Replace the `{claim-id}` above with the `_osClaimId/school` you saved from the make a claim request. Replace the `{access-token}` with the `Teacher` entity's access token from the consent/authentication step. Replace `GRANT_CLAIM` with `REJECT_CLAIM` to reject the claim instead.
+> Replace the `{claim-id}` above with the claim `id` from the Get All Claims response. Replace the `{access-token}` with the `Teacher` entity's access token from the consent/authentication step. Replace `GRANT_CLAIM` with `REJECT_CLAIM` to reject the claim instead.
 
-This will attest/reject the claim and return a blank HTTP 200 response.
+This will attest/reject the claim and return HTTP 200 with a JSON body whose `status` is `SUCCESSFUL`.

@@ -15,22 +15,23 @@ title: "Create Schema"
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | content-type | String | Yes | Set to `application/json` |
-| authorization | String | No | Set to `Bearer {access-token}` . The token should be a admin token |
+| authorization | String | Yes | Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin token](/registry/api-reference/registry/generate-admin-token)) |
 
 #### Request Body
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | name | string | Yes | schema name |
-| schema | string | Yes | json schema |
-| status | String | No | DRAFT \| PUBLISHED |
+| description | string | No | schema description |
+| schema | string | Yes | json schema, as a string |
+| status | String | No | `DRAFT` (default) or `PUBLISHED`. A schema can be used to create entities only once it is published |
 
 :::: tabs
 == 200: OK Success Response of entity Created
 
-```javascript
+```json
 {
-    "id": "sunbird-rc.registry.create",
+    "id": "sunbird-rc.registry.post",
     "ver": "1.0",
     "ets": 1669113026569,
     "params": {

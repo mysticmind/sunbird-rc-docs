@@ -292,6 +292,10 @@
               {
                 "text": "Get attestation certificate",
                 "link": "/registry/api-reference/attestation-api/get-attestation-certificate"
+              },
+              {
+                "text": "Attestation policies",
+                "link": "/registry/api-reference/attestation-api/attestation-policies"
               }
             ],
             "collapsed": true

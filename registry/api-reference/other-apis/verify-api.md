@@ -10,26 +10,37 @@ title: "Verify API"
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| authorization | String | Yes | Set to `Bearer {access-token}` |
+| content-type | String | Yes | Set to `application/json` |
+| authorization | String | No | Not required: this endpoint is public |
 
 #### Request Body
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| ... | String | Yes | Signed Credentials |
+| signedCredentials | Object | Yes | The signed credential to verify |
 
 :::: tabs
 == 200: OK Verified Signature Response
 
 ```json
-"verified": true,
-    "results": [
-        {
-            ...
-        }
-    ]
+{
+    "verified": true,
+    "results": []
 }
 ```
+
+The exact contents of `results` depend on the signature service in use.
+
+== 400: Bad Request The credential is revoked, or verification failed
+
+```json
+{
+    "verified": false,
+    "results": "Credential is revoked"
+}
+```
+
+For other failures the body is empty.
 ::::
 
 > Below is sample Request Body
@@ -67,7 +78,6 @@ title: "Verify API"
 ::: code-group
 ```shell [cURL]
 curl --location --request POST '{registry-url}/api/v1/verify' \
---header 'Authorization: Bearer {access-token}' \
 --header 'Content-Type: application/json' \
 --data-raw '{
     "signedCredentials": {
@@ -121,7 +131,6 @@ printf '{
         }
     }
 }'| http POST '{registry-url}/api/v1/verify' \
- Authorization:'Bearer {access-token}' \
  Content-Type:'application/json'
 ```
 :::

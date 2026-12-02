@@ -14,51 +14,53 @@ title: "Get All Claims"
 
 #### Query Parameters
 
-| Name | Type   | Description                                      |
-| ---- | ------ | ------------------------------------------------ |
-| page | String | Page no if you want response in pagenated format |
-| size | String | Maximum claims claims to be returned in one page |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| page | Number | No | Page number, starting at `0` |
+| size | Number | No | Maximum number of claims to be returned in one page |
 
 #### Headers
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| content-type | String | Yes | Set to `application/json` |
-| authorization | String | No | Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty |
+| authorization | String | Yes | Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type `entity-name` (the attestor) |
 
 :::: tabs
 == 200: OK
 
-```javascript
+```json
 {
-    "totalPages": "",
+    "totalPages": 1,
     "content": [
         {
             "id": "{claimId}",
-            "entity": "{entityName",
+            "entity": "{entityName}",
             "entityId": "{entityId}",
             "status": "OPEN",
             "attestationId": "{attestationID}",
             "attestationName": "{attestationName}",
             "closed": false
-            ...
         }
-    ]
-    "totalElements": ""
+    ],
+    "totalElements": 1
 }
 ```
+
+Each claim may contain more fields than shown here.
+
+== 500: Internal Server Error The claims could not be fetched
 ::::
 
 ### Usage
 
 ::: code-group
 ```shell [cURL]
-curl --location --request GET '{registry-url}/api/v1/{entity-name}/claims?page=1&size=10' \
+curl --location --request GET '{registry-url}/api/v1/{entity-name}/claims?page=0&size=10' \
 --header 'Authorization: Bearer {access-token}'
 ```
 ```shell [HTTPie]
-http GET '{registry-url}/api/v1/{entity-name}/claims?page=1&size=10' \
- Authorization:'Bearer {access-token}' \
+http GET '{registry-url}/api/v1/{entity-name}/claims?page=0&size=10' \
+ Authorization:'Bearer {access-token}'
 ```
 :::
 

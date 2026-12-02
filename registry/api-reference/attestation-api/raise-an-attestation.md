@@ -6,7 +6,7 @@ title: "Raise An Attestation"
 
 ## Making a Claim
 
-`POST` `/api/v1/send`
+`POST` `/api/v1/send` (`PUT` is also accepted)
 
 #### Headers
 
@@ -19,7 +19,11 @@ title: "Raise An Attestation"
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| ... | Object | Yes | The value of the claim |
+| entityName | String | Yes | The entity type whose data is to be attested |
+| entityId | String | Yes | The `osid` of the entity |
+| name | String | Yes | The `name` of the attestation policy (from `_osConfig.attestationPolicies` in the schema) |
+| propertiesOSID | Object | No | Map of property name to a list of `osid`s, selecting which items of array properties to attest |
+| additionalInput | Object | No | Extra data passed along with the attestation request |
 
 :::: tabs
 == 200: OK Success Response of attestation sent
@@ -42,23 +46,26 @@ title: "Raise An Attestation"
     }
 }
 ```
+
+== 401: Unauthorized The caller is not authorized for this entity
+
+== 500: Internal Server Error The attestation could not be raised (details in `params.errmsg`)
 ::::
 
 Sample Request Body
 
 ```json
 {
-  "entityName": "Teacher",
-  "entityId": "{id}",
-  "name": "schoolAffiliation" // attestation name
-   "propertiesOSID": { // OSIDs of properties to be attested
-   }
+  "entityName": "Teacher",
+  "entityId": "{id}",
+  "name": "schoolAffiliation",
+  "propertiesOSID": {
+    "{property-name}": ["{property-osid}"]
+  }
 }
 ```
 
-\
-\
-If you retrieve the entity by the [Retrieve Entity API Endpoint](https://github.com/Sunbird-RC/community/blob/v2.0.0/api-reference/attestation-api/broken-reference/README.md), you can see the `id` field in `osid`
+If you retrieve the entity by the [Retrieve Entity API Endpoint](/registry/api-reference/registry/get-an-entity-by-id), you can see the `id` field in `osid`.
 
 ### Usage
 
@@ -80,7 +87,7 @@ printf '{
   "name": "schoolAffiliation"
 }'| http POST '{registry-url}/api/v1/send' \
  Authorization:'Bearer {access-token}' \
- Content-Type:'application/json' \
+ Content-Type:'application/json'
 ```
 :::
 

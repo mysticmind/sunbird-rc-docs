@@ -19,14 +19,31 @@ title: "Attest A Claim"
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| authorization | String | Yes | Set to `Bearer {access-token}`. `access-token` should have a role with name as entity-type |
+| authorization | String | Yes | Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type `entity-type` (the attestor) |
 | content-type | String | Yes | Set to `application/json` |
 
 #### Request Body
 
-| Name | Type   | Description                                               |
-| ---- | ------ | --------------------------------------------------------- |
-| {    | String | action type can be either `GRANT_CLAIM` or `REJECT_CLAIM` |
+| Name | Type | Required | Description |
+| --- | --- | --- | --- |
+| action | String | Yes | Either `GRANT_CLAIM` or `REJECT_CLAIM` |
+| notes | String | No | Notes from the attestor, stored with the claim |
+
+:::: tabs
+== 200: OK Claim action accepted
+
+```json
+{
+    "resmsgid": "",
+    "msgid": "a3e4bd4e-6a4b-4c1f-9c1f-6f2a5b6f3c11",
+    "err": "",
+    "status": "SUCCESSFUL",
+    "errmsg": ""
+}
+```
+
+== 500: Internal Server Error The claim could not be attested (details in `errmsg`)
+::::
 
 ### Usage
 

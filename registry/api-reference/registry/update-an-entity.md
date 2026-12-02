@@ -34,7 +34,7 @@ To update an entity, we need to make the following HTTP request
 :::: tabs
 == 200: OK Updated Entity Success Response
 
-```javascript
+```json
 {
 	"id": "sunbird-rc.registry.update",
 	"ver": "1.0",
@@ -63,7 +63,7 @@ curl --location \
 		"phoneNumber": "1234567891",
 		"school": "UP Public School",
 		"subject": "Math",
-		"name": "Pranav Agate",
+		"name": "Pranav Agate"
 	}' \
 	'{registry-url}/api/v1/{entity-type}/{id}'
 ```
@@ -72,7 +72,7 @@ printf '{
 	"phoneNumber": "1234567891",
 	"school": "UP Public School",
 	"subject": "Math",
-	"name": "Pranav Agate",
+	"name": "Pranav Agate"
 }' | http put \
 	'{registry-url}/api/v1/{entity-type}/{id}' \
 	'content-type: application/json' \

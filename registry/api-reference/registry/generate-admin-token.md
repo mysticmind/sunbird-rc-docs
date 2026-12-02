@@ -9,7 +9,7 @@ title: "Generate admin token"
 #### Steps to create an admin role
 
 * Goto keycloak admin page, Ex: \<domain>/auth/
-* The default admin credentials will be (admin / admin). Update the default admin password for security reasons.
+* Log in with the Keycloak admin credentials you set in your `.env` file: `KEYCLOAK_ADMIN_USER` (default `admin`) and `KEYCLOAK_ADMIN_PASSWORD`.
 * Goto roles section and add a `admin` role if not present
 
 You can create a new user or update the existing user with the above role. A [client](#steps-to-create-a-client-with-an-admin-role) can also be used if you have a backend service that will call the registry APIs.
@@ -45,8 +45,8 @@ To authenticate as an entity, we need to make the following request:
 | --- | --- | --- | --- |
 | grant\_type | String | Yes | Set to `password` |
 | client\_id | String | Yes | Set to `registry-frontend` |
-| username | String | Yes | The `_osConfig.ownershipAttributes.userId` of the entity according to the schema |
-| password | String | Yes | Set to `abcd@123` (default password, specified in registry's application.yml/docker compose file) |
+| username | String | Yes | The username of the user with the `admin` role created above |
+| password | String | Yes | The password you set for that user in the `Credential` section |
 
 :::: tabs
 == 200: OK
@@ -83,7 +83,7 @@ curl --location \
 	--header 'content-type: application/x-www-form-urlencoded' \
 	--data 'client_id=registry-frontend' \
 	--data 'username={username}' \
-	--data 'password=test' \
+	--data 'password={password}' \
 	--data 'grant_type=password' \
 	'{keycloak-url}/auth/realms/{realm}/protocol/openid-connect/token'
 ```
@@ -93,7 +93,7 @@ http --form post \
 	'content-type: application/x-www-form-urlencoded' \
 	'client_id=registry-frontend' \
 	'username={username}' \
-	'password=test' \
+	'password={password}' \
 	'grant_type=password'
 ```
 :::

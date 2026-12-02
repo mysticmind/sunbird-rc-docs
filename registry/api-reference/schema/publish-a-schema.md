@@ -10,6 +10,8 @@ title: "Publish A Schema"
 
 `PUT` `/api/v1/Schema/{id}`
 
+Publishing is one-way: a `PUBLISHED` schema cannot be set back to `DRAFT`, and its definition can no longer be changed.
+
 #### Path Parameters
 
 | Name | Type | Required | Description |
@@ -21,7 +23,7 @@ title: "Publish A Schema"
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | content-type | String | Yes | Set to `application/json` |
-| authorization | String | No | Set to `Bearer {access-token}` . The token should be a admin token |
+| authorization | String | Yes | Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin token](/registry/api-reference/registry/generate-admin-token)) |
 
 #### Request Body
 
@@ -32,7 +34,7 @@ title: "Publish A Schema"
 :::: tabs
 == 200: OK Success Response of Published Schema
 
-```javascript
+```json
 {
     "id": "sunbird-rc.registry.update",
     "ver": "1.0",
@@ -71,7 +73,7 @@ curl --location --request PUT '{registry-url}/api/v1/Schema/{id}' \
 ```shell [HTTPie]
 printf '{
   "status": "PUBLISHED"
-}'| http  PUT '{registry-url}/api/v1/Schema' \
+}'| http  PUT '{registry-url}/api/v1/Schema/{id}' \
  Authorization:'Bearer {access-token}' \
  Content-Type:'application/json'
 ```

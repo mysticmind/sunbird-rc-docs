@@ -50,6 +50,8 @@ To add property to an existing entity, we need to make the following HTTP reques
     "responseCode": "OK"
 }
 ```
+
+== 404: Not Found The entity type is not part of the system, or the property could not be added (details in `params.errmsg`)
 ::::
 
 ## Usage

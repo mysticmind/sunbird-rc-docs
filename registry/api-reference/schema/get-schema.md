@@ -21,12 +21,12 @@ title: "Get Schema"
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | content-type | String | Yes | Set to `application/json` |
-| authorization | String | No | Set to `Bearer {access-token}` . The token should be a admin token |
+| authorization | String | Yes | Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin token](/registry/api-reference/registry/generate-admin-token)) |
 
 :::: tabs
 == 200: OK Success Response
 
-```javascript
+```json
 {
     "schema": "...",
     "osUpdatedAt": "2022-11-22T10:30:27.602Z",

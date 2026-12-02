@@ -25,7 +25,7 @@ To authenticate as an entity, we need to make the following request:
 | grant\_type | String | Yes | Set to `password` |
 | client\_id | String | Yes | Set to `registry-frontend` |
 | username | String | Yes | The `_osConfig.ownershipAttributes.userId` of the entity according to the schema |
-| password | String | Yes | Set to `abcd@123` (default password, specified in registry's application.yml/docker compose file) |
+| password | String | Yes | The default user password: the value of `KEYCLOAK_DEFAULT_USER_PASSWORD` in your `.env` file (passed to the registry as `sunbird_keycloak_user_password`) |
 
 :::: tabs
 == 200: OK
@@ -62,7 +62,7 @@ curl --location \
 	--header 'content-type: application/x-www-form-urlencoded' \
 	--data 'client_id=registry-frontend' \
 	--data 'username={username}' \
-	--data 'password=test' \
+	--data 'password={password}' \
 	--data 'grant_type=password' \
 	'{keycloak-url}/auth/realms/{realm}/protocol/openid-connect/token'
 ```
@@ -72,7 +72,7 @@ http --form post \
 	'content-type: application/x-www-form-urlencoded' \
 	'client_id=registry-frontend' \
 	'username={username}' \
-	'password=test' \
+	'password={password}' \
 	'grant_type=password'
 ```
 :::

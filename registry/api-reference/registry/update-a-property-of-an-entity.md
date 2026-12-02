@@ -45,6 +45,8 @@ To update the property of an existing entity, we need to make the following HTTP
     "responseCode": "OK"
 }
 ```
+
+== 404: Not Found The entity type is not part of the system, or the update failed (details in `params.errmsg`)
 ::::
 
 ## Usage
@@ -52,7 +54,7 @@ To update the property of an existing entity, we need to make the following HTTP
 ::: code-group
 ```shell [cURL]
 curl --location \
-	--request 'POST' \
+	--request 'PUT' \
 	--header 'content-type: application/json' \
 	--header 'authorization: bearer {access-token}' \
 	--data-raw '{
@@ -63,8 +65,8 @@ curl --location \
 ```shell [HTTPie]
 printf '{
 		"city": "Surat"
-	}' | http POST \
-	'/api/v1/{entity-type}/{id}/{entity-property}/{property-id}' \
+	}' | http PUT \
+	'{registry-url}/api/v1/{entity-type}/{id}/{entity-property}/{property-id}' \
 	'content-type: application/json' \
 	'authorization: Bearer {access-token}'
 ```

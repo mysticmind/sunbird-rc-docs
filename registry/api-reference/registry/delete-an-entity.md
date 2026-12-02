@@ -15,8 +15,8 @@ To soft delete an entity, we need to make the following HTTP request
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| entity-type | String | Yes | The type of entity to modify |
-| entity-id | String | Yes | The ID of entity to modify |
+| entity-type | String | Yes | The type of entity to delete |
+| id | String | Yes | The ID of entity to delete |
 
 #### Headers
 
@@ -28,9 +28,28 @@ To soft delete an entity, we need to make the following HTTP request
 :::: tabs
 == 200: OK Entity Deleted Success Response
 
-```javascript
+```json
+{
+    "id": "sunbird-rc.registry.delete",
+    "ver": "1.0",
+    "ets": 1634371946769,
+    "params": {
+        "resmsgid": "",
+        "msgid": "d51e6e6a-027d-4a42-84bb-2ce00e31d993",
+        "err": "",
+        "status": "SUCCESSFUL",
+        "errmsg": ""
+    },
+    "responseCode": "OK"
+}
 ```
+
+== 404: Not Found The entity type is not part of the system
+
+== 500: Internal Server Error The entity could not be deleted (details in `params.errmsg`)
 ::::
+
+If the entity has a signed credential, deleting it also revokes that credential.
 
 ## Usage
 

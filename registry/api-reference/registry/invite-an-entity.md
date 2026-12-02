@@ -70,7 +70,7 @@ curl --location \
 		"phoneNumber": "1234567890",
 		"school": "UP Public School",
 		"subject": "Math",
-		"name": "Pranav Agate",
+		"name": "Pranav Agate"
 	}' \
 	'{registry-url}/api/v1/Teacher/invite'
 ```

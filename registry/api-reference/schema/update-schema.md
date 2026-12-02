@@ -6,9 +6,11 @@ title: "Update Schema"
 
 ## Request
 
-## Create a Schema
+## Update a Schema
 
 `PUT` `/api/v1/Schema/{id}`
+
+Once a schema is `PUBLISHED`, its definition (`schema`) can no longer be changed and its status cannot be set back to `DRAFT`.
 
 #### Path Parameters
 
@@ -21,18 +23,18 @@ title: "Update Schema"
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
 | content-type | String | Yes | Set to `application/json` |
-| authorization | String | No | Set to `Bearer {access-token}` . The token should be a admin token |
+| authorization | String | Yes | Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin token](/registry/api-reference/registry/generate-admin-token)) |
 
 #### Request Body
 
 | Name | Type | Required | Description |
 | --- | --- | --- | --- |
-| ... |  | Yes | The entity's data |
+| ... |  | Yes | The schema fields to update (`name`, `description`, `schema`, `status`) |
 
 :::: tabs
 == 200: OK Success Response of Updated Schema
 
-```javascript
+```json
 {
     "id": "sunbird-rc.registry.update",
     "ver": "1.0",
@@ -71,7 +73,7 @@ curl --location --request PUT '{registry-url}/api/v1/Schema/{id}' \
 ```shell [HTTPie]
 printf '{
   "schema": "{   \"$schema\": \"http://json-schema.org/draft-07/schema\",   \"type\": \"object\",   \"properties\": {      \"Place\": {         \"$ref\": \"#/definitions/Place\"      }   },   \"required\": [      \"Place\"   ],   \"title\": \"Place\",   \"definitions\": {      \"Place\": {         \"$id\": \"#/properties/Place\",         \"type\": \"object\",         \"title\": \"The Place Schema\",         \"required\": [            \"name\",            \"city\"],         \"properties\": {            \"name\": {               \"type\": \"string\"            },            \"city\": {               \"type\": \"string\"            }},   \"_osConfig\": {      \"privateFields\": [         \"name\"      ],      \"signedFields\": [],      \"roles\": [         \"anonymous\"      ],      \"ownershipAttributes\": [],      \"attestationPolicies\": [         {            \"name\": \"schemaAttestation\",            \"conditions\": \"(ATTESTOR#$.[*]#.contains('board-cbse'))\",            \"type\": \"MANUAL\",            \"attestorPlugin\": \"did:internal:ClaimPluginActor?entity=board-cbse\",            \"attestationProperties\": {}         }      ],      \"credentialTemplate\": {         \"@context\": [            \"https://www.w3.org/2018/credentials/v1\",            \"{someUrlForTemplate}\"         ],         \"type\": [            \"VerifiableCredential\",            \"{TypeOfCertificate}\"         ],         \"issuer\": \"{issuerName}\",         \"issuanceDate\": \"{issuanceDate}\",         \"credentialSubject\": {            \"type\": \"Place\",            \"name\": \"{name}\"},         \"evidence\": {            \"type\": \"{SomeType}\"}},      \"certificateTemplates\": {        \"html\": \"{templateUrl}\"      }   }}}}"
-}'| http  PUT '{registry-url}/api/v1/Schema' \
+}'| http  PUT '{registry-url}/api/v1/Schema/{id}' \
  Authorization:'Bearer {access-token}' \
  Content-Type:'application/json'
 ```
