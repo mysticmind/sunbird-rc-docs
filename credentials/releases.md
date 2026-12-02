@@ -6,6 +6,8 @@ title: "Credentialling"
 
 Release history for the Credentialling Services — Identity, Credential Schema, and Credential.
 
+Registry and Credentials are currently released from the sunbird-rc-core repository, so a release tag can include both.
+
 ## v2.1.0 — Standards-based wallet interoperability
 
 *2026-08-10 · new release, improvements*
@@ -22,7 +24,7 @@ Read the full v2.1.0 release notes
 
 ## v2.0.3 — Security and stability
 
-*2026-05-21 · fixes*
+*2026-07-07 · fixes*
 
 ::: card
 [v2.0.3](/credentials/releases/v2.0.3)
@@ -50,8 +52,9 @@ The first release of the three-service credentialling stack — Identity Service
 
 All images are published on GHCR.
 
-| Artifact                  | Image                                              |
-| ------------------------- | -------------------------------------------------- |
-| Identity Service          | `ghcr.io/sunbird-rc/sunbird-rc-identity-service`   |
-| Credential Schema Service | `ghcr.io/sunbird-rc/sunbird-rc-credential-schema`  |
-| Credential Service        | `ghcr.io/sunbird-rc/sunbird-rc-credential-service` |
+| Artifact                  | Image                                               |
+| ------------------------- | --------------------------------------------------- |
+| Identity Service          | `ghcr.io/sunbird-rc/sunbird-rc-identity-service`    |
+| Credential Schema Service | `ghcr.io/sunbird-rc/sunbird-rc-credential-schema`   |
+| Credential Service        | `ghcr.io/sunbird-rc/sunbird-rc-credentials-service` |
+| OID4VC Service (v2.1.0+)  | `ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service`      |

@@ -28,7 +28,7 @@ A schema must opt in with an `oid4vciConfig` block (`oid4vciEnabled: true`, plus
 
 Pick or write a DCQL query in the verifier app → scan the presentation-request QR with the same wallet → consent to disclosure.
 
-The verifier's status panel reports six checks: `holderSignature`, `nonce`, `credentialSignatures`, `holderBinding`, `revocation`, `dcql`. All six passing means the presenter controls the holder key, the credential is genuine and unrevoked, it's bound to that holder, and the disclosed claims satisfy the query exactly. Any failure shows which stage failed.
+The verifier's status panel reports six core checks: `holderSignature`, `nonce`, `credentialSignatures`, `holderBinding`, `revocation`, `dcql` (plus `audience` for non-mdoc presentations). All six passing means the presenter controls the holder key, the credential is genuine and unrevoked, it's bound to that holder, and the disclosed claims satisfy the query exactly. Any failure shows which stage failed.
 :::
 ::::
 
@@ -41,7 +41,7 @@ Three flags exist purely to accommodate wallets at different points on the OpenI
 | Flag                             | Default | Effect                                                                                                                                                                                                                                            |
 | -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DRAFT13_COMPAT_MODE`            | `false` | Emit OpenID4VCI draft-13 shapes instead of final 1.0 (`credentials_supported` in metadata, `credentials` in the offer object, `user_pin_required` in the grant, retained `c_nonce` in the token response). Needed by the MOSIP Inji Wallet today. |
-| `OID4VP_SIGN_REQUEST`            | `true`  | Sign the OpenID4VP request object as a JAR with a `did:`-prefixed `client_id`. Set `false` for unsigned plain JSON; overridable per-request via `{"signed": false}`.                                                                              |
+| `OID4VP_SIGN_REQUEST`            | `true`  | Sign the OpenID4VP request object as a JAR with a `did:`-prefixed `client_id`. Set `false` for unsigned plain JSON; overridable per-request via `{"signed": false}`. The shipped Docker Compose files set it to `false` unless you override it, since signing needs a resolvable `did:web` in `VERIFIER_DID`. |
 | `OID4VP_LEGACY_CLIENT_ID_SCHEME` | `false` | Emit the pre-draft-22 shape — `client_id` is the bare `response_uri`, with `client_id_scheme: "redirect_uri"` as a separate field, unsigned. Needed by walt.id.                                                                                   |
 
 **OpenID4VP request modes**

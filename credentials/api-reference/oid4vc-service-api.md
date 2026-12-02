@@ -6,7 +6,9 @@ title: "OID4VC Service API"
 
 The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**OID4VCI**) and OpenID for Verifiable Presentations (**OID4VP**) for the Sunbird RC stack. It issues and verifies credentials in multiple formats — `jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc` — and supports the [W3C VC Render Method](https://www.w3.org/TR/vc-render-method/) for rendering credentials visually.
 
-> **Prerequisite:** the full Sunbird RC stack must be running (db, vault, redis, `identity-service`, `credential-schema`, `credential-service`, `oid4vc-service`)
+> **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)
+
+> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header validated against `JWKS_URI`. The wallet-facing endpoints stay open. `ENABLE_AUTH` defaults to off for this service.
 
 #### Base URLs
 
@@ -184,7 +186,7 @@ Content-Type: application/json
 }
 ```
 
-> `credential_configuration_ids` is derived from the schema's `id`, suffixed with the format (e.g. `<schemaId>_jwt_vc_json`) — not from the display name, since names aren't guaranteed unique.
+> `credential_configuration_ids` is derived from the schema's `id`, not from the display name, since names aren't guaranteed unique. For a schema with several formats (as here) the format is appended, e.g. `<schemaId>_jwt_vc_json`; a single-format schema uses the bare `<schemaId>`.
 
 #### Dereference an offer (wallet-side)
 
@@ -351,9 +353,12 @@ Content-Type: application/json
 ```json
 {
   "transaction_id": "...",
-  "request_uri": "..."
+  "request_uri": "...",
+  "qr_data": "openid4vp://..."
 }
 ```
+
+Pass `"signed": false` in the body to get an unsigned request object for this transaction.
 
 #### Wallet fetches the request object
 
@@ -361,7 +366,7 @@ Content-Type: application/json
 GET {{vp_request_uri}}
 ```
 
-Returns a plain JSON payload — **not** a signed JWT/JAR request object, for compatibility with wallets targeting older OID4VP drafts. Includes:
+By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request object (JAR, `application/oauth-authz-req+jwt`) with a `did:`-prefixed `client_id`. It returns plain JSON instead when the request was created with `"signed": false`, when `OID4VP_SIGN_REQUEST=false` (the default in the shipped Docker Compose files), or when `OID4VP_LEGACY_CLIENT_ID_SCHEME=true`. See [Wallet Integration](/credentials/wallets/wallet-integration) for the modes. Either way the payload includes:
 
 ```json
 {
@@ -420,17 +425,23 @@ GET {{oid4vc_base}}/vp/status/{transaction_id}
 
 ```json
 {
+  "status": "verified",
   "verified": true,
   "checks": {
     "holderSignature": "OK",
     "nonce": "OK",
+    "audience": "OK",
     "credentialSignatures": "OK",
     "holderBinding": "OK",
     "revocation": "OK",
     "dcql": "OK"
-  }
+  },
+  "claims": { ... },
+  "holderDid": "..."
 }
 ```
+
+`audience` is reported for `jwt_vc_json`, `ldp_vc` and `vc+sd-jwt` presentations; `mso_mdoc` presentations report the other six checks.
 
 ***
 

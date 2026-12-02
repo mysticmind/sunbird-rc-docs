@@ -30,6 +30,7 @@ Chosen per credential type via `oid4vciConfig.oid4vciFormats`:
 
 | Format     | Selective disclosure | Notes                              |
 | ---------- | -------------------- | ---------------------------------- |
+| `ldp_vc`   | No                   | W3C Data Integrity (Ed25519) proof |
 | JWT VC     | No                   | Signed by identity-service         |
 | SD-JWT VC  | Yes                  | Via `_sd` digests                  |
 | `mso_mdoc` | Per-element          | ES256 COSE\_Sign1, ISO/IEC 18013-5 |
@@ -42,7 +43,7 @@ Credentials can also carry a W3C VC Render Method entry (inline SVG or a hosted 
 ::: step
 ### Discovery
 
-`GET /.well-known/openid-credential-issuer` — `oid4vc-service` looks up opted-in schemas live from `credential-schema` and returns one `credential_configurations_supported` entry per `<schemaId>_<format>` combination.
+`GET /.well-known/openid-credential-issuer`: `oid4vc-service` looks up opted-in schemas live from `credential-schema` and returns one `credential_configurations_supported` entry per schema and format. The entry ID is the bare `<schemaId>` for a single-format schema, and `<schemaId>_<format>` when the schema enables several formats.
 :::
 
 ::: step
@@ -76,7 +77,7 @@ The wallet presents a proof-of-possession (bound via `kid`, or an inline JWK/`di
 ::: step
 ### Request
 
-Verification requests default to a signed JAR (`client_id` is a `did:...`); unsigned and legacy pre-draft-22 modes are available — see [Wallet Integration](broken://pages/CMaqpL3FZl00iepOjCGx) → Wallet compatibility flags.
+Verification requests default to a signed JAR (`client_id` is a `did:...`); unsigned and legacy pre-draft-22 modes are available (see [Wallet Integration](/credentials/wallets/wallet-integration), Wallet compatibility flags).
 :::
 
 ::: step

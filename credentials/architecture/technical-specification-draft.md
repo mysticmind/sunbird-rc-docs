@@ -93,7 +93,7 @@ A schema can opt into OpenID4VCI issuance by setting an `oid4vciConfig` block:
     "display": [{ "name": "Proof of Marks", "locale": "en" }],
     "vct": "ProofOfMarks",
     "mdoc": { "docType": "org.iso.18013.5.1.mDL", "namespace": "org.iso.18013.5.1" },
-    "renderMethod": { "type": "SvgRenderingTemplate2023", "name": "default", "svg": "..." }
+    "renderMethod": { "type": "SvgRenderingTemplate", "name": "default", "svg": "..." }
   }
 }
 ```

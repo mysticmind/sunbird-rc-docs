@@ -7,7 +7,7 @@ description: "The microservices behind Sunbird RC credentialling, and how identi
 
 The microservices behind Sunbird RC credentialling, and how identity, schema, issuance and verification flows work.
 
-Sunbird RC's credentialling service is made up of three microservices.
+Sunbird RC's credentialling service is made up of three core microservices, plus the optional OID4VC service added in v2.1.0.
 
 ## Identity microservice
 
@@ -20,6 +20,10 @@ Stores the schema of each verifiable credential, along with its associated view 
 ## Credential Issuance microservice
 
 The core issuance service. It takes a payload, transforms it into a W3C-compliant verifiable credential in JSON-LD format, and signs it using the private key generated when the issuer was created.
+
+## OID4VC microservice (optional, v2.1.0+)
+
+A protocol facade that exposes issuance and verification over OpenID4VCI 1.0 and OpenID4VP to standard wallets. It holds no credential keys or storage of its own and delegates to the three services above. See [OpenID for Verifiable Credentials](/credentials/wallets/openid4vci).
 
 ## High-level component diagram
 
@@ -180,7 +184,7 @@ sequenceDiagram
     Note over Caller,Schema: oid4vciConfig (formats, vct, mdoc docType/namespace,<br/>renderMethod) drives what OID4VC Service later<br/>publishes in its issuer metadata.
 
     Note over Caller,Database: OID4VCI: Credential Issuance
-    Wallet->>+OID4VC: GET /oid4vc/.well-known/openid-credential-issuer
+    Wallet->>+OID4VC: GET /.well-known/openid-credential-issuer
     OID4VC->>+Schema: Request OID4VCI-enabled<br/>schema configs
     Schema-->>-OID4VC: Return schema configs<br/>(formats, vct, display)
     OID4VC-->>-Wallet: credential_configurations_supported
