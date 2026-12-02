@@ -34,9 +34,9 @@ The platform-wide maintenance release, as it applied to the credentialling stack
 
 ---
 
-## v2.0.0-beta3 — Initial Credentialling Services release
+## v2.0.0: Initial Credentialling Services release
 
-*2024-02-13 · improvements*
+*2024-05-17 · improvements*
 
 ::: card
 [v2.0.0](/credentials/releases/v2.0.0)
