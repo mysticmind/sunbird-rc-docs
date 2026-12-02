@@ -1,7 +1,8 @@
-# Runs the Credentials services of one sunbird-rc-core release so that `npm run sync-openapi` can read
-# the OpenAPI spec each one generates. Dev-mode Vault and throwaway Postgres: not for real use.
-# Usage: RELEASE_VERSION=v2.1.0 docker compose -f scripts/openapi-compose.yml up -d
-name: rc-openapi
+# Runs one sunbird-rc-core release so that `npm run api-docs` can read what its services publish: the OpenAPI
+# spec of each Credentials service, the Registry's swagger and Keycloak's OIDC discovery document.
+# Dev-mode Vault, throwaway Postgres and no schemas of our own: not for real use.
+# Started by scripts/api-docs/generate.mjs, which sets RELEASE_VERSION and CORE_DIR (a checkout of the release).
+name: rc-api-docs
 x-common: &common
   DATABASE_URL: postgres://postgres:postgres@db:5432/registry
   IDENTITY_BASE_URL: http://identity:3332
@@ -66,3 +67,47 @@ services:
       OID4VP_ENABLED: "true"
       OID4VP_SIGN_REQUEST: "false"
     ports: ["13400:3400"]
+  keycloak:
+    platform: linux/amd64
+    image: ghcr.io/sunbird-rc/sunbird-rc-keycloak:latest
+    depends_on: { db: { condition: service_healthy } }
+    volumes: ["${CORE_DIR:?set CORE_DIR}/imports:/opt/jboss/keycloak/imports"]
+    environment:
+      DB_VENDOR: postgres
+      DB_ADDR: db
+      DB_PORT: "5432"
+      DB_DATABASE: registry
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      KEYCLOAK_USER: admin
+      KEYCLOAK_PASSWORD: admin
+      KEYCLOAK_IMPORT: /opt/jboss/keycloak/imports/realm-export.json
+      PROXY_ADDRESS_FORWARDING: "true"
+    ports: ["18080:8080"]
+  registry:
+    platform: linux/amd64
+    image: ghcr.io/sunbird-rc/sunbird-rc-core:${RELEASE_VERSION}
+    depends_on: { db: { condition: service_healthy }, keycloak: { condition: service_started } }
+    environment:
+      connectionInfo_uri: jdbc:postgresql://db:5432/registry
+      connectionInfo_username: postgres
+      connectionInfo_password: postgres
+      sunbird_sso_realm: sunbird-rc
+      sunbird_sso_url: http://keycloak:8080/auth
+      OAUTH2_RESOURCES_0_URI: http://keycloak:8080/auth/realms/sunbird-rc
+      OAUTH2_RESOURCES_0_PROPERTIES_ROLES_PATH: realm_access.roles
+      sunbird_sso_admin_client_id: admin-api
+      sunbird_sso_client_id: registry-frontend
+      search_providerName: dev.sunbirdrc.registry.service.NativeSearchService
+      signature_enabled: "false"
+      claims_enabled: "false"
+      authentication_enabled: "false"
+      swagger_enabled: "true"
+      # placeholders the Registry's application.yml has no default for
+      elastic_search_password: ""
+      sunbird_sso_admin_client_secret: ""
+      sunbird_keycloak_user_password: ""
+      filestorage_access_key: ""
+      filestorage_secret_key: ""
+    ports: ["18081:8081"]
+

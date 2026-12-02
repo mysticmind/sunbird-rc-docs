@@ -4,26 +4,20 @@
 // Usage in Markdown: <ApiOperation spec="issue-api" path="/credentials/issue" method="post" />
 import { computed, useId } from 'vue'
 import yaml from 'js-yaml'
+import { buildSpec, merge } from '../openapi-merge.js'
 
 // variant: one endpoint documented more than once with different requests (a Keycloak token for an entity or for
 // an admin, say) keeps the others under x-variants in the spec
 const props = defineProps<{ spec: string; path: string; method: string; variant?: string }>()
 
 const raw = import.meta.glob('../../../openapi/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-// openapi/overlays/<spec>.yaml holds hand-written additions and corrections for a generated spec: summaries,
-// request bodies and response descriptions it lacks, and parameters it gets wrong. Objects are merged into the
-// spec; an array in the overlay (such as parameters) replaces the spec's.
+// openapi/overlays/<spec>.yaml holds hand-written additions to a generated spec (summaries, request bodies,
+// response descriptions, corrected parameters), merged in by openapi-merge.js
 const overlays = import.meta.glob('../../../openapi/overlays/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
 const name = (file: string) => file.split('/').pop()!.replace(/\.yaml$/, '')
-function merge(base: any, over: any): any {
-  if (!over || typeof over !== 'object' || Array.isArray(over) || !base || typeof base !== 'object' || Array.isArray(base)) return over ?? base
-  const out = { ...base }
-  for (const [k, v] of Object.entries(over)) out[k] = merge(base[k], v)
-  return out
-}
 const overlayByName = Object.fromEntries(Object.entries(overlays).map(([f, t]) => [name(f), yaml.load(t)]))
 const specs: Record<string, any> = {}
-for (const [file, text] of Object.entries(raw)) specs[name(file)] = merge(yaml.load(text), overlayByName[name(file)])
+for (const [file, text] of Object.entries(raw)) specs[name(file)] = buildSpec(yaml.load(text), overlayByName[name(file)])
 
 function resolve(node: any, doc: any, seen = new Set<string>()): any {
   if (!node || typeof node !== 'object') return node
