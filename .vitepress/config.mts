@@ -23,6 +23,9 @@ const RELEASE: { version: string; link: string } | undefined = {
   link: `${GITHUB_RELEASES}/tag/${RELEASE_VERSION}`,
 }
 
+// The Digital Public Good badge in the bottom-right corner of every page (CornerBadges.vue). Set to false to hide it.
+const DPG_BADGE = true
+
 // Announcements below the header on the home page (Announcements.vue), one full-width row each, up to three. A link
 // can be a page on this site or a full URL. Remove an entry when it is no longer news; an empty list shows nothing.
 const ANNOUNCEMENTS = [
@@ -138,6 +141,7 @@ export default defineConfig({
 
   themeConfig: {
     announcements: ANNOUNCEMENTS,
+    dpgBadge: DPG_BADGE,
     logo: { src: '/logo-rc.svg', alt: 'Sunbird RC' },
     siteTitle: false,
     nav: [

@@ -3,11 +3,14 @@
 // Desktop: fixed to the corner of the screen, so at the end of a page it rests in the footer's corner
 // with no jump. Phones: centred at the bottom of the page, since the footer text is full width.
 // DPG badge: digitalpublicgoods.net, shown unaltered as the DPGA brand guide asks.
-import { withBase } from 'vitepress'
+// Shown unless DPG_BADGE in config.mts is false.
+import { useData, withBase } from 'vitepress'
+
+const { theme } = useData()
 </script>
 
 <template>
-  <div class="corner-badges">
+  <div v-if="theme.dpgBadge !== false" class="corner-badges">
     <a
       class="badge dpg"
       href="https://www.digitalpublicgoods.net/r/sunbird-rc"

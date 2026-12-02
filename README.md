@@ -84,7 +84,8 @@ These need nothing in the page:
 
 - Announcements below the header on the home page (`Announcements.vue`), and the current version beside "Releases"
   in the nav bar (see "Announcements" below).
-- The Digital Public Good badge in the bottom-right corner of every page (`CornerBadges.vue`).
+- The Digital Public Good badge in the bottom-right corner of every page (`CornerBadges.vue`). To hide it, set
+  `DPG_BADGE` to `false` in `.vitepress/config.mts`.
 - Click an image or a Mermaid diagram to see it full size.
 - For visitors who ask for reduced motion, demo recordings start paused, with controls.
 - The sidebar scrolls to the current page.
