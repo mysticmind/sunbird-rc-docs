@@ -185,21 +185,44 @@
   text-decoration-line: underline;
 }
 
-/* Info and tip callouts in green (VitePress default: grey info, accent-coloured tip) */
-:root {
-  --vp-custom-block-info-bg: var(--vp-c-green-soft);
-  --vp-custom-block-info-code-bg: var(--vp-c-green-soft);
-  --vp-custom-block-tip-bg: var(--vp-c-green-soft);
-  --vp-custom-block-tip-code-bg: var(--vp-c-green-soft);
+/* Callouts (::: info, tip, warning, danger) shaped like the Starlight site's asides: a 4px bar on the left, a
+   tinted background, square corners and a bold title in the type's colour. The colours are VitePress's own:
+   info and tip in green, warning in gold, danger in VitePress's red. The titles (Note, Tip, Caution,
+   Danger) are set in config.mts under markdown.container. */
+.vp-doc .custom-block:is(.info, .tip, .warning, .danger) {
+  margin: 16px 0;
+  padding: 16px;
+  border: 0;
+  border-left: 4px solid var(--rc-callout-bar);
+  border-radius: 0;
+  background-color: var(--rc-callout-bg);
+  color: var(--vp-c-text-1);
+  font-size: 16px;
+  line-height: 28px;
 }
-.vp-doc .custom-block.info .custom-block-title,
-.vp-doc .custom-block.tip .custom-block-title {
-  color: var(--vp-c-green-1);
+.vp-doc .custom-block.info, .vp-doc .custom-block.tip {
+  --rc-callout-bg: var(--vp-c-green-soft); --rc-callout-bar: var(--vp-c-green-2); --rc-callout-accent: var(--vp-c-green-1);
 }
-.vp-doc .custom-block.info a,
-.vp-doc .custom-block.tip a {
-  color: var(--vp-c-green-1);
+/* Caution in gold rather than VitePress's brownish yellow, which reads as the site's orange brand colour */
+.vp-doc .custom-block.warning {
+  --rc-callout-bg: rgba(234, 179, 8, 0.14); --rc-callout-bar: #eab308; --rc-callout-accent: #a16207;
 }
+.dark .vp-doc .custom-block.warning {
+  --rc-callout-bg: rgba(250, 204, 21, 0.12); --rc-callout-bar: #facc15; --rc-callout-accent: #fde047;
+}
+.vp-doc .custom-block.danger {
+  --rc-callout-bg: var(--vp-c-danger-soft); --rc-callout-bar: var(--vp-c-danger-2); --rc-callout-accent: var(--vp-c-danger-1);
+}
+.vp-doc .custom-block:is(.info, .tip, .warning, .danger) .custom-block-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--rc-callout-accent);
+}
+.vp-doc .custom-block:is(.info, .tip, .warning, .danger) p { line-height: 28px; }
+.vp-doc .custom-block:is(.info, .tip, .warning, .danger) > :last-child { margin-bottom: 0; }
+.vp-doc .custom-block:is(.info, .tip, .warning, .danger) a { color: var(--rc-callout-accent); }
 
 /* Expandable sections from GitBook (<details>): card style, matching VitePress's own collapsible blocks */
 .vp-doc details {

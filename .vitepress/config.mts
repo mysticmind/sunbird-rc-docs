@@ -41,6 +41,8 @@ export default defineConfig({
   ],
 
   markdown: {
+    // Callout titles as on the Starlight site
+    container: { infoLabel: 'Note', tipLabel: 'Tip', warningLabel: 'Caution', dangerLabel: 'Danger' },
     config(md) {
       // ```mermaid blocks become diagrams, rendered in the browser by the Mermaid component
       const fence = md.renderer.rules.fence!
