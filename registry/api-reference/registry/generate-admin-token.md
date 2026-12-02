@@ -27,43 +27,11 @@ You can create a new user or update the existing user with the above role. A [cl
 
 ## Request
 
-To authenticate as an entity, we need to make the following request:
+To get a token for the admin user, make the following request:
 
-## Generate token API &#x20;
+## Generate token API
 
-`POST` `http:/keycloak-url/auth/realms/{realm}/protocol/openid-connect/token`
-
-#### Headers
-
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| content-type | String | Yes | Set to `application/x-www-form-urlencoded` |
-
-#### Request Body
-
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| grant\_type | String | Yes | Set to `password` |
-| client\_id | String | Yes | Set to `registry-frontend` |
-| username | String | Yes | The username of the user with the `admin` role created above |
-| password | String | Yes | The password you set for that user in the `Credential` section |
-
-:::: tabs
-== 200: OK
-
-```json
-{
-	"access_token": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...2cSSaBKuB58I2OYDGw",
-	"expires_in": 300,
-	"not-before-policy": 0,
-	"refresh_expires_in": 1800,
-	"refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...9HulwVv12bBDUdU_nidZXo",
-	"scope": "email profile",
-	"session_state": "300f8a46-e430-4fd6-92aa-a2d337d7343e",
-	"token_type": "Bearer"
-}
-```
-::::
+<ApiOperation spec="registry-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-1" />
 
 Important variables in the response body:
 
@@ -73,30 +41,6 @@ Important variables in the response body:
 | `expires_in`   | body | `number` | Number of seconds before the access token will be declared invalid |
 | `token_type`   | body | `string` | Should be `Bearer`, else we have gotten the wrong token            |
 | `scope`        | body | `string` | Using this token, what information we can access about the entity  |
-
-## Usage
-
-::: code-group
-```shell [cURL]
-curl --location \
-	--request POST \
-	--header 'content-type: application/x-www-form-urlencoded' \
-	--data 'client_id=registry-frontend' \
-	--data 'username={username}' \
-	--data 'password={password}' \
-	--data 'grant_type=password' \
-	'{keycloak-url}/auth/realms/{realm}/protocol/openid-connect/token'
-```
-```shell [HTTPie]
-http --form post \
-	'{keycloak-url}/auth/realms/{realm}/protocol/openid-connect/token' \
-	'content-type: application/x-www-form-urlencoded' \
-	'client_id=registry-frontend' \
-	'username={username}' \
-	'password={password}' \
-	'grant_type=password'
-```
-:::
 
 > `{keycloak-url}` is usually [http://localhost:8080](http://localhost:8080), and `{realm}` is usually `sunbird-rc`.
 >
@@ -119,36 +63,4 @@ http --form post \
 
 ## Generate token api
 
-`POST` `http:/keycloak-url/auth/realms/{realm}/protocol/openid-connect/token`
-
-#### Headers
-
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| Content-Type | String | Yes | application/x-www-form-urlencoded |
-
-#### Request Body
-
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| grant\_type |  | Yes | client\_credentials |
-| client\_id | String | Yes | Use the client name that was used above |
-| client\_secret | String | Yes | Use the client secret that was generated in the above steps |
-
-:::: tabs
-== 200: OK
-
-```json
-{
-	"access_token": "eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...2cSSaBKuB58I2OYDGw",
-	"expires_in": 300,
-	"not-before-policy": 0,
-	"refresh_expires_in": 1800,
-	"refresh_token": "eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...9HulwVv12bBDUdU_nidZXo",
-	"scope": "email profile",
-	"session_state": "300f8a46-e430-4fd6-92aa-a2d337d7343e",
-	"token_type": "Bearer"
-}
-```
-::::
-
+<ApiOperation spec="registry-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-2" />

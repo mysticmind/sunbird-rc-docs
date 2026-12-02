@@ -43,7 +43,7 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | `learn/`, `use/`, `community/`, `help/` | Learn, Use, Community and Reference pages |
 | `registry/` | Everything for the Registry: `architecture/`, `install/`, `schemas/`, `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
 | `credentials/` | Everything for Credentials: `architecture/`, `install/`, `wallets/`, `api-reference/`, `releases/` |
-| `openapi/` | Copies of the OpenAPI specs from `sunbird-rc-core/api-documentation` |
+| `openapi/` | OpenAPI specs generated from the Credentials services of the current release, and `overlays/` with hand-written additions to them |
 | `public/` | Images, video and the logo, served as-is |
 | `.vitepress/config.mts` | Site settings (see "Site settings"), navigation and plugins |
 | `.vitepress/sidebar.json` | The sidebar, shared by every page. Generated from the `SIDEBAR` plan in `scripts/migrate-from-gitbook.py` |
@@ -62,17 +62,17 @@ no form for something (a video, a redrawn diagram), use a component. On top of s
 | --- | --- |
 | Callout | `::: info`, `::: tip`, `::: warning`, `::: danger`, closed with `:::`. They show as Note, Tip, Caution and Danger |
 | Tabs | `::: tabs`, then `== Tab title` before each tab. `::: tabs key:language` keeps every group with that key on the same tab |
-| Same request in several clients (cURL, HTTPie) | `::: code-group` around fenced blocks titled like ` ```shell [cURL] ` |
+| Same request in several clients (cURL, HTTPie), outside an API operation | `::: code-group` around fenced blocks titled like ` ```shell [cURL] ` |
 | Numbered steps | `:::: steps` wrapping one `::: step` per step |
 | Two columns | `:::: columns` wrapping two `::: column` blocks |
 | Link card | `::: card` around a single link |
-| API operation | `<ApiOperation spec="issue-api" path="/credentials/issue" method="post" />` |
+| API operation | `<ApiOperation spec="issue-api" path="/credentials/issue" method="post" />`, from the spec in `openapi/`. It shows the parameters, body, responses and cURL and HTTPie examples. Add `variant="..."` for an endpoint documented more than once (see the spec's `x-variants`) |
 | YouTube video | `<YouTube id="HsQK5uSUnDk" title="What is Sunbird RC?" />` |
 | Demo recording (plays like a GIF) | `<DemoVideo src="/media/demo.mp4" label="What it shows" />` |
 | Diagram | A ` ```mermaid ` code block. It is drawn in the site's colours, follows light and dark mode, and opens full size on click |
 | Colour key under a diagram | `<DiagramKey keys="core: Core services, db: Data stores" />` (swatches: `ingress`, `core`, `aux`, `scale`, `db`) |
 | A redrawn slide | `<CoreCapabilities />`, `<WorkflowDiagram />`, `<PossibilitiesDiagram />`, `<CoreVerbs />`, `<RegistryEvolution />`, `<VcBenefits />`, `<VcUseCases />`. Each is used on one page; edit its text in the component |
-| Required API parameter | A `Required` column (Yes or No) in the parameter table, not an asterisk after the name |
+| Required API parameter | `required: true` on the parameter in the spec |
 
 When blocks are nested, the outer block needs more colons than the inner one.
 Components are used as tags in Markdown; Vue components need no import, as `.vitepress/theme/index.ts` registers them.
@@ -131,13 +131,35 @@ menu's release notes link all follow.
 
 ## API reference
 
-The Credentials API pages are generated from the OpenAPI specs in `openapi/`. Refresh them from
-`sunbird-rc-core` with:
+Every API operation is an `<ApiOperation>` tag that reads its spec from `openapi/`, so all API pages look the same.
+
+The Registry has no OpenAPI spec of its own (it builds its swagger per schema at runtime and leaves out claims,
+attestation and file storage), so `openapi/registry-api.yaml` is written by hand. To change a Registry API page,
+edit the operation there; the prose around it stays in the page. The Credentials "Other APIs" pages show the same
+Registry operations.
+
+The Credentials API pages are generated from the OpenAPI specs in `openapi/`. The specs in
+`sunbird-rc-core/api-documentation` are out of date, so these come from the services themselves: each one
+generates its spec at runtime and serves it at `/api-json`. To refresh them for a release (needs Docker):
 
 ```bash
-npm run sync-openapi            # from main
-npm run sync-openapi -- v2.1.1  # from another branch
+RELEASE_VERSION=v2.1.0 docker compose -f scripts/openapi-compose.yml up -d
+npm run sync-openapi -- v2.1.0
+docker compose -f scripts/openapi-compose.yml down
 ```
+
+`scripts/openapi-compose.yml` runs identity-service, credential-schema, credentials-service and oid4vc-service
+with a throwaway database and a dev-mode Vault. The images are amd64 only, so on Apple silicon they run under
+emulation. Review the diff before committing: a route that disappears from a spec breaks the page that shows it.
+
+The generated specs are only as good as the services' Swagger annotations, so each one has a hand-written
+overlay in `openapi/overlays/<spec>.yaml` that `<ApiOperation>` merges in. It adds the summaries, request bodies
+and response descriptions a spec lacks and corrects parameters it gets wrong. Objects are merged into the spec;
+an array in the overlay (such as `parameters`) replaces the spec's. Check the overlays against the code when you
+refresh the specs for a new release.
+
+`<ApiOperation>` also builds the cURL and HTTPie examples for each operation from its spec, so these pages need no
+hand-written `::: code-group`.
 
 ## For AI agents
 
