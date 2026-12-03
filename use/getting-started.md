@@ -56,11 +56,7 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 
 ## Going to production
 
-For a Kubernetes deployment, see [Helm Setup](/registry/install/helm) and the **Helm** tab of [Credentialling Services setup](/credentials/install/services-setup).
-
-::: warning
-The production deployment guides are being reviewed for v2.1.0. Check with the community on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions) before deploying to production.
-:::
+Production also runs with Docker Compose: follow the setup for your component, then its production section, for the [Registry](/registry/install/docker-compose#production) or the [Credentials services](/credentials/install/services-setup#production).
 
 ## Already running Sunbird RC?
 

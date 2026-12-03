@@ -12,6 +12,11 @@ REGISTRY=${REGISTRY:-http://localhost:8081}
 TOKEN_URL=http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token
 token() { curl -sS --fail-with-body --resolve keycloak:8080:127.0.0.1 "$TOKEN_URL" "$@" | jq -r .access_token; }
 # endregion setup
+# In production, use the public addresses instead: REGISTRY=https://<REGISTRY_HOST> AUTH=https://<AUTH_HOST>
+if [ -n "${AUTH:-}" ]; then
+  TOKEN_URL=$AUTH/auth/realms/sunbird-rc/protocol/openid-connect/token
+  token() { curl -sS --fail-with-body "$TOKEN_URL" "$@" | jq -r .access_token; }
+fi
 step() { printf '\n== %s\n' "$1"; }
 
 step '1. Get an administrator token'

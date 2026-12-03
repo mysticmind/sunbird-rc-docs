@@ -39,8 +39,6 @@ block-beta
 | Docker | 29.8.1 | 25.0.0 |
 | PostgreSQL | 18.6 | 14 |
 | nginx | 1.30.4 | 1.30.0 |
-| Kubernetes | 1.36.4 | 1.35.0 |
-| Helm | 4.2.3 | 4.0.0 |
 | Docker Compose | 5.5.1 | 2.0.0 |
 | HashiCorp Vault | 1.13.3 | 1.13.3 |
 | Redis (optional, OID4VC session store) | `redis:latest` (as in core Compose) | n/a |

@@ -1,0 +1,68 @@
+# Production settings, on top of docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --wait
+#   (or set COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml in .env)
+#
+# - The services have no authentication of their own, so their ports listen only on BIND_ADDRESS (127.0.0.1 by
+#   default): set it to a private address your own system can reach, never a public one
+# - With the oid4vc profile, Caddy serves the OID4VC service to wallets over HTTPS at WALLET_HOST (certificates
+#   from Let's Encrypt)
+# - Vault runs as a server with its data on a volume; you initialise and unseal it yourself (see the docs page)
+# - Every service restarts unless stopped
+# See "Production" on credentials/install/services-setup.md.
+
+services:
+  db:
+    restart: unless-stopped
+
+  # Vault as a server: data on the vault-data volume, sealed after every restart until you unseal it
+  vault:
+    restart: unless-stopped
+    environment: !override
+      VAULT_LOCAL_CONFIG: '{"storage": {"file": {"path": "/vault/file"}}, "listener": [{"tcp": {"address": "0.0.0.0:8200", "tls_disable": true}}], "disable_mlock": true}'
+    command: server
+    volumes:
+      - vault-data:/vault/file
+    healthcheck:
+      # Healthy only when initialised and unsealed
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:8200/v1/sys/health || exit 1']
+      interval: 10s
+      retries: 360
+
+  # The dev-mode setup job doesn't apply: you enable the kv/ engine once when you initialise Vault
+  vault-init:
+    profiles: !override ['dev-only']
+
+  identity:
+    restart: unless-stopped
+    ports: !override ['${BIND_ADDRESS:-127.0.0.1}:3332:3332']
+    depends_on: !override
+      db: { condition: service_healthy }
+      vault: { condition: service_healthy }
+
+  credential-schema:
+    restart: unless-stopped
+    ports: !override ['${BIND_ADDRESS:-127.0.0.1}:3333:3333']
+
+  credential:
+    restart: unless-stopped
+    ports: !override ['${BIND_ADDRESS:-127.0.0.1}:3000:3000']
+
+  oid4vc-service:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      PUBLIC_URL: ${PUBLIC_SCHEME:-https}://${WALLET_HOST}
+
+  proxy:
+    image: caddy:2.10
+    profiles: ['oid4vc']
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    command: ['caddy', 'reverse-proxy', '--from', '${PUBLIC_SCHEME:-https}://${WALLET_HOST}', '--to', 'oid4vc-service:3400']
+    volumes:
+      - caddy-data:/data
+
+volumes:
+  caddy-data:
+  vault-data:

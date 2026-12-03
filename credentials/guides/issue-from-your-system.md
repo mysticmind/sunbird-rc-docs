@@ -163,8 +163,8 @@ To let holders receive credentials straight into a wallet, add the optional OID4
 
 The example is for local use. Before issuing real credentials:
 
-* **Authentication.** The Credential Issuance service has no authentication of its own, and the example turns it off on the others. Run all three behind your API gateway, reachable only from your system.
-* **Vault.** The example runs Vault in dev mode: in memory, so the issuer's keys are lost when it stops. Run Vault in production mode, with storage, unsealing and backups of the keys; see [Credentials setup](/credentials/install/services-setup).
+* **Authentication.** The Credential Issuance service has no authentication of its own, and the example turns it off on the others. Keep all three reachable only from your system: the [production setup](/credentials/install/services-setup#production) binds them to a private address.
+* **Vault.** The example runs Vault in dev mode: in memory, so the issuer's keys are lost when it stops. The [production setup](/credentials/install/services-setup#production) runs it as a server, with storage and unsealing.
 * **Secrets.** Change `POSTGRES_PASSWORD` and `VAULT_TOKEN`, and keep them out of version control.
 * **DIDs.** Use `did:web` for issuers whose credentials are verified outside your deployment.
 * **Revocation.** Decide whether verifiers need to see revocations; if so, turn on the status list before you issue.

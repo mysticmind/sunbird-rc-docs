@@ -54,9 +54,9 @@ Yes, Sunbird RC provides a number of sandboxes and demos that are available for 
 
 One of them is the [education walkthrough](/learn/use-case-walkthroughs#education). This sample is designed to showcase how Sunbird RC can be used in an education context.
 
-### Do we have the deployment scripts for running the instance in a Kubernetes cluster?
+### How do we deploy Sunbird RC?
 
-Yes, Sunbird RC provides deployment scripts that can be used to run the platform in a Kubernetes cluster. You can access the deployment scripts at [sunbird-rc/Devops](https://github.com/Sunbird-RC/devops).These scripts are designed to be easy to use and provide a streamlined deployment process for running Sunbird RC in a Kubernetes environment.
+With Docker Compose, for development and production alike: see [Docker Compose Setup](/registry/install/docker-compose) for the Registry (with the Credentials services as an option) and [Credentialling Services setup](/credentials/install/services-setup) for the Credentials services on their own. Each has a production section.
 
 ### How are the security and privacy concerns handled when working with verifiable identity?
 
@@ -174,7 +174,7 @@ The schema needs to be created first, before seeding the data to the registry
 
 The registry requires a main DB that is used as the main store for storing all data. The following DB providers can be used:
 
-* **PostgreSQL** (`database_provider=SQLG`, the default) is the supported database. Docker Compose and Helm run it, and the end-to-end tests use it.
+* **PostgreSQL** (`database_provider=SQLG`, the default) is the supported database. The Docker Compose setups run it, and the end-to-end tests use it.
 * The other providers in the code are **experimental**: no release tests them, and some don't work as shipped.
 
 | Provider | `database_provider` | State in Registry v2.1.0 |

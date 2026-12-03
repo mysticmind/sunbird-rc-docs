@@ -1,16 +1,16 @@
 ---
-title: "Credentialling Services setup (Dev / Docker / Helm)"
+title: "Credentialling Services setup"
 ---
 
-# Credentialling Services setup (Dev / Docker / Helm)
+# Credentialling Services setup
 
-The same three-way split as the Registry: run locally for development, bring it up with Docker Compose, or deploy to Kubernetes with Helm.
+Run the services from source for development, or with Docker Compose, which also covers [production](#production).
 
 :::::: tabs
 == Development
 
 * Node.js version: `v20.11.0`
-* Runs identity-service, credential-schema, and credentials-service locally, plus the optional oid4vc-service (v2.1.0+) for OpenID4VCI / OpenID4VP. Vault is required (see "Deploy Vault" in the Helm tab).
+* Runs identity-service, credential-schema, and credentials-service locally, plus the optional oid4vc-service (v2.1.0+) for OpenID4VCI / OpenID4VP. Vault is required; the Docker Compose setup runs one.
 * Environment variables: the [Compose file]({{repo-url}}/public/examples/credentials-standalone/docker-compose.yml) shows the values each service expects (for example `DATABASE_URL`, and the Vault settings), and [Service configuration](#service-configuration) lists them.
 * Per service: `cd` into the service directory, `yarn install`, then `yarn start`. oid4vc-service uses npm instead (`npm install`, then `npm run start`).
 
@@ -49,59 +49,34 @@ curl -f http://localhost:3400/health
 ```
 
 ::: warning Local use only
-Vault runs in dev mode (in memory, so keys are lost when it stops) and the services run without authentication. For anything else, run Vault in production mode (see "Deploy Vault" in the Helm tab) and put the services behind your API gateway.
+Vault runs in dev mode (in memory, so keys are lost when it stops) and the services run without authentication. For a deployment, add the production settings described in [Production](#production).
 :::
 
 Swagger UI: `<service-url>/api` on each service (for example `http://localhost:3332/api`).
 
-== Helm
-
-::: warning
-Same trip-up as the Registry Helm page: this deploys from `Sunbird-RC/devops`, not a `deployment` repo, and the credentialling charts live specifically at `deploy-as-code/helm/v2/credentialling`.
-:::
-
-System requirements and prerequisites are the same as the Registry Helm setup, plus the [High-Level Architecture](/registry/architecture/high-level-architecture) page is worth a read first.
-
-:::: steps
-::: step
-#### Clone the repo
-
-```bash
-git clone https://github.com/Sunbird-RC/devops.git
-cd devops/deploy-as-code/helm/v2/credentialling
-```
-
-Pre-check and namespace creation: same commands as the Registry Helm flow.
-:::
-
-::: step
-#### Deploy Vault
-
-Credentialling Services use HashiCorp Vault as the keystore. Follow [HashiCorp's Kubernetes Raft deployment guide](https://developer.hashicorp.com/vault/tutorials/kubernetes/kubernetes-raft-deployment-guide) in the same namespace you created above, then:
-
-1. **Initialize** (first time only): run `vault operator init`, then save the unseal keys and root token securely. Base64-encode the root token as `VAULT_SECRET_TOKEN` in `values.yaml`.
-2. **Unseal**: `vault operator unseal`, repeated with enough distinct unseal keys to reach the threshold (typically 3).
-3. **Log in**: `vault login <root_token>`.
-4. **Enable a KV engine**: `vault secrets enable -path=kv kv-v2`. Whatever path you choose here must match `root_path: http://vault:8200/v1/kv` in `values.yaml`.
-:::
-
-::: step
-#### Create secrets and deploy
-
-In `values.yaml`, base64-encoded:
-
-::: v-pre
-* `VAULT_SECRET_TOKEN`: the initial root token *(mandatory)*
-* `DB_URL`: e.g. `postgres://{{username}}:{{password}}@localhost:5432/{{database_name:sunbirdrc}}` *(mandatory)*
-:::
-
-```bash
-helm upgrade --install --namespace=demo-registry demo-registry helm_charts --create-namespace
-kubectl get pods -n demo-registry
-```
-:::
-::::
 ::::::
+
+## Production
+
+Production runs from the same files as the Docker Compose tab, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/credentials-standalone/docker-compose.prod.yml) on top:
+
+* **Private ports.** The services have no authentication of their own, so their ports listen only on `BIND_ADDRESS` (`127.0.0.1` by default). Set it to a private address your own system can reach, never a public one.
+* **Wallets over HTTPS.** With the `oid4vc` profile, Caddy serves the OID4VC service at `WALLET_HOST` over HTTPS, with certificates from Let's Encrypt (point the host's DNS at the server, and open ports 80 and 443).
+* **Vault as a server**, with its data on a volume, and **restarts** unless stopped.
+
+```bash
+curl -fsS -O {{repo-raw}}/public/examples/credentials-standalone/docker-compose.prod.yml
+echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
+docker compose up -d vault         # Vault first: the services can't start until it is unsealed
+```
+
+Change `POSTGRES_PASSWORD`, set `BIND_ADDRESS` (and `WALLET_HOST`), then set up Vault the first time: initialise and unseal it, enable the `kv/` store, and give the Identity service a token that can only use it. The commands are the same as for the Registry, in [Start, and set up Vault the first time](/registry/install/docker-compose#start-and-set-up-vault-the-first-time). Set `VAULT_TOKEN` in `.env` to that token, then:
+
+```bash
+docker compose up -d --wait        # add --profile oid4vc for wallets
+```
+
+After every restart of Vault, unseal it again. Back up the `db-data` and `vault-data` volumes, and keep Vault's unseal keys apart from them.
 
 ## Service configuration
 

@@ -122,7 +122,7 @@ Records you create are signed; records created by invitation are not (by default
 The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates for the schema. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
 
 ::: info
-Vault runs in dev mode in this setup: in memory, so the issuer's keys are lost when it stops. See "Before production" below.
+Vault runs in dev mode in this setup: in memory, so the issuer's keys are lost when it stops. [Production](#production) runs it as a server.
 :::
 
 ## Wallets: OpenID4VCI and OpenID4VP
@@ -140,14 +140,92 @@ With `OID4VC_ENABLED=true` in `.env`, the Registry also creates a wallet offer f
 
 These services are in the full `sunbird-rc-core` Compose file but not in this setup: Elasticsearch search, notifications, ID generation, field encryption, metrics (Kafka, ClickHouse), file storage (MinIO), nginx, the public key and context proxy services, DigiLocker and bulk issuance. Their settings are in the [Environment Variable Reference](/registry/configure/environment-variables).
 
-## Before production
+## Production
 
-This setup is for local use. Before anything else:
+Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and a [`Caddyfile`]({{repo-url}}/public/examples/registry/Caddyfile) on top. They change four things:
 
-* **Secrets**: change every password and secret in `.env`, and keep `.env` out of version control.
-* **Keycloak**: run it with its own database and TLS, at a public URL your users and the Registry both use.
-* **Vault**: run Vault in production mode, with storage, unsealing and key backups (see "Deploy Vault" in [Credentials setup](/credentials/install/services-setup)).
-* **Network**: put the Registry and the Credentials services behind a gateway with TLS; the Credential Issuance service has no authentication of its own.
+* **One way in.** Caddy serves the Registry API, Keycloak and (with the `oid4vc` profile) the OID4VC service over HTTPS on ports 80 and 443, with certificates from Let's Encrypt. No other service publishes a port.
+* **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry checks them against it.
+* **Vault as a server.** Its data is kept on a volume; you initialise it once and unseal it after every restart.
+* **Restarts.** Every service restarts unless you stop it.
+
+::::: steps
+:::: step
+### Get the production files
+
+On the server, next to the files from [Get the files](#get-the-files):
+
+```bash
+for f in docker-compose.prod.yml Caddyfile; do
+  curl -fsS -o $f {{repo-raw}}/public/examples/registry/$f
+done
+echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
+```
+
+With `COMPOSE_FILE` in `.env`, every `docker compose` command uses both files.
+::::
+
+:::: step
+### Set the host names and secrets
+
+Point DNS for three host names at the server, open ports 80 and 443, and set them in `.env` with new values for every password and secret ([Set the passwords and secrets](#set-the-passwords-and-secrets)):
+
+| Variable | Example |
+| --- | --- |
+| `REGISTRY_HOST` | `registry.example.org` |
+| `AUTH_HOST` | `auth.example.org` |
+| `WALLET_HOST` | `wallet.example.org` (only with the `oid4vc` profile) |
+::::
+
+:::: step
+### Start, and set up Vault the first time
+
+Skip this step if you don't use signed credentials. Otherwise start Vault on its own first: the Credentials services can't start until it is unsealed.
+
+```bash
+docker compose --profile credentials up -d vault
+alias vault='docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 vault vault'
+vault operator init            # prints 5 unseal keys and a root token: keep them safe, apart
+vault operator unseal          # three times, with three different unseal keys
+```
+
+Then, as root, enable the key store and create a token for the Identity service that can only use it:
+
+```bash
+export VAULT_TOKEN=<root token>
+alias vault='docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN vault vault'
+vault secrets enable -path=kv kv-v2
+echo 'path "kv/*" { capabilities = ["create", "read", "update", "delete", "list"] }' | vault policy write sunbird-rc -
+vault auth tune -max-lease-ttl=87600h token/
+vault token create -policy=sunbird-rc -orphan -ttl=87600h -field=token
+```
+
+Set `VAULT_TOKEN` in `.env` to the token it prints (not the root token), then:
+
+```bash
+docker compose --profile credentials up -d --wait
+```
+
+After every restart of Vault, unseal it again with `vault operator unseal` (three keys); until then the Credentials services wait.
+::::
+
+:::: step
+### Start and check
+
+```bash
+docker compose up -d --wait        # add --profile credentials (and --profile oid4vc) if you use them
+REGISTRY=https://registry.example.org AUTH=https://auth.example.org bash try.sh
+```
+
+Your applications get tokens from `https://<AUTH_HOST>/auth/realms/sunbird-rc/protocol/openid-connect/token`.
+::::
+:::::
+
+Also plan for:
+
+* **Backups**: the `db-data` and `vault-data` volumes, and Vault's unseal keys kept apart from them. See [Backup and Restore](/registry/configure/backup-and-restore).
+* **Upgrades**: see [Upgrading](/use/for-existing-adopters).
+* **Size**: see [Infrastructure requirements](/registry/architecture/infrastructure-requirements).
 
 ## Stop and clean up
 

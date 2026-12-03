@@ -49,8 +49,6 @@ block-beta
 | Kafka (Zookeeper) | 7.9.6 | 7.9.6 |
 | nginx | 1.30.4 | 1.30.0 |
 | Angular | 10 | 10 |
-| Kubernetes | 1.37.0 | 1.35.0 |
-| Helm | 4.2.4 | 4.0.0 |
 | Docker Compose | 5.5.1 | 2.0.0 |
 
 ## Stock frontend interface
@@ -59,16 +57,14 @@ Angular 10
 
 ## Deployment
 
-* **Local machine:** Docker is recommended.
-* **Development:** A single VM with Docker will work. See [Docker Compose Setup](/registry/install/docker-compose) for setup steps.
-* **Production:** Kubernetes is recommended. See the typical requirements below.
+Sunbird RC is deployed with Docker Compose, on your own machine for development and on one or more servers for production. See [Docker Compose Setup](/registry/install/docker-compose), including its production section.
 
 ## Typical production requirements
 
 | Component | Nodes | Specification |
 | --- | --- | --- |
 | UI (backed by CDN) | 1 (small) | 2 core, 4 GB RAM minimum |
-| Kubernetes cluster | 3 | 4 core, 8 GB RAM, 200 GB storage |
+| Docker host (Registry, Keycloak, Credentials services) | 1 | 4 core, 8 GB RAM, 200 GB storage |
 | PostgreSQL | 2 | 4 core, 8 GB RAM, 500 GB storage |
 | Elasticsearch (if needed) | 1 | 4 core, 8 GB RAM, 200 GB storage |
 | Load balancer | n/a | Based on cloud provider |

@@ -1,0 +1,16 @@
+# The public entry point in production (docker-compose.prod.yml). Caddy gets and renews certificates from
+# Let's Encrypt for each host by itself; the hosts' DNS must point at this server, with ports 80 and 443 open.
+# PUBLIC_SCHEME=http turns TLS off, for trying the production setup on a private network only.
+
+{$PUBLIC_SCHEME}://{$REGISTRY_HOST} {
+	reverse_proxy registry:8081
+}
+
+{$PUBLIC_SCHEME}://{$AUTH_HOST} {
+	reverse_proxy keycloak:8080
+}
+
+# Wallets (OpenID4VCI and OpenID4VP), with the oid4vc profile
+{$PUBLIC_SCHEME}://{$WALLET_HOST} {
+	reverse_proxy oid4vc-service:3400
+}

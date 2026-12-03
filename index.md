@@ -60,7 +60,7 @@ Sunbird RC is a best-in-class open-source framework for building electronic regi
 ## Why Sunbird RC
 
 - **Secure by Design:** Every credential is cryptographically signed, sensitive data is encrypted, and keys are managed in Vault.
-- **Designed to Scale:** Independent microservices on Kubernetes can be scaled horizontally as a registry grows.
+- **Designed to Scale:** Independent microservices, each run and scaled on its own as a registry grows.
 - **Resilient Under Load:** Entity creation can be processed asynchronously through Kafka to absorb spikes in demand.
 - **Open by Default:** Built on W3C Verifiable Credentials and DIDs, with no vendor lock-in, so credentials can be verified anywhere.
 - **Registries Without Code:** Define a schema, and Sunbird RC automatically generates the APIs, attestation workflows and credentials.

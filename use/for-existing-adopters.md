@@ -125,9 +125,6 @@ Switching changes how new credentials are signed and which DIDs they use. Check 
 ::::
 :::::
 
-::: info
-**Upgrading a Helm deployment?** Helm upgrade steps are being confirmed and will be added here.
-:::
 
 ## Previous versions
 

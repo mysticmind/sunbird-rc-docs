@@ -92,10 +92,6 @@
           {
             "text": "Docker Compose",
             "link": "/registry/install/docker-compose"
-          },
-          {
-            "text": "Helm (Kubernetes)",
-            "link": "/registry/install/helm"
           }
         ],
         "collapsed": true
@@ -435,7 +431,7 @@
         "text": "Install",
         "items": [
           {
-            "text": "Dev, Docker Compose and Helm",
+            "text": "Dev and Docker Compose",
             "link": "/credentials/install/services-setup"
           }
         ],

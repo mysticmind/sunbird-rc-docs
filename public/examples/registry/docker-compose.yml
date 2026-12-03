@@ -161,7 +161,7 @@ services:
 
   # Holds the issuers' private keys. Dev mode: in memory and unsealed, for local use only.
   vault:
-    image: hashicorp/vault:1.15
+    image: hashicorp/vault:1.13.3
     profiles: ['credentials']
     cap_add: [IPC_LOCK]
     environment:
@@ -174,7 +174,7 @@ services:
 
   # Dev mode mounts its key-value store at secret/; the Identity service expects a KV v2 engine at kv/
   vault-init:
-    image: hashicorp/vault:1.15
+    image: hashicorp/vault:1.13.3
     profiles: ['credentials']
     depends_on:
       vault: { condition: service_healthy }

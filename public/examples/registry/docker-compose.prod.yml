@@ -1,0 +1,93 @@
+# Production settings, on top of docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --wait
+#   (or set COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml in .env)
+#
+# - Caddy is the only service reachable from outside: HTTPS on 443 (certificates from Let's Encrypt), for the
+#   Registry API (REGISTRY_HOST), Keycloak (AUTH_HOST) and, with the oid4vc profile, wallets (WALLET_HOST)
+# - Keycloak issues tokens for its public address, and the Registry checks them against it
+# - Vault runs as a server with its data on a volume; you initialise and unseal it yourself (see the docs page)
+# - Nothing else publishes a port, and every service restarts unless stopped
+# See "Production" on registry/install/docker-compose.md.
+
+services:
+  proxy:
+    image: caddy:2.10
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    environment:
+      PUBLIC_SCHEME: ${PUBLIC_SCHEME:-https}
+      REGISTRY_HOST: ${REGISTRY_HOST}
+      AUTH_HOST: ${AUTH_HOST}
+      WALLET_HOST: ${WALLET_HOST:-wallet.invalid}
+    networks:
+      default:
+        # Services inside Docker reach Keycloak at its public address too, through the proxy
+        aliases: ['${AUTH_HOST}']
+
+  db:
+    restart: unless-stopped
+    ports: !reset []
+
+  keycloak:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      # Every token's issuer is the public address, whichever address it was asked for at
+      KEYCLOAK_FRONTEND_URL: ${PUBLIC_SCHEME:-https}://${AUTH_HOST}/auth
+
+  registry:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      OAUTH2_RESOURCES_0_URI: ${PUBLIC_SCHEME:-https}://${AUTH_HOST}/auth/realms/sunbird-rc
+
+  claim-ms:
+    restart: unless-stopped
+    ports: !reset []
+
+  # Vault as a server: data on the vault-data volume, sealed after every restart until you unseal it
+  vault:
+    restart: unless-stopped
+    environment: !override
+      VAULT_LOCAL_CONFIG: '{"storage": {"file": {"path": "/vault/file"}}, "listener": [{"tcp": {"address": "0.0.0.0:8200", "tls_disable": true}}], "disable_mlock": true}'
+    command: server
+    volumes:
+      - vault-data:/vault/file
+    healthcheck:
+      # Healthy only when initialised and unsealed
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:8200/v1/sys/health || exit 1']
+      interval: 10s
+      retries: 360
+
+  # The dev-mode setup job doesn't apply: you enable the kv/ engine once when you initialise Vault
+  vault-init:
+    profiles: !override ['dev-only']
+
+  identity:
+    restart: unless-stopped
+    ports: !reset []
+    depends_on: !override
+      db: { condition: service_healthy }
+      vault: { condition: service_healthy }
+
+  credential-schema:
+    restart: unless-stopped
+    ports: !reset []
+
+  credential:
+    restart: unless-stopped
+    ports: !reset []
+
+  oid4vc-service:
+    restart: unless-stopped
+    ports: !reset []
+    environment:
+      PUBLIC_URL: ${PUBLIC_SCHEME:-https}://${WALLET_HOST}
+
+volumes:
+  caddy-data:
+  vault-data:

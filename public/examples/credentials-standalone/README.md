@@ -7,6 +7,12 @@ The guide that explains each step is
 "Issue Credentials from Your Own System"
 (`credentials/guides/issue-from-your-system.md`); it shows the requests straight from `try.sh`.
 
+## Production
+
+`docker-compose.prod.yml` (with `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml` in `.env`) adds HTTPS through
+Caddy, Vault as a server that you initialise and unseal, no published internal ports, and restart policies. See
+"Production" on `credentials/install/services-setup.md`.
+
 ## Run it
 
 Needs Docker with Compose, `curl` and `jq`.

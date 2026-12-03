@@ -17,7 +17,7 @@ Install these before starting. What you need depends on the [path you choose](/u
 | NodeJS            | 20.x       | Running the Credentials services from source                  | `node -v`                |
 
 ::: info
-If you only run Sunbird RC with Docker Compose or Helm, you don't need Java or NodeJS.
+If you only run Sunbird RC with Docker Compose, you don't need Java or NodeJS.
 :::
 
 ## Terminal emulator
