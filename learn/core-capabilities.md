@@ -15,6 +15,8 @@ Sunbird RC is one open-source package with two components, **Registry** and **Cr
 
 Each capability's status, and the release it arrived in where that is recent. The labels are explained on the [Roadmap](/help/roadmap#status-labels).
 
+For the standards behind these capabilities, and what Sunbird RC doesn't implement, see [Standards and Interoperability](/learn/standards-and-interoperability).
+
 {{capabilities}}
 
 ## Registry

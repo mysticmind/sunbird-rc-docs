@@ -128,7 +128,7 @@
       "product": "credentials",
       "name": "Credential format ldp_vc (JSON-LD with Data Integrity proofs)",
       "status": "released",
-      "page": "/credentials/architecture/technical-specification#credential-issuance-api"
+      "page": "/learn/standards-and-interoperability#formats-and-proofs"
     },
     {
       "id": "credentials-jwt-formats",
@@ -136,7 +136,7 @@
       "name": "Credential formats jwt_vc_json and vc+sd-jwt (selective disclosure)",
       "status": "released",
       "since": "v2.1.0",
-      "page": "/credentials/architecture/technical-specification#credential-issuance-api"
+      "page": "/learn/standards-and-interoperability#formats-and-proofs"
     },
     {
       "id": "credentials-mdoc",
@@ -145,7 +145,7 @@
       "status": "experimental",
       "since": "v2.1.0",
       "note": "Self-signed issuer certificate, no trust chain",
-      "page": "/credentials/architecture/technical-specification#credential-issuance-api"
+      "page": "/learn/standards-and-interoperability#formats-and-proofs"
     },
     {
       "id": "credentials-status-list",
