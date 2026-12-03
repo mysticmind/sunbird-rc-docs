@@ -43,7 +43,7 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | `index.md` | The home page: one card per role ("Choose your path") with where to start, then the intro and "Why Sunbird RC" |
 | `learn/`, `use/`, `community/`, `help/` | Learn, Use, Community and Reference pages |
 | `registry/` | Everything for the Registry: `architecture/`, `install/`, `schemas/`, `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
-| `credentials/` | Everything for Credentials: `architecture/`, `install/`, `guides/`, `wallets/`, `api-reference/`, `releases/` |
+| `credentials/` | Everything for Credentials: `architecture/`, `install/`, `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
 | `public/` | Images, video and the logo, and the runnable examples (`public/examples/`, see "Examples"), served as-is |
 | `.vitepress/config.mts` | Site settings (see "Site settings"), navigation and plugins |
@@ -174,8 +174,10 @@ The current releases also drive the release announcement on the home page (see "
 
 `node scripts/versions/check.mjs` runs before every build, offline. It fails when a placeholder doesn't resolve, when
 a page outside the release notes types an image tag (`ghcr.io/sunbird-rc/<image>:vX.Y.Z`) instead of using a
-placeholder, or when `versions.json` is malformed: a version that isn't `vX.Y.Z` or `vX.Y.Z.N`, no images for a
-current release, one image under both products, or a compatibility list that doesn't pair the two current releases.
+placeholder, when a runnable example's Compose file (`public/examples/`) has a Sunbird RC image tag that isn't the
+current release's or comes from a variable, or when `versions.json` is malformed: a version that isn't `vX.Y.Z` or
+`vX.Y.Z.N`, no images for a current release, one image under both products, or a compatibility list that doesn't pair
+the two current releases.
 
 `npm run check-versions` runs the same check and also asks GHCR and GitHub. It fails when a listed version has no
 image on GHCR, or when the Registry release's `docker-compose.yml` in `sunbird-rc-core` pulls a Sunbird RC image that
@@ -206,7 +208,8 @@ It needs the tag in `sunbird-rc-core` and the release's images on GHCR. It then:
    there is none, to the changes since the previous release, the images, and `release-todo` notes holding the
    commits that touch the product;
 3. adds the release to the product's release list, the sidebar, the releases overview and "For existing adopters";
-4. with `--api-docs`, regenerates the API reference (`npm run api-docs`, which needs Docker) and lists the fields and
+4. moves the product's image tags in the runnable examples' Compose files to the new release;
+5. with `--api-docs`, regenerates the API reference (`npm run api-docs`, which needs Docker) and lists the fields and
    operations that are new, for `x-since` tags.
 
 Then it prints what is left, which needs a person:
@@ -215,8 +218,8 @@ Then it prints what is left, which needs a person:
   holds. The build fails while any is left, so an unfinished release can't be published.
 * **Add `x-since` tags** for the new API fields the release notes mention.
 * **Update `capabilities.json`** for what the release adds or changes (see "Capabilities").
-* **Check the pages that describe the current release:** the pin file in the Docker Compose setup and the upgrade
-  page, "What's new" for existing adopters, and the roadmap.
+* **Run the examples against the new release** (see "Examples"), since their image tags changed.
+* **Check the pages that describe the current release:** "What's new" for existing adopters, and the roadmap.
 * **Run `npm run check-versions` and `npm run build`.**
 
 ## Capabilities
@@ -228,7 +231,7 @@ the release it arrived in (`since`) and a short `note`:
 ```json
 { "id": "credentials-mdoc", "product": "credentials", "name": "Credential format mso_mdoc",
   "status": "experimental", "since": "v2.1.0", "note": "Self-signed issuer certificate, no trust chain",
-  "page": "/credentials/architecture/technical-specification#credential-issuance-api" }
+  "page": "/learn/standards-and-interoperability#formats-and-proofs" }
 ```
 
 The statuses are `released`, `opt-in` (released, but off until you turn it on), `experimental`, `legacy`,
@@ -272,7 +275,22 @@ reader downloads it and runs it with nothing to pin. The version check fails on 
 `versions.json` gives for the current release, or that comes from a variable; `npm run new-release` updates the tags
 and asks for the example to be run again.
 
-The examples are written so they can be offered to `sunbird-rc-core` as they are.
+| Example | What it runs | Pages |
+| --- | --- | --- |
+| `registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc` | Registry Docker Compose Setup, Upgrading, Work with the source code |
+| `credentials-standalone/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials Docker Compose Setup, Issue Credentials from Your Own System |
+
+Each has a `docker-compose.prod.yml` for production, used on top of the same file (`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): HTTPS through Caddy (the Registry's `Caddyfile`), Vault as a server that you initialise and unseal, no published internal ports, and restart policies. The setup pages' Production sections walk through it.
+
+To test an example after changing it, or for a new release: `cp .env.example .env`, `docker compose up -d --wait`,
+then `./try.sh`, which fails if any step fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED`
+to `true` and add `--profile credentials`. The images are `linux/amd64` only: on Apple silicon they run under
+emulation and a first start takes several minutes. The production files can be tried locally with `PUBLIC_SCHEME=http`
+and `*.localhost` host names (`REGISTRY=http://registry.localhost AUTH=http://auth.localhost ./try.sh`); Let's Encrypt
+needs real DNS.
+
+The examples are written so they can be offered to `sunbird-rc-core` as they are; each README lists how it differs
+from upstream and what testing found. Sending them upstream is deferred until they have settled.
 
 ## API reference
 
