@@ -5,7 +5,7 @@ title: "Docker Compose Setup"
 # Docker Compose Setup
 
 ::: info
-**System requirements**: 4 cores · 8 GB RAM · 100 GB disk minimum — same as the Registry CLI path.
+**System requirements**: 4 cores · 8 GB RAM · 100 GB disk minimum.
 :::
 
 ::::: steps
