@@ -1,4 +1,5 @@
 {
+  "credentials/releases/v2.1.0-latest-release": "credentials/releases/v2.1.0",
   "credentials/technical-overview/high-level-architecture": "credentials/architecture/high-level-architecture",
   "credentials/technical-overview/tech-stack-and-requirements": "credentials/architecture/tech-stack-and-requirements",
   "credentials/technical-overview/technical-specification-draft": "credentials/architecture/technical-specification-draft",
@@ -69,7 +70,7 @@
   "use/releases/credentialing": "credentials/releases",
   "use/releases/credentialing/v2.0.0": "credentials/releases/v2.0.0",
   "use/releases/credentialing/v2.0.3": "credentials/releases/v2.0.3",
-  "use/releases/credentialing/v2.1.0-latest-release": "credentials/releases/v2.1.0-latest-release",
+  "use/releases/credentialing/v2.1.0-latest-release": "credentials/releases/v2.1.0",
   "use/releases/registry": "registry/releases",
   "use/releases/registry/v1.0.0": "registry/releases/v1.0.0",
   "use/releases/registry/v2.0.3": "registry/releases/v2.0.3"

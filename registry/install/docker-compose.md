@@ -24,29 +24,33 @@ If you clone the `sunbird-rc-core` repository instead, note that it also contain
 
 | ENV               | Value     | Description                                                                                     |
 | ----------------- | --------- | ----------------------------------------------------------------------------------------------- |
-| `RELEASE_VERSION` | `{{version:registry}}`  | Use the latest [release](https://github.com/Sunbird-RC/sunbird-rc-core/releases) of Sunbird RC. |
+| `RELEASE_VERSION` | `{{version:registry}}`  | The Registry [release](/use/releases). The images it doesn't cover are pinned below. |
 | `SCHEMA_DIR`      | `schemas` | Relative path to the directory where schemas are created.                                       |
 
 ::: warning
-Three services started by default are versioned separately from the registry, so they have no `{{version:registry}}` image and `docker compose pull` fails for them with `RELEASE_VERSION={{version:registry}}`. Use these versions with `{{version:registry}}`:
-
-| Service              | Image                                                | Version    |
-| -------------------- | ---------------------------------------------------- | ---------- |
-| `notification-ms`    | `ghcr.io/sunbird-rc/sunbird-rc-notification-service` | `{{version:registry:sunbird-rc-notification-service}}`   |
-| `id-gen-service`     | `ghcr.io/sunbird-rc/id-gen-service`                  | `{{version:registry:id-gen-service}}`   |
-| `encryption-service` | `ghcr.io/sunbird-rc/encryption-service`              | `{{version:registry:encryption-service}}`   |
-
-Pin these three to the versions above. Create a `docker-compose.pins.yml` next to your `docker-compose.yml`:
+Not every image that goes with this release has the `{{version:registry}}` tag. Three Registry services have no `{{version:registry}}` image, so `docker compose pull` fails for them with `RELEASE_VERSION={{version:registry}}`, and the recommended Credentials release is the `{{version:credentials}}` patch. Pin these images in a `docker-compose.pins.yml` next to your `docker-compose.yml`:
 
 ```yaml [docker-compose.pins.yml]
 services:
+  # Registry services with no {{version:registry}} image
   notification-ms:
     image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:{{version:registry:sunbird-rc-notification-service}}
   id-gen-service:
     image: ghcr.io/sunbird-rc/id-gen-service:{{version:registry:id-gen-service}}
   encryption-service:
     image: ghcr.io/sunbird-rc/encryption-service:{{version:registry:encryption-service}}
+  # Credentials {{version:credentials}}
+  identity:
+    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:{{version:credentials:sunbird-rc-identity-service}}
+  credential-schema:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:{{version:credentials:sunbird-rc-credential-schema}}
+  credential:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:{{version:credentials:sunbird-rc-credentials-service}}
+  oid4vc-service:
+    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:{{version:credentials:sunbird-rc-oid4vc-service}}
 ```
+
+Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable. To stay on Credentials `v2.1.0`, leave out the four Credentials entries.
 
 Then run Compose with both files, for example `docker compose -f docker-compose.yml -f docker-compose.pins.yml pull` followed by `docker compose -f docker-compose.yml -f docker-compose.pins.yml up -d`, and pass the same two `-f` options to the other `docker compose` commands on this page. Passing `-f` also stops Compose from loading the repository's local-development `docker-compose.override.yml`, which is what you want for a release install.
 :::

@@ -17,7 +17,7 @@ Sunbird RC is one package with two components, Registry and Credentials, which c
 
 ## Current
 
-* **Credentials v2.1.0** — Released. See the [v2.1.0 release notes](/credentials/releases/v2.1.0-latest-release).
+* **Credentials v2.1.0.1**: Released, a patch on v2.1.0 that runs with Registry v2.1.0. See the [v2.1.0.1 release notes](/credentials/releases/v2.1.0.1).
 * **Registry v2.1.0**: Released. See the [v2.1.0 release notes](/registry/releases/v2.1.0).
 
 ## Next

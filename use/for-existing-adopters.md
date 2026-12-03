@@ -15,6 +15,11 @@ Already running Sunbird RC? This page brings together what you need before movin
 
 ## What's new
 
+**Credentials v2.1.0.1** is a patch for the Credentials services, and runs with Registry v2.1.0. The identity service
+creates keys only for DIDs that sign, and credential, status list and schema ids are created without DID documents by
+default. If anything resolves those ids, set `RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS` (see the
+[v2.1.0.1 release notes](/credentials/releases/v2.1.0.1)).
+
 **v2.1.0** adds the **OID4VC service**, which lets any standards-compliant wallet receive credentials through OpenID4VCI 1.0 and present them through OpenID4VP 1.0 (draft-23). The service is **opt-in**: it only runs when you enable the `oid4vc` profile, so an existing deployment keeps working as before until you turn it on.
 
 The release also:
@@ -24,7 +29,7 @@ The release also:
 * adds EC P-256 (`JsonWebKey2020`) keys in the identity service, used to sign `mso_mdoc` credentials
 * fixes known CVEs and updates the runtime and dependencies of every service in the repository
 
-* [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0-latest-release)
+* [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0)
 * [Registry v2.1.0 release notes](/registry/releases/v2.1.0)
 * [Wallet Integration](/credentials/wallets/wallet-integration) — how the OID4VC service works with wallets
 
@@ -88,17 +93,29 @@ docker compose -f docker-compose.yml -f docker-compose.pins.yml up -d
 ```
 
 ::: warning
-Three services are versioned separately from the registry and have no `{{version:registry}}` image, so a pull fails with `RELEASE_VERSION={{version:registry}}`. Pin them to the versions that go with `{{version:registry}}` in a file named `docker-compose.pins.yml`, next to `docker-compose.yml`, and pass it as shown above:
+Not every image that goes with this release has the `{{version:registry}}` tag. Three Registry services have no `{{version:registry}}` image, so `docker compose pull` fails for them with `RELEASE_VERSION={{version:registry}}`, and the recommended Credentials release is the `{{version:credentials}}` patch. Pin these images in a file named `docker-compose.pins.yml`, next to `docker-compose.yml`, and pass it as shown above:
 
 ```yaml
 services:
+  # Registry services with no {{version:registry}} image
   notification-ms:
     image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:{{version:registry:sunbird-rc-notification-service}}
   id-gen-service:
     image: ghcr.io/sunbird-rc/id-gen-service:{{version:registry:id-gen-service}}
   encryption-service:
     image: ghcr.io/sunbird-rc/encryption-service:{{version:registry:encryption-service}}
+  # Credentials {{version:credentials}}
+  identity:
+    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:{{version:credentials:sunbird-rc-identity-service}}
+  credential-schema:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:{{version:credentials:sunbird-rc-credential-schema}}
+  credential:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:{{version:credentials:sunbird-rc-credentials-service}}
+  oid4vc-service:
+    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:{{version:credentials:sunbird-rc-oid4vc-service}}
 ```
+
+Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable. To stay on Credentials `v2.1.0`, leave out the four Credentials entries.
 :::
 ::::
 
@@ -143,8 +160,9 @@ Switching changes how new credentials are signed and which DIDs they use. Check 
 
 **Credentials**
 
-* [v2.1.0](/credentials/releases/v2.1.0-latest-release)
+* [v2.1.0.1](/credentials/releases/v2.1.0.1)
+* [v2.1.0](/credentials/releases/v2.1.0)
 * [v2.0.3](/credentials/releases/v2.0.3)
 * [v2.0.0](/credentials/releases/v2.0.0)
 
-All releases and changelogs are also on [GitHub](https://github.com/Sunbird-RC/sunbird-rc-core/releases).
+Notes for older releases not listed here are on [GitHub](https://github.com/Sunbird-RC/sunbird-rc-core/releases).

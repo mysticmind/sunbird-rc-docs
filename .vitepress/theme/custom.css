@@ -69,17 +69,6 @@
   .VPHero .image-bg { width: min(400px, 90vw) !important; height: 230px !important; }
 }
 
-/* The current version beside "Releases" in the nav bar (set by RELEASE in config.mts) */
-.nav-version {
-  margin-left: 4px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
-  font-size: 12px;
-  font-weight: 600;
-}
-
 /* GitBook stepper -> numbered steps */
 .rc-steps {
   counter-reset: rc-step;

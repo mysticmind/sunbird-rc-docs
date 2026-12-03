@@ -6,13 +6,17 @@ title: "Registry"
 
 Release history for the Sunbird RC core registry.
 
-Registry and Credentials are currently released from the sunbird-rc-core repository, so a release tag can include both.
+Registry and Credentials are both released from the `sunbird-rc-core` repository, on one version line. A full release
+such as `v2.1.0` covers both; a patch release such as Credentials `v2.1.0.1` covers only the product it changes. Run a
+Registry release with a Credentials release it is listed with:
+
+{{version-compatibility}}
 
 ## v2.1.0: OID4VCI wallet offers, security fixes (latest)
 
 *2026-08-10 · features, fixes*
 
-Adds an optional, off-by-default hook that creates an OpenID4VCI wallet offer after the registry issues a credential (`oid4vc_enabled`, `oid4vc_offer_url`), nginx routes for the optional `oid4vc-service`, and a second round of CVE fixes. For the Credentials side of this tag, see the [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0-latest-release).
+Adds an optional, off-by-default hook that creates an OpenID4VCI wallet offer after the registry issues a credential (`oid4vc_enabled`, `oid4vc_offer_url`), nginx routes for the optional `oid4vc-service`, and a second round of CVE fixes. For the Credentials side of this tag, see the [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0).
 
 ::: card
 [v2.1.0](/registry/releases/v2.1.0)
@@ -80,6 +84,6 @@ All images are published on GHCR. `latest` always points to the newest platform 
 | OID4VC services             | `ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service`             |
 
 ::: info
-The identity, credential schema, credentials and OID4VC images belong to Credentials. The registry uses the first three when Signature V2 is enabled, and calls `oid4vc-service` only when `oid4vc_enabled=true`. `certificate-signer` and `certificate-api` are only used by the Signature V1 stack (`docker-compose-v1.yml`). Not every image gets a tag for every release: the notification, ID Gen and encryption images are versioned separately, and `{{version:registry}}` uses notification `{{version:registry:sunbird-rc-notification-service}}`, ID Gen `{{version:registry:id-gen-service}}` and encryption `{{version:registry:encryption-service}}`. Check the [Sunbird-RC package registry](https://github.com/orgs/Sunbird-RC/packages?repo_name=sunbird-rc-core) before pinning a tag.
+The identity, credential schema, credentials and OID4VC images belong to Credentials. The registry uses the first three when Signature V2 is enabled, and calls `oid4vc-service` only when `oid4vc_enabled=true`. `certificate-signer` and `certificate-api` are only used by the Signature V1 stack (`docker-compose-v1.yml`). Not every image gets a tag for every release: the notification, ID Gen and encryption images were not published with a `{{version:registry}}` tag, so `{{version:registry}}` uses notification `{{version:registry:sunbird-rc-notification-service}}`, ID Gen `{{version:registry:id-gen-service}}` and encryption `{{version:registry:encryption-service}}`. Check the [Sunbird-RC package registry](https://github.com/orgs/Sunbird-RC/packages?repo_name=sunbird-rc-core) before pinning a tag.
 :::
 

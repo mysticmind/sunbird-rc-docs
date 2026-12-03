@@ -509,8 +509,12 @@
         "link": "/credentials/releases",
         "items": [
           {
-            "text": "v2.1.0 (latest)",
-            "link": "/credentials/releases/v2.1.0-latest-release"
+            "text": "v2.1.0.1 (latest)",
+            "link": "/credentials/releases/v2.1.0.1"
+          },
+          {
+            "text": "v2.1.0",
+            "link": "/credentials/releases/v2.1.0"
           },
           {
             "text": "v2.0.3",

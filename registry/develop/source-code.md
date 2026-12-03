@@ -19,7 +19,7 @@ This page is for building and running the **Registry** from source, for example 
 | Use Registry and Credentials together from source | This page, then enable **Credentials (Signature V2)** under [Feature services](#feature-services)                                                               |
 
 ::: info
-**Already running Sunbird RC?** Read the release notes for the version you're moving to before rebuilding: [Registry v2.1.0](/registry/releases/v2.1.0) and [Credentials v2.1.0](/credentials/releases/v2.1.0-latest-release). If your registry signs with the legacy signer, see **Signature V1 or V2** below before changing any signature settings.
+**Already running Sunbird RC?** Read the release notes for the version you're moving to before rebuilding: [Registry v2.1.0](/registry/releases/v2.1.0) and [Credentials v2.1.0](/credentials/releases/v2.1.0). If your registry signs with the legacy signer, see **Signature V1 or V2** below before changing any signature settings.
 :::
 
 ::: info

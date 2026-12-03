@@ -6,19 +6,33 @@ title: "Credentialling"
 
 Release history for the Credentialling Services — Identity, Credential Schema, and Credential.
 
-Registry and Credentials are currently released from the sunbird-rc-core repository, so a release tag can include both.
+Registry and Credentials are both released from the `sunbird-rc-core` repository, on one version line. A full release
+such as `v2.1.0` covers both; a patch release such as `v2.1.0.1` covers only the product it changes. Use a Credentials
+release with a Registry release it is listed with:
+
+{{version-compatibility}}
+
+## v2.1.0.1: Keys only for DIDs that sign
+
+*2026-11-27 · fixes · Credentials only, runs with Registry `v2.1.0`*
+
+::: card
+[v2.1.0.1: latest release](/credentials/releases/v2.1.0.1)
+:::
+
+A patch on top of v2.1.0. The Identity service creates keys only for DIDs that sign, and credential, status list and schema ids are created without DID documents by default (a behaviour change; `RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS` bring them back). There is no GitHub release for this tag.
+
+---
 
 ## v2.1.0 — Standards-based wallet interoperability
 
 *2026-08-10 · new release, improvements*
 
 ::: card
-[v2.1.0 — Latest release](/credentials/releases/v2.1.0-latest-release)
+[v2.1.0](/credentials/releases/v2.1.0)
 :::
 
 The first feature-bearing release in roughly two years. A new `oid4vc-service` makes the platform speak **OpenID4VCI 1.0** for issuance and **OpenID4VP 1.0/draft-23** for presentation, so any conformant wallet can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier with no Sunbird-specific integration. Four credential formats are supported end-to-end, and W3C VC Data Model 2.0 lands alongside the existing 1.1 support.
-
-Read the full v2.1.0 release notes
 
 ---
 

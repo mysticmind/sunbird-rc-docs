@@ -1231,7 +1231,8 @@ SIDEBAR = [
         ]),
         ("api", "API reference", "Credentials", "api-reference"),
         ("credentials/releases", "Releases", [
-            ("credentials/releases/v2.1.0-latest-release", "v2.1.0 (latest)"),
+            ("credentials/releases/v2.1.0.1", "v2.1.0.1 (latest)"),
+            ("credentials/releases/v2.1.0", "v2.1.0"),
             ("credentials/releases/v2.0.3", "v2.0.3"),
             ("credentials/releases/v2.0.0", "v2.0.0"),
         ]),
