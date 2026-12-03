@@ -92,9 +92,9 @@ We should understand the Sunbird registry and credentials first before jumping d
 4. Understand how to configure a schema, micro level details are here - [link](/registry/schemas/schema-configuration)
 5. Check the Api references for registry - [link](/registry/)
 6. Try out deployments with default configurations to understand more, installation guides are there
-   * If your requirement is only credentialing, you can checkout this - [link](https://github.com/Sunbird-RC/devops/tree/main/deploy-as-code/docker/v2/credentialling) , Also checkout this demo project -&#x20;
+   * If your requirement is only credentialing, follow [Issue Credentials from Your Own System](/credentials/guides/issue-from-your-system), which runs the Credentials services on their own with Docker Compose. Also check out this demo project:
      * [demo-mosip-rc](https://github.com/Sunbird-RC/demo-mosip-rc) (it uses registry for only storing data only) - this has postman collections as well to try out. And one click installation - just start with `make start`
-   * If your requirement is registry and credentialing use this - [link](https://github.com/Sunbird-RC/devops/tree/main/deploy-as-code/docker/v2/registry_and_credentialling)
+   * If your requirement is registry and credentialing, follow [Docker Compose](/registry/install/docker-compose), which starts both
 7. Create your own schemas and then try
 8. Search [here](/?q=) if there are some issues or doubts
 9. Still there are issues and not resolved, reach out to community discord or github discussions
@@ -268,7 +268,7 @@ The registry itself supports only PostgreSQL; other databases are experimental. 
 Follow the [Docker Compose Setup](/registry/install/docker-compose), which brings up Keycloak along with the other services and covers the Keycloak steps. All the prerequisites are mentioned in [Pre-requisites](/use/developer-setup).\
 The following keycloak configurations need to be configured in SB-RC.
 
-These are the `sunbird_sso_*` settings of the `registry` service in [docker-compose.yml](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/docker-compose.yml).
+These are the `sunbird_sso_*` settings of the `registry` service in [docker-compose.yml](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:registry}}/docker-compose.yml).
 
 ### How to enable password based login in keycloak instead of otp based login?
 

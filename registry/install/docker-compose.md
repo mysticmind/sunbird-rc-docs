@@ -1,129 +1,157 @@
 ---
 title: "Docker Compose Setup"
+description: "Run the Sunbird RC Registry with Docker Compose: Keycloak, the Registry and the Claims service, with optional signed credentials and wallet support."
 ---
 
 # Docker Compose Setup
 
+Runs the Registry with Postgres, Keycloak (sign-in) and the Claims service (attestation), with authentication on. Two optional profiles add signed credentials from records (the Credentials services) and wallet support (OpenID4VCI / OpenID4VP).
+
+The Compose file sets the image of every service to the version that goes with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, so there is nothing to pin. The files are in [`public/examples/registry`]({{repo-url}}/public/examples/registry) in this documentation's repository, with a `try.sh` that runs the first flow below.
+
 ::: info
-**System requirements**: 4 cores · 8 GB RAM · 100 GB disk minimum.
+**System requirements**: 4 cores · 8 GB RAM · 20 GB disk for a local setup. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes several minutes.
 :::
 
 ::::: steps
 :::: step
-### Get the compose file and environment template
-
-Download the latest [docker-compose.yml](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/docker-compose.yml) and modify values as needed. Then download or create a `.env` file from the [`.env.example`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/.env.example) template. The template only holds credentials and Keycloak settings; add the variables in the next step yourself.
-
-::: tip
-If you clone the `sunbird-rc-core` repository instead, note that it also contains a `docker-compose.override.yml` for local development. A plain `docker compose up` applies it automatically, switching the registry and V2 services to locally built `:local` images and mapping Postgres to host port `5433`. It is skipped when `COMPOSE_FILE` names the files to use, as in the pin step below.
-:::
-::::
-
-:::: step
-### Set the required environment variables
-
-| ENV               | Value     | Description                                                                                     |
-| ----------------- | --------- | ----------------------------------------------------------------------------------------------- |
-| `RELEASE_VERSION` | `{{version:registry}}`  | The Registry [release](/use/releases). The images it doesn't cover are pinned in the next step. |
-| `SCHEMA_DIR`      | `schemas` | Relative path to the directory where schemas are created.                                       |
-
-::::
-
-:::: step
-### Pin the image versions
-
-Some images that go with this release have their own versions: three Registry services have no `{{version:registry}}` image, and the recommended Credentials release is the `{{version:credentials}}` patch. Pin them in a `docker-compose.pins.yml` next to your `docker-compose.yml`:
-
-```yaml [docker-compose.pins.yml]
-services:
-  # Registry services with no {{version:registry}} image
-  notification-ms:
-    image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:{{version:registry:sunbird-rc-notification-service}}
-  id-gen-service:
-    image: ghcr.io/sunbird-rc/id-gen-service:{{version:registry:id-gen-service}}
-  encryption-service:
-    image: ghcr.io/sunbird-rc/encryption-service:{{version:registry:encryption-service}}
-  # Credentials {{version:credentials}}
-  identity:
-    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:{{version:credentials:sunbird-rc-identity-service}}
-  credential-schema:
-    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:{{version:credentials:sunbird-rc-credential-schema}}
-  credential:
-    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:{{version:credentials:sunbird-rc-credentials-service}}
-  oid4vc-service:
-    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:{{version:credentials:sunbird-rc-oid4vc-service}}
-```
-
-Then add this line to your `.env`, so every `docker compose` command on this page uses both files:
-
-```bash [.env]
-COMPOSE_FILE=docker-compose.yml:docker-compose.pins.yml
-```
-
-::: info
-Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable. To stay on Credentials `v2.1.0`, leave out the four Credentials entries.
-:::
-::::
-
-:::: step
-### Add schemas and imports
-
-Create the schema files in the `schemas` directory. Then create an `imports` directory and download the Keycloak realm file and the sample signing key file into it.
-
-::: warning
-The sample signing keys are for local use only; replace them before going to production.
-:::
-::::
-
-::: step
-### Set up Keycloak
+### Get the files
 
 ```bash
-docker-compose up -d db
-docker-compose up -d keycloak
+mkdir sunbird-rc-registry && cd sunbird-rc-registry && mkdir schemas
+for f in docker-compose.yml .env.example realm-export.json try.sh schemas/Learner.json; do
+  curl -fsS -o $f {{repo-raw}}/public/examples/registry/$f
+done
+cp .env.example .env
 ```
 
-Open the Keycloak admin console at `http://localhost:8080/auth/`, go to **Clients** → `admin-api` → **Credentials** → **Regenerate Secret**, copy the value, and set `KEYCLOAK_SECRET` in `.env` with it.
-:::
+| File | What it is |
+| --- | --- |
+| [`docker-compose.yml`]({{repo-url}}/public/examples/registry/docker-compose.yml) | The services, with their images and settings |
+| [`.env.example`]({{repo-url}}/public/examples/registry/.env.example) | Passwords, secrets and switches; copy it to `.env` |
+| [`realm-export.json`]({{repo-url}}/public/examples/registry/realm-export.json) | The `sunbird-rc` Keycloak realm, imported on first start |
+| [`schemas/Learner.json`]({{repo-url}}/public/examples/registry/schemas/Learner.json) | A sample schema; replace it with your own |
+| [`try.sh`]({{repo-url}}/public/examples/registry/try.sh) | Runs the first flow on this page |
+::::
 
-::: step
-### Start everything and verify
+:::: step
+### Set the passwords and secrets
+
+`.env` works as it is on your own machine. Anywhere else, change these first:
+
+| Variable | What it is |
+| --- | --- |
+| `POSTGRES_PASSWORD` | The database password |
+| `KEYCLOAK_ADMIN_USER`, `KEYCLOAK_ADMIN_PASSWORD` | Keycloak's own administrator, for its console at `http://localhost:8080/auth/` |
+| `KEYCLOAK_SECRET` | The secret of the `admin-api` client, which the Registry and your back-end systems use. The `keycloak-init` service sets it in Keycloak, so there is nothing to copy from the Keycloak console |
+| `KEYCLOAK_DEFAULT_USER_PASSWORD` | The password the Registry gives the record owners it creates in Keycloak |
+::::
+
+:::: step
+### Add your schemas
+
+Put your schema files in `schemas/`; the sample `Learner.json` shows the shape. See [Creating your own schemas](/registry/schemas/creating-your-own-schemas) and [Schema configuration](/registry/schemas/schema-configuration).
+
+The Registry reads schema files when it starts, so restart it after changing one:
 
 ```bash
-docker-compose up -d
-docker-compose ps
+docker compose restart registry
+```
+::::
+
+:::: step
+### Start the Registry
+
+```bash
+docker compose up -d --wait
 ```
 
-The registry swagger JSON is then available at `http://localhost:8091/api/docs/swagger.json` (the compose file maps the registry's container port `8081` to host port `8091`).
-:::
+`--wait` returns once every service reports healthy.
+
+| Service | Port | What it does |
+| --- | --- | --- |
+| `registry` | 8081 | The Registry APIs; Swagger at `http://localhost:8081/swagger-ui.html` |
+| `keycloak` | 8080 | Sign-in for administrators and record owners |
+| `claim-ms` | 8082 | Attestation claims |
+| `db` | | Postgres, for all of them |
+| `keycloak-init` | | Sets the `admin-api` secret from `.env`, then exits |
+::::
+
+:::: step
+### Try it
+
+Run the whole flow with `bash try.sh`, or step by step:
+
+<<< @/public/examples/registry/try.sh#setup{bash}
+
+A token's issuer must match the address the Registry knows Keycloak by, `http://keycloak:8080`, so the script asks for tokens at that address, pointed at your machine with `--resolve`. Your own applications must do the same: request tokens from the URL the Registry is configured with (`OAUTH2_RESOURCES_0_URI`).
+
+**An administrator token**, from the `admin-api` client's service account, which has the `admin` role:
+
+<<< @/public/examples/registry/try.sh#admin-token{bash}
+
+**Invite a learner.** The Registry creates the record and, from the schema's `ownershipAttributes`, a Keycloak account for its owner:
+
+<<< @/public/examples/registry/try.sh#invite{bash}
+
+**The learner signs in** with their email and the default password, and reads their own record:
+
+<<< @/public/examples/registry/try.sh#owner{bash}
+
+**The administrator reads and searches.** Search leaves out the fields the schema marks private (`email` and `phone`):
+
+<<< @/public/examples/registry/try.sh#admin-read{bash}
+::::
 :::::
 
-## Signing, DIDs and Claims (Signature V2)
+## Signed credentials (Signature V2)
 
-The compose file also starts Vault and the Credentials services (`identity`, `credential-schema`, `credential`), but signing, DIDs and claims are off by default, and the `identity` service needs an initialised, unsealed Vault. From the directory that holds `docker-compose.yml` and `.env`, run the [`enable-v2.sh`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/enable-v2.sh) script from the `sunbird-rc-core` repository:
-
-```bash
-bash enable-v2.sh
-```
-
-It adds the Signature V2, DID, Claims and Vault settings to `.env` (skipping any already set), initialises and unseals Vault (saving the unseal keys and root token to `keys.txt`, which you must keep safe), starts the V2 services and restarts the registry with signing enabled. The script runs plain `docker compose` without `-f`, so in a clone of the repository it also loads the local-development `docker-compose.override.yml`; run it from a directory without that file to use the published images.
-
-## Optional: OID4VCI / OID4VP (oid4vc-service)
-
-`oid4vc-service` is opt-in: it belongs to the `oid4vc` compose profile and does not start with a plain `docker compose up -d`.
+To have the Registry issue a signed verifiable credential for each record, set both of these to `true` in `.env` and start the `credentials` profile, which adds Vault and the Credentials services:
 
 ```bash
-docker compose --profile oid4vc up -d
+# in .env: DID_ENABLED=true and SIGNATURE_ENABLED=true
+docker compose --profile credentials up -d --wait
 ```
 
-If you use the image pins above, add the same `-f` options to this command.
+The Registry restarts with signing on. A schema needs a `credentialTemplate` for its records to be signed; in the sample, it maps the learner's fields into a W3C credential. The template's `credentialSubject` must have an `id`, or issuing fails.
 
-It listens on port `3400`, and nginx proxies `/oid4vc/`, `/vp/` and the OID4VCI `.well-known` routes to it. To have the registry create a wallet offer after it issues a credential, add these to the `registry` service's `environment` in `docker-compose.yml` (the compose file does not pass them by default, and the built-in `localhost` offer URL does not reach another container):
+Records you create are signed; records created by invitation are not (by default, `invite_signature_enabled=true` skips signing for invites). With signing on, `try.sh` also creates a record and fetches its credential:
 
-```yaml
-      - oid4vc_enabled=true
-      - oid4vc_offer_url=http://oid4vc-service:3400/oid4vc/offer
+<<< @/public/examples/registry/try.sh#signed{bash}
+
+The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates for the schema. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
+
+::: info
+Vault runs in dev mode in this setup: in memory, so the issuer's keys are lost when it stops. See "Before production" below.
+:::
+
+## Wallets: OpenID4VCI and OpenID4VP
+
+To issue credentials to wallets and verify presentations from them, also start the `oid4vc` profile, and set `OID4VC_PUBLIC_URL` in `.env` to a URL a wallet can reach, port included:
+
+```bash
+docker compose --profile credentials --profile oid4vc up -d --wait
+curl -f http://localhost:3400/health
 ```
 
-With the flag off, the registry never calls the service. See the [Environment Variable Reference](/registry/configure/environment-variables).
+With `OID4VC_ENABLED=true` in `.env`, the Registry also creates a wallet offer for each credential it issues. See [Wallet Integration](/credentials/wallets/wallet-integration).
 
+## Not included
+
+These services are in the full `sunbird-rc-core` Compose file but not in this setup: Elasticsearch search, notifications, ID generation, field encryption, metrics (Kafka, ClickHouse), file storage (MinIO), nginx, the public key and context proxy services, DigiLocker and bulk issuance. Their settings are in the [Environment Variable Reference](/registry/configure/environment-variables).
+
+## Before production
+
+This setup is for local use. Before anything else:
+
+* **Secrets**: change every password and secret in `.env`, and keep `.env` out of version control.
+* **Keycloak**: run it with its own database and TLS, at a public URL your users and the Registry both use.
+* **Vault**: run Vault in production mode, with storage, unsealing and key backups (see "Deploy Vault" in [Credentials setup](/credentials/install/services-setup)).
+* **Network**: put the Registry and the Credentials services behind a gateway with TLS; the Credential Issuance service has no authentication of its own.
+
+## Stop and clean up
+
+```bash
+docker compose --profile credentials --profile oid4vc down      # stop, keep the data
+docker compose --profile credentials --profile oid4vc down -v   # stop and delete the data
+```

@@ -1,0 +1,76 @@
+# Sunbird RC Registry
+
+A local stack of the Sunbird RC Registry with Postgres, Keycloak and the Claims service, authentication on, plus two
+optional profiles: `credentials` (Vault and the Credentials services, for signed credentials from records) and
+`oid4vc` (OpenID4VCI and OpenID4VP for wallets). `try.sh` runs a first flow against it.
+
+The docs page that explains it is
+"Docker Compose Setup" (`registry/install/docker-compose.md`);
+it shows the requests straight from `try.sh`.
+
+## Run it
+
+Needs Docker with Compose, `curl` and `jq`.
+
+```bash
+cp .env.example .env
+docker compose up -d --wait
+./try.sh
+```
+
+Signed credentials: set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true` in `.env`, then
+
+```bash
+docker compose --profile credentials up -d --wait
+./try.sh          # also creates a record and fetches its signed credential
+```
+
+Add `--profile oid4vc` for wallets. Stop with `docker compose --profile credentials --profile oid4vc down` (add `-v`
+to delete the data).
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `docker-compose.yml` | The services. Every Sunbird RC image is written with its version (nothing to pin) |
+| `.env.example` | Passwords, secrets and switches |
+| `realm-export.json` | The `sunbird-rc` Keycloak realm from `sunbird-rc-core` (`imports/realm-export.json` at the Registry release) |
+| `schemas/Learner.json` | A sample schema, with ownership, private fields and a credential template |
+| `try.sh` | Admin token, invite, owner sign-in, read, search; and with signing on, a signed credential |
+
+## How it differs from sunbird-rc-core's docker-compose.yml
+
+Written to be portable to `sunbird-rc-core`. Compared with its root `docker-compose.yml` at `v2.1.0`:
+
+* **Image versions written in full**, from the releases: no `RELEASE_VERSION`, no pin file. Upstream uses
+  `RELEASE_VERSION` for images that have no `v2.1.0` tag (notification, ID generation, encryption), `:latest` for
+  Keycloak, and no tag for seven others.
+* **`platform: linux/amd64`** on the Sunbird RC images, which are published for amd64 only; without it, Docker on
+  Apple silicon fails to pull some of them ("no matching manifest for linux/arm64").
+* **`keycloak-init`** sets the `admin-api` client secret from `.env` with `kcadm.sh`. The exported realm can't carry
+  the secret, so upstream asks you to regenerate it in the Keycloak console and copy it.
+* **Keycloak's healthcheck** asks for the realm on the container's own address: this Keycloak doesn't listen on
+  `localhost` inside its container.
+* **Authentication and claims on**; upstream's defaults turn both off.
+* **`elastic_search_password` and `sunbird_sso_publickey`** are set (empty): the registry doesn't start without them,
+  even with native search.
+* **Optional services as profiles**: `credentials` and `oid4vc`. Upstream starts all 23 services every time.
+* **Each Credentials service gets its own Postgres schema** (`?schema=` in `DATABASE_URL`): sharing the `registry`
+  database's `public` schema with the Registry and Keycloak, Prisma refuses to migrate (P3005).
+* **`connect_timeout=60`** on the Credentials services' database URLs: under emulation, Prisma's default 5 seconds is
+  sometimes too short.
+* **Signature V2 without `enable-v2.sh`**: set `DID_ENABLED` and `SIGNATURE_ENABLED` and start the `credentials`
+  profile; Vault runs in dev mode with a `vault-init` job that enables the KV v2 engine.
+
+Not included: Elasticsearch, notifications, ID generation, encryption, metrics (Kafka, ClickHouse, Redis), MinIO,
+nginx, public key and context proxy services, DigiLocker, bulk issuance.
+
+## Found while testing
+
+* Records created by invitation aren't signed: `invite_signature_enabled` defaults to `true`, which skips signing.
+* A `credentialTemplate`'s `credentialSubject` needs an `id`, or the Credential Issuance service fails with
+  "Argument subjectId ... is missing". `{{osid}}` can't be used for it: it's empty when the template is filled.
+* A token's issuer must equal `OAUTH2_RESOURCES_0_URI` (`http://keycloak:8080/...`); `try.sh` requests tokens at that
+  address with `curl --resolve`.
+
+Tested with Registry v2.1.0 and Credentials v2.1.0.1 on Docker 29 (amd64 images under emulation on Apple silicon).

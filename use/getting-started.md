@@ -37,6 +37,7 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 
 **Next steps**
 
+* [Issue credentials from your own system](/credentials/guides/issue-from-your-system): a hands-on walk-through, from a local stack to a revoked credential
 * [Credentials API reference](/credentials/api-reference/credential-issuance-apis)
 * [Wallet Integration](/credentials/wallets/wallet-integration): optional, to issue to and verify from standards-based wallets
 
@@ -45,7 +46,7 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 **Quick start**
 
 1. Follow [Docker Compose Setup](/registry/install/docker-compose).
-2. From the `sunbird-rc-core` folder, run `bash enable-v2.sh`. This brings up Vault, identity, credential-schema, credentials and claim-ms, and restarts the Registry with signing, DIDs and claims turned on.
+2. Turn on [signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2): set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true` in `.env`, then run `docker compose --profile credentials up -d --wait`. This adds Vault and the Credentials services, and restarts the Registry with signing on.
 
 **Next steps**
 

@@ -65,7 +65,7 @@ Sunbird RC logs schema-level `ADD`/`READ`/`UPDATE`/`DELETE`/`SEARCH` operations.
 | Mode       | Where logs go                                                     | Requires                                                                                                                                                                                                             |
 | ---------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `FILE`     | Files, with a 30 MB rolling policy                                | Nothing                                                                                                                                                                                                                    |
-| `DATABASE` | The configured primary database, and ElasticSearch too if enabled | An audit schema, per [`raw_audit_schema.json`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/registry/src/main/resources/raw_audit_schema.json), placed in the registry's configured schema directory |
+| `DATABASE` | The configured primary database, and ElasticSearch too if enabled | An audit schema, per [`raw_audit_schema.json`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:registry}}/java/registry/src/main/resources/raw_audit_schema.json), placed in the registry's configured schema directory |
 
 Toggle via `audit_enabled`; see `audit_frame_store`, `audit_suffix`, `audit_suffixSeparator` in the [Environment Variable Reference](/registry/configure/environment-variables).
 

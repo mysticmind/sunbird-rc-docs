@@ -1,0 +1,277 @@
+# Sunbird RC Registry: a local stack for trying it out and building against it. Documented on
+# registry/install/docker-compose.md; try.sh runs a first flow against it.
+#
+#   cp .env.example .env
+#   docker compose up -d --wait                                      # the Registry
+#   docker compose --profile credentials up -d --wait                # ... and signed credentials (Signature V2)
+#   docker compose --profile credentials --profile oid4vc up -d --wait   # ... and wallets (OpenID4VCI / OpenID4VP)
+#
+# The image versions are those of the current Registry and Credentials releases; the docs build checks them, so
+# there is nothing to pin. For local use only: see "Before production" on the docs page.
+name: sunbird-rc-registry
+
+x-db: &db
+  connectionInfo_uri: jdbc:postgresql://db:5432/registry
+  connectionInfo_username: postgres
+  connectionInfo_password: ${POSTGRES_PASSWORD}
+
+services:
+  db:
+    image: postgres:16
+    ports: ['5432:5432']   # also reachable from your machine, e.g. for a registry run from source
+    environment:
+      POSTGRES_DB: registry
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      retries: 20
+
+  # Sign-in for administrators and record owners. Imports the sunbird-rc realm on first start.
+  keycloak:
+    image: ghcr.io/sunbird-rc/sunbird-rc-keycloak:v1.0.1
+    platform: linux/amd64
+    ports: ['8080:8080']
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - ./realm-export.json:/opt/jboss/keycloak/imports/realm-export.json:ro
+    environment:
+      DB_VENDOR: postgres
+      DB_ADDR: db
+      DB_PORT: '5432'
+      DB_DATABASE: registry
+      DB_USER: postgres
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      KEYCLOAK_USER: ${KEYCLOAK_ADMIN_USER}
+      KEYCLOAK_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KEYCLOAK_IMPORT: /opt/jboss/keycloak/imports/realm-export.json
+      PROXY_ADDRESS_FORWARDING: 'true'
+    healthcheck:
+      # This Keycloak listens on the container's address, not on localhost
+      test: ['CMD-SHELL', 'curl -sf http://$$(hostname -i | cut -d" " -f1):8080/auth/realms/sunbird-rc > /dev/null || exit 1']
+      interval: 10s
+      start_period: 30s
+      retries: 30
+
+  # The realm file can't carry the admin-api client's secret, so set it from .env (instead of copying it by hand
+  # from the Keycloak console)
+  keycloak-init:
+    image: ghcr.io/sunbird-rc/sunbird-rc-keycloak:v1.0.1
+    platform: linux/amd64
+    depends_on:
+      keycloak: { condition: service_healthy }
+    environment:
+      KEYCLOAK_USER: ${KEYCLOAK_ADMIN_USER}
+      KEYCLOAK_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KEYCLOAK_SECRET: ${KEYCLOAK_SECRET}
+    entrypoint:
+      - sh
+      - -c
+      - |
+        set -e
+        kc=/opt/jboss/keycloak/bin/kcadm.sh
+        $$kc config credentials --server http://keycloak:8080/auth --realm master --user "$$KEYCLOAK_USER" --password "$$KEYCLOAK_PASSWORD"
+        id=$$($$kc get clients -r sunbird-rc -q clientId=admin-api --fields id --format csv --noquotes)
+        $$kc update clients/$$id -r sunbird-rc -s secret="$$KEYCLOAK_SECRET"
+        echo "admin-api secret set"
+    restart: 'no'
+
+  registry:
+    image: ghcr.io/sunbird-rc/sunbird-rc-core:v2.1.0
+    platform: linux/amd64
+    ports: ['8081:8081']
+    depends_on:
+      db: { condition: service_healthy }
+      keycloak-init: { condition: service_completed_successfully }
+      credential: { condition: service_healthy, required: false }
+    volumes:
+      - ./schemas:/home/sunbirdrc/config/public/_schemas
+    environment:
+      <<: *db
+      authentication_enabled: 'true'
+      sunbird_sso_url: http://keycloak:8080/auth
+      sunbird_sso_realm: sunbird-rc
+      sunbird_sso_admin_client_id: admin-api
+      sunbird_sso_admin_client_secret: ${KEYCLOAK_SECRET}
+      sunbird_sso_client_id: registry-frontend
+      OAUTH2_RESOURCES_0_URI: http://keycloak:8080/auth/realms/sunbird-rc
+      OAUTH2_RESOURCES_0_PROPERTIES_ROLES_PATH: realm_access.roles
+      identity_provider: dev.sunbirdrc.auth.keycloak.KeycloakProviderImpl
+      sunbird_keycloak_user_set_password: 'true'
+      sunbird_keycloak_user_password: ${KEYCLOAK_DEFAULT_USER_PASSWORD}
+      search_providerName: dev.sunbirdrc.registry.service.NativeSearchService
+      claims_enabled: 'true'
+      claims_url: http://claim-ms:8082
+      # Signed credentials from records (Signature V2): set both to true in .env and start the credentials profile
+      did_enabled: ${DID_ENABLED:-false}
+      signature_enabled: ${SIGNATURE_ENABLED:-false}
+      signature_provider: dev.sunbirdrc.registry.service.impl.SignatureV2ServiceImpl
+      did_health_check_url: http://identity:3332/health
+      did_generate_url: http://identity:3332/did/generate
+      did_resolve_url: http://identity:3332/did/resolve/{id}
+      signature_v2_credential_did_method: rcw
+      signature_v2_issuer_did_method: issuer
+      signature_v2_schema_author: Registry
+      signature_v2_schema_author_did_method: author
+      signature_v2_health_check_url: http://credential:3000/health
+      signature_v2_issue_url: http://credential:3000/credentials/issue
+      signature_v2_get_url: http://credential:3000/credentials/{id}
+      signature_v2_delete_url: http://credential:3000/credentials/{id}
+      signature_v2_verify_url: http://credential:3000/credentials/{id}/verify
+      signature_v2_verify_any_url: http://credential:3000/credentials/verify
+      signature_v2_revocation_list_url: http://credential:3000/credentials/revocation-list?issuerId={issuerDid}&page={page}&limit={limit}
+      signature_v2_schema_health_check_url: http://credential-schema:3333/health
+      signature_v2_schema_create_url: http://credential-schema:3333/credential-schema
+      signature_v2_schema_update_url: http://credential-schema:3333/credential-schema/{id}/{version}
+      signature_v2_schema_get_by_id_and_version_url: http://credential-schema:3333/credential-schema/{id}/{version}
+      signature_v2_schema_search_by_tags_url: http://credential-schema:3333/credential-schema?tags={tags}
+      # After issuing a credential, create a wallet offer for it (needs the oid4vc profile): OID4VC_ENABLED=true in .env
+      oid4vc_enabled: ${OID4VC_ENABLED:-false}
+      oid4vc_offer_url: http://oid4vc-service:3400/oid4vc/offer
+      registry_base_apis_enable: 'false'
+      # Required by the registry's configuration even when unused (search is native, not Elasticsearch)
+      elastic_search_password: ''
+      sunbird_sso_publickey: ''
+      logging.level.root: INFO
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://localhost:8081/health || exit 1']
+      interval: 10s
+      retries: 60
+
+  # Attestation claims
+  claim-ms:
+    image: ghcr.io/sunbird-rc/sunbird-rc-claim-ms:v2.1.0
+    platform: linux/amd64
+    ports: ['8082:8082']
+    depends_on:
+      registry: { condition: service_healthy }
+    environment:
+      <<: *db
+      sunbirdrc_url: http://registry:8081
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://localhost:8082/health || exit 1']
+      interval: 10s
+      retries: 60
+
+  # --- Profile "credentials": the Credentials services, for signed credentials from records (Signature V2) ---
+
+  # Holds the issuers' private keys. Dev mode: in memory and unsealed, for local use only.
+  vault:
+    image: hashicorp/vault:1.15
+    profiles: ['credentials']
+    cap_add: [IPC_LOCK]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN}
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:8200/v1/sys/health || exit 1']
+      interval: 5s
+      retries: 20
+
+  # Dev mode mounts its key-value store at secret/; the Identity service expects a KV v2 engine at kv/
+  vault-init:
+    image: hashicorp/vault:1.15
+    profiles: ['credentials']
+    depends_on:
+      vault: { condition: service_healthy }
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_TOKEN}
+    entrypoint: ['sh', '-c', 'vault secrets list | grep -q "^kv/" || vault secrets enable -path=kv kv-v2']
+    restart: 'no'
+
+  # Each Credentials service keeps its tables in its own schema (?schema=...), apart from the Registry's and Keycloak's
+  identity:
+    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:v2.1.0.1
+    platform: linux/amd64
+    profiles: ['credentials']
+    ports: ['3332:3332']
+    depends_on:
+      db: { condition: service_healthy }
+      vault-init: { condition: service_completed_successfully }
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/registry?schema=identity&connect_timeout=60
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_TOKEN}
+      VAULT_BASE_URL: http://vault:8200/v1
+      VAULT_ROOT_PATH: http://vault:8200/v1/kv
+      VAULT_TIMEOUT: '5000'
+      VAULT_PROXY: 'false'
+      SIGNING_ALGORITHM: Ed25519Signature2020
+      WEB_DID_BASE_URL: ${WEB_DID_BASE_URL}
+      ENABLE_AUTH: 'false'
+      JWKS_URI: ''
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3332/health || exit 1']
+      interval: 5s
+      retries: 60
+
+  credential-schema:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:v2.1.0.1
+    platform: linux/amd64
+    profiles: ['credentials']
+    ports: ['3333:3333']
+    depends_on:
+      identity: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/registry?schema=credential_schema&connect_timeout=60
+      IDENTITY_BASE_URL: http://identity:3332
+      ENABLE_AUTH: 'false'
+      JWKS_URI: ''
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3333/health || exit 1']
+      interval: 5s
+      retries: 60
+
+  credential:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:v2.1.0.1
+    platform: linux/amd64
+    profiles: ['credentials']
+    ports: ['3000:3000']
+    depends_on:
+      credential-schema: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db:5432/registry?schema=credentials&connect_timeout=60
+      IDENTITY_BASE_URL: http://identity:3332
+      SCHEMA_BASE_URL: http://credential-schema:3333
+      CREDENTIAL_SERVICE_BASE_URL: http://localhost:3000
+      STATUS_LIST_ENABLED: ${STATUS_LIST_ENABLED:-false}
+      QR_TYPE: ''
+      ENABLE_AUTH: 'false'
+      JWKS_URI: ''
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3000/health || exit 1']
+      interval: 5s
+      retries: 60
+
+  # --- Profile "oid4vc": OpenID4VCI and OpenID4VP for wallets (with the credentials profile) ---
+  oid4vc-service:
+    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:v2.1.0.1
+    platform: linux/amd64
+    profiles: ['oid4vc']
+    ports: ['3400:3400']
+    depends_on:
+      credential: { condition: service_healthy }
+    environment:
+      PORT: '3400'
+      PUBLIC_URL: ${OID4VC_PUBLIC_URL:-http://localhost:3400}
+      INTERNAL_URL: http://oid4vc-service:3400
+      CREDENTIAL_SERVICE_BASE_URL: http://credential:3000
+      IDENTITY_BASE_URL: http://identity:3332
+      SCHEMA_BASE_URL: http://credential-schema:3333
+      SESSION_STORE: memory
+      OID4VP_ENABLED: 'true'
+      OID4VP_SIGN_REQUEST: 'false'
+      ENABLE_AUTH: 'false'
+      JWKS_URI: ''
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3400/health || exit 1']
+      interval: 5s
+      retries: 60
+
+volumes:
+  db-data:

@@ -52,37 +52,34 @@ Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and pl
 1. `cd java`
 2. `./mvnw clean install`
 3. Set up the database and any feature-dependent services (see **Feature services** below)
-4. Set the minimum required env vars: `connectionInfo_uri`, `connectionInfo_username`, `connectionInfo_password`, `authentication_enabled`. Variables starting with `connectionInfo_` configure the database (see [Environment Variable Reference](/registry/configure/environment-variables)); check `docker-compose.yml`'s `registry` service for examples.
+4. Set the minimum required env vars: `connectionInfo_uri`, `connectionInfo_username`, `connectionInfo_password`, `authentication_enabled`. Variables starting with `connectionInfo_` configure the database (see [Environment Variable Reference](/registry/configure/environment-variables)); see the `registry` service in the [Docker Compose setup's file]({{repo-url}}/public/examples/registry/docker-compose.yml) for examples.
 5. `cd` to the `registry` package, export the env vars, run `../mvnw spring-boot:run`
 :::
 
 ::: step
 ### Start the dependent services
 
+Use the files of the [Docker Compose setup](/registry/install/docker-compose) to run Postgres and Keycloak:
+
 ```bash
-$ curl https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/docker-compose.yml > docker-compose.yml
-$ mkdir -p imports
-$ curl https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/imports/realm-export.json > imports/realm-export.json
-$ docker-compose up keycloak db es claim-ms
+for f in docker-compose.yml .env.example realm-export.json; do
+  curl -fsS -o $f {{repo-raw}}/public/examples/registry/$f
+done
+cp .env.example .env
+docker compose up -d --wait db keycloak keycloak-init
 ```
 
-This starts Keycloak (`keycloak`), Postgres (`db`), ElasticSearch (`es`), and the Claims Service (`claim-ms`).
+Keycloak imports the `sunbird-rc` realm, and `keycloak-init` sets the `admin-api` client's secret to `KEYCLOAK_SECRET` from `.env`. Give the registry the same values:
+
+```bash
+source .env
+export connectionInfo_uri=jdbc:postgresql://localhost:5432/registry connectionInfo_username=postgres \
+  connectionInfo_password=$POSTGRES_PASSWORD sunbird_sso_admin_client_secret=$KEYCLOAK_SECRET \
+  sunbird_keycloak_user_password=$KEYCLOAK_DEFAULT_USER_PASSWORD
+```
+
+The registry's defaults already point at Keycloak on `http://localhost:8080`, so request tokens from that address too. To work on attestation, run the Claims service from source as well (`java/claim`); the Compose file's `claim-ms` waits for a registry inside Compose.
 :::
-
-:::: step
-### Configure the Keycloak secret
-
-1. Go to `http://localhost:8080/auth/admin/master/console/#/realms`
-2. Log in as `admin` / `admin`
-3. Click **Sunbird RC** → **Clients** → **admin-api** → **Credentials** tab
-4. Copy the secret
-
-Then set the frontend URL in Keycloak to whatever URL you use to generate tokens (e.g. `http://localhost:8080/auth`): log in to the Keycloak UI, select realm `sunbird-rc`, and set it under General settings → frontend URL.
-
-::: warning
-Update the frontend URL whenever the deploy DNS changes.
-:::
-::::
 
 ::: step
 ### Run the registry
@@ -118,7 +115,7 @@ Most can run via the project's `docker-compose.yml` for local dev. Enable or dis
 The registry can sign credentials in two ways:
 
 * **Signature V1 (legacy signer)**: the registry's built-in default. Use this if you run the Registry on its own with an existing V1 signer.
-* **Signature V2 (Credentials)**: the registry hands signing and DIDs to the Credentials services. The project's `docker-compose.yml` selects the V2 provider by default but leaves signing and DIDs off (`SIGNATURE_ENABLED` and `DID_ENABLED` default to `false`); `enable-v2.sh` turns them on and sets up Vault and the V2 services.
+* **Signature V2 (Credentials)**: the registry hands signing and DIDs to the Credentials services. The project's `docker-compose.yml` selects the V2 provider by default but leaves signing and DIDs off (`SIGNATURE_ENABLED` and `DID_ENABLED` default to `false`); in the [Docker Compose setup](/registry/install/docker-compose#signed-credentials-signature-v2), set both to `true` in `.env` and start the `credentials` profile.
 
 ::: warning
 **Existing adopters:** switching from V1 to V2 changes how new credentials are signed and which DIDs they use. Check the impact on credentials you have already issued before switching.

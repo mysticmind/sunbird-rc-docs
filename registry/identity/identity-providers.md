@@ -24,7 +24,7 @@ oauth2_resource_entity_path=entity
 
 ## Enabling user-account creation on a new IAM platform
 
-SunbirdRC ships **three** submodules under [`java/middleware/registry-middleware`](https://github.com/Sunbird-RC/sunbird-rc-core/tree/main/java/middleware/registry-middleware):
+SunbirdRC ships **three** submodules under [`java/middleware/registry-middleware`](https://github.com/Sunbird-RC/sunbird-rc-core/tree/{{version:registry}}/java/middleware/registry-middleware):
 
 | Submodule      | Keycloak                                           | auth0                                       | generic-iam                                       |
 | -------------- | -------------------------------------------------- | ------------------------------------------- | ------------------------------------------------- |
@@ -46,13 +46,13 @@ Under `java/middleware/registry-middleware`.
 ::: step
 #### Implement IdentityProvider
 
-Implement the [`IdentityProvider`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/middleware/registry-middleware/identity-provider/src/main/java/dev/sunbirdrc/registry/identity_providers/providers/IdentityProvider.java) interface (returns an `IdentityManager`); see the [Keycloak implementation](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/middleware/registry-middleware/keycloak/src/main/java/dev/sunbirdrc/auth/keycloak/KeycloakProviderImpl.java) as an example.
+Implement the [`IdentityProvider`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:registry}}/java/middleware/registry-middleware/identity-provider/src/main/java/dev/sunbirdrc/registry/identity_providers/providers/IdentityProvider.java) interface (returns an `IdentityManager`); see the [Keycloak implementation](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:registry}}/java/middleware/registry-middleware/keycloak/src/main/java/dev/sunbirdrc/auth/keycloak/KeycloakProviderImpl.java) as an example.
 :::
 
 ::: step
 #### Implement IdentityManager
 
-[`IdentityManager`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/middleware/registry-middleware/identity-provider/src/main/java/dev/sunbirdrc/registry/identity_providers/pojos/IdentityManager.java) handles user creation and returns the user id.
+[`IdentityManager`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:registry}}/java/middleware/registry-middleware/identity-provider/src/main/java/dev/sunbirdrc/registry/identity_providers/pojos/IdentityManager.java) handles user creation and returns the user id.
 :::
 
 ::: step

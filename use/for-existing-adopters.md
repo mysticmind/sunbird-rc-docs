@@ -75,78 +75,49 @@ Back up your databases before upgrading. See [Backup and Restore](/registry/conf
 :::
 
 ::: step
-### Update your compose files
+### Get the new release's compose file
 
-Bring your `docker-compose.yml` and `nginx/nginx.conf` up to the new release. Either check out the release tag in your `sunbird-rc-core` folder (for example `git checkout v2.1.0`), or merge the changes into your own copies of those files if you have customised them. Without the v2.1.0 `docker-compose.yml`, the `oid4vc-service` doesn't exist.
+The [Docker Compose setup](/registry/install/docker-compose)'s `docker-compose.yml` has the image of every service at the version that goes with Registry {{version:registry}} and Credentials {{version:credentials}}, so there is nothing to pin. Download it next to yours and compare:
 
-The repository also has a `docker-compose.override.yml` for local development, which swaps in locally built images. Docker Compose loads it automatically unless `COMPOSE_FILE` names the files to use, so for a release deployment set `COMPOSE_FILE` as in the next step.
-:::
-
-:::: step
-### Update the release version and pins
-
-In your `.env` file, set `RELEASE_VERSION` to the new release tag, for example `{{version:registry}}`.
-
-Some images that go with this release have their own versions: three Registry services have no `{{version:registry}}` image, and the recommended Credentials release is the `{{version:credentials}}` patch. Pin them in a `docker-compose.pins.yml` next to `docker-compose.yml`, replacing the one from your previous release if you have it:
-
-```yaml [docker-compose.pins.yml]
-services:
-  # Registry services with no {{version:registry}} image
-  notification-ms:
-    image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:{{version:registry:sunbird-rc-notification-service}}
-  id-gen-service:
-    image: ghcr.io/sunbird-rc/id-gen-service:{{version:registry:id-gen-service}}
-  encryption-service:
-    image: ghcr.io/sunbird-rc/encryption-service:{{version:registry:encryption-service}}
-  # Credentials {{version:credentials}}
-  identity:
-    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:{{version:credentials:sunbird-rc-identity-service}}
-  credential-schema:
-    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:{{version:credentials:sunbird-rc-credential-schema}}
-  credential:
-    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:{{version:credentials:sunbird-rc-credentials-service}}
-  oid4vc-service:
-    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:{{version:credentials:sunbird-rc-oid4vc-service}}
+```bash
+curl -fsS -o docker-compose.new.yml {{repo-raw}}/public/examples/registry/docker-compose.yml
+diff docker-compose.yml docker-compose.new.yml
 ```
 
-Make sure your `.env` also has this line, so every `docker compose` command uses both files:
-
-```bash [.env]
-COMPOSE_FILE=docker-compose.yml:docker-compose.pins.yml
-```
+Carry over your own changes (extra services, ports, settings), then replace your file with it. Compare `.env` with the new [`.env.example`]({{repo-url}}/public/examples/registry/.env.example) the same way. If you run the full `sunbird-rc-core` file instead, see [what this setup leaves out](/registry/install/docker-compose#not-included).
 
 Then pull the new images and restart:
 
 ```bash
 docker compose pull
-docker compose up -d
+docker compose up -d --wait
 ```
 
 ::: info
-Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable. To stay on Credentials `v2.1.0`, leave out the four Credentials entries.
+Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable.
 :::
-::::
+:::
 
 ::: step
 ### Optional: enable the OID4VC service
 
 ```bash
-docker compose --profile oid4vc up -d oid4vc-service
+docker compose --profile credentials --profile oid4vc up -d --wait
 ```
 
-See [Wallet Integration](/credentials/wallets/wallet-integration) for the settings it needs. For the Registry to create wallet offers when it issues a credential, also set `oid4vc_enabled=true` and `oid4vc_offer_url` on the Registry. `docker-compose.yml` doesn't pass these settings to the Registry, so add them to its environment yourself.
+See [Wallet Integration](/credentials/wallets/wallet-integration) for the settings it needs. For the Registry to create a wallet offer when it issues a credential, set `OID4VC_ENABLED=true` in `.env`.
 :::
 
 :::: step
 ### Optional: switch from Signature V1 to V2
 
-From the `sunbird-rc-core` folder, run:
+Set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true` in `.env`, then start the Credentials services:
 
 ```bash
-bash enable-v2.sh
+docker compose --profile credentials up -d --wait
 ```
 
-This brings up Vault, identity, credential-schema, credentials and claim-ms, and restarts the Registry with signing, DIDs and claims turned on.
+This brings up Vault and the Credentials services, and restarts the Registry with signing and DIDs on. See [Signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2).
 
 ::: warning
 Switching changes how new credentials are signed and which DIDs they use. Check the impact on credentials you have already issued before switching.

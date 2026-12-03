@@ -103,10 +103,10 @@ For the complete config reference, see `services/oid4vc-service/README.md` §4 i
 
 ## Getting started
 
+With the [Credentials Docker Compose setup](/credentials/install/services-setup) (or the [Registry's](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp), with `--profile credentials` added):
+
 ```bash
-docker compose up -d db vault redis
-bash enable-v2.sh   # inits vault, brings up identity/credential-schema/credential
-docker compose --profile oid4vc up -d --build oid4vc-service
+docker compose --profile oid4vc up -d --wait
 curl -s http://localhost:3400/health
 ```
 
