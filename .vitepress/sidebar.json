@@ -86,16 +86,16 @@
         "text": "Install",
         "items": [
           {
-            "text": "Registry CLI",
-            "link": "/registry/install/registry-cli"
-          },
-          {
             "text": "Docker Compose",
             "link": "/registry/install/docker-compose"
           },
           {
             "text": "Helm (Kubernetes)",
             "link": "/registry/install/helm"
+          },
+          {
+            "text": "Registry CLI (legacy)",
+            "link": "/registry/install/registry-cli"
           }
         ],
         "collapsed": true

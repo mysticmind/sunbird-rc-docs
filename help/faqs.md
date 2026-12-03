@@ -268,7 +268,7 @@ Choose one with the `database_provider` setting. Sqlg itself supports other rela
 
 ### How to setup keycloak with sunbird RC and what are the prerequisites needed?
 
-You can check the [Registry CLI](/registry/install/registry-cli) setup. All the prerequisites are mentioned in [Pre-requisites](/use/developer-setup). Using this cli you will be able to bring up all the services required.\
+Follow the [Docker Compose Setup](/registry/install/docker-compose), which brings up Keycloak along with the other services and covers the Keycloak steps. All the prerequisites are mentioned in [Pre-requisites](/use/developer-setup).\
 The following keycloak configurations need to be configured in SB-RC.
 
 These are the `sunbird_sso_*` settings of the `registry` service in [docker-compose.yml](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/docker-compose.yml).

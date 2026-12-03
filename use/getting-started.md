@@ -22,7 +22,6 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 **Quick start**
 
 * [Docker Compose Setup](/registry/install/docker-compose) — the default settings leave credential signing off, so the Registry runs on its own.
-* Or the [Registry CLI](/registry/install/registry-cli) for a guided local setup.
 
 **Next steps**
 
