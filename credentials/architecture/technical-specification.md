@@ -1,15 +1,13 @@
 ---
-title: "Technical Specification Draft"
+title: "Technical Specification"
 description: "Data models, schemas, issuance, verification, revocation, DIDs and wallet protocols for Sunbird RC credentialling."
 ---
 
-# Technical Specification Draft
+# Technical Specification
 
 Data models, schemas, issuance, verification, revocation, DIDs and wallet protocols for Sunbird RC credentialling.
 
-::: info
-**This is an early draft of the specification.** Help us improve it by sharing feedback in the [Discussions area](https://github.com/Sunbird-RC/community/discussions/categories/sunbird-rc-technical-specification-feedback).
-:::
+Feedback on the specification is welcome in the [Sunbird RC Technical Specification Feedback](https://github.com/Sunbird-RC/community/discussions/categories/sunbird-rc-technical-specification-feedback) category of GitHub Discussions.
 
 ## Introduction
 

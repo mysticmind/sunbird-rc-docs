@@ -72,8 +72,8 @@
             "link": "/registry/architecture/high-level-architecture"
           },
           {
-            "text": "Technical specification (draft)",
-            "link": "/registry/architecture/technical-specification-draft"
+            "text": "Technical specification",
+            "link": "/registry/architecture/technical-specification"
           },
           {
             "text": "Requirements",
@@ -417,8 +417,8 @@
             "link": "/credentials/architecture/high-level-architecture"
           },
           {
-            "text": "Technical specification (draft)",
-            "link": "/credentials/architecture/technical-specification-draft"
+            "text": "Technical specification",
+            "link": "/credentials/architecture/technical-specification"
           },
           {
             "text": "Requirements",

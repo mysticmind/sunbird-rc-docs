@@ -1,11 +1,13 @@
 ---
-title: "Technical Specification Draft"
+title: "Technical Specification"
 description: "Terminology, schemas, configuration, attestation, enrolment, discovery and consent for the Sunbird RC registry."
 ---
 
-# Technical Specification Draft
+# Technical Specification
 
 Terminology, schemas, configuration, attestation, enrolment, discovery and consent for the Sunbird RC registry.
+
+Feedback on the specification is welcome in the [Sunbird RC Technical Specification Feedback](https://github.com/Sunbird-RC/community/discussions/categories/sunbird-rc-technical-specification-feedback) category of GitHub Discussions.
 
 ## Terminology
 
