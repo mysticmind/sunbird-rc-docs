@@ -26,7 +26,7 @@ paths:
                 format: { type: string, enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc], description: Defaults to the schema's first format }
                 claims: { type: object, description: The credentialSubject claims to issue, example: { name: Jane Doe } }
                 tags: { type: array, items: { type: string }, description: Tags for the issued credential }
-                deferred_claim_id: { type: string, description: Ties the offer to a Registry claim; issuance waits until the claim is resolved }
+                deferred_claim_id: { type: string, description: 'Ties the offer to a Registry claim. Deferred issuance is a placeholder in v2.1.0.1: the claim is treated as ready, so the credential is issued immediately' }
       responses:
         '201':
           description: The offer, with a QR payload for the wallet

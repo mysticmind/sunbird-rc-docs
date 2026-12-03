@@ -20,7 +20,7 @@
 //   4. with --api-docs, regenerates the API reference and lists what is new in it
 // Every release-todo note fails the build (scripts/versions/check.mjs) until it is replaced with the real text.
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import yaml from 'js-yaml'
@@ -216,6 +216,21 @@ for (const p of products) {
   const heading = `**${label}**\n\n`
   if (adopters.includes(heading)) put('use/for-existing-adopters.md', adopters.replace(heading, `${heading}* [${version}](/${dir}/releases/${version})\n`))
   else todo.push(`Add ${label} ${version} to "Previous versions" in use/for-existing-adopters.md.`)
+
+  // The runnable examples: their Compose files write each image tag in full, so move this product's images on
+  const release = versions[p].releases[version]
+  for (const d of readdirSync(join(ROOT, 'public/examples'), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+    for (const name of readdirSync(join(ROOT, 'public/examples', d.name)).filter((n) => /\.ya?ml$/.test(n))) {
+      const file = `public/examples/${d.name}/${name}`
+      const before = text(file)
+      const after = before.replace(/ghcr\.io\/sunbird-rc\/([a-z0-9-]+):(\S+)/g, (m, image) => (image in release ? `ghcr.io/sunbird-rc/${image}:${release[image]}` : m))
+      if (after !== before) {
+        put(file, after)
+        todo.push(`Run public/examples/${d.name} against ${PRODUCTS[p].label} ${version} (see its README) to check it still works.`)
+      }
+    }
+  }
+
 }
 {
   // The overview: a section for the release, before the newest one

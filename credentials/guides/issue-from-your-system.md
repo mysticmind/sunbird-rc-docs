@@ -1,0 +1,176 @@
+---
+title: "Issue Credentials from Your Own System"
+description: "Use Sunbird RC Credentials on its own, without the Registry, to issue, verify and revoke verifiable credentials from records held in an existing system."
+---
+
+# Issue Credentials from Your Own System
+
+Sunbird RC Credentials doesn't need the Sunbird RC Registry. If your records already live in a system of record (a student information system, an HR system, a health or land registry), that system can call the Credentials APIs to turn a record into a signed W3C verifiable credential, and revoke it when the record changes.
+
+This guide runs the Credentials services on your machine and walks through the whole flow. The files are in this documentation's repository on GitHub: a Compose file, its settings, and `try.sh`, which runs every request on this page end to end. They are tested against **Credentials {{version:credentials}}**.
+
+## How it fits
+
+```mermaid
+flowchart LR
+  sys["Your system<br/>(system of record)"]
+  subgraph creds["Sunbird RC Credentials"]
+    id["Identity service<br/>DIDs and keys"]
+    sch["Credential Schema service"]
+    vc["Credential Issuance service"]
+  end
+  sys -- "1 create an issuer DID (once)" --> id
+  sys -- "2 define a credential schema (once)" --> sch
+  sys -- "3 issue, 4 verify, 7 revoke" --> vc
+  vc -- signs with --> id
+  vc -- validates against --> sch
+  vc -- credential --> holder["Holder<br/>(wallet, email, download)"]
+```
+
+| Service | Does | Port in the example |
+| --- | --- | --- |
+| Identity | Creates DIDs for issuers, holds their private keys in HashiCorp Vault, signs | 3332 |
+| Credential Schema | Stores credential schemas (and templates for rendering) | 3333 |
+| Credential Issuance | Issues, verifies, revokes and finds credentials | 3000 |
+
+You create the issuer DID and the schema once; after that, issuing is one call per credential.
+
+## Before you start
+
+* Docker with Compose, plus `curl` and `jq`.
+* About 2 GB of free memory. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes a few minutes.
+
+## Start the services
+
+The example runs Postgres, Vault and the three Credentials services:
+
+::: details docker-compose.yml
+<<< @/public/examples/credentials-standalone/docker-compose.yml
+:::
+
+Download the files into a new folder and start the stack:
+
+```bash
+mkdir sunbird-rc-credentials && cd sunbird-rc-credentials
+for f in docker-compose.yml .env.example try.sh; do
+  curl -fsSO {{repo-raw}}/public/examples/credentials-standalone/$f
+done
+cp .env.example .env
+docker compose up -d --wait
+```
+
+`--wait` returns once all the services report healthy. To run the whole flow below in one go, run `bash try.sh`. To stop and remove everything, data included, run `docker compose down -v`.
+
+The files: [docker-compose.yml]({{repo-url}}/public/examples/credentials-standalone/docker-compose.yml), [.env.example]({{repo-url}}/public/examples/credentials-standalone/.env.example), [try.sh]({{repo-url}}/public/examples/credentials-standalone/try.sh) and a [README]({{repo-url}}/public/examples/credentials-standalone/README.md).
+
+The steps use three base URLs and a small helper that POSTs JSON:
+
+<<< @/public/examples/credentials-standalone/try.sh#setup{bash}
+
+::::: steps
+
+::: step
+### 1. Create the issuer DID
+
+The issuer is the organisation that signs the credentials, identified by a DID. The Identity service creates the DID and a signing key, which it keeps in Vault.
+
+<<< @/public/examples/credentials-standalone/try.sh#issuer{bash}
+
+Create it once and keep the DID: every credential you issue names it. `rcw` DIDs are resolved by this deployment only; if verifiers outside it must resolve your DID, use `"method": "web"` and serve the DID document at `WEB_DID_BASE_URL` (see [DID and key generation](/credentials/architecture/technical-specification#did-and-key-generation)).
+:::
+
+::: step
+### 2. Create a credential schema
+
+The schema says what a credential of this kind contains: a JSON Schema for `credentialSubject`, wrapped in the [VC JSON Schema](https://w3c-ccg.github.io/vc-json-schemas/) envelope.
+
+<<< @/public/examples/credentials-standalone/try.sh#schema{bash}
+
+The service rejects a schema without these, with an unhelpful `[object Object]` message:
+
+* the inner schema needs `$id`, `$schema`, `description`, `type`, `properties`, `required` and `additionalProperties`;
+* with `"additionalProperties": false`, list `id` among the properties if your credentials will have a subject id, or issuing fails with "must NOT have additional properties".
+
+Keep the returned schema id (`did:schema:...`) and version. A schema's status isn't checked when issuing, so publish it for your own bookkeeping.
+:::
+
+::: step
+### 3. Issue a credential
+
+When a record in your system is ready to be certified, issue a credential from it:
+
+<<< @/public/examples/credentials-standalone/try.sh#issue{bash}
+
+The response holds the signed credential, an `ldp_vc` with an `Ed25519Signature2020` proof. Store its `id` with your record, so you can revoke it later. Give the holder the credential however suits you: a download, an email, or a wallet (see [Deliver to wallets](#deliver-to-wallets)).
+
+The `@vocab` entry in `@context` maps your own claim names (`name`, `course`, `grade`) to IRIs; for production, publish a proper JSON-LD context for your credential type.
+:::
+
+::: step
+### 4. Verify it
+
+Anyone holding the credential can check it. By id, through your deployment, or by sending the credential itself:
+
+<<< @/public/examples/credentials-standalone/try.sh#verify{bash}
+
+```json
+{"status":"ISSUED","checks":[{"revoked":"OK","expired":"OK","proof":"OK"}]}
+{"checks":[{"expired":"OK","proof":"OK"}]}
+```
+
+Verifying the credential itself has no `revoked` check; see step 7.
+:::
+
+::: step
+### 5. Choose a format
+
+The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+sd-jwt` for selective disclosure. The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time.
+
+<<< @/public/examples/credentials-standalone/try.sh#sd-jwt{bash}
+
+`mso_mdoc` is also accepted but is experimental. See [Formats and proofs](/learn/standards-and-interoperability#formats-and-proofs).
+:::
+
+::: step
+### 6. Find credentials
+
+Look up a holder's credentials by subject (or by tags with `GET /credentials?tags=`):
+
+<<< @/public/examples/credentials-standalone/try.sh#search{bash}
+:::
+
+::: step
+### 7. Revoke it
+
+When the record behind a credential changes or is withdrawn, revoke the credential:
+
+<<< @/public/examples/credentials-standalone/try.sh#revoke{bash}
+
+```json
+{"status":"REVOKED","checks":[{"revoked":"NOK","expired":"OK","proof":"OK"}]}
+```
+
+Verifying by id now reports it revoked. Verifying the credential document doesn't, because by default revocation is only recorded in this deployment's database. For verifiers who only hold the credential, set `STATUS_LIST_ENABLED=true` before issuing: each credential then carries a RevocationList2020 status entry that verification checks. See [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
+:::
+
+:::::
+
+## Deliver to wallets
+
+To let holders receive credentials straight into a wallet, add the optional OID4VC service and enable OpenID4VCI on the schema. See [Wallet Integration](/credentials/wallets/wallet-integration).
+
+## Before production
+
+The example is for local use. Before issuing real credentials:
+
+* **Authentication.** The Credential Issuance service has no authentication of its own, and the example turns it off on the others. Run all three behind your API gateway, reachable only from your system.
+* **Vault.** The example runs Vault in dev mode: in memory, so the issuer's keys are lost when it stops. Run Vault in production mode, with storage, unsealing and backups of the keys; see [Credentials setup](/credentials/install/services-setup).
+* **Secrets.** Change `POSTGRES_PASSWORD` and `VAULT_TOKEN`, and keep them out of version control.
+* **DIDs.** Use `did:web` for issuers whose credentials are verified outside your deployment.
+* **Revocation.** Decide whether verifiers need to see revocations; if so, turn on the status list before you issue.
+
+## Reference
+
+* API reference: [Identity](/credentials/api-reference/identity-service-apis), [Credential Schema](/credentials/api-reference/credential-schema-apis), [Credential Issuance](/credentials/api-reference/credential-issuance-apis)
+* [Credentials technical specification](/credentials/architecture/technical-specification)
+* [Standards and Interoperability](/learn/standards-and-interoperability)

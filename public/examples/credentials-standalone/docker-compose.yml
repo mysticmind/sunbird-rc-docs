@@ -1,0 +1,147 @@
+# Sunbird RC Credentials on its own, without the Registry: a local stack for trying out and integrating against
+# the Credentials APIs. The image versions are the current Credentials release; the docs build checks them. Documented on credentials/guides/issue-from-your-system.md; try.sh runs the whole flow.
+#
+#   cp .env.example .env
+#   docker compose up -d
+#   ./try.sh
+#
+# For local use only: Vault runs in dev mode (in memory, unsealed, fixed root token), so keys are lost when it
+# stops, and the services run without authentication. See the guide's "Before production" section.
+name: sunbird-rc-credentials
+
+x-db-url: &db-url postgres://postgres:${POSTGRES_PASSWORD}@db:5432/credentials?connect_timeout=60
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: credentials
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres']
+      interval: 5s
+      retries: 20
+
+  # Holds the issuers' private keys. Dev mode: in memory and unsealed, for local use only.
+  vault:
+    image: hashicorp/vault:1.15
+    cap_add: [IPC_LOCK]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN}
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -q --spider http://127.0.0.1:8200/v1/sys/health || exit 1']
+      interval: 5s
+      retries: 20
+
+  # Dev mode mounts its key-value store at secret/; the Identity service expects a KV v2 engine at kv/
+  vault-init:
+    image: hashicorp/vault:1.15
+    depends_on:
+      vault: { condition: service_healthy }
+    environment:
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_TOKEN}
+    entrypoint: ['sh', '-c', 'vault secrets list | grep -q "^kv/" || vault secrets enable -path=kv kv-v2']
+    restart: 'no'
+
+  # DIDs and keys, and signing
+  identity:
+    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:v2.1.0.1
+    platform: linux/amd64
+    ports: ['3332:3332']
+    depends_on:
+      db: { condition: service_healthy }
+      vault-init: { condition: service_completed_successfully }
+    environment:
+      DATABASE_URL: *db-url
+      VAULT_ADDR: http://vault:8200
+      VAULT_TOKEN: ${VAULT_TOKEN}
+      VAULT_BASE_URL: http://vault:8200/v1
+      VAULT_ROOT_PATH: http://vault:8200/v1/kv
+      VAULT_TIMEOUT: '5000'
+      VAULT_PROXY: 'false'
+      SIGNING_ALGORITHM: Ed25519Signature2020
+      WEB_DID_BASE_URL: ${WEB_DID_BASE_URL}
+      ENABLE_AUTH: 'false'
+      JWKS_URI: ''
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3332/health || exit 1']
+      interval: 5s
+      retries: 60
+
+  # Credential schemas and templates
+  credential-schema:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:v2.1.0.1
+    platform: linux/amd64
+    ports: ['3333:3333']
+    depends_on:
+      identity: { condition: service_healthy }
+    environment:
+      DATABASE_URL: *db-url
+      IDENTITY_BASE_URL: http://identity:3332
+      ENABLE_AUTH: 'false'
+      JWKS_URI: ''
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3333/health || exit 1']
+      interval: 5s
+      retries: 60
+
+  # Issuing, verifying, revoking and finding credentials
+  credential:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:v2.1.0.1
+    platform: linux/amd64
+    ports: ['3000:3000']
+    depends_on:
+      credential-schema: { condition: service_healthy }
+    environment:
+      DATABASE_URL: *db-url
+      IDENTITY_BASE_URL: http://identity:3332
+      SCHEMA_BASE_URL: http://credential-schema:3333
+      CREDENTIAL_SERVICE_BASE_URL: http://localhost:3000
+      STATUS_LIST_ENABLED: ${STATUS_LIST_ENABLED:-false}
+      QR_TYPE: ''
+      ENABLE_AUTH: 'false'
+      JWKS_URI: ''
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3000/health || exit 1']
+      interval: 5s
+      retries: 60
+
+  # Optional: OpenID4VCI and OpenID4VP, so wallets can receive and present credentials.
+  # Start it with: docker compose --profile oid4vc up -d --wait
+  oid4vc-service:
+    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:v2.1.0.1
+    platform: linux/amd64
+    profiles: ['oid4vc']
+    ports: ['3400:3400']
+    depends_on:
+      credential: { condition: service_healthy }
+    environment:
+      PORT: '3400'
+      # The address wallets use to reach this service; set it to one a phone can reach, port included
+      PUBLIC_URL: ${OID4VC_PUBLIC_URL:-http://localhost:3400}
+      # The address the Identity service uses to fetch this service's JSON-LD contexts, inside the network
+      INTERNAL_URL: http://oid4vc-service:3400
+      CREDENTIAL_SERVICE_BASE_URL: http://credential:3000
+      IDENTITY_BASE_URL: http://identity:3332
+      SCHEMA_BASE_URL: http://credential-schema:3333
+      SESSION_STORE: memory
+      ISSUER_DID: ${OID4VC_ISSUER_DID:-}
+      OID4VP_ENABLED: 'true'
+      # Signed presentation requests need a did:web verifier DID that wallets can resolve
+      OID4VP_SIGN_REQUEST: ${OID4VP_SIGN_REQUEST:-false}
+      VERIFIER_DID: ${OID4VC_VERIFIER_DID:-}
+      DRAFT13_COMPAT_MODE: ${OID4VC_DRAFT13_COMPAT:-false}
+      ENABLE_AUTH: 'false'
+      JWKS_URI: ''
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:3400/health || exit 1']
+      interval: 5s
+      retries: 60
+
+volumes:
+  db-data:

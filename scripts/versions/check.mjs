@@ -9,6 +9,7 @@
 //     listed, an image is listed under both products, or the compatibility list leaves out the current releases
 //   - a page has a {{version:...}} placeholder that does not resolve
 //   - a page still has a release-todo note from npm run new-release (unfinished release notes)
+//   - a runnable example (public/examples/*/*.yml) uses a Sunbird RC image tag other than the current release's, or a variable
 //   - a page outside the release notes types an image tag (ghcr.io/sunbird-rc/<image>:vX.Y.Z) instead of using a
 //     placeholder. Release notes record what shipped, so they keep their versions as written.
 //
@@ -81,6 +82,24 @@ function pages(dir) {
   }
 }
 pages(ROOT)
+
+// The runnable examples (public/examples/*/) write every Sunbird RC image tag in full: each must be the version
+// versions.json gives for the current release, and none may come from a variable
+const currentImages = Object.fromEntries(components(versions).flatMap((c) => Object.entries(versions[c].releases?.[versions[c].current] ?? {}).map(([img, v]) => [img, { v, c }])))
+for (const dir of readdirSync(join(ROOT, 'public/examples'), { withFileTypes: true }).filter((e) => e.isDirectory())) {
+  for (const name of readdirSync(join(ROOT, 'public/examples', dir.name)).filter((n) => /\.ya?ml$/.test(n))) {
+    const file = `public/examples/${dir.name}/${name}`
+    readFileSync(join(ROOT, file), 'utf8').split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(/ghcr\.io\/sunbird-rc\/([a-z0-9-]+):(\S+)/g)) {
+        const [, image, tag] = m
+        const want = currentImages[image]
+        if (!want) errors.push(`${file}:${i + 1}: ${image} isn't in the current release in versions.json`)
+        else if (tag.includes('$')) errors.push(`${file}:${i + 1}: write ${image}'s version in full (${want.v}), not as a variable`)
+        else if (tag !== want.v) errors.push(`${file}:${i + 1}: ${image}:${tag}, but ${want.c} ${versions[want.c].current} has ${want.v}`)
+      }
+    })
+  }
+}
 
 // GHCR and upstream
 if (ONLINE) {

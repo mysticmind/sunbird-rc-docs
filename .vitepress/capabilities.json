@@ -116,6 +116,13 @@
       "page": "/credentials/architecture/technical-specification#credential-issuance-api"
     },
     {
+      "id": "credentials-standalone",
+      "product": "credentials",
+      "name": "Credentials on its own, issuing from an existing system without the Registry",
+      "status": "released",
+      "page": "/credentials/guides/issue-from-your-system"
+    },
+    {
       "id": "credentials-vcdm-2",
       "product": "credentials",
       "name": "W3C VC Data Model 2.0, alongside 1.1",

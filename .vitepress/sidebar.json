@@ -442,6 +442,16 @@
         "collapsed": true
       },
       {
+        "text": "Guides",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "Issue from your own system",
+            "link": "/credentials/guides/issue-from-your-system"
+          }
+        ]
+      },
+      {
         "text": "Wallets and verification",
         "items": [
           {
