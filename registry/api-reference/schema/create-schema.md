@@ -4,6 +4,8 @@ title: "Create Schema"
 
 # Create Schema
 
+<ApiVersion spec="registry-api" />
+
 ## Request
 
 ## Create a Schema

@@ -3,21 +3,12 @@
 // Also shows cURL and HTTPie examples, as the hand-written API pages do.
 // Usage in Markdown: <ApiOperation spec="issue-api" path="/credentials/issue" method="post" />
 import { computed, useId } from 'vue'
-import yaml from 'js-yaml'
-import { buildSpec, merge } from '../openapi-merge.js'
+import { merge } from '../openapi-merge.js'
+import { specs } from '../api-specs'
 
 // variant: one endpoint documented more than once with different requests (a Keycloak token for an entity or for
 // an admin, say) keeps the others under x-variants in the spec
 const props = defineProps<{ spec: string; path: string; method: string; variant?: string }>()
-
-const raw = import.meta.glob('../../../openapi/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-// openapi/overlays/<spec>.yaml holds hand-written additions to a generated spec (summaries, request bodies,
-// response descriptions, corrected parameters), merged in by openapi-merge.js
-const overlays = import.meta.glob('../../../openapi/overlays/*.yaml', { query: '?raw', import: 'default', eager: true }) as Record<string, string>
-const name = (file: string) => file.split('/').pop()!.replace(/\.yaml$/, '')
-const overlayByName = Object.fromEntries(Object.entries(overlays).map(([f, t]) => [name(f), yaml.load(t)]))
-const specs: Record<string, any> = {}
-for (const [file, text] of Object.entries(raw)) specs[name(file)] = buildSpec(yaml.load(text), overlayByName[name(file)])
 
 function resolve(node: any, doc: any, seen = new Set<string>()): any {
   if (!node || typeof node !== 'object') return node
@@ -50,7 +41,8 @@ const op = computed(() => {
 const serverEntry = computed(() => op.value?.servers?.[0] ?? doc.value?.servers?.[0])
 const server = computed(() => serverEntry.value?.url ?? '')
 
-type Row = { name: string; type: string; required: boolean; description: string; depth: number }
+// since: the release a field was added in (x-since, set in an overlay), shown as a tag after its name
+type Row = { name: string; type: string; required: boolean; description: string; depth: number; since?: string }
 function flatten(schema: any, depth = 0, prefix = ''): Row[] {
   if (!schema || depth > 4) return []
   const s = schema.type === 'array' ? schema.items ?? {} : schema
@@ -62,6 +54,7 @@ function flatten(schema: any, depth = 0, prefix = ''): Row[] {
       required: req.has(name),
       description: p.description ?? (p.enum ? `One of: ${p.enum.join(', ')}` : ''),
       depth,
+      since: p['x-since'],
     },
     ...flatten(p, depth + 1, prefix + name + (p.type === 'array' ? '[].' : '.')),
   ])
@@ -171,7 +164,7 @@ const bodyReq = computed(() => body.value ? flatten(body.value.schema).some((r) 
           <thead><tr><th>Name</th><th>In</th><th>Type</th><th v-if="paramsReq">Required</th><th>Description</th></tr></thead>
           <tbody>
             <tr v-for="p in op.parameters" :key="p.in + p.name">
-              <td><code>{{ p.name }}</code></td>
+              <td><code>{{ p.name }}</code><span v-if="p['x-since']" class="api-since">since {{ p['x-since'] }}</span></td>
               <td>{{ p.in }}</td>
               <td>{{ p.schema?.type ?? p.type ?? '' }}</td>
               <td v-if="paramsReq">{{ p.required ? 'Yes' : 'No' }}</td>
@@ -187,7 +180,7 @@ const bodyReq = computed(() => body.value ? flatten(body.value.schema).some((r) 
           <thead><tr><th>Field</th><th>Type</th><th v-if="bodyReq">Required</th><th>Description</th></tr></thead>
           <tbody>
             <tr v-for="r in flatten(body.schema)" :key="r.name">
-              <td><code>{{ r.name }}</code></td>
+              <td><code>{{ r.name }}</code><span v-if="r.since" class="api-since">since {{ r.since }}</span></td>
               <td>{{ r.type }}</td>
               <td v-if="bodyReq">{{ r.required ? 'Yes' : 'No' }}</td>
               <td v-html="md(r.description)"></td>
@@ -249,5 +242,6 @@ const bodyReq = computed(() => body.value ? flatten(body.value.schema).some((r) 
 .api-code.c5 { color: #dc2626; }
 .api-op details pre { overflow-x: auto; padding: 12px 16px; background: var(--vp-code-block-bg); border-radius: 6px; font-size: 13px; }
 .api-missing { color: #dc2626; }
+.api-since { margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: var(--vp-c-brand-soft); color: var(--vp-c-brand-1); }
 h4 { margin: 20px 0 8px; }
 </style>

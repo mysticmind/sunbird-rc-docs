@@ -4,6 +4,8 @@ title: "OID4VC Service API"
 
 # OID4VC Service API
 
+<ApiVersion spec="oid4vc-api" />
+
 The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**OID4VCI**) and OpenID for Verifiable Presentations (**OID4VP**) for the Sunbird RC stack. It issues and verifies credentials in multiple formats — `jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc` — and supports the [W3C VC Render Method](https://www.w3.org/TR/vc-render-method/) for rendering credentials visually.
 
 > **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)

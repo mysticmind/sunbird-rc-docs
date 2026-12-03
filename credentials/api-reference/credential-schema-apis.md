@@ -4,6 +4,8 @@ title: "Credential Schema APIs"
 
 # Credential Schema APIs
 
+<ApiVersion spec="schema-api" />
+
 <ApiOperation spec="schema-api" path="/credential-schema" method="get" />
 
 <ApiOperation spec="schema-api" path="/credential-schema" method="post" />

@@ -4,6 +4,8 @@ title: "Upload A File"
 
 # Upload A File
 
+<ApiVersion spec="registry-api" />
+
 <ApiOperation spec="registry-api" path="/api/v1/{entity}/{entityId}/{property}/documents" method="post" />
 
 ## Replace a file

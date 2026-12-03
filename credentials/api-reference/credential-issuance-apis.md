@@ -4,6 +4,8 @@ title: "Credential Issuance APIs"
 
 # Credential Issuance APIs
 
+<ApiVersion spec="issue-api" />
+
 <ApiOperation spec="issue-api" path="/credentials/issue" method="post" />
 
 <ApiOperation spec="issue-api" path="/credentials" method="get" />

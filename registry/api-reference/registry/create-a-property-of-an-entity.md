@@ -5,6 +5,8 @@ description: "To add property to an existing entity, we need to make the followi
 
 # Create A Property Of An Entity
 
+<ApiVersion spec="registry-api" />
+
 To add property to an existing entity, we need to make the following HTTP request
 
 ## Create a property in already existing entity

@@ -4,6 +4,8 @@ title: "Delete A File/ Multiple Files"
 
 # Delete A File/ Multiple Files
 
+<ApiVersion spec="registry-api" />
+
 There are two delete endpoints: one deletes a single uploaded file, the other deletes a list of files.
 
 ## Delete a single file

@@ -4,6 +4,7 @@ import { useRoute, withBase, type Theme } from 'vitepress'
 import mediumZoom from 'medium-zoom'
 import { enhanceAppWithTabs } from 'vitepress-plugin-tabs/client'
 import ApiOperation from './components/ApiOperation.vue'
+import ApiVersion from './components/ApiVersion.vue'
 import Mermaid from './components/Mermaid.vue'
 import CornerBadges from './components/CornerBadges.vue'
 import Announcements from './components/Announcements.vue'
@@ -82,6 +83,7 @@ export default {
   enhanceApp({ app }) {
     enhanceAppWithTabs(app)
     app.component('ApiOperation', ApiOperation)
+    app.component('ApiVersion', ApiVersion)
     app.component('Mermaid', Mermaid)
     app.component('CoreCapabilities', CoreCapabilities)
     app.component('WorkflowDiagram', WorkflowDiagram)

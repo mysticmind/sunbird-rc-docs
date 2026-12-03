@@ -68,6 +68,7 @@ no form for something (a video, a redrawn diagram), use a component. On top of s
 | Two columns | `:::: columns` wrapping two `::: column` blocks |
 | Link card | `::: card` around a single link |
 | API operation | `<ApiOperation spec="issue-api" path="/credentials/issue" method="post" />`, from the spec in `openapi/`. It shows the parameters, body, responses and cURL and HTTPie examples. Add `variant="..."` for an endpoint documented more than once (see the spec's `x-variants`) |
+| API version | `<ApiVersion spec="identity-api" />` under the title of every page with `<ApiOperation>`, naming the specs the page uses (`spec="registry-api,keycloak-api"` for several). It shows the release the page documents ("Documents Credentials v2.1.0.1"), linking to its release notes (see "API reference") |
 | YouTube video | `<YouTube id="HsQK5uSUnDk" title="What is Sunbird RC?" />` |
 | Demo recording (plays like a GIF) | `<DemoVideo src="/media/demo.mp4" label="What it shows" />` |
 | Diagram | A ` ```mermaid ` code block. It is drawn in the site's colours, follows light and dark mode, and opens full size on click |
@@ -235,6 +236,16 @@ generated paths, and `.vitepress/theme/openapi-merge.js` merges them in for both
 * `x-variants` holds other requests to the same endpoint, shown with `<ApiOperation ... variant="name" />`.
 * `x-instance-of: "PUT /api/v1/{entityName}/{entityId}/**"` shows a generated operation under a concrete path.
 * `x-undocumented: <reason>` leaves a generated operation off the pages on purpose.
+* `x-since: v2.1.0.1` on a field (under `components.schemas.<Schema>.properties.<field>`) or on a parameter shows
+  a "since v2.1.0.1" tag beside it, for a field added after the release people may still run. Add one for each
+  new field the release notes mention.
+
+### Versions on the API pages
+
+`npm run api-docs` stamps each spec with the release it was generated from, for example
+`x-release: { product: credentials, version: v2.1.0.1 }`. The Credentials specs get the Credentials release; the
+Registry, Metrics and Keycloak specs get the Registry release. `<ApiVersion>` under each API page's title shows that
+release, so a page always says which version it documents.
 
 ### The check
 
@@ -244,6 +255,10 @@ generated paths, and `.vitepress/theme/openapi-merge.js` merges them in for both
 * an overlay describes an operation that's no longer generated (renamed or removed upstream)
 * a generated operation is on no page and has no `x-undocumented` reason (a new route)
 * an operation on a page has no summary
+* a spec's `x-release` is not the current release of its product in `.vitepress/versions.json`, so after updating
+  that file for a new release, the build fails until the specs are regenerated
+* a page with `<ApiOperation>` has no `<ApiVersion>` naming the specs it uses
+* an `x-since` isn't `vX.Y.Z` or `vX.Y.Z.N`, is newer than its spec, or marks a field the generated spec doesn't have
 
 So after `npm run api-docs` for a new release, fix what the check reports: add new routes to a page or mark them
 undocumented, move overlay entries to renamed routes, and give new operations a summary.

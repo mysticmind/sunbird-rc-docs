@@ -4,6 +4,8 @@ title: "Generate admin token"
 
 # Generate admin token
 
+<ApiVersion spec="keycloak-api" />
+
 ## Pre-requisites
 
 #### Steps to create an admin role

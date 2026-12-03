@@ -5,6 +5,8 @@ description: "To invite an entity, we need to make the following HTTP request"
 
 # Invite An Entity
 
+<ApiVersion spec="registry-api" />
+
 To invite an entity, we need to make the following HTTP request
 
 ## Invite an Entity

@@ -5,6 +5,8 @@ description: "To create an entity, we need to make the following HTTP request"
 
 # Create An Entity
 
+<ApiVersion spec="registry-api" />
+
 To create an entity, we need to make the following HTTP request
 
 ## Request

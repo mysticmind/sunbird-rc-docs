@@ -4,6 +4,8 @@ title: "Generate token"
 
 # Generate token
 
+<ApiVersion spec="keycloak-api" />
+
 We can authenticate with the registry as a particular entity to perform operations like retrieving, searching, updating and attesting.
 
 ## Request

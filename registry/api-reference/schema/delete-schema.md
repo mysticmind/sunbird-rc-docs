@@ -4,6 +4,8 @@ title: "Delete Schema"
 
 # Delete Schema
 
+<ApiVersion spec="registry-api" />
+
 ## Request
 
 ## Delete a Schema

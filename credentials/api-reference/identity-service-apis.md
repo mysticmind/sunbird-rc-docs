@@ -4,6 +4,8 @@ title: "Identity Service APIs"
 
 # Identity Service APIs
 
+<ApiVersion spec="identity-api" />
+
 <ApiOperation spec="identity-api" path="/health" method="get" />
 
 <ApiOperation spec="identity-api" path="/did/generate" method="post" />

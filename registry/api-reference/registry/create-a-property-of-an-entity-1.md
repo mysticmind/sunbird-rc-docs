@@ -5,6 +5,8 @@ description: "To revoke an existing VC (Verifiable Credential) or an entity, we 
 
 # Revoke a Credential
 
+<ApiVersion spec="registry-api" />
+
 To revoke an existing VC (Verifiable Credential) or an entity, we need to make the following HTTP request
 
 ## This revokes an existing  verifiable credential

@@ -4,6 +4,8 @@ title: "Update Schema"
 
 # Update Schema
 
+<ApiVersion spec="registry-api" />
+
 ## Request
 
 ## Update a Schema

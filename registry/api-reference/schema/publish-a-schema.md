@@ -4,6 +4,8 @@ title: "Publish A Schema"
 
 # Publish A Schema
 
+<ApiVersion spec="registry-api" />
+
 ## Request
 
 ## Publish a Schema

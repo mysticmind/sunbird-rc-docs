@@ -5,6 +5,8 @@ description: "To soft delete an entity, we need to make the following HTTP reque
 
 # Delete An Entity
 
+<ApiVersion spec="registry-api" />
+
 To soft delete an entity, we need to make the following HTTP request
 
 ## Deleting an Entity
