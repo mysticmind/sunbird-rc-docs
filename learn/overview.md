@@ -13,11 +13,11 @@ Every digital platform runs on **master data** — structured, validated records
 
 As registries scale, most of them run into the same three problems:
 
-|  |  |  |
-| --- | --- | --- |
-| **Live** | Data goes stale fast. Contact details, credentials and records change constantly, and re-collecting them is slow and expensive. |  |
-| **Reusable** | Data trapped in one system can't be reused by another, so every department repeats the same collection and maintenance work. |  |
-| **Trustworthy** | Data without a digital signature or attestation can't be trusted elsewhere. A CSV exported from a portal offers no guarantee it's authentic or unedited. |  |
+| Goal | What goes wrong today |
+| --- | --- |
+| **Live** | Data goes stale fast. Contact details, credentials and records change constantly, and re-collecting them is slow and expensive. |
+| **Reusable** | Data trapped in one system can't be reused by another, so every department repeats the same collection and maintenance work. |
+| **Trustworthy** | Data without a digital signature or attestation can't be trusted elsewhere. A CSV exported from a portal offers no guarantee it's authentic or unedited. |
 
 What's needed is an interoperable, unified registry infrastructure that makes registries live, reusable and trustworthy at once — a single source of truth that other systems can rely on without re-verifying it.
 

@@ -10,8 +10,8 @@ Sunbird RC can connect to a range of data sources, as covered in [the High-Level
 Beyond the primary database, also plan backups for Kafka, ElasticSearch, and Filestore if you use them.
 :::
 
-|  |  |  |
-| --- | --- | --- |
-| **PostgreSQL** | SQL dump, file-system-level backup, and continuous archiving with PITR. | [PostgreSQL](/registry/configure/backup-and-restore/postgresql) |
-| **Cassandra** | Snapshot and incremental backups, plus the two restore methods. | [Cassandra](/registry/configure/backup-and-restore/cassandra) |
+| Database | What it covers |
+| --- | --- |
+| [PostgreSQL](/registry/configure/backup-and-restore/postgresql) | SQL dump, file-system-level backup, and continuous archiving with PITR. |
+| [Cassandra](/registry/configure/backup-and-restore/cassandra) | Snapshot and incremental backups, plus the two restore methods. |
 
