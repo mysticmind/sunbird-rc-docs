@@ -1,34 +1,11 @@
 ---
-title: "Tech Stack and Requirements"
+title: "Requirements"
 description: "Software versions and infrastructure needed to run the Sunbird RC registry."
 ---
 
-# Tech Stack and Requirements
+# Requirements
 
 Software versions and infrastructure needed to run the Sunbird RC registry.
-
-## Architecture diagram
-
-```mermaid
-block-beta
-    columns 5
-    Mobile["Mobile app"]
-    block:Web:4
-        columns 4
-        WebTitle["Web portal"]:4
-        CoreUI["Sunbird RC Core UI"] Overrides["UI overrides"] Keycloak["Keycloak theme"] CustomUI["Custom UI"]
-    end
-    API["REST APIs"]:5
-    RC["Sunbird RC"]:5
-    classDef title fill:none,stroke:none,font-weight:bold
-    classDef box fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
-    classDef api fill:#fcd9d9,stroke:#c0504d,color:#1d1d1f,font-weight:bold
-    classDef rc fill:#d9f2d9,stroke:#3f8f3f,color:#1d1d1f,font-weight:bold
-    class WebTitle title
-    class Mobile,CoreUI,Overrides,Keycloak,CustomUI box
-    class API api
-    class RC rc
-```
 
 ## Tech stack
 
@@ -51,15 +28,10 @@ block-beta
 | Angular | 10 | 10 |
 | Docker Compose | 5.5.1 | 2.0.0 |
 
-## Stock frontend interface
-
-Angular 10
-
-## Deployment
-
-Sunbird RC is deployed with Docker Compose, on your own machine for development and on one or more servers for production. See [Docker Compose Setup](/registry/install/docker-compose), including its production section.
-
 ## Typical production requirements
+
+Sunbird RC is deployed with Docker Compose; see the production section of [Docker Compose Setup](/registry/install/docker-compose#production).
+
 
 | Component | Nodes | Specification |
 | --- | --- | --- |

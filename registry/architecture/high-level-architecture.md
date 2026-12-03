@@ -129,6 +129,31 @@ Enables authentication and authorization of users on the APIs. It can be replace
 
 Required to create entities asynchronously. If the system needs to handle high load and high availability, entity creation (with credential generation) can be processed asynchronously using Kafka.
 
+## Clients and user interface
+
+Applications reach the Registry through its REST APIs: a mobile app, or a web portal built from the Sunbird RC Core UI (Angular), with your own overrides, a Keycloak sign-in theme and custom pages.
+
+```mermaid
+block-beta
+    columns 5
+    Mobile["Mobile app"]
+    block:Web:4
+        columns 4
+        WebTitle["Web portal"]:4
+        CoreUI["Sunbird RC Core UI"] Overrides["UI overrides"] Keycloak["Keycloak theme"] CustomUI["Custom UI"]
+    end
+    API["REST APIs"]:5
+    RC["Sunbird RC"]:5
+    classDef title fill:none,stroke:none,font-weight:bold
+    classDef box fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
+    classDef api fill:#fcd9d9,stroke:#c0504d,color:#1d1d1f,font-weight:bold
+    classDef rc fill:#d9f2d9,stroke:#3f8f3f,color:#1d1d1f,font-weight:bold
+    class WebTitle title
+    class Mobile,CoreUI,Overrides,Keycloak,CustomUI box
+    class API api
+    class RC rc
+```
+
 ## Video walkthrough
 
 ::: warning
