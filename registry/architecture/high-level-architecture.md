@@ -12,9 +12,9 @@ flowchart LR
     Keycloak["OIDC auth / OAuth2 authz<br/>(Keycloak)"]
     subgraph Core["Core services"]
         Registry[Core registry]
-        Claims[Claims service]
     end
     subgraph Aux["Auxiliary services"]
+        Claims[Claims service]
         IDGen[ID Gen service]
         Encryption[Encryption service]
         Notification[Notification service]
@@ -44,8 +44,8 @@ flowchart LR
     classDef aux fill:#ebe0f5,stroke:#8a63b0,color:#1d1d1f
     classDef scale fill:#d9f2d9,stroke:#3f8f3f,color:#1d1d1f
     classDef db fill:#fbeaa5,stroke:#b8962e,color:#1d1d1f
-    class Registry,Claims core
-    class Keycloak,IDGen,Encryption,Notification,Metrics aux
+    class Registry core
+    class Keycloak,Claims,IDGen,Encryption,Notification,Metrics aux
     class Elastic,Kafka scale
     class Database,Datastore db
 ```
