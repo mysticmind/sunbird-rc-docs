@@ -13,7 +13,7 @@ Feedback on the specification is welcome in the [Sunbird RC Technical Specificat
 
 A **Verifiable Credential (VC)** is a digitally signed, tamper-evident statement issued by one party (the Issuer) about a subject, held by another (the Holder), and checked by a third (the Verifier) — without the verifier needing to call back the issuer online.
 
-Sunbird RC's credentialing subsystem builds, signs, stores and verifies these credentials on top of registry data, and exposes standards-based protocols so any compliant wallet can fetch and present them.
+Sunbird RC's credentialing subsystem builds, signs, stores and verifies these credentials on top of registry data, and exposes standards-based protocols (OpenID4VCI and OpenID4VP) so wallets that support them can fetch and present them.
 
 ## Core principles
 
@@ -171,7 +171,9 @@ POST /did/generate
 }
 ```
 
-By default, DIDs are minted as `did:rcw:<uuid>`. Passing `method: "web"` produces `did:web:<host>:<uuid>` instead (host derived from `WEB_DID_BASE_URL`).
+By default, DIDs are minted as `did:rcw:<uuid>`. Passing `method: "web"` produces `did:web:<host>:<uuid>` instead (host derived from `WEB_DID_BASE_URL`, which should be an `https://` URL).
+
+Any other `method` value is accepted but only names the DID: `method: "key"` gives `did:key:<uuid>`, which is not a real `did:key` (whose identifier encodes the public key), and other parties can't resolve it. Use `rcw` for DIDs that only this deployment resolves, and `web` for DIDs others must resolve.
 
 **Supported key types:** Ed25519VerificationKey2020/2018, RsaVerificationKey2018 and JsonWebKey2020 (EC P-256, used for `mso_mdoc`'s COSE ES256 signing).
 
@@ -186,6 +188,8 @@ GET /did/resolve/{id}
 GET /{id}/did.json
 ```
 
+The Identity service resolves DIDs from its own database, and `did:web` DIDs hosted elsewhere over HTTPS. Resolving another host's `did:web` only works when `WEB_DID_BASE_URL` is set. It doesn't use a universal resolver, so other DID methods from outside the deployment don't resolve.
+
 ## Wallet interoperability (OpenID4VCI / OpenID4VP)
 
 Beyond the direct issue/verify APIs above, the OID4VC service exposes the same issuance and verification capability over open wallet protocols. This service now ships as part of the standard release build (`ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service`), alongside Identity, Credential Schema and Credential Issuance.
@@ -197,7 +201,9 @@ Beyond the direct issue/verify APIs above, the OID4VC service exposes the same i
 2. `GET /oid4vc/offer/:id`
 3. `POST /oid4vc/token`
 4. `POST /oid4vc/nonce`
-5. `POST /oid4vc/credential` (or `/oid4vc/deferred` for async issuance)
+5. `POST /oid4vc/credential`
+
+`/oid4vc/deferred` and `/oid4vc/notification` exist but are placeholders in v2.1.0.1: credentials are always issued immediately, and notifications are only logged.
 
 Discovery via `/.well-known/openid-credential-issuer`.
 

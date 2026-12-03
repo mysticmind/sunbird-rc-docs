@@ -20,7 +20,7 @@ creates keys only for DIDs that sign, and credential, status list and schema ids
 default. If anything resolves those ids, set `RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS` (see the
 [v2.1.0.1 release notes](/credentials/releases/v2.1.0.1)).
 
-**v2.1.0** adds the **OID4VC service**, which lets any standards-compliant wallet receive credentials through OpenID4VCI 1.0 and present them through OpenID4VP 1.0 (draft-23). The service is **opt-in**: it only runs when you enable the `oid4vc` profile, so an existing deployment keeps working as before until you turn it on.
+**v2.1.0** adds the **OID4VC service**, which lets standards-based wallets receive credentials through OpenID4VCI (pre-authorized code flow) and present them through OpenID4VP (DCQL queries). The service is **opt-in**: it only runs when you enable the `oid4vc` profile, so an existing deployment keeps working as before until you turn it on.
 
 The release also:
 
@@ -41,7 +41,7 @@ The biggest change between major versions is how the Registry signs credentials.
 | -------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | **Signing keys**     | Created manually and placed in a config file before deploying                   | Created by the identity service when an issuer is created; the private key is held in HashiCorp Vault                           |
 | **Adding a key**     | Add it to the file manually and redeploy                                        | Keys are created as needed                                                                                                      |
-| **Signature suites** | `RsaSignature2018`                                                              | `Ed25519Signature2020`, `Ed25519Signature2018`, `RsaSignature2018`, and from v2.1.0 `JsonWebSignature2020` (EC P-256)           |
+| **Signature suites** | `RsaSignature2018`                                                              | `Ed25519Signature2020`, `Ed25519Signature2018` and `RsaSignature2018` for JSON-LD proofs; from v2.1.0, ES256 with EC P-256 keys (`JsonWebKey2020`) for `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc`           |
 | **Services needed**  | certificate-signer, certificate-api                                             | identity, credential-schema, credentials, Vault                                                                                 |
 | **Setting**          | `signature_provider=dev.sunbirdrc.registry.service.impl.SignatureV1ServiceImpl` | `signature_provider=dev.sunbirdrc.registry.service.impl.SignatureV2ServiceImpl`, plus the `did_*` and `signature_v2_*` settings |
 

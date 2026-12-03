@@ -13,5 +13,5 @@ Beyond the primary database, also plan backups for Kafka, ElasticSearch, and Fil
 | Database | What it covers |
 | --- | --- |
 | [PostgreSQL](/registry/configure/backup-and-restore/postgresql) | SQL dump, file-system-level backup, and continuous archiving with PITR. |
-| [Cassandra](/registry/configure/backup-and-restore/cassandra) | Snapshot and incremental backups, plus the two restore methods. |
+| [Cassandra](/registry/configure/backup-and-restore/cassandra) | Snapshot and incremental backups, plus the two restore methods. Cassandra support is experimental. |
 

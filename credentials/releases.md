@@ -32,7 +32,7 @@ A patch on top of v2.1.0. The Identity service creates keys only for DIDs that s
 [v2.1.0](/credentials/releases/v2.1.0)
 :::
 
-The first feature-bearing release in roughly two years. A new `oid4vc-service` makes the platform speak **OpenID4VCI 1.0** for issuance and **OpenID4VP 1.0/draft-23** for presentation, so any conformant wallet can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier with no Sunbird-specific integration. Four credential formats are supported end-to-end, and W3C VC Data Model 2.0 lands alongside the existing 1.1 support.
+The first feature-bearing release in roughly two years. A new `oid4vc-service` makes the platform speak **OpenID4VCI** for issuance (pre-authorized code flow) and **OpenID4VP** for presentation (DCQL queries), so a wallet that supports them can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier with no Sunbird-specific integration. Four credential formats are supported end-to-end (`mso_mdoc` is experimental), and W3C VC Data Model 2.0 lands alongside the existing 1.1 support.
 
 ---
 

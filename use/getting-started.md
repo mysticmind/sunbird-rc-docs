@@ -38,7 +38,7 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 **Next steps**
 
 * [Credentials API reference](/credentials/api-reference/credential-issuance-apis)
-* [Wallet Integration](/credentials/wallets/wallet-integration) — optional, to issue to and verify from any compliant wallet
+* [Wallet Integration](/credentials/wallets/wallet-integration): optional, to issue to and verify from standards-based wallets
 
 == Registry + Credentials
 

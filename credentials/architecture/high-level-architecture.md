@@ -23,7 +23,7 @@ The core issuance service. It takes a payload, transforms it into a W3C-complian
 
 ## OID4VC microservice (optional, v2.1.0+)
 
-A protocol facade that exposes issuance and verification over OpenID4VCI 1.0 and OpenID4VP to standard wallets. It holds no credential keys or storage of its own and delegates to the three services above. See [OpenID for Verifiable Credentials](/credentials/wallets/openid4vci).
+A protocol facade that exposes issuance and verification over OpenID4VCI and OpenID4VP to standards-based wallets. It holds no credential keys or storage of its own and delegates to the three services above. See [OpenID for Verifiable Credentials](/credentials/wallets/openid4vci).
 
 ## High-level component diagram
 
@@ -214,7 +214,7 @@ sequenceDiagram
         Creds-->>-OID4VC: Signed Verifiable Credential
         OID4VC-->>-Wallet: Issue W3C / SD-JWT / mdoc<br/>Verifiable Credential + new c_nonce
     end
-    Note over Wallet,OID4VC: Deferred issuance: if the credential is not yet ready,<br/>/oid4vc/credential returns a transaction_id instead#59; the<br/>Wallet polls POST /oid4vc/deferred until issuance completes.
+    Note over Wallet,OID4VC: POST /oid4vc/deferred exists, but in v2.1.0.1 credentials<br/>are always issued immediately, so wallets never need it.
 
     Note over Caller,Database: OID4VP: Credential Presentation
     loop Verify a Sunbird-RC issued Verifiable Credential

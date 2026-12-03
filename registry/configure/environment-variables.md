@@ -27,7 +27,7 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `search_offset`                                                                                                                          | default search offset                                                                                                         |
 | `search_limit`                                                                                                                           | default/max search result limit                                                                                               |
 | `search_expandInternal`                                                                                                                  | boolean — expand search results to include internal objects                                                                   |
-| `database_provider`                                                                                                                      | which database to use — `NEO4J`, `SQLG`, `CASSANDRA`, `ORIENTDB`, or `TINKERGRAPH` (in-memory)                                |
+| `database_provider`                                                                                                                      | which database to use: `SQLG` (PostgreSQL, the supported option); `NEO4J`, `CASSANDRA`, `ORIENTDB` and `TINKERGRAPH` (in memory) are [experimental](/help/faqs#what-databases-can-be-used-for-registry) |
 | `connectionInfo_uri`                                                                                                                     | DB connection URL, e.g. `jdbc:postgresql://localhost:5432/yourdb`                                                             |
 | `connectionInfo_username`                                                                                                                | DB username                                                                                                                   |
 | `connectionInfo_password`                                                                                                                | DB password                                                                                                                   |
@@ -72,8 +72,8 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `claims_url`                                                                                                                             | claims service URL                                                                                                            |
 | `did_enabled`                                                                                                                            | enable the DID service (required for signature v2)                                                                            |
 | `did_health_check_url` / `did_generate_url` / `did_resolve_url`                                                                          | DID service endpoints                                                                                                         |
-| `signature_enabled`                                                                                                                      | whether documents get signed                                                                                                  |
-| `signature_provider`                                                                                                                     | `dev.sunbirdrc.registry.service.impl.SignatureV1ServiceImpl` or `...SignatureV2ServiceImpl`                                   |
+| `signature_enabled` | whether documents get signed; default `false` in both the registry and the project's `docker-compose.yml` |
+| `signature_provider` | `dev.sunbirdrc.registry.service.impl.SignatureV1ServiceImpl` (Signature V1, legacy; the registry's default) or `...SignatureV2ServiceImpl` (Signature V2, the Credentials services; the project's `docker-compose.yml` default). V2 needs `did_enabled=true` |
 | `signature_v2_credential_did_method`                                                                                                     | DID method for the credential's id                                                                                            |
 | `signature_v2_issuer_did_method`                                                                                                         | DID method for the issuer DID                                                                                                 |
 | `signature_v2_schema_author`                                                                                                             | credential schema author name                                                                                                 |
@@ -84,12 +84,12 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `certificate_enabled`                                                                                                                    | whether certificates are generated; the registry defaults to `true`, the project's `docker-compose.yml` sets `false` unless `CERTIFICATE_ENABLED` is set |
 | `pdf_url`                                                                                                                                | URL to fetch the certificate from the certificate API service                                                                 |
 | `template_base_url`                                                                                                                      | endpoint for default templates stored in Sunbird RC                                                                           |
-| `filestorage_enabled`                                                                                                                    | default `false` — whether documents are stored                                                                                |
+| `filestorage_enabled` | default `false`: whether documents are stored. In the project's `docker-compose.yml` it is set from `FILESSTORAGE_ENABLED` (spelled with a double S), so `FILESTORAGE_ENABLED` has no effect there |
 | `filestorage_connection_url` / `_access_key` / `_secret_key` / `_bucket_key`                                                             | Minio connection details                                                                                                      |
 | `registry_base_apis_enable`                                                                                                              | enables the legacy `/add` `/update` APIs for backward compatibility                                                           |
 | `logging.level.root`                                                                                                                     | log level — `INFO` (default), `DEBUG`, `WARN`, `ERROR`                                                                        |
 | `enable_external_templates`                                                                                                              | boolean — allow certificate PDFs via external templates                                                                       |
-| `authentication_enabled`                                                                                                                 | enable authentication system-wide                                                                                             |
+| `authentication_enabled` | enable authentication system-wide; the registry defaults to `true`, the project's `docker-compose.yml` sets `false` unless `AUTHENTICATION_ENABLED` is set. With it off, every role and ownership check is skipped: anyone who can reach the registry can read and change any record, including schemas |
 | `kafka_bootstrap_address`                                                                                                                | Kafka connection URL                                                                                                          |
 | `webhook_enabled`                                                                                                                        | enable webhooks (requires `async_enabled`)                                                                                    |
 | `webhook_url`                                                                                                                            | URL the caller can retrieve created-entity info from once generated                                                           |
@@ -146,7 +146,7 @@ The registry also reads these settings (from `application.yml`). Defaults are th
 | --- | --- | --- |
 | `database_uuidPropertyName` | `osid` | Name of the record id property. Don't change it once records exist |
 | `database_shardProperty` | `none` | Property used to pick a shard; `none` for no sharding |
-| `cassandra_host` / `cassandra_keyspace` | `localhost` / `registry_db` | Cassandra connection, when `database_provider=CASSANDRA` |
+| `cassandra_host` / `cassandra_keyspace` | `localhost` / `registry_db` | Cassandra connection, when `database_provider=CASSANDRA` (experimental) |
 | `cassandra_db_cache_size` / `cassandra_db_cache_clean_wait` | `0.25` / `60` | JanusGraph cache size, and cache clean wait in milliseconds |
 | `cassandr_index_storage` / `cassandra_index_hostname` | `elasticsearch` / `localhost` | JanusGraph index backend and host (the first name is spelled `cassandr_` in the code) |
 
@@ -154,7 +154,7 @@ The registry also reads these settings (from `application.yml`). Defaults are th
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `elastic_search_enabled` | `false` | Turns on Elasticsearch. Search uses the native provider by default |
+| `elastic_search_enabled` | `false` | Has no effect; Elasticsearch is turned on by setting `search_providerName` to `dev.sunbirdrc.registry.service.ElasticSearchService` |
 | `elastic_search_scheme` | `http` | Scheme for the Elasticsearch connection |
 | `elastic_search_auth_enabled` / `elastic_search_username` / `elastic_search_password` | `false` / `elastic` / no default | Elasticsearch authentication |
 | `elastic_search_add_shard_prefix` | `true` | Prefixes record ids in Elasticsearch with the shard label |
@@ -183,9 +183,10 @@ The registry also reads these settings (from `application.yml`). Defaults are th
 | `signature_v2_schema_create_url` / `signature_v2_schema_update_url` / `signature_v2_schema_get_by_id_and_version_url` / `signature_v2_schema_search_by_tags_url` | `http://localhost:3333/credential-schema...` | Credential schema service endpoints used by Signature V2 |
 
 ::: info
-Three settings in `application.yml` have no effect in v2.1.0:
+Four settings in `application.yml` have no effect in v2.1.0:
 
 * `registry_rootentity_type`: nothing in the registry code reads it.
+* `elastic_search_enabled`: nothing reads it; `search_providerName` selects Elasticsearch.
 * `search_attestation_db`: it is mapped to `registry.attestationPolicy.search_enabled`, but the code reads `attestationPolicy.search_enabled`.
 * `view_template_decrypt_private_fields`: it is mapped to a top-level key of that name, but the code reads `view_template.decrypt_private_fields`.
 :::

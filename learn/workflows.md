@@ -34,7 +34,7 @@ Users can join a registry in three ways:
 ::: step
 ### Verifiable credential issuance (Credentials)
 
-The issuer creates the credential from a trusted record — a Sunbird RC Registry entry or a record from another system — and digitally signs it using a cryptographic key that only the issuer can use (as JSON-LD, JWT, SD-JWT or mdoc, depending on the configured credential format).
+The issuer creates the credential from a trusted record (a Sunbird RC Registry entry or a record from another system) and digitally signs it using a cryptographic key that only the issuer can use. The format is chosen per credential: JSON-LD (`ldp_vc`), JWT (`jwt_vc_json`) or SD-JWT (`vc+sd-jwt`); mdoc (`mso_mdoc`) is experimental.
 
 The signature is generated with the issuer's private key and attached to the credential, so verifiers can confirm the credential hasn't been altered since it was issued. The public key associated with the issuer's private key can also be included in the credential, letting verifiers check the signature.
 :::
@@ -54,7 +54,7 @@ When the holder presents a credential to an accepting party or verifier — such
 
 ## Wallet-based flows
 
-The Credentials component also supports standards-based flows that work with **any compliant wallet**, not just a Sunbird-built one. These are provided by the optional OID4VC service.
+The Credentials component also supports standards-based flows that work with **standards-based wallets**, not just a Sunbird-built one. These are provided by the optional OID4VC service.
 
 :::: tabs
 == Issuance (OpenID4VCI)

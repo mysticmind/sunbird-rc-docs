@@ -73,7 +73,7 @@ Hear Dr Pramod Varma, CTO of EkStep Foundation, explain the thinking behind Sunb
 | **Data operations** | Secure, API-driven CRUD; open APIs for publishing, access, and key-value or attribute search |
 | **Data protection** | Encryption, masking, pluggable custom encryption services, audit trails and logging |
 | **Single source of truth** | Digital signatures for trust and non-repudiation across every registry record |
-| **Your choice of database** | Out-of-the-box adapters for multiple databases, including Postgres and graph DBs like Neo4j |
+| **Database** | Runs on PostgreSQL; adapters for other databases exist in the code but are [experimental](/help/faqs#what-databases-can-be-used-for-registry) |
 | **Modular and configurable** | Tailor the platform to your needs; supports multiple languages and multi-cloud deployment |
 | **Observability** | Telemetry and analytics for monitoring system health, with audit logs to catch issues early |
 

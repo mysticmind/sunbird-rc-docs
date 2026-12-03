@@ -127,7 +127,7 @@ Both has difference in signing services and architecture -
 | Keys used to sign should be created manually and place them in a file config.json before deploying | Keys used to sign are created when issuer is created using identity service while signing using registry. the keys are stored in db and private key part is stored in hashicorp vault |
 | To add new key, create and store them in the file manually and deploy                              | Keys are dynamically created while signing                                                                                                                                            |
 | Are not very safe are private keys also stored in the same file                                    | Are safe as private key is stored in hashicorp vault                                                                                                                                  |
-| Supports only one signature suite `RsaSignature2018`                                               | Has support for different signature suites `Ed25519Signature2020` , `Ed25519Signature2018` ,  `RsaSignature2018`, and from v2.1.0 `JsonWebSignature2020` (EC P-256)               |
+| Supports only one signature suite `RsaSignature2018`                                               | Has support for different signature suites `Ed25519Signature2020`, `Ed25519Signature2018` and `RsaSignature2018` for JSON-LD proofs; from v2.1.0, ES256 with EC P-256 keys (`JsonWebKey2020`) for `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc`               |
 | Depends on services certificate-signer, certificate-api                                            | Depends on services identity, credential-schema, credentials and the vault                                                                                                            |
 
 v2 support complete unique indexes and indexes creation
@@ -174,12 +174,18 @@ The schema needs to be created first, before seeding the data to the registry
 
 The registry requires a main DB that is used as the main store for storing all data. The following DB providers can be used:
 
-* Relational databases through Sqlg (`database_provider=SQLG`, the default): PostgreSQL and Microsoft SQL Server
-* Graph database: Neo4j (`NEO4J`) or OrientDB (`ORIENTDB`)
-* NoSQL: Cassandra, through JanusGraph (`CASSANDRA`)
-* In memory, for tests only: TinkerGraph (`TINKERGRAPH`)
+* **PostgreSQL** (`database_provider=SQLG`, the default) is the supported database. Docker Compose and Helm run it, and the end-to-end tests use it.
+* The other providers in the code are **experimental**: no release tests them, and some don't work as shipped.
 
-Choose one with the `database_provider` setting. Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and HSQLDB), but the registry build only includes the PostgreSQL and SQL Server drivers.
+| Provider | `database_provider` | State in Registry v2.1.0 |
+| --- | --- | --- |
+| Microsoft SQL Server, through Sqlg | `SQLG` with a `jdbc:sqlserver:` URL | Driver included, untested |
+| Neo4j | `NEO4J` | Connects without authentication: the code passes no credentials |
+| OrientDB (embedded) | `ORIENTDB` | Needs `orientdb.directory`, which `application.yml` doesn't set |
+| Cassandra, through JanusGraph | `CASSANDRA` | Unlikely to start: it's configured for the `cql` backend, whose driver isn't in the build |
+| TinkerGraph (in memory) | `TINKERGRAPH` | For unit tests only; data is lost on restart |
+
+Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and HSQLDB), but the registry build only includes the PostgreSQL and SQL Server drivers.
 
 ### The registry is throwing unauthorized issues (401) on retrieving entity. The registry throws "getaddrinfo ENOTFOUND keycloak" error.
 
@@ -253,14 +259,7 @@ We have three services that uses Postgres.
 2. Registry core: All data created under the schemas will be stored.
 3. Claims: All data related to attestation flows(claims) will be stored.
 
-Sunbird RC can work on the below DBs:
-
-* Relational databases through Sqlg (`database_provider=SQLG`, the default): PostgreSQL and Microsoft SQL Server
-* Graph database: Neo4j (`NEO4J`) or OrientDB (`ORIENTDB`)
-* NoSQL: Cassandra, through JanusGraph (`CASSANDRA`)
-* In memory, for tests only: TinkerGraph (`TINKERGRAPH`)
-
-Choose one with the `database_provider` setting. Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and HSQLDB), but the registry build only includes the PostgreSQL and SQL Server drivers.
+The registry itself supports only PostgreSQL; other databases are experimental. See [What databases can be used for Registry?](#what-databases-can-be-used-for-registry)
 
 ## Keycloak Section
 

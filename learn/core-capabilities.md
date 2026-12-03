@@ -13,7 +13,7 @@ Sunbird RC is one open-source package with two components, **Registry** and **Cr
 
 ## Capability matrix
 
-Status labels follow the [Roadmap](/help/roadmap): **Released**, **Experimental**, **In Development** and **Roadmap**.
+Status labels follow the [Roadmap](/help/roadmap): **Released**, **Experimental**, **In Development** and **Roadmap**. **Released (opt-in)** means released, but off until you turn it on.
 
 | Component              | Capability                                                                                            | Status            |
 | ---------------------- | ----------------------------------------------------------------------------------------------------- | ----------------- |
@@ -24,10 +24,12 @@ Status labels follow the [Roadmap](/help/roadmap): **Released**, **Experimental*
 | Registry               | Attestation and claim workflows                                                                       | Released          |
 | Registry               | Consent: grant, revoke and audit access                                                               | Released          |
 | Registry               | Basic analytics                                                                                       | Released          |
-| Credentials            | W3C-compliant credential issuance, update and revocation                                              | Released          |
-| Credentials            | Credential formats: `ldp_vc`, `jwt_vc_json`, `vc+sd-jwt`, `mso_mdoc`                                  | Released          |
-| Credentials            | Wallet issuance via OpenID4VCI 1.0 (draft-13 compatible)                                              | Released (opt-in) |
-| Credentials            | Wallet presentation via OpenID4VP 1.0 (draft-23)                                                      | Released (opt-in) |
+| Credentials            | W3C verifiable credential issuance, verification and revocation (VC Data Model 1.1 and 2.0 contexts) | Released          |
+| Credentials            | Credential formats: `ldp_vc`, `jwt_vc_json`, `vc+sd-jwt`                                              | Released          |
+| Credentials            | Credential format `mso_mdoc` (self-signed issuer certificate, no trust chain)                         | Experimental      |
+| Credentials            | Revocation status list (RevocationList2020)                                                           | Released (opt-in) |
+| Credentials            | Wallet issuance via OpenID4VCI, pre-authorized code flow                                              | Released (opt-in) |
+| Credentials            | Wallet presentation via OpenID4VP, with DCQL queries                                                  | Released (opt-in) |
 | Registry + Credentials | [Authority Service](#authority-service): multi-tenant access control, configuration and record review | In Development    |
 
 ## Registry
@@ -61,28 +63,34 @@ A governing body or authority can build a registry that acts as a **single sourc
 ## Credentials
 
 1. **Issuance services**
-   * W3C compliant
-   * Create and issue verifiable credentials
-   * Update and revoke credentials
+   * W3C verifiable credentials, using the VC Data Model 1.1 or 2.0 context
+   * Formats: `ldp_vc` (JSON-LD with an Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018 proof, the default), `jwt_vc_json` and `vc+sd-jwt`, chosen per credential at issuance; `mso_mdoc` is experimental
+   * Revoke credentials (there is no update or suspend)
    * Unique ID generation
 2. **Verification**
    * Anyone can verify a credential's signature and status.
    * Holders share credentials with a verifier by consent, from their own wallet.
-3. **Digital wallet interoperability (opt-in)**
-   * Credentials implements OpenID4VCI and OpenID4VP through the OID4VC service, so citizens can use **any compliant wallet** — Sunbird-built or third-party — to hold and present their credentials. The OID4VC service is optional and is enabled separately.
+3. **Revocation status (opt-in)**
+   * By default, revoking marks the credential revoked in the service's database. Verifying by id (`GET /credentials/{id}/verify`) reports it; verifying a presented credential (`POST /credentials/verify`) does not, so a verifier holding only the credential can't tell it was revoked.
+   * With `STATUS_LIST_ENABLED=true`, credentials also carry a RevocationList2020 status entry. This is the older W3C Credentials Community Group draft, not StatusList2021 or the W3C Bitstring Status List.
+4. **Digital wallet interoperability (opt-in)**
+   * Credentials implements OpenID4VCI and OpenID4VP through the OID4VC service, so holders can use standards-compliant wallets to hold and present their credentials. The OID4VC service is optional and is enabled separately.
 
 :::: tabs
 == Fetch and store credentials
 
-* **Issuance via OpenID4VCI 1.0** (draft-13 compatible): the issuer publishes a credential offer, the wallet resolves it, exchanges a pre-authorized code for a token, then proves key possession (nonce + PoP) to fetch the credential.
-* Supports deferred issuance and issuance notifications.
-* **Formats:** `ldp_vc`, `jwt_vc_json`, `vc+sd-jwt`, `mso_mdoc`
-* Standard `.well-known` discovery endpoints — no custom wallet integration needed.
+* **Issuance via OpenID4VCI**: the issuer publishes a credential offer, the wallet resolves it, exchanges a pre-authorized code for a token, then proves key possession (nonce + PoP) to fetch the credential.
+* Only the **pre-authorized code** flow is supported: no authorization code flow, and no transaction code (PIN).
+* Metadata and offers follow the newer drafts (`credential_configurations_supported`, a nonce endpoint), while credential requests and responses use the earlier single `proof` and `credential` shapes rather than the `proofs` and `credentials` of OpenID4VCI 1.0. A draft-13 compatibility mode (`DRAFT13_COMPAT_MODE=true`) serves wallets on the older draft.
+* The deferred issuance and notification endpoints are placeholders: credentials are always issued immediately, and notifications are only logged.
+* **Formats:** `ldp_vc`, `jwt_vc_json`, `vc+sd-jwt`; `mso_mdoc` is experimental
+* Standard `.well-known` discovery endpoints: no custom wallet integration needed.
 
 == Share with consent
 
-* **Presentation via OpenID4VP 1.0** (draft-23): the verifier describes the claims it needs via DCQL, and the wallet fetches the request object and returns a `vp_token`.
-* **Consent is enforced at the wallet** — the holder decides what to disclose against the query; there is no blanket handover.
+* **Presentation via OpenID4VP**: the verifier describes the claims it needs via DCQL (Presentation Exchange is not supported), and the wallet fetches the request object and returns a `vp_token` by `direct_post`.
+* Request objects are signed with the verifier's DID when `VERIFIER_DID` is set; the Docker Compose setup sends them unsigned (`OID4VP_SIGN_REQUEST=false`).
+* **Consent is enforced at the wallet**: the holder decides what to disclose against the query; there is no blanket handover.
 * The verifier polls the presentation status to confirm what was shared.
 ::::
 

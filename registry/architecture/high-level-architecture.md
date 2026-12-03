@@ -77,11 +77,7 @@ When the registry signs credentials with Signature V2, it also relies on the Cre
 
 ### Registry (core)
 
-The core service that enables the major functionality of Sunbird RC. It exposes APIs to configure schemas and manage entities and workflows, and can create entities synchronously or asynchronously. The registry supports several database providers:
-
-1. Graph database (Neo4j)
-2. Relational databases (PostgreSQL, HSQLDB, H2, MariaDB, MySQL, MSSQLServer)
-3. NoSQL databases (Cassandra)
+The core service that enables the major functionality of Sunbird RC. It exposes APIs to configure schemas and manage entities and workflows, and can create entities synchronously or asynchronously. The registry stores its data in PostgreSQL. Providers for other databases (SQL Server, Neo4j, OrientDB, Cassandra) exist in the code but are experimental; see [What databases can be used for Registry?](/help/faqs#what-databases-can-be-used-for-registry)
 
 The registry dynamically generates REST APIs for the schemas you create, and applies authentication and authorization to those APIs based on the schema configuration. It also provides a discovery API for searching the public data of a particular schema.
 

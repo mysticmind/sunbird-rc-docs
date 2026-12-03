@@ -4,6 +4,10 @@ title: "Cassandra"
 
 # Cassandra
 
+::: warning Experimental
+Cassandra support in the registry is experimental, and as shipped in v2.1.0 it is unlikely to start: it is configured for the JanusGraph `cql` backend, whose driver isn't in the build. Use PostgreSQL unless you build and test Cassandra support yourself. See [What databases can be used for Registry?](/help/faqs#what-databases-can-be-used-for-registry)
+:::
+
 SSTables live under the keyspace directory (default `/var/lib/cassandra/data/`), per the path in `cassandra.yaml`.
 
 ## Backup
