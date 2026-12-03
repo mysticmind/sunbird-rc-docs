@@ -28,15 +28,15 @@ If you clone the `sunbird-rc-core` repository instead, note that it also contain
 | `SCHEMA_DIR`      | `schemas` | Relative path to the directory where schemas are created.                                       |
 
 ::: warning
-Three services started by default have no `v2.1.0` image on GHCR yet, so `docker compose pull` fails for them with `RELEASE_VERSION=v2.1.0`:
+Three services started by default are versioned separately from the registry, so they have no `v2.1.0` image and `docker compose pull` fails for them with `RELEASE_VERSION=v2.1.0`. Use these versions with `v2.1.0`:
 
-| Service              | Image                                                | Newest tag |
+| Service              | Image                                                | Version    |
 | -------------------- | ---------------------------------------------------- | ---------- |
 | `notification-ms`    | `ghcr.io/sunbird-rc/sunbird-rc-notification-service` | `v2.0.2`   |
 | `id-gen-service`     | `ghcr.io/sunbird-rc/id-gen-service`                  | `v2.0.3`   |
 | `encryption-service` | `ghcr.io/sunbird-rc/encryption-service`              | `v2.0.3`   |
 
-Until `v2.1.0` images are published, pin these three to the tags above. Create a `docker-compose.pins.yml` next to your `docker-compose.yml`:
+Pin these three to the versions above. Create a `docker-compose.pins.yml` next to your `docker-compose.yml`:
 
 ```yaml [docker-compose.pins.yml]
 services:

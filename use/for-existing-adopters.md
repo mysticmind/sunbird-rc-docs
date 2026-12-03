@@ -88,7 +88,7 @@ docker compose -f docker-compose.yml -f docker-compose.pins.yml up -d
 ```
 
 ::: warning
-There are no `v2.1.0` images yet for three services, so a pull fails with `RELEASE_VERSION=v2.1.0`. Until they are published, pin those services to their newest tags in a file named `docker-compose.pins.yml`, next to `docker-compose.yml`, and pass it as shown above:
+Three services are versioned separately from the registry and have no `v2.1.0` image, so a pull fails with `RELEASE_VERSION=v2.1.0`. Pin them to the versions that go with `v2.1.0` in a file named `docker-compose.pins.yml`, next to `docker-compose.yml`, and pass it as shown above:
 
 ```yaml
 services:
