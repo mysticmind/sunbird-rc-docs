@@ -24,28 +24,28 @@ If you clone the `sunbird-rc-core` repository instead, note that it also contain
 
 | ENV               | Value     | Description                                                                                     |
 | ----------------- | --------- | ----------------------------------------------------------------------------------------------- |
-| `RELEASE_VERSION` | `v2.1.0`  | Use the latest [release](https://github.com/Sunbird-RC/sunbird-rc-core/releases) of Sunbird RC. |
+| `RELEASE_VERSION` | `{{version:registry}}`  | Use the latest [release](https://github.com/Sunbird-RC/sunbird-rc-core/releases) of Sunbird RC. |
 | `SCHEMA_DIR`      | `schemas` | Relative path to the directory where schemas are created.                                       |
 
 ::: warning
-Three services started by default are versioned separately from the registry, so they have no `v2.1.0` image and `docker compose pull` fails for them with `RELEASE_VERSION=v2.1.0`. Use these versions with `v2.1.0`:
+Three services started by default are versioned separately from the registry, so they have no `{{version:registry}}` image and `docker compose pull` fails for them with `RELEASE_VERSION={{version:registry}}`. Use these versions with `{{version:registry}}`:
 
 | Service              | Image                                                | Version    |
 | -------------------- | ---------------------------------------------------- | ---------- |
-| `notification-ms`    | `ghcr.io/sunbird-rc/sunbird-rc-notification-service` | `v2.0.2`   |
-| `id-gen-service`     | `ghcr.io/sunbird-rc/id-gen-service`                  | `v2.0.3`   |
-| `encryption-service` | `ghcr.io/sunbird-rc/encryption-service`              | `v2.0.3`   |
+| `notification-ms`    | `ghcr.io/sunbird-rc/sunbird-rc-notification-service` | `{{version:registry:sunbird-rc-notification-service}}`   |
+| `id-gen-service`     | `ghcr.io/sunbird-rc/id-gen-service`                  | `{{version:registry:id-gen-service}}`   |
+| `encryption-service` | `ghcr.io/sunbird-rc/encryption-service`              | `{{version:registry:encryption-service}}`   |
 
 Pin these three to the versions above. Create a `docker-compose.pins.yml` next to your `docker-compose.yml`:
 
 ```yaml [docker-compose.pins.yml]
 services:
   notification-ms:
-    image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:v2.0.2
+    image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:{{version:registry:sunbird-rc-notification-service}}
   id-gen-service:
-    image: ghcr.io/sunbird-rc/id-gen-service:v2.0.3
+    image: ghcr.io/sunbird-rc/id-gen-service:{{version:registry:id-gen-service}}
   encryption-service:
-    image: ghcr.io/sunbird-rc/encryption-service:v2.0.3
+    image: ghcr.io/sunbird-rc/encryption-service:{{version:registry:encryption-service}}
 ```
 
 Then run Compose with both files, for example `docker compose -f docker-compose.yml -f docker-compose.pins.yml pull` followed by `docker compose -f docker-compose.yml -f docker-compose.pins.yml up -d`, and pass the same two `-f` options to the other `docker compose` commands on this page. Passing `-f` also stops Compose from loading the repository's local-development `docker-compose.override.yml`, which is what you want for a release install.

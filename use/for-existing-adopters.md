@@ -80,7 +80,7 @@ The repository also has a `docker-compose.override.yml` for local development, w
 :::: step
 ### Update the release version
 
-In your `.env` file, set `RELEASE_VERSION` to the new release tag, for example `v2.1.0`. Then pull the new images and restart:
+In your `.env` file, set `RELEASE_VERSION` to the new release tag, for example `{{version:registry}}`. Then pull the new images and restart:
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.pins.yml pull
@@ -88,16 +88,16 @@ docker compose -f docker-compose.yml -f docker-compose.pins.yml up -d
 ```
 
 ::: warning
-Three services are versioned separately from the registry and have no `v2.1.0` image, so a pull fails with `RELEASE_VERSION=v2.1.0`. Pin them to the versions that go with `v2.1.0` in a file named `docker-compose.pins.yml`, next to `docker-compose.yml`, and pass it as shown above:
+Three services are versioned separately from the registry and have no `{{version:registry}}` image, so a pull fails with `RELEASE_VERSION={{version:registry}}`. Pin them to the versions that go with `{{version:registry}}` in a file named `docker-compose.pins.yml`, next to `docker-compose.yml`, and pass it as shown above:
 
 ```yaml
 services:
   notification-ms:
-    image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:v2.0.2
+    image: ghcr.io/sunbird-rc/sunbird-rc-notification-service:{{version:registry:sunbird-rc-notification-service}}
   id-gen-service:
-    image: ghcr.io/sunbird-rc/id-gen-service:v2.0.3
+    image: ghcr.io/sunbird-rc/id-gen-service:{{version:registry:id-gen-service}}
   encryption-service:
-    image: ghcr.io/sunbird-rc/encryption-service:v2.0.3
+    image: ghcr.io/sunbird-rc/encryption-service:{{version:registry:encryption-service}}
 ```
 :::
 ::::

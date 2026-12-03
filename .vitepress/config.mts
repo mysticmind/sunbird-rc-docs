@@ -6,6 +6,8 @@ import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import llmstxt, { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms'
 import sidebar from './sidebar.json'
 import redirects from './redirects.json'
+import versions from './versions.json'
+import { applyVersions } from './versions.js'
 
 // Showcase repo for review; change to the Sunbird-RC organisation repo when it moves there.
 const REPO = 'https://github.com/mysticmind/sunbird-rc-docs'
@@ -14,10 +16,11 @@ const BRANCH = 'main'
 // Sunbird RC releases are published on GitHub, in sunbird-rc-core
 const GITHUB_RELEASES = 'https://github.com/Sunbird-RC/sunbird-rc-core/releases'
 
-// The current Sunbird RC release (the latest sunbird-rc-core release on GitHub). When set, the version shows beside
-// "Releases" in the nav bar, with its release notes first in the menu, and the first announcement is built from it.
-// For a new release, change the version; the link follows. Set it to undefined to show neither.
-const RELEASE_VERSION = 'v2.1.0'
+// The current Sunbird RC release (the latest sunbird-rc-core release on GitHub), from the Registry's "current" in
+// versions.json. The version shows beside "Releases" in the nav bar, with its release notes first in the menu, and
+// the first announcement is built from it. For a new release, change versions.json; the link follows. Set RELEASE to
+// undefined to show neither.
+const RELEASE_VERSION = versions.registry.current
 const RELEASE: { version: string; link: string } | undefined = {
   version: RELEASE_VERSION,
   link: `${GITHUB_RELEASES}/tag/${RELEASE_VERSION}`,
@@ -68,6 +71,10 @@ export default defineConfig({
     // Callout titles as on the Starlight site
     container: { infoLabel: 'Note', tipLabel: 'Tip', warningLabel: 'Caution', dangerLabel: 'Danger' },
     config(md) {
+      // {{version:...}} placeholders (see versions.js), filled before anything else reads the page. This covers the
+      // rendered page and the search index; the Vite plugin below covers the Markdown copies for AI tools.
+      const parse = md.parse.bind(md)
+      md.parse = (src, env) => parse(applyVersions(src, versions, env?.relativePath), env)
       // ```mermaid blocks become diagrams, rendered in the browser by the Mermaid component
       const fence = md.renderer.rules.fence!
       md.renderer.rules.fence = (tokens, idx, options, env, self) => {
@@ -104,7 +111,19 @@ export default defineConfig({
   },
 
   vite: {
-    plugins: [llmstxt({ domain: SITE })],
+    plugins: [
+      // Before llmstxt, so the Markdown copies and llms.txt get the versions, not the placeholders
+      {
+        name: 'rc-versions',
+        enforce: 'pre',
+        transform(code, id) {
+          if (!id.endsWith('.md')) return null
+          const out = applyVersions(code, versions, id)
+          return out === code ? null : { code: out, map: null }
+        },
+      },
+      llmstxt({ domain: SITE }),
+    ],
   },
 
   // Previous/next links come from the sidebar order; keep them within one top-level section so a page

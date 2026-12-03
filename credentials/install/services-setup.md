@@ -31,7 +31,7 @@ flowchart LR
 
 * System requirements: 4 Cores / 8 GB RAM / 100 GB disk (same as Registry).
 * Download the [credentialling docker-compose.yml](https://github.com/Sunbird-RC/devops/blob/main/deploy-as-code/docker/v2/credentialling/docker-compose.yml) from the `devops` repo.
-* Create a `.env` from the `.env.example` file provided alongside it (it sets `RELEASE_VERSION=v2.1.0`).
+* Create a `.env` from the `.env.example` file provided alongside it (it sets `RELEASE_VERSION={{version:credentials}}`).
 * Bring the stack up with `make compose-init`, which initialises and unseals Vault (`setup_vault.sh`) and then starts `identity`, `schema`, `credential` and `db`.
 
 ```bash

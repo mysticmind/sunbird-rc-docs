@@ -1,0 +1,32 @@
+{
+  "registry": {
+    "current": "v2.1.0",
+    "releases": {
+      "v2.1.0": {
+        "sunbird-rc-core": "v2.1.0",
+        "sunbird-rc-claim-ms": "v2.1.0",
+        "sunbird-rc-notification-service": "v2.0.2",
+        "id-gen-service": "v2.0.3",
+        "encryption-service": "v2.0.3",
+        "sunbird-rc-metrics": "v2.0.3",
+        "sunbird-rc-keycloak": "v1.0.1",
+        "sunbird-rc-nginx": "v1.0.1",
+        "sunbird-rc-public-key-service": "v1.0.1",
+        "sunbird-rc-context-proxy-service": "v1.0.1",
+        "sunbird-rc-digilocker-certificate-api": "v1.0.1",
+        "sunbird-rc-bulk-issuance": "v1.0.1"
+      }
+    }
+  },
+  "credentials": {
+    "current": "v2.1.0",
+    "releases": {
+      "v2.1.0": {
+        "sunbird-rc-identity-service": "v2.1.0",
+        "sunbird-rc-credential-schema": "v2.1.0",
+        "sunbird-rc-credentials-service": "v2.1.0",
+        "sunbird-rc-oid4vc-service": "v2.1.0"
+      }
+    }
+  }
+}
