@@ -15,7 +15,7 @@ title: "Docker Compose Setup"
 Download the latest [docker-compose.yml](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/docker-compose.yml) and modify values as needed. Then download or create a `.env` file from the [`.env.example`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/.env.example) template. The template only holds credentials and Keycloak settings; add the variables in the next step yourself.
 
 ::: tip
-If you clone the `sunbird-rc-core` repository instead, note that it also contains a `docker-compose.override.yml` for local development. A plain `docker compose up` applies it automatically, switching the registry and V2 services to locally built `:local` images and mapping Postgres to host port `5433`. It is skipped when you pass files explicitly with `-f` (as in the image-pin workaround below).
+If you clone the `sunbird-rc-core` repository instead, note that it also contains a `docker-compose.override.yml` for local development. A plain `docker compose up` applies it automatically, switching the registry and V2 services to locally built `:local` images and mapping Postgres to host port `5433`. It is skipped when `COMPOSE_FILE` names the files to use, as in the pin step below.
 :::
 ::::
 
@@ -24,11 +24,15 @@ If you clone the `sunbird-rc-core` repository instead, note that it also contain
 
 | ENV               | Value     | Description                                                                                     |
 | ----------------- | --------- | ----------------------------------------------------------------------------------------------- |
-| `RELEASE_VERSION` | `{{version:registry}}`  | The Registry [release](/use/releases). The images it doesn't cover are pinned below. |
+| `RELEASE_VERSION` | `{{version:registry}}`  | The Registry [release](/use/releases). The images it doesn't cover are pinned in the next step. |
 | `SCHEMA_DIR`      | `schemas` | Relative path to the directory where schemas are created.                                       |
 
-::: warning
-Not every image that goes with this release has the `{{version:registry}}` tag. Three Registry services have no `{{version:registry}}` image, so `docker compose pull` fails for them with `RELEASE_VERSION={{version:registry}}`, and the recommended Credentials release is the `{{version:credentials}}` patch. Pin these images in a `docker-compose.pins.yml` next to your `docker-compose.yml`:
+::::
+
+:::: step
+### Pin the image versions
+
+Some images that go with this release have their own versions: three Registry services have no `{{version:registry}}` image, and the recommended Credentials release is the `{{version:credentials}}` patch. Pin them in a `docker-compose.pins.yml` next to your `docker-compose.yml`:
 
 ```yaml [docker-compose.pins.yml]
 services:
@@ -50,9 +54,14 @@ services:
     image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:{{version:credentials:sunbird-rc-oid4vc-service}}
 ```
 
-Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable. To stay on Credentials `v2.1.0`, leave out the four Credentials entries.
+Then add this line to your `.env`, so every `docker compose` command on this page uses both files:
 
-Then run Compose with both files, for example `docker compose -f docker-compose.yml -f docker-compose.pins.yml pull` followed by `docker compose -f docker-compose.yml -f docker-compose.pins.yml up -d`, and pass the same two `-f` options to the other `docker compose` commands on this page. Passing `-f` also stops Compose from loading the repository's local-development `docker-compose.override.yml`, which is what you want for a release install.
+```bash [.env]
+COMPOSE_FILE=docker-compose.yml:docker-compose.pins.yml
+```
+
+::: info
+Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable. To stay on Credentials `v2.1.0`, leave out the four Credentials entries.
 :::
 ::::
 

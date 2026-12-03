@@ -79,23 +79,17 @@ Back up your databases before upgrading. See [Backup and Restore](/registry/conf
 
 Bring your `docker-compose.yml` and `nginx/nginx.conf` up to the new release. Either check out the release tag in your `sunbird-rc-core` folder (for example `git checkout v2.1.0`), or merge the changes into your own copies of those files if you have customised them. Without the v2.1.0 `docker-compose.yml`, the `oid4vc-service` doesn't exist.
 
-The repository also has a `docker-compose.override.yml` for local development, which swaps in locally built images. Docker Compose loads it automatically, so for a release deployment pass your compose files with `-f`, as in the next step, which skips it.
+The repository also has a `docker-compose.override.yml` for local development, which swaps in locally built images. Docker Compose loads it automatically unless `COMPOSE_FILE` names the files to use, so for a release deployment set `COMPOSE_FILE` as in the next step.
 :::
 
 :::: step
-### Update the release version
+### Update the release version and pins
 
-In your `.env` file, set `RELEASE_VERSION` to the new release tag, for example `{{version:registry}}`. Then pull the new images and restart:
+In your `.env` file, set `RELEASE_VERSION` to the new release tag, for example `{{version:registry}}`.
 
-```bash
-docker compose -f docker-compose.yml -f docker-compose.pins.yml pull
-docker compose -f docker-compose.yml -f docker-compose.pins.yml up -d
-```
+Some images that go with this release have their own versions: three Registry services have no `{{version:registry}}` image, and the recommended Credentials release is the `{{version:credentials}}` patch. Pin them in a `docker-compose.pins.yml` next to `docker-compose.yml`, replacing the one from your previous release if you have it:
 
-::: warning
-Not every image that goes with this release has the `{{version:registry}}` tag. Three Registry services have no `{{version:registry}}` image, so `docker compose pull` fails for them with `RELEASE_VERSION={{version:registry}}`, and the recommended Credentials release is the `{{version:credentials}}` patch. Pin these images in a file named `docker-compose.pins.yml`, next to `docker-compose.yml`, and pass it as shown above:
-
-```yaml
+```yaml [docker-compose.pins.yml]
 services:
   # Registry services with no {{version:registry}} image
   notification-ms:
@@ -115,6 +109,20 @@ services:
     image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:{{version:credentials:sunbird-rc-oid4vc-service}}
 ```
 
+Make sure your `.env` also has this line, so every `docker compose` command uses both files:
+
+```bash [.env]
+COMPOSE_FILE=docker-compose.yml:docker-compose.pins.yml
+```
+
+Then pull the new images and restart:
+
+```bash
+docker compose pull
+docker compose up -d
+```
+
+::: info
 Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable. To stay on Credentials `v2.1.0`, leave out the four Credentials entries.
 :::
 ::::
@@ -123,7 +131,7 @@ Credentials `{{version:credentials}}` creates credential, status list and schema
 ### Optional: enable the OID4VC service
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.pins.yml --profile oid4vc up -d oid4vc-service
+docker compose --profile oid4vc up -d oid4vc-service
 ```
 
 See [Wallet Integration](/credentials/wallets/wallet-integration) for the settings it needs. For the Registry to create wallet offers when it issues a credential, also set `oid4vc_enabled=true` and `oid4vc_offer_url` on the Registry. `docker-compose.yml` doesn't pass these settings to the Registry, so add them to its environment yourself.
