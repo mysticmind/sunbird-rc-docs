@@ -204,19 +204,24 @@ release; never edit them by hand.
 ### Regenerating for a release
 
 ```bash
-npm run api-docs -- v2.2.0                          # clones the release from GitHub
-npm run api-docs -- v2.2.0 --core ../sunbird-rc-core  # or uses a local checkout's tag
+npm run api-docs                                              # the current releases in .vitepress/versions.json
+npm run api-docs -- --registry v2.1.0 --credentials v2.1.0.1  # or name them
+npm run api-docs -- v2.2.0                                    # one version for both
+npm run api-docs -- --core ../sunbird-rc-core                 # use a local checkout instead of cloning
 ```
 
-This needs Docker and git, and takes a few minutes (the images are amd64 only, so on Apple silicon they run under
-emulation). It starts the release's services with `scripts/api-docs/compose.yml` (a throwaway database, a
-dev-mode Vault and Keycloak), rewrites every spec, stops the services and runs the check below.
+Registry and Credentials can be on different versions, so the generator takes one of each and defaults to the current
+releases in `.vitepress/versions.json`. Update that file first for a new release (see "Releases"). It clones
+`sunbird-rc-core` at the Registry version, starts the services with `scripts/api-docs/compose.yml` (a throwaway
+database, a dev-mode Vault and Keycloak; the Registry image at the Registry version and the Credentials images at the
+Credentials version), rewrites every spec, stops the services and runs the check below. This needs Docker and git,
+and takes a few minutes (the images are amd64 only, so on Apple silicon they run under emulation).
 
 | Spec | Generated from |
 | --- | --- |
-| `identity-api`, `schema-api`, `issue-api`, `oid4vc-api` | Each Credentials service's own spec, served at `/api-json` |
-| `registry-api` | The Registry's Spring controllers at the release tag (every route and parameter), plus the running Registry's swagger for the built-in `Schema` entity |
-| `metrics-api` | `services/metrics/interfaces/metrics-api.yaml`, which the metrics server is generated from |
+| `identity-api`, `schema-api`, `issue-api`, `oid4vc-api` | Each Credentials service's own spec, served at `/api-json`, at the Credentials version |
+| `registry-api` | The Registry's Spring controllers at the Registry tag (every route and parameter), plus the running Registry's swagger for the built-in `Schema` entity |
+| `metrics-api` | `services/metrics/interfaces/metrics-api.yaml` at the Registry tag, which the metrics server is generated from |
 | `keycloak-api` | Keycloak's OIDC discovery document for the `sunbird-rc` realm |
 
 ### Overlays

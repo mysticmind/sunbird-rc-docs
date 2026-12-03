@@ -1,8 +1,14 @@
-// Regenerates every spec in openapi/ from one sunbird-rc-core release, then checks the API pages against them.
+// Regenerates every spec in openapi/ from the current Registry and Credentials releases, then checks the API pages
+// against them. Registry and Credentials can be on different versions (Credentials v2.1.0.1 runs with Registry v2.1.0).
 //
-//   npm run api-docs -- v2.1.0                    clone the release from GitHub
-//   npm run api-docs -- v2.1.0 --core ../sunbird-rc-core   use a local checkout (its tag is checked out to a temp dir)
-//   npm run api-docs -- v2.1.0 --keep             leave the services running afterwards
+//   npm run api-docs                              the current releases in .vitepress/versions.json
+//   npm run api-docs -- v2.1.0                    one version for both
+//   npm run api-docs -- --registry v2.1.0 --credentials v2.1.0.1
+//   npm run api-docs -- --core ../sunbird-rc-core use a local checkout (the Registry tag is checked out to a temp dir)
+//   npm run api-docs -- --keep                    leave the services running afterwards
+//
+// The Registry, Metrics and Keycloak specs come from the Registry release (its source and images); the Credentials
+// specs come from the Credentials images.
 //
 // Needs Docker and git. What each spec comes from:
 //   identity-api, schema-api, issue-api, oid4vc-api   each Credentials service's own spec, served at /api-json
@@ -20,11 +26,14 @@ import { registryFromSource } from './registry-from-source.mjs'
 import { swagger2ToOpenApi3 } from './swagger2.mjs'
 
 const args = process.argv.slice(2)
-const release = args.find((a) => /^v\d/.test(a))
-if (!release) throw new Error('Pass the release tag, for example: npm run api-docs -- v2.1.0')
 const opt = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined }
 const keep = args.includes('--keep')
 const ROOT = resolve(new URL('../..', import.meta.url).pathname)
+const versions = JSON.parse(readFileSync(join(ROOT, '.vitepress/versions.json'), 'utf8'))
+const both = args.find((a, i) => /^v\d/.test(a) && !['--registry', '--credentials', '--core'].includes(args[i - 1]))
+const release = opt('--registry') ?? both ?? versions.registry.current
+const credentials = opt('--credentials') ?? both ?? versions.credentials.current
+console.log(`Registry ${release}, Credentials ${credentials}`)
 const OUT = join(ROOT, 'openapi')
 const COMPOSE = join(ROOT, 'scripts/api-docs/compose.yml')
 
@@ -43,7 +52,7 @@ if (local) {
 console.log(`source: sunbird-rc-core ${release}`)
 
 // 2. The running services
-const env = { RELEASE_VERSION: release, CORE_DIR: core }
+const env = { REGISTRY_VERSION: release, CREDENTIALS_VERSION: credentials, CORE_DIR: core }
 const services = {
   'identity-api': { name: 'identity-service', url: 'http://localhost:13332/api-json', server: 'http://localhost:3332' },
   'schema-api': { name: 'credential-schema', url: 'http://localhost:13333/api-json', server: 'http://localhost:3333' },
@@ -72,7 +81,7 @@ try {
   for (const [file, s] of Object.entries(services)) {
     const spec = await waitFor(s.url, s.name)
     spec.servers = [{ url: s.server }]
-    write(file, spec, `${s.name} ${release} (/api-json)`)
+    write(file, spec, `${s.name} ${credentials} (/api-json)`)
   }
 
   // Registry: every route from the controllers, plus the built-in entities' concrete routes and bodies

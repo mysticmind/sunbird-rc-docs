@@ -1,7 +1,8 @@
 # Runs one sunbird-rc-core release so that `npm run api-docs` can read what its services publish: the OpenAPI
 # spec of each Credentials service, the Registry's swagger and Keycloak's OIDC discovery document.
 # Dev-mode Vault, throwaway Postgres and no schemas of our own: not for real use.
-# Started by scripts/api-docs/generate.mjs, which sets RELEASE_VERSION and CORE_DIR (a checkout of the release).
+# Started by scripts/api-docs/generate.mjs, which sets REGISTRY_VERSION, CREDENTIALS_VERSION and CORE_DIR (a checkout
+# of the Registry release).
 name: rc-api-docs
 x-common: &common
   DATABASE_URL: postgres://postgres:postgres@db:5432/registry
@@ -26,7 +27,7 @@ services:
     entrypoint: ["sh", "-c", "sleep 3; vault secrets enable -path=kv kv-v2 || true"]
   identity:
     platform: linux/amd64
-    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:${RELEASE_VERSION:?set RELEASE_VERSION, for example v2.1.0}
+    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:${CREDENTIALS_VERSION:?set CREDENTIALS_VERSION, for example v2.1.0.1}
     depends_on: { db: { condition: service_healthy }, vault-init: { condition: service_completed_successfully } }
     environment:
       <<: *common
@@ -41,13 +42,13 @@ services:
     ports: ["13332:3332"]
   credential-schema:
     platform: linux/amd64
-    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:${RELEASE_VERSION:?set RELEASE_VERSION, for example v2.1.0}
+    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:${CREDENTIALS_VERSION:?set CREDENTIALS_VERSION, for example v2.1.0.1}
     depends_on: { db: { condition: service_healthy }, identity: { condition: service_started } }
     environment: *common
     ports: ["13333:3333"]
   credential:
     platform: linux/amd64
-    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:${RELEASE_VERSION:?set RELEASE_VERSION, for example v2.1.0}
+    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:${CREDENTIALS_VERSION:?set CREDENTIALS_VERSION, for example v2.1.0.1}
     depends_on: { db: { condition: service_healthy }, credential-schema: { condition: service_started } }
     environment:
       <<: *common
@@ -56,7 +57,7 @@ services:
     ports: ["13000:3000"]
   oid4vc-service:
     platform: linux/amd64
-    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:${RELEASE_VERSION:?set RELEASE_VERSION, for example v2.1.0}
+    image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:${CREDENTIALS_VERSION:?set CREDENTIALS_VERSION, for example v2.1.0.1}
     depends_on: [credential]
     environment:
       <<: *common
@@ -86,7 +87,7 @@ services:
     ports: ["18080:8080"]
   registry:
     platform: linux/amd64
-    image: ghcr.io/sunbird-rc/sunbird-rc-core:${RELEASE_VERSION}
+    image: ghcr.io/sunbird-rc/sunbird-rc-core:${REGISTRY_VERSION:?set REGISTRY_VERSION, for example v2.1.0}
     depends_on: { db: { condition: service_healthy }, keycloak: { condition: service_started } }
     environment:
       connectionInfo_uri: jdbc:postgresql://db:5432/registry
