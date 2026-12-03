@@ -92,10 +92,6 @@
           {
             "text": "Helm (Kubernetes)",
             "link": "/registry/install/helm"
-          },
-          {
-            "text": "Registry CLI (legacy)",
-            "link": "/registry/install/registry-cli"
           }
         ],
         "collapsed": true

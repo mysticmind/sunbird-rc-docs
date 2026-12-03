@@ -14,7 +14,7 @@ Install these before starting. What you need depends on the [path you choose](/u
 | Docker Compose    | 2.x        | All paths                                                     | `docker compose version` |
 | Java              | 11         | Building the Registry from source                             | `java -version`          |
 | make and curl     | any recent | Building from source                                          | `make -v`, `curl -V`     |
-| NodeJS            | 20.x       | Registry CLI, or running the Credentials services from source | `node -v`                |
+| NodeJS            | 20.x       | Running the Credentials services from source                  | `node -v`                |
 
 ::: info
 If you only run Sunbird RC with Docker Compose or Helm, you don't need Java or NodeJS.
@@ -64,7 +64,7 @@ $ java -version
 
 ## NodeJS
 
-Only needed for the Registry CLI, or to run the Credentials services from source. Installation instructions for NodeJS can be found [here](https://nodejs.org/).
+Only needed to run the Credentials services from source. Installation instructions for NodeJS can be found [here](https://nodejs.org/).
 
 ```bash
 $ node -v

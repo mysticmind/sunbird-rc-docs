@@ -882,7 +882,7 @@ PATH_MOVES = {
     "learn/readme/possibilities": "learn/possibilities",
     "use/getting-started/developer-setup": "use/developer-setup",
     "use/getting-started/installation": "use/installation",
-    "use/getting-started/installation/registry-cli": "registry/install/registry-cli",
+    "use/getting-started/installation/registry-cli": "registry/install/docker-compose",
     "use/getting-started/installation/docker-compose-setup": "registry/install/docker-compose",
     "use/getting-started/installation/helm-setup": "registry/install/helm",
     "use/getting-started/installation/credentialling-services-setup-dev-docker-helm": "credentials/install/services-setup",
@@ -1178,7 +1178,6 @@ SIDEBAR = [
             ("registry/architecture/infrastructure-requirements", "Requirements"),
         ]),
         ("group", "Install", [
-            ("registry/install/registry-cli", "Registry CLI"),
             ("registry/install/docker-compose", "Docker Compose"),
             ("registry/install/helm", "Helm (Kubernetes)"),
         ]),

@@ -4,14 +4,7 @@ title: "Introduction To Schemas"
 
 # Introduction To Schemas
 
-Each registry stores data as entities. The example registry set up via the CLI already has two entity types: `Teacher` and `Student`. View them with:
-
-```bash
-$ cat config/schemas/student.json
-$ cat config/schemas/teacher.json
-```
-
-Or view the samples on [Github](https://github.com/Sunbird-RC/registry-cli/tree/main/src/templates/config/schemas).
+Each registry stores data as entities. The examples in these guides use two entity types, `Teacher` and `Student`:
 
 | Entity      | Fields                                              | Required                                 |
 | ----------- | --------------------------------------------------- | ---------------------------------------- |

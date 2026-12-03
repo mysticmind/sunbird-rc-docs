@@ -63,27 +63,16 @@ Place the schema JSON in the schemas folder:
 
 | Setup               | Schema folder                                                |
 | ------------------- | ------------------------------------------------------------ |
-| Registry CLI        | `config/schemas`                                             |
 | Running from source | `java/registry/src/main/resources/public/_schemas`           |
 | Docker Compose      | Wherever your `docker-compose.yaml` mounts the schema volume |
 
 Then restart:
 
-:::: tabs
-== Docker Compose
-
 ```bash
 $ docker compose up --force-recreate -d
 ```
 
-== Registry CLI
-
-```bash
-$ registry restart
-```
-::::
-
 ::: info
-`--force-recreate` is only needed after a config/schema change; for a plain process restart, `docker compose restart` or `registry restart --soft` is enough. After restarting manually, wait \~40 seconds and check status with `docker compose ps` / `registry status`.
+`--force-recreate` is only needed after a config/schema change; for a plain process restart, `docker compose restart` is enough. After restarting manually, wait \~40 seconds and check status with `docker compose ps`.
 :::
 

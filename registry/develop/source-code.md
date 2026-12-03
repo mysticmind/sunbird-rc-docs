@@ -43,7 +43,7 @@ This produces a JAR in `java/registry/target`.
 ::: step
 ### Configure schemas
 
-Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and place your schema files there. A sample student-teacher schema set is available in the [registry-cli templates](https://github.com/Sunbird-RC/registry-cli/tree/main/src/templates/config/schemas). See [Creating Your Own Schemas](/registry/schemas/creating-your-own-schemas) to write your own.
+Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and place your schema files there. See [Creating Your Own Schemas](/registry/schemas/creating-your-own-schemas) to write your own.
 :::
 
 ::: step
@@ -60,8 +60,9 @@ Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and pl
 ### Start the dependent services
 
 ```bash
-$ curl https://raw.githubusercontent.com/Sunbird-RC/registry-cli/main/src/templates/docker-compose.yml > docker-compose.yml
-$ curl https://raw.githubusercontent.com/Sunbird-RC/registry-cli/main/src/templates/config/keycloak/realm-export.json > imports/realm-export.json
+$ curl https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/docker-compose.yml > docker-compose.yml
+$ mkdir -p imports
+$ curl https://raw.githubusercontent.com/Sunbird-RC/sunbird-rc-core/main/imports/realm-export.json > imports/realm-export.json
 $ docker-compose up keycloak db es claim-ms
 ```
 

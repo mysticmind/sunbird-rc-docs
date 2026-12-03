@@ -31,10 +31,6 @@ The [Sunbird RC contributing guide](https://github.com/Sunbird-RC/sunbird-rc-cor
 
 If anything here differs from the guide, follow the guide.
 
-## Contribute to the Registry CLI
-
-Take a look at the [contributing guide for the Registry CLI](https://github.com/Sunbird-RC/registry-cli/blob/main/contributing.md) and jump straight into fixing bugs or adding new features.
-
 ## Improve documentation
 
 Documentation fixes are real contributions and an ideal first one — if something tripped you up during setup, that's a genuine bug. Most user-facing documentation lives on this site; Markdown in the `sunbird-rc-core` repository covers the build, the services and the compose setup.
