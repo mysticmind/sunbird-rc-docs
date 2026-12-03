@@ -2,7 +2,7 @@
 title: "Metrics"
 ---
 
-# Metrics
+# Metrics {{status:registry-analytics}}
 
 Sunbird RC can emit `ADD`/`UPDATE`/`DELETE`/`READ` events from the registry, in the Sunbird telemetry event format. Enable with `event_enabled=true`, set `event_topic`, and set `event_providerName` to one of the providers below.
 

@@ -2,7 +2,7 @@
 title: "File Storage API"
 ---
 
-# File Storage API
+# File Storage API {{status:registry-file-storage}}
 
 File Storage APIs allow to upload a file to server and use it as and when needed. For this, we use [minio](https://min.io/) to store the files\
 \

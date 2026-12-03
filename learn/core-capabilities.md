@@ -13,24 +13,9 @@ Sunbird RC is one open-source package with two components, **Registry** and **Cr
 
 ## Capability matrix
 
-Status labels follow the [Roadmap](/help/roadmap): **Released**, **Experimental**, **In Development** and **Roadmap**. **Released (opt-in)** means released, but off until you turn it on.
+Each capability's status, and the release it arrived in where that is recent. The labels are explained on the [Roadmap](/help/roadmap#status-labels).
 
-| Component              | Capability                                                                                            | Status            |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- | ----------------- |
-| Registry               | Schema definition, with field types and field-level privacy                                           | Released          |
-| Registry               | Entity creation: bulk onboarding via CSV, self-registration, links to external systems                | Released          |
-| Registry               | Ownership, login and authorization                                                                    | Released          |
-| Registry               | Discovery with public, private and consent-based visibility                                           | Released          |
-| Registry               | Attestation and claim workflows                                                                       | Released          |
-| Registry               | Consent: grant, revoke and audit access                                                               | Released          |
-| Registry               | Basic analytics                                                                                       | Released          |
-| Credentials            | W3C verifiable credential issuance, verification and revocation (VC Data Model 1.1 and 2.0 contexts) | Released          |
-| Credentials            | Credential formats: `ldp_vc`, `jwt_vc_json`, `vc+sd-jwt`                                              | Released          |
-| Credentials            | Credential format `mso_mdoc` (self-signed issuer certificate, no trust chain)                         | Experimental      |
-| Credentials            | Revocation status list (RevocationList2020)                                                           | Released (opt-in) |
-| Credentials            | Wallet issuance via OpenID4VCI, pre-authorized code flow                                              | Released (opt-in) |
-| Credentials            | Wallet presentation via OpenID4VP, with DCQL queries                                                  | Released (opt-in) |
-| Registry + Credentials | [Authority Service](#authority-service): multi-tenant access control, configuration and record review | In Development    |
+{{capabilities}}
 
 ## Registry
 
@@ -100,7 +85,7 @@ When both components are deployed, a registry can issue verifiable credentials f
 
 ## In development
 
-### Authority Service
+### Authority Service {{status:authority-service}}
 
 ::: warning
 **In Development.** The Authority Service is not part of any Sunbird RC release yet. Its design, APIs and behaviour may change. Don't use it in production.

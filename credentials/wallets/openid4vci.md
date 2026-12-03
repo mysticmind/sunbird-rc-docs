@@ -2,7 +2,7 @@
 title: "OpenID for Verifiable Credentials (OID4VCI)"
 ---
 
-# OpenID for Verifiable Credentials (OID4VCI)
+# OpenID for Verifiable Credentials (OID4VCI) {{status:credentials-oid4vci}}
 
 `oid4vc-service` is a protocol façade: it speaks OpenID4VCI (issuance, pre-authorized code flow) and OpenID4VP (presentation, DCQL queries) on the wallet-facing side, and delegates everything else internally.
 

@@ -8,12 +8,9 @@ Sunbird RC is one package with two components, Registry and Credentials, which c
 
 ## Status labels
 
-| Label              | Meaning                                                        |
-| ------------------ | -------------------------------------------------------------- |
-| **Released**       | Available in a published release and supported.                |
-| **Experimental**   | Available, but may change; not recommended for production yet. |
-| **In Development** | Actively being built; not yet in a release.                    |
-| **Roadmap**        | Planned for a future release; scope may change.                |
+{{capability-statuses}}
+
+The status of each capability is on [Core Capabilities](/learn/core-capabilities#capability-matrix).
 
 ## Current
 
@@ -22,7 +19,7 @@ Sunbird RC is one package with two components, Registry and Credentials, which c
 
 ## Next
 
-* **Authority Service** (Registry + Credentials): In Development. A domain-neutral administrative layer for multi-tenant access control, configuration and record review. Target release to be confirmed. See [Authority Service](/learn/core-capabilities#authority-service).
+* **Authority Service** (Registry + Credentials) {{status:authority-service}} A domain-neutral administrative layer for multi-tenant access control, configuration and record review. Target release to be confirmed. See [Authority Service](/learn/core-capabilities#authority-service).
 
 ::: info
 **Coming soon.** Full scope for the next release of each component will be published here.

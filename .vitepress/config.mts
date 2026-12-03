@@ -8,6 +8,8 @@ import sidebar from './sidebar.json'
 import redirects from './redirects.json'
 import versions from './versions.json'
 import { applyVersions } from './versions.js'
+import capabilities from './capabilities.json'
+import { applyCapabilities } from './capabilities.js'
 
 // Showcase repo for review; change to the Sunbird-RC organisation repo when it moves there.
 const REPO = 'https://github.com/mysticmind/sunbird-rc-docs'
@@ -62,6 +64,9 @@ const wrappers: Record<string, string> = {
   card: 'rc-card',
 }
 
+// {{version:...}} (versions.js) and capability (capabilities.js) placeholders, for the pages and their Markdown copies
+const fill = (src: string, where?: string) => applyCapabilities(applyVersions(src, versions, where), capabilities, where)
+
 export default defineConfig({
   title: 'Sunbird RC',
   description: 'Build live, reusable and trustworthy registries and verifiable credentials, with configuration, not code.',
@@ -84,7 +89,7 @@ export default defineConfig({
       // {{version:...}} placeholders (see versions.js), filled before anything else reads the page. This covers the
       // rendered page and the search index; the Vite plugin below covers the Markdown copies for AI tools.
       const parse = md.parse.bind(md)
-      md.parse = (src, env) => parse(applyVersions(src, versions, env?.relativePath), env)
+      md.parse = (src, env) => parse(fill(src, env?.relativePath), env)
       // ```mermaid blocks become diagrams, rendered in the browser by the Mermaid component
       const fence = md.renderer.rules.fence!
       md.renderer.rules.fence = (tokens, idx, options, env, self) => {
@@ -128,7 +133,7 @@ export default defineConfig({
         enforce: 'pre',
         transform(code, id) {
           if (!id.endsWith('.md')) return null
-          const out = applyVersions(code, versions, id)
+          const out = fill(code, id)
           return out === code ? null : { code: out, map: null }
         },
       },

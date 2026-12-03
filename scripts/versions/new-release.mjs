@@ -267,6 +267,7 @@ if (flag('--api-docs')) {
 }
 
 todo.unshift('Finish the release notes: search for release-todo (the build fails until none is left).')
+todo.push(`Update .vitepress/capabilities.json for what this release adds or changes: new capabilities (with "since": "${version}"), and status changes (an Experimental capability now Released, one that is now Legacy). The matrix, badges and cards on learn/core-capabilities.md follow.`)
 todo.push('Check the pages that describe the current release by hand: the pin file on registry/install/docker-compose.md and use/for-existing-adopters.md, "What\'s new" in use/for-existing-adopters.md, and help/roadmap.md.')
 todo.push('Run npm run check-versions, then npm run build.')
 console.log(`\nStill to do:\n${todo.map((t, i) => `  ${i + 1}. ${t}`).join('\n')}`)

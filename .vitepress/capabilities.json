@@ -1,0 +1,199 @@
+{
+  "capabilities": [
+    {
+      "id": "registry-schemas",
+      "product": "registry",
+      "name": "Schema definition (JSON Schema), with field types and field-level privacy",
+      "status": "released",
+      "page": "/registry/schemas/introduction-to-schemas"
+    },
+    {
+      "id": "registry-entities",
+      "product": "registry",
+      "name": "Entity creation: bulk onboarding via CSV, invites, self-registration, links to external systems",
+      "status": "released",
+      "page": "/registry/api-reference/registry/using-the-apis"
+    },
+    {
+      "id": "registry-access",
+      "product": "registry",
+      "name": "Ownership, login and authorization",
+      "status": "released",
+      "note": "On by default in the registry; off in the Docker Compose quick start",
+      "page": "/registry/identity/identity-providers"
+    },
+    {
+      "id": "registry-discovery",
+      "product": "registry",
+      "name": "Discovery with public, private and consent-based visibility",
+      "status": "released",
+      "page": "/registry/api-reference/discovery-api"
+    },
+    {
+      "id": "registry-elasticsearch",
+      "product": "registry",
+      "name": "Discovery served from Elasticsearch",
+      "status": "opt-in",
+      "page": "/registry/architecture/high-level-architecture"
+    },
+    {
+      "id": "registry-attestation",
+      "product": "registry",
+      "name": "Attestation and claim workflows",
+      "status": "released",
+      "note": "On by default in the registry; off in the Docker Compose quick start",
+      "page": "/registry/api-reference/attestation-api/attestation-policies"
+    },
+    {
+      "id": "registry-consent",
+      "product": "registry",
+      "name": "Consent: grant, revoke and audit access",
+      "status": "released",
+      "page": "/registry/schemas/schema-configuration"
+    },
+    {
+      "id": "registry-file-storage",
+      "product": "registry",
+      "name": "File storage for documents (MinIO or S3)",
+      "status": "opt-in",
+      "page": "/registry/api-reference/file-storage-api"
+    },
+    {
+      "id": "registry-analytics",
+      "product": "registry",
+      "name": "Basic analytics (Metrics service)",
+      "status": "opt-in",
+      "page": "/registry/configure/metrics"
+    },
+    {
+      "id": "registry-postgresql",
+      "product": "registry",
+      "name": "PostgreSQL as the registry database",
+      "status": "released",
+      "page": "/help/faqs#what-databases-can-be-used-for-registry"
+    },
+    {
+      "id": "registry-other-databases",
+      "product": "registry",
+      "name": "Other databases: SQL Server, Neo4j, OrientDB, Cassandra",
+      "status": "experimental",
+      "page": "/help/faqs#what-databases-can-be-used-for-registry"
+    },
+    {
+      "id": "registry-signature-v2",
+      "product": "both",
+      "name": "Credentials issued from registry records, through the Credentials services (Signature V2)",
+      "status": "opt-in",
+      "page": "/registry/develop/source-code#signature-v1-or-v2"
+    },
+    {
+      "id": "registry-signature-v1",
+      "product": "registry",
+      "name": "Signing with the certificate signer (Signature V1)",
+      "status": "legacy",
+      "note": "Kept for existing deployments; use Signature V2",
+      "page": "/registry/develop/source-code#signature-v1-or-v2"
+    },
+    {
+      "id": "credentials-dids",
+      "product": "credentials",
+      "name": "Issuer DIDs (did:rcw, did:web) with keys held in Vault",
+      "status": "released",
+      "page": "/credentials/architecture/technical-specification#did-and-key-generation"
+    },
+    {
+      "id": "credentials-schemas",
+      "product": "credentials",
+      "name": "Credential schemas with versions, a status lifecycle and templates",
+      "status": "released",
+      "page": "/credentials/architecture/technical-specification#credential-schema"
+    },
+    {
+      "id": "credentials-issuance",
+      "product": "credentials",
+      "name": "W3C verifiable credential issuance, verification and revocation",
+      "status": "released",
+      "page": "/credentials/architecture/technical-specification#credential-issuance-api"
+    },
+    {
+      "id": "credentials-vcdm-2",
+      "product": "credentials",
+      "name": "W3C VC Data Model 2.0, alongside 1.1",
+      "status": "released",
+      "since": "v2.1.0",
+      "page": "/credentials/architecture/technical-specification#data-model-versions"
+    },
+    {
+      "id": "credentials-ldp-vc",
+      "product": "credentials",
+      "name": "Credential format ldp_vc (JSON-LD with Data Integrity proofs)",
+      "status": "released",
+      "page": "/credentials/architecture/technical-specification#credential-issuance-api"
+    },
+    {
+      "id": "credentials-jwt-formats",
+      "product": "credentials",
+      "name": "Credential formats jwt_vc_json and vc+sd-jwt (selective disclosure)",
+      "status": "released",
+      "since": "v2.1.0",
+      "page": "/credentials/architecture/technical-specification#credential-issuance-api"
+    },
+    {
+      "id": "credentials-mdoc",
+      "product": "credentials",
+      "name": "Credential format mso_mdoc",
+      "status": "experimental",
+      "since": "v2.1.0",
+      "note": "Self-signed issuer certificate, no trust chain",
+      "page": "/credentials/architecture/technical-specification#credential-issuance-api"
+    },
+    {
+      "id": "credentials-status-list",
+      "product": "credentials",
+      "name": "Revocation status list (RevocationList2020)",
+      "status": "opt-in",
+      "since": "v2.1.0",
+      "page": "/credentials/architecture/technical-specification#revocation"
+    },
+    {
+      "id": "credentials-keyless-ids",
+      "product": "credentials",
+      "name": "Credential, status list and schema ids without DID documents",
+      "status": "released",
+      "since": "v2.1.0.1",
+      "page": "/credentials/releases/v2.1.0.1"
+    },
+    {
+      "id": "credentials-oid4vci",
+      "product": "credentials",
+      "name": "Wallet issuance via OpenID4VCI, pre-authorized code flow",
+      "status": "opt-in",
+      "since": "v2.1.0",
+      "page": "/credentials/wallets/openid4vci"
+    },
+    {
+      "id": "credentials-oid4vp",
+      "product": "credentials",
+      "name": "Wallet presentation via OpenID4VP, with DCQL queries",
+      "status": "opt-in",
+      "since": "v2.1.0",
+      "page": "/credentials/wallets/wallet-integration"
+    },
+    {
+      "id": "credentials-oid4vci-deferred",
+      "product": "credentials",
+      "name": "OpenID4VCI deferred issuance and notifications",
+      "status": "experimental",
+      "since": "v2.1.0",
+      "note": "Endpoints exist; credentials are always issued immediately and notifications are only logged",
+      "page": "/credentials/architecture/technical-specification#wallet-interoperability-openid4vci-openid4vp"
+    },
+    {
+      "id": "authority-service",
+      "product": "both",
+      "name": "Authority Service: multi-tenant access control, configuration and record review",
+      "status": "in-development",
+      "page": "/learn/core-capabilities#authority-service"
+    }
+  ]
+}

@@ -1,42 +1,53 @@
 <script setup lang="ts">
 // Core capabilities at a glance, in three columns like the original Sunbird RC slide it replaces.
-// Keep it in step with the capability matrix on learn/core-capabilities.md: same capabilities, same statuses.
+// Each card names a capability in .vitepress/capabilities.json and takes its status from there, so the cards, the
+// matrix on learn/core-capabilities.md and the badges agree. scripts/capabilities/check.mjs checks the ids.
 import { icon } from './icons'
+import data from '../../capabilities.json'
+import { STATUSES } from '../../capabilities.js'
 
-type Status = 'Opt-in' | 'In development'
-interface Capability { title: string; text: string; icon: string; status?: Status }
-interface Column { name: string; items: Capability[] }
+interface Card { id: string; title: string; text: string; icon: string }
+interface Column { name: string; items: Card[] }
 
 const columns: Column[] = [
   {
     name: 'Registry',
     items: [
-      { icon: 'database', title: 'Single source of truth', text: 'Schemas with field types and field-level privacy' },
-      { icon: 'userPlus', title: 'Onboarding and access', text: 'Bulk CSV, self-registration, login and authorization' },
-      { icon: 'search', title: 'Discovery', text: 'Public, private or consent-based visibility' },
-      { icon: 'clipboardCheck', title: 'Attestation and claims', text: 'Multi-level workflows, manual or automatic' },
-      { icon: 'userCheck', title: 'Consent', text: 'Grant, revoke and audit access' },
-      { icon: 'chart', title: 'Analytics', text: 'Basic analytics for registries' },
+      { id: 'registry-schemas', icon: 'database', title: 'Single source of truth', text: 'Schemas with field types and field-level privacy' },
+      { id: 'registry-entities', icon: 'userPlus', title: 'Onboarding and access', text: 'Bulk CSV, self-registration, login and authorization' },
+      { id: 'registry-discovery', icon: 'search', title: 'Discovery', text: 'Public, private or consent-based visibility' },
+      { id: 'registry-attestation', icon: 'clipboardCheck', title: 'Attestation and claims', text: 'Multi-level workflows, manual or automatic' },
+      { id: 'registry-consent', icon: 'userCheck', title: 'Consent', text: 'Grant, revoke and audit access' },
+      { id: 'registry-analytics', icon: 'chart', title: 'Analytics', text: 'Basic analytics for registries' },
     ],
   },
   {
     name: 'Credential issuance',
     items: [
-      { icon: 'award', title: 'Issuance services', text: 'Issue, update and revoke W3C verifiable credentials' },
-      { icon: 'layers', title: 'Credential formats', text: 'ldp_vc, jwt_vc_json, vc+sd-jwt and mso_mdoc' },
-      { icon: 'link', title: 'From registry records', text: 'A registry issues credentials from its own data' },
-      { icon: 'landmark', title: 'Authority Service', text: 'Multi-tenant access control and record review', status: 'In development' },
+      { id: 'credentials-issuance', icon: 'award', title: 'Issuance services', text: 'Issue, verify and revoke W3C verifiable credentials' },
+      { id: 'credentials-jwt-formats', icon: 'layers', title: 'Credential formats', text: 'ldp_vc, jwt_vc_json and vc+sd-jwt' },
+      { id: 'registry-signature-v2', icon: 'link', title: 'From registry records', text: 'A registry issues credentials from its own data' },
+      { id: 'authority-service', icon: 'landmark', title: 'Authority Service', text: 'Multi-tenant access control and record review' },
     ],
   },
   {
     name: 'Verification and wallets',
     items: [
-      { icon: 'shieldCheck', title: 'Verification', text: "Anyone can check a credential's signature and status" },
-      { icon: 'wallet', title: 'Wallet issuance', text: 'OpenID4VCI: any compliant wallet can fetch credentials', status: 'Opt-in' },
-      { icon: 'share', title: 'Wallet presentation', text: 'OpenID4VP: the holder chooses what to share', status: 'Opt-in' },
+      { id: 'credentials-issuance', icon: 'shieldCheck', title: 'Verification', text: "Anyone can check a credential's signature and status" },
+      { id: 'credentials-oid4vci', icon: 'wallet', title: 'Wallet issuance', text: 'OpenID4VCI: standards-based wallets fetch credentials' },
+      { id: 'credentials-oid4vp', icon: 'share', title: 'Wallet presentation', text: 'OpenID4VP: the holder chooses what to share' },
     ],
   },
 ]
+
+// The status shown on a card: nothing for Released, the label otherwise ("Opt-in" for short)
+const statusOf = (id: string) => (data.capabilities as { id: string; status: keyof typeof STATUSES }[]).find((c) => c.id === id)?.status
+const tag = (id: string) => {
+  const s = statusOf(id)
+  if (!s || s === 'released') return null
+  return s === 'opt-in' ? 'Opt-in' : STATUSES[s].label
+}
+const tagClass = (id: string) => (statusOf(id) === 'opt-in' ? 'opt-in' : 'in-dev')
 
 const svg = (name: string) => icon(name, 16)
 </script>
@@ -50,7 +61,7 @@ const svg = (name: string) => icon(name, 16)
           <li v-for="c in col.items" :key="c.title">
             <span class="cc-icon" v-html="svg(c.icon)" />
             <div>
-              <p class="cc-title">{{ c.title }}<span v-if="c.status" class="cc-status" :class="c.status === 'Opt-in' ? 'opt-in' : 'in-dev'">{{ c.status }}</span></p>
+              <p class="cc-title">{{ c.title }}<span v-if="tag(c.id)" class="cc-status" :class="tagClass(c.id)">{{ tag(c.id) }}</span></p>
               <p class="cc-text">{{ c.text }}</p>
             </div>
           </li>
@@ -58,7 +69,7 @@ const svg = (name: string) => icon(name, 16)
       </section>
     </div>
   </div>
-  <p class="cc-note">All released, except where marked. Opt-in features come with the OID4VC service, which is enabled separately.</p>
+  <p class="cc-note">All released, except where marked. Opt-in features are released but off until you turn them on.</p>
 </template>
 
 <style scoped>

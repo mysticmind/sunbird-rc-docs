@@ -213,9 +213,42 @@ Then it prints what is left, which needs a person:
 * **Write the release notes.** Replace every `release-todo` note with the real text, using the commit list it
   holds. The build fails while any is left, so an unfinished release can't be published.
 * **Add `x-since` tags** for the new API fields the release notes mention.
+* **Update `capabilities.json`** for what the release adds or changes (see "Capabilities").
 * **Check the pages that describe the current release:** the pin file in the Docker Compose setup and the upgrade
   page, "What's new" for existing adopters, and the roadmap.
 * **Run `npm run check-versions` and `npm run build`.**
+
+## Capabilities
+
+`.vitepress/capabilities.json` is the one place a capability's status is recorded. Each entry has an `id`, the
+`product` (`registry`, `credentials` or `both`), a `name`, a `status`, the `page` that documents it, and optionally
+the release it arrived in (`since`) and a short `note`:
+
+```json
+{ "id": "credentials-mdoc", "product": "credentials", "name": "Credential format mso_mdoc",
+  "status": "experimental", "since": "v2.1.0", "note": "Self-signed issuer certificate, no trust chain",
+  "page": "/credentials/architecture/technical-specification#credential-issuance-api" }
+```
+
+The statuses are `released`, `opt-in` (released, but off until you turn it on), `experimental`, `legacy`,
+`in-development` and `roadmap`; their labels and meanings are in `.vitepress/capabilities.js`. Decide a status from
+the code, not from earlier pages: something present but untested or incomplete is Experimental.
+
+Pages use placeholders, filled in by the build like the version ones:
+
+| Placeholder | Becomes |
+| --- | --- |
+| `{{capabilities}}` | The capability matrix (on Core Capabilities) |
+| `{{capabilities:credentials}}` | The matrix for one product: `registry`, `credentials` or `both` |
+| `{{capability-statuses}}` | The table of status labels (on the Roadmap) |
+| `{{status:credentials-mdoc}}` | A status badge for one capability, to put next to a heading |
+
+The cards at the top of Core Capabilities (`CoreCapabilities.vue`) name capabilities by id and take their status
+from the same file.
+
+`scripts/capabilities/check.mjs` runs before every build. It fails on an unknown product or status, a duplicate
+id, a `page` or heading that doesn't exist, a `since` without release notes (or newer than the current release), a
+`since` on something unreleased, and a placeholder or card id that doesn't resolve.
 
 ## API reference
 

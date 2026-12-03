@@ -2,7 +2,7 @@
 title: "Wallet Integration"
 ---
 
-# Wallet Integration
+# Wallet Integration {{status:credentials-oid4vp}}
 
 ::: info
 **Applies to** Sunbird RC v2.1.0 and later · **Service** `oid4vc-service` · **Protocols** OpenID4VCI (pre-authorized code flow), OpenID4VP (DCQL); see [Wallet compatibility flags](/credentials/wallets/wallet-integration#wallet-compatibility-flags) for draft levels
