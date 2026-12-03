@@ -45,7 +45,7 @@ create table <table_name> (
 )
 ```
 
-One table per distinct schema type. Exposes two APIs: an event-count API (across all tables) and an aggregates API — a cron job computes aggregates and caches them in Redis, served from there. Configure the cron with `CRON_ENABLE`, `SCHEDULE_INTERVAL` (days), `SCHEDULE_TIME` (GMT).
+One table per distinct schema type. Exposes two APIs: an event-count API (across all tables) and an aggregates API. A cron job computes aggregates and caches them in Redis, served from there. Configure the cron with `CRON_ENABLE`, `SCHEDULE_INTERVAL` (days), `SCHEDULE_TIME` (GMT).
 
 ::: info
 See the [full discussion](https://github.com/orgs/Sunbird-RC/discussions/) for the end-to-end interaction diagram.

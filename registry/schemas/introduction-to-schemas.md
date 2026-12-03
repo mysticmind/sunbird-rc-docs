@@ -14,6 +14,6 @@ Each registry stores data as entities. The examples in these guides use two enti
 `subject` on a Teacher is one of Math, Hindi, English, History, Geography, Physics, Chemistry, Biology.
 
 ::: info
-Setting `school` on a Student makes a claim — that the student attends that school — which can be attested by a teacher from the same school.
+Setting `school` on a Student makes a claim (that the student attends that school) which can be attested by a teacher from the same school.
 :::
 

@@ -4,7 +4,7 @@ title: "Credentialling"
 
 # Credentialling
 
-Release history for the Credentialling Services — Identity, Credential Schema, and Credential.
+Release history for the Credentialling Services: Identity, Credential Schema, and Credential.
 
 Registry and Credentials are both released from the `sunbird-rc-core` repository, on one version line. A full release
 such as `v2.1.0` covers both; a patch release such as `v2.1.0.1` covers only the product it changes. Use a Credentials
@@ -24,7 +24,7 @@ A patch on top of v2.1.0. The Identity service creates keys only for DIDs that s
 
 ---
 
-## v2.1.0 — Standards-based wallet interoperability
+## v2.1.0: Standards-based wallet interoperability
 
 *2026-08-10 · new release, improvements*
 
@@ -36,7 +36,7 @@ The first feature-bearing release in roughly two years. A new `oid4vc-service` m
 
 ---
 
-## v2.0.3 — Security and stability
+## v2.0.3: Security and stability
 
 *2026-07-07 · fixes*
 
@@ -56,7 +56,7 @@ The platform-wide maintenance release, as it applied to the credentialling stack
 [v2.0.0](/credentials/releases/v2.0.0)
 :::
 
-The first release of the three-service credentialling stack — Identity Service, Credential Schema Service and Credential Service — which replaced the registry's older built-in signing and certificate path.
+The first release of the three-service credentialling stack (Identity Service, Credential Schema Service and Credential Service) which replaced the registry's older built-in signing and certificate path.
 
 ---
 

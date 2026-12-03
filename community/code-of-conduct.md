@@ -4,7 +4,7 @@ title: "Code of Conduct"
 
 # Code of Conduct
 
-This Code of Conduct applies to everyone who takes part in the Sunbird RC community — contributors, maintainers, adopters and anyone joining our discussions. Contributing to the project means you agree to uphold these principles.
+This Code of Conduct applies to everyone who takes part in the Sunbird RC community: contributors, maintainers, adopters and anyone joining our discussions. Contributing to the project means you agree to uphold these principles.
 
 ## Our principles
 

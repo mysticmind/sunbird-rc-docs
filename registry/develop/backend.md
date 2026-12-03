@@ -13,6 +13,6 @@ title: "Setup Backend"
 | Schemas                     | [`sunbird-rc-core/java/registry/src/main/resources/public/_schemas`](https://github.com/Sunbird-RC/sunbird-rc-core/tree/main/java/registry/src/main/resources/public/_schemas)                     |
 
 ::: info
-The `_schemas` directory doesn't show up in a GitHub file browse — git doesn't track empty directories — but it's the live default `SCHEMA_DIR` mount point in `docker-compose.yml`. You're expected to populate it yourself.
+The `_schemas` directory doesn't show up in a GitHub file browse (git doesn't track empty directories) but it's the live default `SCHEMA_DIR` mount point in `docker-compose.yml`. You're expected to populate it yourself.
 :::
 

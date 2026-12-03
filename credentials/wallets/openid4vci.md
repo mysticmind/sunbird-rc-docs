@@ -21,7 +21,7 @@ flowchart LR
 | `credential-schema`   | `/credential-schema/oid4vci-configs`        | Drives the published issuer metadata                   |
 
 ::: info
-`oid4vc-service` itself holds no credential keys or storage — only its own short-lived session state and (optionally) its own OAuth/protocol signing key, delegated to `identity-service`.
+`oid4vc-service` itself holds no credential keys or storage; only its own short-lived session state and (optionally) its own OAuth/protocol signing key, delegated to `identity-service`.
 :::
 
 ## Supported credential formats

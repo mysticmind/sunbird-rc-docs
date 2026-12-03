@@ -8,7 +8,7 @@ title: "Wallet Integration"
 **Applies to** Sunbird RC v2.1.0 and later · **Service** `oid4vc-service` · **Protocols** OpenID4VCI (pre-authorized code flow), OpenID4VP (DCQL); see [Wallet compatibility flags](/credentials/wallets/wallet-integration#wallet-compatibility-flags) for draft levels
 :::
 
-From v2.1.0, Sunbird RC speaks wallet protocols directly — a conformant wallet can receive a credential from a Sunbird RC issuer and present it back to a Sunbird RC verifier with zero Sunbird-specific integration (no SDK, no issuer pre-registration, no proprietary API).
+From v2.1.0, Sunbird RC speaks wallet protocols directly: a conformant wallet can receive a credential from a Sunbird RC issuer and present it back to a Sunbird RC verifier with zero Sunbird-specific integration (no SDK, no issuer pre-registration, no proprietary API).
 
 :::: steps
 ::: step
@@ -20,7 +20,7 @@ Two thin reference UIs over the public `oid4vc-service` endpoints demonstrate bo
 ::: step
 ### Issuer flow
 
-A schema must opt in with an `oid4vciConfig` block (`oid4vciEnabled: true`, plus `oid4vciFormats`) before it's visible to wallets. Discovery is a live lookup, so newly-opted-in schemas show up immediately — no cache to bust.
+A schema must opt in with an `oid4vciConfig` block (`oid4vciEnabled: true`, plus `oid4vciFormats`) before it's visible to wallets. Discovery is a live lookup, so newly-opted-in schemas show up immediately: no cache to bust.
 :::
 
 ::: step
@@ -47,7 +47,7 @@ Three flags exist purely to accommodate wallets at different points on the OpenI
 | -------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DRAFT13_COMPAT_MODE`            | `false` | Emit OpenID4VCI draft-13 shapes instead of the newer ones (`credentials_supported` in metadata, `credentials` in the offer object, `user_pin_required` in the grant, retained `c_nonce` in the token response). Needed by the MOSIP Inji Wallet today. |
 | `OID4VP_SIGN_REQUEST`            | `true`  | Sign the OpenID4VP request object as a JAR with a `did:`-prefixed `client_id`. Set `false` for unsigned plain JSON; overridable per-request via `{"signed": false}`. The shipped Docker Compose files set it to `false` unless you override it, since signing needs a resolvable `did:web` in `VERIFIER_DID`. |
-| `OID4VP_LEGACY_CLIENT_ID_SCHEME` | `false` | Emit the pre-draft-22 shape — `client_id` is the bare `response_uri`, with `client_id_scheme: "redirect_uri"` as a separate field, unsigned. Needed by walt.id.                                                                                   |
+| `OID4VP_LEGACY_CLIENT_ID_SCHEME` | `false` | Emit the pre-draft-22 shape: `client_id` is the bare `response_uri`, with `client_id_scheme: "redirect_uri"` as a separate field, unsigned. Needed by walt.id.                                                                                   |
 
 **OpenID4VP request modes**
 
@@ -58,7 +58,7 @@ Three flags exist purely to accommodate wallets at different points on the OpenI
 | legacy             | `<response_uri>` + separate `client_id_scheme` | none, plain JSON                       | `OID4VP_LEGACY_CLIENT_ID_SCHEME=true` |
 
 ::: info
-Per spec, the `redirect_uri` client-id scheme must never be signed — which is why choosing signed mode forces the `did:` prefix.
+Per spec, the `redirect_uri` client-id scheme must never be signed, which is why choosing signed mode forces the `did:` prefix.
 :::
 
 ## What the wallet actually talks to
@@ -83,7 +83,7 @@ Issuer/verifier-side calls like `POST /oid4vc/offer` and `POST /vp/request` are 
 | `POST /vp/response` (`direct_post`) | Submit the `vp_token`                        |
 ::::
 
-Deep links: `openid-credential-offer://...` (offers), `openid4vp://...` (presentation requests) — both delivered as `qr_data`. Holder binding accepts either a resolvable DID (`kid` in the PoP JWT) or an inline JWK/`did:jwk`, so wallets that don't publish DIDs still work. `oid4vc-service` itself holds no credential keys or storage — only short-lived session state and its own protocol signing key (which lives in Vault via `identity-service`).
+Deep links: `openid-credential-offer://...` (offers), `openid4vp://...` (presentation requests), both delivered as `qr_data`. Holder binding accepts either a resolvable DID (`kid` in the PoP JWT) or an inline JWK/`did:jwk`, so wallets that don't publish DIDs still work. `oid4vc-service` itself holds no credential keys or storage; only short-lived session state and its own protocol signing key (which lives in Vault via `identity-service`).
 
 For the complete env-var reference (TTL settings, Keycloak auth setup, per-schema issuer DID behavior), see `services/oid4vc-service/README.md` §4 in the `sunbird-rc-core` repo.
 

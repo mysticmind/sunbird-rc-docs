@@ -18,7 +18,7 @@ Edit `config.json` and update the values below for your deployment.
 | `domainName`    | your site's domain, e.g. `https://demo-url.xiv.in`                                                                           |
 | `schemaUrl`     | swagger API URL, e.g. `domainUrl/registry/api/docs/swagger.json`                                                             |
 | `footerText`    | footer label text                                                                                                            |
-| `languages`     | language codes for multilingual support — add translation files under `src/assets/i18n/global/` and `src/assets/i18n/local/` |
+| `languages`     | language codes for multilingual support: add translation files under `src/assets/i18n/global/` and `src/assets/i18n/local/` |
 | `default_theme` | theme color / site logo object                                                                                               |
 
 == Proxy
@@ -64,14 +64,14 @@ Sunbird RC logs schema-level `ADD`/`READ`/`UPDATE`/`DELETE`/`SEARCH` operations.
 
 | Mode       | Where logs go                                                     | Requires                                                                                                                                                                                                             |
 | ---------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `FILE`     | Files, with a 30 MB rolling policy                                | —                                                                                                                                                                                                                    |
+| `FILE`     | Files, with a 30 MB rolling policy                                | Nothing                                                                                                                                                                                                                    |
 | `DATABASE` | The configured primary database, and ElasticSearch too if enabled | An audit schema, per [`raw_audit_schema.json`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/main/java/registry/src/main/resources/raw_audit_schema.json), placed in the registry's configured schema directory |
 
 Toggle via `audit_enabled`; see `audit_frame_store`, `audit_suffix`, `audit_suffixSeparator` in the [Environment Variable Reference](/registry/configure/environment-variables).
 
 == Notifications
 
-Sunbird RC can notify an entity's owner on Invite/Create/Modify/Delete/Revoke. Configure notification templates per schema, per operation: `create`, `update`, `invite`, `delete`, `revoke` — each a list, so multiple templates per operation are supported.
+Sunbird RC can notify an entity's owner on Invite/Create/Modify/Delete/Revoke. Configure notification templates per schema, per operation: `create`, `update`, `invite`, `delete`, `revoke`; each a list, so multiple templates per operation are supported.
 
 Both email (`subject` + `body`) and SMS (`body` only) are supported. Delivery is either:
 
@@ -84,7 +84,7 @@ The Notification Service itself expects SMS/SMTP gateway config; see its env var
 
 == View Templates
 
-View templates are JSON transformers applied to entity responses at runtime — they can rename/hide fields, evaluate JEXL expressions, and call custom provider functions.
+View templates are JSON transformers applied to entity responses at runtime: they can rename/hide fields, evaluate JEXL expressions, and call custom provider functions.
 
 ```json [person\_view\_template.json]
 {
@@ -118,7 +118,7 @@ Applied to:
 
 Fields default to `"display": true`; set `"display": false` to hide a field while still keeping it available for internal referencing (e.g. `nationalIdentifier` above).
 
-**Applying a template** — to GET APIs (Get An Entity, Get An Entity By Id) via a `viewTemplateId` header:
+**Applying a template**: to GET APIs (Get An Entity, Get An Entity By Id) via a `viewTemplateId` header:
 
 ::: code-group
 ```shell [cURL]

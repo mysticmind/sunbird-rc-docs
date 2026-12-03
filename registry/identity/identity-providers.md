@@ -58,7 +58,7 @@ Implement the [`IdentityProvider`](https://github.com/Sunbird-RC/sunbird-rc-core
 ::: step
 #### Register as a Service Provider
 
-Under `META-INF/services` — file name is the fully-qualified SPI name, contents are the fully-qualified implementation name.
+Under `META-INF/services`: file name is the fully-qualified SPI name, contents are the fully-qualified implementation name.
 :::
 
 ::: step
@@ -73,7 +73,7 @@ Set `identity_provider` to your new implementation's package name.
 Skip the submodule and build an external wrapper service exposing an API to create users in your IAM platform, following [this API spec](https://github.com/Sunbird-RC/sunbird-rc-core/blob/6a99ab9d564ef0518ff5fa8f6730a58e51808f6d/services/sample-fusionauth-service/api-spec.yml). A [sample FusionAuth implementation](https://github.com/Sunbird-RC/sunbird-rc-core/tree/6a99ab9d564ef0518ff5fa8f6730a58e51808f6d/services/sample-fusionauth-service) is provided.
 
 ::: info
-Both links are pinned to a historical commit — the `services/` directory has since evolved, but the commit links still resolve.
+Both links are pinned to a historical commit; the `services/` directory has since evolved, but the commit links still resolve.
 :::
 
 Then set:

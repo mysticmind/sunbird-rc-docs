@@ -1,13 +1,13 @@
 ---
 title: "Overview"
-description: "Build live, reusable and trustworthy registries and verifiable credentials — with configuration, not code."
+description: "Build live, reusable and trustworthy registries and verifiable credentials, with configuration, not code."
 ---
 
 # Overview
 
-Build live, reusable and trustworthy registries and verifiable credentials — with configuration, not code.
+Build live, reusable and trustworthy registries and verifiable credentials, with configuration, not code.
 
-Every digital platform runs on **master data** — structured, validated records about people, entities and things. Increasingly, this data lives in electronic registries with open APIs, so other systems can use attested, authenticated data instead of relying on paper-based checks. That lowers the cost of trust, especially when claims about people and entities need to be verified.
+Every digital platform runs on **master data**: structured, validated records about people, entities and things. Increasingly, this data lives in electronic registries with open APIs, so other systems can use attested, authenticated data instead of relying on paper-based checks. That lowers the cost of trust, especially when claims about people and entities need to be verified.
 
 ## The challenge
 
@@ -19,14 +19,14 @@ As registries scale, most of them run into the same three problems:
 | **Reusable** | Data trapped in one system can't be reused by another, so every department repeats the same collection and maintenance work. |
 | **Trustworthy** | Data without a digital signature or attestation can't be trusted elsewhere. A CSV exported from a portal offers no guarantee it's authentic or unedited. |
 
-What's needed is an interoperable, unified registry infrastructure that makes registries live, reusable and trustworthy at once — a single source of truth that other systems can rely on without re-verifying it.
+What's needed is an interoperable, unified registry infrastructure that makes registries live, reusable and trustworthy at once: a single source of truth that other systems can rely on without re-verifying it.
 
 ## What is Sunbird RC?
 
 **Sunbird RC (Registry and Credentials)** is a low-code, open-source package for building electronic registries and issuing verifiable credentials. It has two components, which can be used on their own or together:
 
-* **Registry** — builds an authoritative source of record for people, entities and things.
-* **Credentials** — issues, manages and revokes W3C verifiable credentials from a trusted data source.
+* **Registry**: builds an authoritative source of record for people, entities and things.
+* **Credentials**: issues, manages and revokes W3C verifiable credentials from a trusted data source.
 
 Instead of writing custom code, you describe your registry and credentials through configuration. Sunbird RC then generates the APIs, attestation and consent flows, and credential issuance and verification needed around them.
 
@@ -38,7 +38,7 @@ Instead of writing custom code, you describe your registry and credentials throu
 
 A Sunbird RC registry is more than a store with CRUD and search APIs. It is the place other systems go to for the **authoritative version** of a record:
 
-* **Owned by an authority.** The body responsible for the data — a ministry, a council, an institution — defines the schema and the rules for who can create, change and see each record.
+* **Owned by an authority.** The body responsible for the data (a ministry, a council, an institution) defines the schema and the rules for who can create, change and see each record.
 * **Attested.** Claims can be checked by attesters before they are accepted, through configurable single- or multi-level attestation workflows.
 * **Signed.** Records can be digitally signed, so anyone relying on them can confirm where they came from and that they haven't been altered.
 * **Access-controlled.** Field-level privacy and consent decide who can see what.
@@ -50,10 +50,10 @@ The APIs are how systems use the registry; the trust in the data is what makes i
 
 A verifiable credential carries trusted data from where it is held to wherever it needs to be checked:
 
-1. **Data source** — the authoritative record. This can be a Sunbird RC Registry, or any existing system of record you already run.
-2. **Credential** — the Credentials component issues and signs a verifiable credential from that record.
-3. **Holder** — the person or organisation the credential is about keeps it in a wallet or other digital storage they control.
-4. **Verifier** — an employer, agency or service checks the credential's signature and status, without calling the issuer.
+1. **Data source**: the authoritative record. This can be a Sunbird RC Registry, or any existing system of record you already run.
+2. **Credential**: the Credentials component issues and signs a verifiable credential from that record.
+3. **Holder**: the person or organisation the credential is about keeps it in a wallet or other digital storage they control.
+4. **Verifier**: an employer, agency or service checks the credential's signature and status, without calling the issuer.
 
 Because the Credentials component does not depend on where the data lives, you can issue credentials from an existing database or registry without moving it into Sunbird RC. If you also use the Registry component, the two connect directly. See [Workflows](/learn/workflows) for each step in detail.
 

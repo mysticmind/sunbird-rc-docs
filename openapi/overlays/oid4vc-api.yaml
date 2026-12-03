@@ -68,6 +68,7 @@ paths:
               example: { c_nonce: ... }
   /oid4vc/credential:
     post:
+      summary: 'Credential endpoint: verifies PoP, issues signed VC'
       parameters: *wallet-token
       requestBody:
         required: true

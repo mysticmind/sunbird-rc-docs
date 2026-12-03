@@ -26,7 +26,7 @@ Feedback on the specification is welcome in the [Sunbird RC Technical Specificat
 | **Assertion** | The act of verifying a claim. |
 | **Consent** | Approval given by an actor to another person/system to access the actor's data for purposes of a transaction/interaction. |
 | **Credential** | A digitally represented, verifiable artifact containing a qualification, achievement, milestone, fact, etc., issued to an actor so they can make claims. |
-| **Registry** | An electronic registry is a system acting as a single source of truth. It houses a set of common attributes of the actor in a trustable (attested) and non-repudiable (audited) fashion, under the actor's control — enabling actors to authenticate themselves and make claims about themselves, with their consent, which can be electronically verified by third-party systems. |
+| **Registry** | An electronic registry is a system acting as a single source of truth. It houses a set of common attributes of the actor in a trustable (attested) and non-repudiable (audited) fashion, under the actor's control, enabling actors to authenticate themselves and make claims about themselves, with their consent, which can be electronically verified by third-party systems. |
 | **Information Provider** | An authorized entity or person who manages a SoR to enable specific transactions/interactions among various actors. Using their systems of record, this entity provides digitally verifiable credentials, documents, certificates, transaction/interaction data, etc. back to actors. |
 | **Information Users** | An entity accessing credentials/data of an actor, with the actor's consent, to make assertions and provide various services/products. |
 
@@ -113,13 +113,13 @@ In addition to JSON-LD specific data types, Sunbird RC supports various extensio
 
 Supported types:
 
-* **String** — Unicode text; additional regular-expression restrictions can be applied.
-* **Enum** — a restricted list of values.
-* **Number** — numeric data.
+* **String**: Unicode text; additional regular-expression restrictions can be applied.
+* **Enum**: a restricted list of values.
+* **Number**: numeric data.
 
 ### List of attributes
 
-Collections of data values are also supported, as multiple values might represent an entity property — for example, subjects taught: `["english", "science", "mathematics"]`
+Collections of data values are also supported, as multiple values might represent an entity property; for example, subjects taught: `["english", "science", "mathematics"]`
 
 ### Visibility scope
 
@@ -127,7 +127,7 @@ There are three types of visibility on attributes:
 
 | Visibility | Who can access it |
 | --- | --- |
-| **Public** | Available in discovery by default — no permission or authorization is needed. |
+| **Public** | Available in discovery by default: no permission or authorization is needed. |
 | **Private** (`privateFields`) | Accessible by the owner by default; third parties can access the field with consent. |
 | **Internal** | System fields that only serve internal functionality. These can never be accessed by any actor in the system. |
 
@@ -223,7 +223,7 @@ The attestation workflow might need custom stages and transition rules based on 
 The enrolment/signup API supports self-signup and bulk invites to register in the registry.
 
 ::: info
-One of the principles of the registry is to avoid loading stale data from databases, and instead give subjects control — letting them participate in registration and manage their own data, rather than someone else managing it for them.
+One of the principles of the registry is to avoid loading stale data from databases, and instead give subjects control: letting them participate in registration and manage their own data, rather than someone else managing it for them.
 :::
 
 ```http

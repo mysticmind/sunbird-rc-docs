@@ -38,7 +38,7 @@ Via the [Schema API Endpoint](/registry/api-reference/schema/create-schema):
 ```
 
 ::: warning
-If `password` isn't set as an ownership attribute, Sunbird RC falls back to the default password configured in the registry environment. Passwords only apply at creation — they can't be changed via the update-entity API, and if the user account already exists (created by another entity), the password won't be updated.
+If `password` isn't set as an ownership attribute, Sunbird RC falls back to the default password configured in the registry environment. Passwords only apply at creation: they can't be changed via the update-entity API, and if the user account already exists (created by another entity), the password won't be updated.
 :::
 ::::
 
@@ -99,7 +99,7 @@ http GET 'http://localhost:8091/api/v1/Student' \
 ```
 :::
 
-The password is never returned — it's only used at Keycloak account creation and isn't stored in the entity record.
+The password is never returned; it's only used at Keycloak account creation and isn't stored in the entity record.
 ::::
 :::::
 

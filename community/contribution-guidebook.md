@@ -32,7 +32,7 @@ For code and documentation contributions to `sunbird-rc-core`, the [contributing
 2. **Create an issue (or a ticket)**
    1. Provide sufficient details i.e. Title, Description, Screenshots, Videos, Environment, etc
    2. Create it in the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) by selecting the issue type (template) - Bug or Feature
-   3. Never report a security vulnerability in a public issue — use the **Security → Report a vulnerability** tab on the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/security) instead
+   3. Never report a security vulnerability in a public issue; use the **Security → Report a vulnerability** tab on the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/security) instead
 3. **Find issues to contribute**
    1. Look for issues/items tagged as “[good first issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)”. If there are no good first issues, check out [the roadmap](https://github.com/orgs/Sunbird-RC/projects/16/views/1).
    2. From the Roadmap, look for [Priority items](https://github.com/orgs/Sunbird-RC/projects/16/views/6) that are not already in a Sprint

@@ -14,7 +14,7 @@ Covers pulling Sunbird RC-issued credentials into the DigiLocker wallet.
 :::
 
 ::: warning
-DigiLocker has no sandbox — all testing happens against production. Be careful with changes in the partner portal.
+DigiLocker has no sandbox: all testing happens against production. Be careful with changes in the partner portal.
 :::
 
 ## Onboarding Sunbird RC in DigiLocker
@@ -35,7 +35,7 @@ The VC pull URL, e.g. `https://<host>/digilocker/v1/digilocker/pullUriRequest`, 
 ::: step
 ### Define the user parameters
 
-Which parameters get sent to your backend to fetch the VC — existing profile fields like Aadhaar, or custom parameters like a Certificate ID. Then Next.
+Which parameters get sent to your backend to fetch the VC: existing profile fields like Aadhaar, or custom parameters like a Certificate ID. Then Next.
 :::
 
 ::: step
@@ -47,7 +47,7 @@ Add the document type being fetched → Update.
 ::: step
 ### Test and publish
 
-Test via **Test Service** — a correct config returns the VC certificate. Then publish; only published configs are visible to users in the DigiLocker portal.
+Test via **Test Service**: a correct config returns the VC certificate. Then publish; only published configs are visible to users in the DigiLocker portal.
 :::
 ::::
 
@@ -74,7 +74,7 @@ Requires a JSON mapping file per document type:
 
 Sunbird RC fetches the credential as a PDF and returns an XML response to DigiLocker.
 
-```json [Example — Pre-Matric Scholarship]
+```json [Example: Pre-Matric Scholarship]
 {
   "SACER": {
     "schema": "PreMatricScholarship",

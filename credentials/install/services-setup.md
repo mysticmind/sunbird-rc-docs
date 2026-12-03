@@ -73,10 +73,10 @@ Pre-check and namespace creation: same commands as the Registry Helm flow.
 
 Credentialling Services use HashiCorp Vault as the keystore. Follow [HashiCorp's Kubernetes Raft deployment guide](https://developer.hashicorp.com/vault/tutorials/kubernetes/kubernetes-raft-deployment-guide) in the same namespace you created above, then:
 
-1. **Initialize** (first time only): `vault operator init` — save the unseal keys and root token securely. Base64-encode the root token as `VAULT_SECRET_TOKEN` in `values.yaml`.
+1. **Initialize** (first time only): run `vault operator init`, then save the unseal keys and root token securely. Base64-encode the root token as `VAULT_SECRET_TOKEN` in `values.yaml`.
 2. **Unseal**: `vault operator unseal`, repeated with enough distinct unseal keys to reach the threshold (typically 3).
 3. **Log in**: `vault login <root_token>`.
-4. **Enable a KV engine**: `vault secrets enable -path=kv kv-v2` — whatever path you choose here must match `root_path: http://vault:8200/v1/kv` in `values.yaml`.
+4. **Enable a KV engine**: `vault secrets enable -path=kv kv-v2`. Whatever path you choose here must match `root_path: http://vault:8200/v1/kv` in `values.yaml`.
 :::
 
 ::: step
@@ -85,8 +85,8 @@ Credentialling Services use HashiCorp Vault as the keystore. Follow [HashiCorp's
 In `values.yaml`, base64-encoded:
 
 ::: v-pre
-* `VAULT_SECRET_TOKEN` — the initial root token *(mandatory)*
-* `DB_URL` — e.g. `postgres://{{username}}:{{password}}@localhost:5432/{{database_name:sunbirdrc}}` *(mandatory)*
+* `VAULT_SECRET_TOKEN`: the initial root token *(mandatory)*
+* `DB_URL`: e.g. `postgres://{{username}}:{{password}}@localhost:5432/{{database_name:sunbirdrc}}` *(mandatory)*
 :::
 
 ```bash

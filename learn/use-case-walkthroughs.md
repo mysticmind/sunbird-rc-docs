@@ -7,7 +7,7 @@ description: "Short videos showing Sunbird RC in action for real-world use cases
 
 Short videos showing Sunbird RC in action for real-world use cases.
 
-These videos walk through how Sunbird RC's Registry and Credentials components can be used for a specific domain. Each demo shows a reference flow — from creating records to issuing and verifying credentials — rather than a particular production deployment.
+These videos walk through how Sunbird RC's Registry and Credentials components can be used for a specific domain. Each demo shows a reference flow (from creating records to issuing and verifying credentials) rather than a particular production deployment.
 
 ## Education
 

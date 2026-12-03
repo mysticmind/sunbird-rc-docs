@@ -26,7 +26,7 @@ nodetool snapshot --table employee organization    # one table
 Transfer snapshots off-box (S3, GCS, Azure) afterward. `nodetool clearsnapshot` removes them locally.
 
 ::: warning
-Snapshots don't back up the schema — do that separately.
+Snapshots don't back up the schema; do that separately.
 :::
 
 * *Advantages*: simple, easy to manage.
@@ -54,7 +54,7 @@ Loads newly-placed SSTables without a restart.
 
 == sstableloader
 
-Loads a set of SSTables into a running cluster — works for external data, existing SSTables, or snapshot restores:
+Loads a set of SSTables into a running cluster. It works for external data, existing SSTables, or snapshot restores:
 
 ```bash
 sstableloader -d <ip> /home/data

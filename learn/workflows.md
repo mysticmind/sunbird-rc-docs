@@ -1,11 +1,11 @@
 ---
 title: "Workflows"
-description: "How users, issuers, holders and verifiers move through Sunbird RC — from onboarding to verification."
+description: "How users, issuers, holders and verifiers move through Sunbird RC, from onboarding to verification."
 ---
 
 # Workflows
 
-How users, issuers, holders and verifiers move through Sunbird RC — from onboarding to verification.
+How users, issuers, holders and verifiers move through Sunbird RC, from onboarding to verification.
 
 <WorkflowDiagram />
 
@@ -48,7 +48,7 @@ Once issued, the credential is stored in an eLocker, digital wallet or other dig
 ::: step
 ### Verifiable credential verification (Verifier)
 
-When the holder presents a credential to an accepting party or verifier — such as a potential employer — the verifier checks its authenticity using cryptographic techniques. Verifying the issuer's digital signature confirms that the credential hasn't been tampered with since it was issued, and checking its status confirms it hasn't been revoked.
+When the holder presents a credential to an accepting party or verifier (such as a potential employer) the verifier checks its authenticity using cryptographic techniques. Verifying the issuer's digital signature confirms that the credential hasn't been tampered with since it was issued, and checking its status confirms it hasn't been revoked.
 :::
 ::::
 
@@ -59,7 +59,7 @@ The Credentials component also supports standards-based flows that work with **s
 :::: tabs
 == Issuance (OpenID4VCI)
 
-The issuer publishes a credential offer; the wallet resolves it, exchanges a pre-authorized code for an access token, and fetches the signed credential directly into wallet storage — a standardized, wallet-interoperable alternative to manual download.
+The issuer publishes a credential offer; the wallet resolves it, exchanges a pre-authorized code for an access token, and fetches the signed credential directly into wallet storage: a standardized, wallet-interoperable alternative to manual download.
 
 == Verification (OpenID4VP)
 

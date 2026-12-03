@@ -71,5 +71,5 @@ Angular 10
 | Kubernetes cluster | 3 | 4 core, 8 GB RAM, 200 GB storage |
 | PostgreSQL | 2 | 4 core, 8 GB RAM, 500 GB storage |
 | Elasticsearch (if needed) | 1 | 4 core, 8 GB RAM, 200 GB storage |
-| Load balancer | — | Based on cloud provider |
+| Load balancer | n/a | Based on cloud provider |
 

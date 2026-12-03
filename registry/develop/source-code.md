@@ -4,7 +4,7 @@ title: "Working with Source Code"
 
 # Working with Source Code
 
-Use the `sunbird-rc-core` project — the `java` folder contains all the registry modules plus the claims service.
+Use the `sunbird-rc-core` project: the `java` folder contains all the registry modules plus the claims service.
 
 ## Is this the right page for you?
 
@@ -52,7 +52,7 @@ Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and pl
 1. `cd java`
 2. `./mvnw clean install`
 3. Set up the database and any feature-dependent services (see **Feature services** below)
-4. Set the minimum required env vars: `connectionInfo_uri`, `connectionInfo_username`, `connectionInfo_password`, `authentication_enabled` — variables starting with `connectionInfo_` configure the database (see [Environment Variable Reference](/registry/configure/environment-variables)); check `docker-compose.yml`'s `registry` service for examples.
+4. Set the minimum required env vars: `connectionInfo_uri`, `connectionInfo_username`, `connectionInfo_password`, `authentication_enabled`. Variables starting with `connectionInfo_` configure the database (see [Environment Variable Reference](/registry/configure/environment-variables)); check `docker-compose.yml`'s `registry` service for examples.
 5. `cd` to the `registry` package, export the env vars, run `../mvnw spring-boot:run`
 :::
 
@@ -99,15 +99,15 @@ Most can run via the project's `docker-compose.yml` for local dev. Enable or dis
 
 | Service                      | Flag                                                                      | Notes                                                                                                                                                                                                                                                                               |
 | ---------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Encryption Service           | `encryption_enabled=true`                                                 | —                                                                                                                                                                                                                                                                                   |
-| ID Gen Service               | `idgen_enabled=true`                                                      | —                                                                                                                                                                                                                                                                                   |
+| Encryption Service           | `encryption_enabled=true`                                                 |                                                                                                                                                                                                                                                                                     |
+| ID Gen Service               | `idgen_enabled=true`                                                      |                                                                                                                                                                                                                                                                                     |
 | Credentials (Signature V2)   | `signature_enabled=true`, `did_enabled=true`, `certificate_enabled=true`  | Also set `signature_provider=dev.sunbirdrc.registry.service.impl.SignatureV2ServiceImpl`; the other `signature_v2_*`/`did_*` envs default correctly in `docker-compose.yml`. `certificate_enabled` is what generates PDFs. Use this when running Registry and Credentials together. |
 | Legacy signer (Signature V1) | `signature_enabled=true`                                                  | Uses `signature_provider=dev.sunbirdrc.registry.service.impl.SignatureV1ServiceImpl`, which is the registry's default. Configure with `sign_url`, `verify_url`, `keys_url` and `sign_health_check_url`.                                                                             |
 | Keycloak Service             | `authentication_enabled=true`                                             | Plus `enableLogin` in the schema; check envs starting with `sunbird_sso_`, `sunbird_keycloak`, `oauth2_resource_`                                                                                                                                                                   |
 | ElasticSearch Service        | `search_providerName=dev.sunbirdrc.registry.service.ElasticSearchService` | Supports v6; configure with `elastic_search_*` envs                                                                                                                                                                                                                                 |
-| Claims Service               | `claims_enabled=true`                                                     | —                                                                                                                                                                                                                                                                                   |
+| Claims Service               | `claims_enabled=true`                                                     |                                                                                                                                                                                                                                                                                     |
 | File Storage Service         | `filestorage_enabled=true`                                                | Configure with `filestorage_*` envs; backed by Minio (S3-compatible cloud storage or a local Minio instance)                                                                                                                                                                        |
-| Kafka & Zookeeper            | —                                                                         | Needed for `async_enabled`, `event_enabled`, or `notification_enabled`/`notification_async_enabled`                                                                                                                                                                                 |
+| Kafka & Zookeeper            |                                                                           | Needed for `async_enabled`, `event_enabled`, or `notification_enabled`/`notification_async_enabled`                                                                                                                                                                                 |
 | Metrics Service              | `event_enabled=true`                                                      | Configure with `event_*` envs                                                                                                                                                                                                                                                       |
 | Notification Service         | `notification_enabled=true`                                               | Configure with `notification_*` envs                                                                                                                                                                                                                                                |
 | Redis Service                | `manager_type=DistributedDefinitionsManager`                              | Configure with `redis_*` envs                                                                                                                                                                                                                                                       |
@@ -117,7 +117,7 @@ Most can run via the project's `docker-compose.yml` for local dev. Enable or dis
 
 The registry can sign credentials in two ways:
 
-* **Signature V1 (legacy signer)** — the registry's built-in default. Use this if you run the Registry on its own with an existing V1 signer.
+* **Signature V1 (legacy signer)**: the registry's built-in default. Use this if you run the Registry on its own with an existing V1 signer.
 * **Signature V2 (Credentials)**: the registry hands signing and DIDs to the Credentials services. The project's `docker-compose.yml` selects the V2 provider by default but leaves signing and DIDs off (`SIGNATURE_ENABLED` and `DID_ENABLED` default to `false`); `enable-v2.sh` turns them on and sets up Vault and the V2 services.
 
 ::: warning
@@ -125,7 +125,7 @@ The registry can sign credentials in two ways:
 :::
 
 ::: danger
-**Troubleshooting — Prisma migration issue.** Happens when Prisma migration tables aren't set and the database isn't empty.
+**Troubleshooting: Prisma migration issue.** Happens when Prisma migration tables aren't set and the database isn't empty.
 
 * If you can wipe the database, do so and set up the identity service first.
 * In production (or wherever cleanup isn't possible), [baseline the database](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining) and restart the identity, credential-schema, and credential services.

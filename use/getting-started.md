@@ -21,7 +21,7 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 
 **Quick start**
 
-* [Docker Compose Setup](/registry/install/docker-compose) — the default settings leave credential signing off, so the Registry runs on its own.
+* [Docker Compose Setup](/registry/install/docker-compose): the default settings leave credential signing off, so the Registry runs on its own.
 
 **Next steps**
 
@@ -33,7 +33,7 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 
 **Quick start**
 
-* [Credentialling Services setup](/credentials/install/services-setup) — use the **Docker Compose** tab.
+* [Credentialling Services setup](/credentials/install/services-setup): use the **Docker Compose** tab.
 
 **Next steps**
 
@@ -49,8 +49,8 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 
 **Next steps**
 
-* [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2) — how the Registry signs credentials
-* [Wallet Integration](/credentials/wallets/wallet-integration) — optional
+* [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2): how the Registry signs credentials
+* [Wallet Integration](/credentials/wallets/wallet-integration): optional
 ::::
 
 ## Going to production

@@ -1,11 +1,11 @@
 ---
 title: "Core Capabilities"
-description: "What Sunbird RC can do out of the box — with Registry and Credentials, used on their own or together."
+description: "What Sunbird RC can do out of the box, with Registry and Credentials, used on their own or together."
 ---
 
 # Core Capabilities
 
-What Sunbird RC can do out of the box — with Registry and Credentials, used on their own or together.
+What Sunbird RC can do out of the box, with Registry and Credentials, used on their own or together.
 
 <CoreCapabilities />
 
@@ -37,7 +37,7 @@ Status labels follow the [Roadmap](/help/roadmap): **Released**, **Experimental*
 A governing body or authority can build a registry that acts as a **single source of truth**.
 
 1. **Define schema as per policy**
-   * **Fields and field types:** Create new fields in the registry to store specific types of information, and specify the type of data each field accepts. For example, a student registry might define fields for student name, father's name, mother's name, school name and age — with the age field accepting only numbers.
+   * **Fields and field types:** Create new fields in the registry to store specific types of information, and specify the type of data each field accepts. For example, a student registry might define fields for student name, father's name, mother's name, school name and age, with the age field accepting only numbers.
    * **Field-level privacy:** Set different levels of privacy for different fields based on how sensitive their data is. For example, in a patient registry, fields containing health information can be restricted to authorized healthcare professionals, while less sensitive fields such as demographics are available to a wider range of users.
    * **Consent framework** at schema level
 2. **Create entities**
@@ -52,7 +52,7 @@ A governing body or authority can build a registry that acts as a **single sourc
 5. **Attestation and claim workflows**
    * Tenants (users) can define an add-on workflow, customizing its steps to suit their needs, and configure whether claims are approved automatically or manually.
    * Attestation can run on an internal system like Sunbird RC, or on an external system the tenant connects to.
-   * Claims can go through multi-level attestation — reviewed by multiple parties or levels of approval.
+   * Claims can go through multi-level attestation: reviewed by multiple parties or levels of approval.
    * Define validity
 6. **Consent**
    * **Grant or revoke consent:** Receive consent requests and grant or revoke access.
@@ -106,7 +106,7 @@ When both components are deployed, a registry can issue verifiable credentials f
 **In Development.** The Authority Service is not part of any Sunbird RC release yet. Its design, APIs and behaviour may change. Don't use it in production.
 :::
 
-**What it is.** The Authority Service is a small, reusable, **domain-neutral** administrative layer that sits in front of Sunbird RC. It provides multi-tenant access control, configuration, and a lightweight record-review workflow for any registry entity — without encoding business logic specific to a particular sector (agriculture, education, etc.).
+**What it is.** The Authority Service is a small, reusable, **domain-neutral** administrative layer that sits in front of Sunbird RC. It provides multi-tenant access control, configuration, and a lightweight record-review workflow for any registry entity, without encoding business logic specific to a particular sector (agriculture, education, etc.).
 
 **Why it exists.** Sunbird RC already supports per-record ownership, login, field-level privacy, consent and attestation workflows. What it doesn't provide is **multi-tenancy**: a way for each organisation's administrators able to manage only their own registries and records. The Authority Service adds that layer, so multiple organisations can share one instance safely, with a basic review step before a record is treated as trustworthy.
 
@@ -120,7 +120,7 @@ Definitions of each level, and how they map to existing Sunbird RC concepts such
 
 **Where it fits.** The Authority Service sits in front of Sunbird RC and works across both components. Whether it is optional, and how it is used alongside direct calls to the Registry and Credentials APIs, is being confirmed.
 
-**Status and scope.** Not included in any release. The target release and first-release scope are being confirmed — see the [Roadmap](/help/roadmap). Follow progress on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
+**Status and scope.** Not included in any release. The target release and first-release scope are being confirmed; see the [Roadmap](/help/roadmap). Follow progress on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
 
 ## Core Registry Verbs
 

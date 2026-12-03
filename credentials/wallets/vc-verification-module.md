@@ -80,8 +80,8 @@ For a fully custom UI, import `VerifyService` from `'verify-module'` and call `s
 
 Available methods:
 
-* `enableScanner()` — toggle scanner visibility
-* `scanSuccessHandler($event)` — verify scanned data
+* `enableScanner()`: toggle scanner visibility
+* `scanSuccessHandler($event)`: verify scanned data
 ::::
 
 ## Scanners

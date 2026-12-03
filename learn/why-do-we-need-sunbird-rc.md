@@ -1,11 +1,11 @@
 ---
 title: "Why do we need Sunbird RC?"
-description: "Stand up trusted registries and verifiable credentials quickly — for any domain."
+description: "Stand up trusted registries and verifiable credentials quickly, for any domain."
 ---
 
 # Why do we need Sunbird RC?
 
-Stand up trusted registries and verifiable credentials quickly — for any domain.
+Stand up trusted registries and verifiable credentials quickly, for any domain.
 
 <YouTube id="zWDyQWuB_lw" title="Video" />
 
@@ -38,6 +38,6 @@ Along the way, Sunbird RC handles enrolment, authentication, data ownership, sea
 | **Interoperable** | Built on open standards and protocols, so it integrates with other systems and applications without reinventing the wheel. |
 
 ::: info
-**In short:** Sunbird RC gives organizations a secure, scalable way to manage and verify digital identities and credentials — making access and permissions easier to manage, and giving individuals greater control over their own data.
+**In short:** Sunbird RC gives organizations a secure, scalable way to manage and verify digital identities and credentials, making access and permissions easier to manage, and giving individuals greater control over their own data.
 :::
 

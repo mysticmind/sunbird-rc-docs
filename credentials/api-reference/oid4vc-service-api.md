@@ -6,7 +6,7 @@ title: "OID4VC Service API"
 
 <ApiVersion spec="oid4vc-api" />
 
-The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**OID4VCI**) and OpenID for Verifiable Presentations (**OID4VP**) for the Sunbird RC stack. It issues and verifies credentials in multiple formats — `jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc` — and supports the [W3C VC Render Method](https://www.w3.org/TR/vc-render-method/) for rendering credentials visually.
+The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**OID4VCI**) and OpenID for Verifiable Presentations (**OID4VP**) for the Sunbird RC stack. It issues and verifies credentials in multiple formats (`jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc`) and supports the [W3C VC Render Method](https://www.w3.org/TR/vc-render-method/) for rendering credentials visually.
 
 > **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)
 
@@ -81,7 +81,7 @@ Returns the issuer's public JSON Web Key Set, used by wallets/verifiers to valid
 
 ***
 
-### 1. Setup — Schemas & DIDs
+### 1. Setup: Schemas & DIDs
 
 Endpoints on `identity-service` and `credential-schema` used to prepare issuer/holder DIDs and an OID4VCI-enabled credential schema before running any issuance flow.
 
@@ -115,9 +115,9 @@ printf '{
 ```
 :::
 
-> Pass `"keyPairType": "JsonWebKey2020"` to generate an EC P-256 key pair (required for `mso_mdoc` issuer DIDs — see Section 6).
+> Pass `"keyPairType": "JsonWebKey2020"` to generate an EC P-256 key pair (required for `mso_mdoc` issuer DIDs; see Section 6).
 
-**Response** — array of DID Documents, e.g. `id: "did:rcw:..."`. Used to generate issuer, holder, and impostor DIDs.
+**Response**: array of DID Documents, e.g. `id: "did:rcw:..."`. Used to generate issuer, holder, and impostor DIDs.
 
 #### Create an OID4VCI-enabled credential schema
 
@@ -194,7 +194,7 @@ The key part enabling OID4VCI is the `oid4vciConfig` block:
 | `mdoc` | (mso_mdoc only) `{ docType, namespace }` per ISO/IEC 18013-5. |
 | `renderMethod` | (optional) embeds a W3C VC Render Method template. |
 
-**Response** — `201 Created` with the persisted schema, including `schema.id`.
+**Response**: `201 Created` with the persisted schema, including `schema.id`.
 
 #### List OID4VCI-enabled schemas
 
@@ -211,9 +211,9 @@ Returns an array of schemas that have `oid4vciEnabled: true`, each including `sc
 
 ***
 
-### 2. OID4VCI — Credential Issuance Flow
+### 2. OID4VCI: Credential Issuance Flow
 
-The core issuance flow (pre-authorized code grant), demonstrated here for `jwt_vc_json` but identical in shape for `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc` — only `format` and the request/response payload shape differ.
+The core issuance flow (pre-authorized code grant), demonstrated here for `jwt_vc_json` but identical in shape for `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc`; only `format` and the request/response payload shape differ.
 
 #### Create a credential offer
 
@@ -237,7 +237,7 @@ printf '{
 ```
 :::
 
-**Response** — `201 Created`
+**Response**: `201 Created`
 
 ```json
 {
@@ -268,7 +268,7 @@ http GET '{{oid4vc_base}}/oid4vc/offer/{offer_id}'
 
 Returns the full `credential_offer` payload (grants, `pre-authorized_code`) for a wallet that received only the `offer_id`/ offer URI.
 
-* `404 Not Found` — offer unknown or expired.
+* `404 Not Found`: offer unknown or expired.
 
 #### Exchange the pre-authorized code for a token
 
@@ -285,7 +285,7 @@ http --form POST '{{oid4vc_base}}/oid4vc/token' \
 ```
 :::
 
-**Response** — `200 OK`
+**Response**: `200 OK`
 
 ```json
 {
@@ -294,7 +294,7 @@ http --form POST '{{oid4vc_base}}/oid4vc/token' \
 }
 ```
 
-* `400 Bad Request` — code already used or invalid (`"bad or used code"`).
+* `400 Bad Request`: code already used or invalid (`"bad or used code"`).
 
 #### Sign a proof-of-possession JWT (wallet stand-in)
 
@@ -318,7 +318,7 @@ printf '{
 ```
 :::
 
-This is a test/dev convenience — in production the wallet signs this proof itself with the holder's private key. Returns `{ "jwt": "..." }`.
+This is a test/dev convenience: in production the wallet signs this proof itself with the holder's private key. Returns `{ "jwt": "..." }`.
 
 #### Request the credential
 
@@ -340,7 +340,7 @@ printf '{
 ```
 :::
 
-**Response** — `200 OK`
+**Response**: `200 OK`
 
 ```json
 {
@@ -349,7 +349,7 @@ printf '{
 }
 ```
 
-* `401 Unauthorized` — missing/invalid bearer token.
+* `401 Unauthorized`: missing/invalid bearer token.
 
 #### Verify an issued credential
 
@@ -369,7 +369,7 @@ printf '{
 ```
 :::
 
-**Response** — `200 OK`, with per-check results, e.g.:
+**Response**: `200 OK`, with per-check results, e.g.:
 
 ```json
 {
@@ -379,19 +379,19 @@ printf '{
 
 ***
 
-### 3. OID4VCI — Negative Tests
+### 3. OID4VCI: Negative Tests
 
 Documents expected error responses for common failure conditions.
 
 | Scenario                                  | Request                                                                                                                                             | Expected result              |
 | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
-| **Replay pre-auth code**                  | `POST /oid4vc/token` with an already-used `pre-authorized_code`                                                                                     | `400` — `"bad or used code"` |
-| **Unknown `credential_configuration_id`** | `POST /oid4vc/offer` with a nonexistent configuration id                                                                                            | `404` — not enabled          |
-| **Unsupported format**                    | `POST /oid4vc/offer` with a `format` not enabled on the schema (e.g. requesting `vc+sd-jwt` on a schema only configured for `jwt_vc_json`/`ldp_vc`) | `400` — format not supported |
-| **Dereference unknown offer**             | `GET /oid4vc/offer/00000000-0000-0000-0000-000000000000`                                                                                            | `404` — not found or expired |
-| **Missing Authorization header**          | `POST /oid4vc/credential` without a `Bearer` token                                                                                                  | `401` — missing bearer token |
+| **Replay pre-auth code**                  | `POST /oid4vc/token` with an already-used `pre-authorized_code`                                                                                     | `400`: `"bad or used code"` |
+| **Unknown `credential_configuration_id`** | `POST /oid4vc/offer` with a nonexistent configuration id                                                                                            | `404`: not enabled          |
+| **Unsupported format**                    | `POST /oid4vc/offer` with a `format` not enabled on the schema (e.g. requesting `vc+sd-jwt` on a schema only configured for `jwt_vc_json`/`ldp_vc`) | `400`: format not supported |
+| **Dereference unknown offer**             | `GET /oid4vc/offer/00000000-0000-0000-0000-000000000000`                                                                                            | `404`: not found or expired |
+| **Missing Authorization header**          | `POST /oid4vc/credential` without a `Bearer` token                                                                                                  | `401`: missing bearer token |
 
-Example — unsupported format:
+Example with an unsupported format:
 
 ::: code-group
 ```shell [cURL]
@@ -409,7 +409,7 @@ printf '{ "credential_configuration_id": "{{schema_id}}", "format": "vc+sd-jwt",
 
 ***
 
-### 4. OID4VP — Presentation Flow
+### 4. OID4VP: Presentation Flow
 
 Verifier-initiated presentation flow using [DCQL](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) (Digital Credentials Query Language) and the `direct_post` response mode.
 
@@ -530,7 +530,7 @@ printf '{
 ```
 :::
 
-**Response** — `200 OK`, `{ "status": "ok" }`.
+**Response**: `200 OK`, `{ "status": "ok" }`.
 
 #### Verifier polls the transaction status
 
@@ -543,7 +543,7 @@ http GET '{{oid4vc_base}}/vp/status/{transaction_id}'
 ```
 :::
 
-**Response** — `200 OK`
+**Response**: `200 OK`
 
 ```json
 {
@@ -567,20 +567,20 @@ http GET '{{oid4vc_base}}/vp/status/{transaction_id}'
 
 ***
 
-### 5. OID4VP — Negative Tests
+### 5. OID4VP: Negative Tests
 
 | Scenario                          | Request                                                                    | Expected result                                   |
 | --------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------- |
-| **Unknown `state`**               | `POST /vp/response` with a bogus `state`                                   | `400` — unknown or expired state                  |
-| **Unknown transaction id**        | `GET /vp/status/00000000-0000-0000-0000-000000000000`                      | `404` — transaction not found                     |
-| **Replay an already-verified VP** | `POST /vp/response` again with the same `state`/`vp_token`                 | `400` — transaction not pending (replay rejected) |
-| **Holder-binding mismatch**       | An **impostor** DID signs someone else's credential and submits it as a VP | `403` — `"holder binding failed"`                 |
+| **Unknown `state`**               | `POST /vp/response` with a bogus `state`                                   | `400`: unknown or expired state                  |
+| **Unknown transaction id**        | `GET /vp/status/00000000-0000-0000-0000-000000000000`                      | `404`: transaction not found                     |
+| **Replay an already-verified VP** | `POST /vp/response` again with the same `state`/`vp_token`                 | `400`: transaction not pending (replay rejected) |
+| **Holder-binding mismatch**       | An **impostor** DID signs someone else's credential and submits it as a VP | `403`: `"holder binding failed"`                 |
 
-The holder-binding negative test repeats the full flow from Section 4 (fresh `/vp/request`, fetch request object) but signs the VP token with an `impostor_did` instead of `holder_did`, over the original holder's issued credential — the service must detect the DID mismatch and reject with `403`.
+The holder-binding negative test repeats the full flow from Section 4 (fresh `/vp/request`, fetch request object) but signs the VP token with an `impostor_did` instead of `holder_did`, over the original holder's issued credential: the service must detect the DID mismatch and reject with `403`.
 
 ***
 
-### 6. mso\_mdoc — Issuance & Verification
+### 6. mso\_mdoc: Issuance & Verification
 
 ISO/IEC 18013-5 mobile-document (mDL) format issuance and verification, using an EC P-256 issuer key.
 
@@ -734,7 +734,7 @@ Identical to the core issuance flow (`/oid4vc/offer` → `/oid4vc/token` → sig
 
 * `format` is `"mso_mdoc"`
 * `credential_configuration_ids[0]` equals the schema id directly (no format suffix)
-* The returned `credential` is a base64url-encoded CBOR structure — it contains **no** `.` (JWT-style) or `~` (SD-JWT-style) separators.
+* The returned `credential` is a base64url-encoded CBOR structure: it contains **no** `.` (JWT-style) or `~` (SD-JWT-style) separators.
 
 #### Verify an issued mdoc credential
 
@@ -759,9 +759,9 @@ printf '{ "verifiableCredential": "{{mdoc_credential}}" }'| http POST '{{credent
 }
 ```
 
-#### Negative test — tampered mdoc
+#### Negative test: tampered mdoc
 
-Submitting a corrupted credential (e.g. appending garbage bytes) to `/credentials/verify` must fail cleanly: either `checks[0].proof: "NOK"` or a populated `errors` array — never a silent pass.
+Submitting a corrupted credential (e.g. appending garbage bytes) to `/credentials/verify` must fail cleanly: either `checks[0].proof: "NOK"` or a populated `errors` array, never a silent pass.
 
 ***
 
@@ -903,13 +903,13 @@ http GET '{render_template_url}'
 ```
 :::
 
-**Response** — `200 OK`, `Content-Type: image/svg+xml`, body containing `<svg`.
+**Response**: `200 OK`, `Content-Type: image/svg+xml`, body containing `<svg`.
 
-The consumer recomputes the multibase/multihash SHA-256 digest of the returned SVG bytes and asserts it equals the credential's `digestMultibase` — this is how a verifier confirms the rendering template hasn't been tampered with.
+The consumer recomputes the multibase/multihash SHA-256 digest of the returned SVG bytes and asserts it equals the credential's `digestMultibase`. This is how a verifier confirms the rendering template hasn't been tampered with.
 
 ***
 
-### 8. vc+sd-jwt — Issuance & Verification
+### 8. vc+sd-jwt: Issuance & Verification
 
 IETF **SD-JWT VC** format ([draft-ietf-oauth-sd-jwt-vc](https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/)) with real selective disclosure.
 
@@ -1050,7 +1050,7 @@ printf '{ "verifiableCredential": "{{sdjwt_credential}}" }'| http POST '{{creden
 ```
 :::
 
-**Response** — `{ "checks": [{ "proof": "OK" }] }`.
+**Response**: `{ "checks": [{ "proof": "OK" }] }`.
 
 ***
 

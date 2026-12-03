@@ -8,7 +8,7 @@ Install these before starting. What you need depends on the [path you choose](/u
 
 | Tool              | Version    | Needed for                                                    | Check with               |
 | ----------------- | ---------- | ------------------------------------------------------------- | ------------------------ |
-| Terminal emulator | —          | All paths                                                     | `echo Hi`                |
+| Terminal emulator | Any          | All paths                                                     | `echo Hi`                |
 | Git               | any recent | All paths                                                     | `git --version`          |
 | Docker            | any recent | All paths                                                     | `docker -v`              |
 | Docker Compose    | 2.x        | All paths                                                     | `docker compose version` |

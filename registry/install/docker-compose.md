@@ -71,7 +71,7 @@ Credentials `{{version:credentials}}` creates credential, status list and schema
 Create the schema files in the `schemas` directory. Then create an `imports` directory and download the Keycloak realm file and the sample signing key file into it.
 
 ::: warning
-The sample signing keys are for local use only — replace them before going to production.
+The sample signing keys are for local use only; replace them before going to production.
 :::
 ::::
 

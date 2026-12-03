@@ -36,11 +36,11 @@ A maintenance release: CVE remediation and platform hardening across all core se
 
 ---
 
-## v1.0.0 — OAuth2 everywhere, field-level encryption, functional identifiers
+## v1.0.0: OAuth2 everywhere, field-level encryption, functional identifiers
 
 *2023-11-15 · improvements*
 
-The release that decoupled Sunbird RC from Keycloak — any OAuth2/OIDC-compliant provider can now serve as the identity layer. Also introduced field-level encryption and masking for private fields, functional identifier generation via DIGIT Id-Gen, Registry CLI enhancements, and the migration of platform images from Docker Hub to GHCR.
+The release that decoupled Sunbird RC from Keycloak: any OAuth2/OIDC-compliant provider can now serve as the identity layer. Also introduced field-level encryption and masking for private fields, functional identifier generation via DIGIT Id-Gen, Registry CLI enhancements, and the migration of platform images from Docker Hub to GHCR.
 
 ::: card
 [v1.0.0](/registry/releases/v1.0.0)

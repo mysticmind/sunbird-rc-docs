@@ -4,7 +4,7 @@ title: "Custom Keycloak Build"
 
 # Custom Keycloak Build
 
-SunbirdRC uses a custom Keycloak image that makes NONCE validation toggleable — a change not available in stock Keycloak, added specifically to support Digilocker Meripehchaan SSO ([tracking issue](https://github.com/Sunbird-RC/community/issues/593)).
+SunbirdRC uses a custom Keycloak image that makes NONCE validation toggleable, a change not available in stock Keycloak, added specifically to support Digilocker Meripehchaan SSO ([tracking issue](https://github.com/Sunbird-RC/community/issues/593)).
 
 [Sunbird RC/keycloak](https://github.com/Sunbird-RC/keycloak/tree/configurable-nonce-validation) [Build docs](https://github.com/Sunbird-RC/keycloak/blob/configurable-nonce-validation/docs/building.md)
 

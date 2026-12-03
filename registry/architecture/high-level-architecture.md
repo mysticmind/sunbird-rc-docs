@@ -58,11 +58,11 @@ The microservices built as part of Sunbird RC, and their purpose, are explained 
 
 | Service | When you need it |
 | --- | --- |
-| **Registry (core)** | Always — the core service |
+| **Registry (core)** | Always (the core service) |
 | **Claim ms** | If attestation or workflows are required |
 | **Notification ms** | To send SMS or email (invites, OTPs) |
 | **Metrics service + ClickHouse** | To capture and query registry events |
-| **DB** | Always — the main data store |
+| **DB** | Always (the main data store) |
 | **Elasticsearch** | To enable discovery of public data |
 | **Keycloak** | For authentication and authorization (replaceable) |
 | **Kafka** | For asynchronous entity creation under high load |

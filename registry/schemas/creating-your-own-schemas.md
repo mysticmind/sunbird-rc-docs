@@ -54,7 +54,7 @@ An entity is defined by its schema.
 ```
 
 ::: info
-The example above is annotated for clarity in prose — schema files themselves cannot contain comments.
+The example above is annotated for clarity in prose; schema files themselves cannot contain comments.
 :::
 
 ## Adding a new entity

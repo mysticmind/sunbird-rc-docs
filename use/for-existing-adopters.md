@@ -10,7 +10,7 @@ What's new, what changed, and how to upgrade an existing Sunbird RC deployment.
 Already running Sunbird RC? This page brings together what you need before moving to a newer release: what's new, what changed, what stays compatible, and how to upgrade.
 
 ::: info
-**This page is being completed.** Some compatibility details are still being confirmed with the RC team. Rows marked **Being confirmed** are incomplete — check the release notes and ask on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions) before relying on them.
+**This page is being completed.** Some compatibility details are still being confirmed with the RC team. Rows marked **Being confirmed** are incomplete; check the release notes and ask on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions) before relying on them.
 :::
 
 ## What's new
@@ -31,7 +31,7 @@ The release also:
 
 * [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0)
 * [Registry v2.1.0 release notes](/registry/releases/v2.1.0)
-* [Wallet Integration](/credentials/wallets/wallet-integration) — how the OID4VC service works with wallets
+* [Wallet Integration](/credentials/wallets/wallet-integration): how the OID4VC service works with wallets
 
 ## What changed from v1 to v2
 

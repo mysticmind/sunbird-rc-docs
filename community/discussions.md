@@ -13,8 +13,8 @@ Reporting a bug or requesting a feature rather than starting a discussion? Go st
 
 We encourage you to participate in the discussion forum, ask questions, and share your knowledge and experience with others. By working together, we can build a stronger and more engaged community.
 
-General questions, ideas and enhancement suggestions, show-and-tell — anything worth keeping searchable. Discussions here often become issues, so it's the right place to float something before it's a formal request.
+General questions, ideas and enhancement suggestions, show-and-tell: anything worth keeping searchable. Discussions here often become issues, so it's the right place to float something before it's a formal request.
 
 [Join GitHub Discussions](https://github.com/Sunbird-RC/community/discussions)
 
-Real-time chat — quick questions, debugging help, and informal conversation. [Discord Invite](https://discord.gg/Q5mvw2mGC8)
+Real-time chat: quick questions, debugging help, and informal conversation. [Discord Invite](https://discord.gg/Q5mvw2mGC8)

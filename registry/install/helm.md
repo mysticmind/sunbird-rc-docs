@@ -5,7 +5,7 @@ title: "Helm Setup"
 # Helm Setup
 
 ::: warning
-**Helm charts don't live in `sunbird-rc-core` anymore.** They live in the separate [`Sunbird-RC/devops`](https://github.com/Sunbird-RC/devops) repo, under `deploy-as-code/helm/v1`. This is the single most common trip-up when following this page — an older doc revision pointed at `sunbird-rc-core/infra/...`, which no longer exists.
+**Helm charts don't live in `sunbird-rc-core` anymore.** They live in the separate [`Sunbird-RC/devops`](https://github.com/Sunbird-RC/devops) repo, under `deploy-as-code/helm/v1`. This is the single most common trip-up when following this page: an older doc revision pointed at `sunbird-rc-core/infra/...`, which no longer exists.
 :::
 
 ::: info
@@ -61,11 +61,11 @@ The passwords listed in the `values.yaml` should be updated.
 ::: step
 ### Configure values, schemas and signing keys
 
-Modify the configuration values — database address, ElasticSearch address, etc. — in `values.yaml`.
+Modify the configuration values (database address, ElasticSearch address, etc.) in `values.yaml`.
 
 Place schema files at [`devops/deploy-as-code/helm/v1/helm_charts/charts/registry/schemas`](https://github.com/Sunbird-RC/devops/tree/main/deploy-as-code/helm/v1/helm_charts/charts/registry/schemas).
 
-Configure signing keys (a sample key ships by default — replace it before going live):
+Configure signing keys (a sample key ships by default; replace it before going live):
 
 * Public + private signing keys: [`.../certificate-signer/keys`](https://github.com/Sunbird-RC/devops/tree/main/deploy-as-code/helm/v1/helm_charts/charts/certificate-signer/keys)
 * Public key only (for verifiers): [`.../public-key-service/keys`](https://github.com/Sunbird-RC/devops/tree/main/deploy-as-code/helm/v1/helm_charts/charts/public-key-service/keys)
