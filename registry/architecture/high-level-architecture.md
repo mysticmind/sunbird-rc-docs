@@ -153,14 +153,3 @@ block-beta
     class API api
     class RC rc
 ```
-
-## Video walkthrough
-
-::: warning
-This video was recorded on Dec 22 for **v0.0.13**, so some details may differ from the current release.
-:::
-
-<YouTube id="mZjYgdxu0gU" title="Video recorded on Dec 22. The video is recorded for v0.0.13" />
-
-*Video recorded on Dec 22. The video is recorded for v0.0.13*
-
