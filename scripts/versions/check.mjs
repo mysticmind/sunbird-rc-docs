@@ -8,6 +8,7 @@
 //   - versions.json is malformed: a version is not vX.Y.Z or vX.Y.Z.N, a product's current release has no images
 //     listed, an image is listed under both products, or the compatibility list leaves out the current releases
 //   - a page has a {{version:...}} placeholder that does not resolve
+//   - a page still has a release-todo note from npm run new-release (unfinished release notes)
 //   - a page outside the release notes types an image tag (ghcr.io/sunbird-rc/<image>:vX.Y.Z) instead of using a
 //     placeholder. Release notes record what shipped, so they keep their versions as written.
 //
@@ -18,7 +19,8 @@
 // and reports an image with a newer tag on GHCR than the one listed (a failure with --fail-on-new).
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { PLACEHOLDER, VERSION, components, resolveVersion } from '../../.vitepress/versions.js'
+import { PLACEHOLDER, VERSION, components, isNewer as newer, resolveVersion } from '../../.vitepress/versions.js'
+import { github, tags } from './ghcr.mjs'
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname)
 const ONLINE = process.argv.includes('--online')
@@ -26,14 +28,6 @@ const FAIL_ON_NEW = process.argv.includes('--fail-on-new')
 const versions = JSON.parse(readFileSync(join(ROOT, '.vitepress/versions.json'), 'utf8'))
 const errors = []
 const notes = []
-
-// v2.1.0.1 is newer than v2.1.0 and older than v2.1.1
-const parts = (v) => v.slice(1).split('.').map(Number)
-const newer = (a, b) => {
-  const x = parts(a), y = parts(b)
-  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0)
-  return false
-}
 
 // versions.json itself
 const owner = {}
@@ -73,6 +67,7 @@ function pages(dir) {
     const file = relative(ROOT, p)
     readFileSync(p, 'utf8').split('\n').forEach((line, i) => {
       const where = `${file}:${i + 1}`
+      if (line.includes('release-todo')) errors.push(`${where}: unfinished release notes; finish the text and remove the release-todo note`)
       for (const m of line.matchAll(PLACEHOLDER)) {
         const value = resolveVersion(versions, m[1], m[2])
         if (value instanceof Error) errors.push(`${where}: ${m[0]}: ${value.message}`)
@@ -88,13 +83,6 @@ function pages(dir) {
 pages(ROOT)
 
 // GHCR and upstream
-async function tags(image) {
-  const token = (await (await fetch(`https://ghcr.io/token?scope=repository:sunbird-rc/${image}:pull`)).json()).token
-  const res = await fetch(`https://ghcr.io/v2/sunbird-rc/${image}/tags/list?n=1000`, { headers: { Authorization: `Bearer ${token}` } })
-  if (!res.ok) return null
-  return (await res.json()).tags ?? []
-}
-
 if (ONLINE) {
   for (const component of components(versions)) {
     const c = versions[component]
@@ -106,14 +94,10 @@ if (ONLINE) {
       if (latest && newer(latest, version)) notes.push(`GHCR: ghcr.io/sunbird-rc/${image} has ${latest}, newer than ${version} (${component})`)
     }
   }
-  // Every Sunbird RC image the release's compose file pulls should be listed. Through the GitHub API
-  // (raw.githubusercontent.com is blocked on some networks); GITHUB_TOKEN raises the rate limit.
+  // Every Sunbird RC image the release's compose file pulls should be listed
   const release = versions.registry.current
-  const url = `https://api.github.com/repos/Sunbird-RC/sunbird-rc-core/contents/docker-compose.yml?ref=${release}`
-  const headers = { Accept: 'application/vnd.github.raw' }
-  if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`
-  const res = await fetch(url, { headers })
-  if (!res.ok) errors.push(`upstream: could not fetch ${url} (${res.status})`)
+  const res = await github(`contents/docker-compose.yml?ref=${release}`, 'application/vnd.github.raw')
+  if (!res.ok) errors.push(`upstream: could not fetch docker-compose.yml at ${release} (${res.status})`)
   else {
     const used = new Set([...(await res.text()).matchAll(/ghcr\.io\/sunbird-rc\/([a-z0-9-]+)/g)].map((m) => m[1]))
     for (const image of used) if (!owner[image]) errors.push(`upstream: docker-compose.yml at ${release} uses ghcr.io/sunbird-rc/${image}, which versions.json does not list`)

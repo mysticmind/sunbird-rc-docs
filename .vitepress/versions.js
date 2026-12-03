@@ -15,6 +15,13 @@ export const COMPATIBILITY = /\{\{version-compatibility\}\}/g
 // Release versions: v2.1.0, or four parts for a patch release of one product such as v2.1.0.1
 export const VERSION = /^v\d+\.\d+\.\d+(\.\d+)?$/
 
+// True when version a is newer than b: v2.1.0.1 is newer than v2.1.0 and older than v2.1.1
+export function isNewer(a, b) {
+  const x = a.slice(1).split('.').map(Number), y = b.slice(1).split('.').map(Number)
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0)
+  return false
+}
+
 // The products in versions.json (every key except the compatibility list)
 export const components = (versions) => Object.keys(versions).filter((k) => k !== 'compatibility')
 

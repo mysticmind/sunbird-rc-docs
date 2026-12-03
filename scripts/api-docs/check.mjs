@@ -14,7 +14,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import yaml from 'js-yaml'
 import { buildSpec, METHODS } from '../../.vitepress/theme/openapi-merge.js'
-import { VERSION } from '../../.vitepress/versions.js'
+import { VERSION, isNewer as newer } from '../../.vitepress/versions.js'
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname)
 const load = (f) => yaml.load(readFileSync(f, 'utf8'))
@@ -98,11 +98,6 @@ for (const [name, overlay] of Object.entries(overlays)) {
 
 // Each spec's release, against versions.json
 const versions = JSON.parse(readFileSync(join(ROOT, '.vitepress/versions.json'), 'utf8'))
-const newer = (a, b) => {
-  const x = a.slice(1).split('.').map(Number), y = b.slice(1).split('.').map(Number)
-  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0)
-  return false
-}
 for (const [name, gen] of Object.entries(generated)) {
   const r = gen['x-release']
   const current = versions[r?.product]?.current

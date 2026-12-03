@@ -186,15 +186,35 @@ by hand from the repository's **Actions** tab.
 
 ### For a new release
 
-1. Add the release under `releases` for Registry or Credentials (or both), listing every image's version, and point
-   `current` at it. An image the compose file pulls with no tag gets `latest`; record the version tag that `latest`
-   points to. Add a `compatibility` row, or add the release to an existing one.
-2. Run `npm run check-versions` and fix what it reports.
-3. Write the release notes page (`registry/releases/<version>.md` or `credentials/releases/<version>.md`, named
-   after the version, which the Releases menu links to), with the versions as they are. With no GitHub release,
-   write them from the tag's changes and say so on the page. Add it to that product's release list, the sidebar and
-   `use/releases.md`.
-4. Run `npm run build`.
+When the weekly check reports a new tag (or you hear of a release), run one command for the product it covers:
+
+```bash
+npm run new-release -- credentials v2.1.0.2 --api-docs   # a Credentials-only release
+npm run new-release -- registry v2.1.1 --api-docs        # a Registry-only release
+npm run new-release -- both v2.2.0 --api-docs            # a release of both
+npm run new-release -- credentials v2.1.0.2 --dry-run    # show what it would change, write nothing
+```
+
+It needs the tag in `sunbird-rc-core` and the release's images on GHCR. It then:
+
+1. records the release in `.vitepress/versions.json`: each image at the new version where GHCR has one, otherwise
+   at its previous version (it lists those), makes it current and adds it to the compatibility list. A
+   Credentials-only release is paired with the current Registry release; pass `--registry v2.1.0` for another.
+2. writes the release notes page, `<product>/releases/<version>.md`: the header, a link to the GitHub release or, when
+   there is none, to the changes since the previous release, the images, and `release-todo` notes holding the
+   commits that touch the product;
+3. adds the release to the product's release list, the sidebar, the releases overview and "For existing adopters";
+4. with `--api-docs`, regenerates the API reference (`npm run api-docs`, which needs Docker) and lists the fields and
+   operations that are new, for `x-since` tags.
+
+Then it prints what is left, which needs a person:
+
+* **Write the release notes.** Replace every `release-todo` note with the real text, using the commit list it
+  holds. The build fails while any is left, so an unfinished release can't be published.
+* **Add `x-since` tags** for the new API fields the release notes mention.
+* **Check the pages that describe the current release:** the pin file in the Docker Compose setup and the upgrade
+  page, "What's new" for existing adopters, and the roadmap.
+* **Run `npm run check-versions` and `npm run build`.**
 
 ## API reference
 

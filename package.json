@@ -9,7 +9,8 @@
     "preview": "vitepress preview",
     "api-docs": "node scripts/api-docs/generate.mjs",
     "check-api-docs": "node scripts/api-docs/check.mjs",
-    "check-versions": "node scripts/versions/check.mjs --online"
+    "check-versions": "node scripts/versions/check.mjs --online",
+    "new-release": "node scripts/versions/new-release.mjs"
   },
   "devDependencies": {
     "js-yaml": "^4.1.0",
