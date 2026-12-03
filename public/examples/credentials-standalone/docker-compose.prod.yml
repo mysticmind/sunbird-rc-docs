@@ -14,10 +14,12 @@
 services:
   db:
     restart: unless-stopped
+    ports: !reset []
 
   # Vault as a server: data on the vault-data volume, sealed after every restart until you unseal it
   vault:
     restart: unless-stopped
+    ports: !reset []
     environment: !override
       VAULT_LOCAL_CONFIG: '{"storage": {"file": {"path": "/vault/file"}}, "listener": [{"tcp": {"address": "0.0.0.0:8200", "tls_disable": true}}], "disable_mlock": true}'
     command: server

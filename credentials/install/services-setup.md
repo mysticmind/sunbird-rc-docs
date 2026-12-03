@@ -1,35 +1,11 @@
 ---
-title: "Credentialling Services setup"
+title: "Docker Compose Setup"
+description: "Run the Sunbird RC Credentials services with Docker Compose, on your machine or in production."
 ---
 
-# Credentialling Services setup
+# Docker Compose Setup
 
-Run the services from source for development, or with Docker Compose, which also covers [production](#production).
-
-:::::: tabs
-== Development
-
-* Node.js version: `v20.11.0`
-* Runs identity-service, credential-schema, and credentials-service locally, plus the optional oid4vc-service (v2.1.0+) for OpenID4VCI / OpenID4VP. Vault is required; the Docker Compose setup runs one.
-* Environment variables: the [Compose file]({{repo-url}}/public/examples/credentials-standalone/docker-compose.yml) shows the values each service expects (for example `DATABASE_URL`, and the Vault settings), and [Service configuration](#service-configuration) lists them.
-* Per service: `cd` into the service directory, `yarn install`, then `yarn start`. oid4vc-service uses npm instead (`npm install`, then `npm run start`).
-
-**Dependency chain**
-
-```mermaid
-flowchart LR
-    Vault --> Identity[Identity Service]
-    DB[(Database)] --> Identity
-    DB --> Schema[Credential Schema Service]
-    Identity --> Schema
-    DB --> Creds[Credentials Service]
-    Identity --> Creds
-    Schema --> Creds
-```
-
-== Docker Compose
-
-The docs site serves a Compose setup for the Credentials services on their own: Postgres, Vault, `identity`, `credential-schema` and `credential` at Credentials {{version:credentials}}, plus the optional OID4VC service. [Issue Credentials from Your Own System](/credentials/guides/issue-from-your-system) walks through it.
+Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`public/examples/credentials-standalone`]({{repo-url}}/public/examples/credentials-standalone) in this documentation's repository, and [Issue Credentials from Your Own System](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
 
 ```bash
 mkdir sunbird-rc-credentials && cd sunbird-rc-credentials
@@ -41,7 +17,7 @@ docker compose up -d --wait
 bash try.sh                  # issues, verifies and revokes a credential
 ```
 
-To add the optional OID4VC service (v2.1.0+), start the stack with its Compose profile. Set `OID4VC_PUBLIC_URL` in `.env` to a URL a wallet can reach, including the port (for example `http://<host>:3400`).
+To add the optional OID4VC service, start the stack with its Compose profile. Set `OID4VC_PUBLIC_URL` in `.env` to a URL a wallet can reach, including the port (for example `http://<host>:3400`).
 
 ```bash
 docker compose --profile oid4vc up -d --wait
@@ -49,12 +25,12 @@ curl -f http://localhost:3400/health
 ```
 
 ::: warning Local use only
-Vault runs in dev mode (in memory, so keys are lost when it stops) and the services run without authentication. For a deployment, add the production settings described in [Production](#production).
+As downloaded, Vault runs in dev mode (in memory, so keys are lost when it stops) and the services run without authentication. For a deployment, add the settings in [Production](#production).
 :::
 
 Swagger UI: `<service-url>/api` on each service (for example `http://localhost:3332/api`).
 
-::::::
+To change the services themselves, see [Work with the source code](/credentials/develop/source-code).
 
 ## Production
 

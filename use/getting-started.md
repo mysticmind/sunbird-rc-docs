@@ -33,7 +33,7 @@ Before you start, install the [Pre-requisites](/use/developer-setup) for your pa
 
 **Quick start**
 
-* [Credentialling Services setup](/credentials/install/services-setup): use the **Docker Compose** tab.
+* [Credentials Docker Compose Setup](/credentials/install/services-setup)
 
 **Next steps**
 

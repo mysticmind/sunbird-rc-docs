@@ -431,7 +431,7 @@
         "text": "Install",
         "items": [
           {
-            "text": "Dev and Docker Compose",
+            "text": "Docker Compose",
             "link": "/credentials/install/services-setup"
           }
         ],
@@ -468,6 +468,16 @@
           }
         ],
         "collapsed": true
+      },
+      {
+        "text": "Develop",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "Work with the source code",
+            "link": "/credentials/develop/source-code"
+          }
+        ]
       },
       {
         "text": "API reference",

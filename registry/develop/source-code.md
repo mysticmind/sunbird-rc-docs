@@ -13,7 +13,7 @@ This page is for building and running the **Registry** from source, for example 
 | You want to…                                      | Start here                                                                                                                                                      |
 | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Try Sunbird RC quickly, or deploy it, without building anything | [Docker Compose Setup](/registry/install/docker-compose)                                                         |
-| Run only the Credentials services | [Credentialling Services setup](/credentials/install/services-setup) |
+| Run only the Credentials services | [Credentials Docker Compose Setup](/credentials/install/services-setup) |
 | Build and run the Registry from source            | This page                                                                                                                                                       |
 | Use Registry and Credentials together from source | This page, then enable **Credentials (Signature V2)** under [Feature services](#feature-services)                                                               |
 
