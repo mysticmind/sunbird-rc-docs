@@ -1,8 +1,9 @@
 # Sunbird RC documentation
 
-Source for [rc.sunbird.org](https://rc.sunbird.org), built with [VitePress](https://vitepress.dev).
-Every page is a Markdown file, and its path in this repo is its URL on the site:
-`use/getting-started.md` is `rc.sunbird.org/use/getting-started`.
+Source for the Sunbird RC docs, built with [VitePress](https://vitepress.dev) and published at
+<https://mysticmind.github.io/sunbird-rc-docs/> (and at rc.sunbird.org once the repo moves to the Sunbird-RC
+organisation; see "Publishing"). Every page is a Markdown file, and its path in this repo is its URL on the site:
+`use/getting-started.md` is `<site>/use/getting-started`.
 
 ## Run it locally
 
@@ -41,7 +42,7 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | Path | Contents |
 | --- | --- |
 | `index.md` | The home page: one card per role ("Choose your path"), each linking to its reading path on `learn/where-to-start.md`, then the intro and "Why Sunbird RC" |
-| `learn/`, `use/`, `community/`, `help/` | Learn ("Where to start", then Understand: Overview, How it works and the two primers; and Evaluate: capabilities, standards, what you get, security and privacy, use cases, adopters, Roadmap), Get started (`use/`: Get started, Requirements, Kubernetes with Helm, Upgrading, Troubleshooting, What's new), Community, and Reference (`help/`: FAQs, Glossary, attributions) |
+| `learn/`, `use/`, `community/`, `help/` | Learn ("Where to start", then Understand: Overview, How it works and the two primers; and Evaluate: capabilities, standards, what you get, security and privacy, tested setups, use cases, adopters, Roadmap), Get started (`use/`: Get started, Requirements, Kubernetes with Helm, Upgrading, Troubleshooting, What's new), Community, and Reference (`help/`: FAQs, Glossary, attributions) |
 | `registry/` | Everything for the Registry: `index.md` (the landing page: what it is, its capabilities, and links to set up, integrate and operate), `architecture/`, `install/` (Docker Compose), `schemas/` (with attestation policies and existing data stores), `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
 | `credentials/` | Everything for Credentials: `index.md` (the landing page), `architecture/`, `install/` (Docker Compose), `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
@@ -287,42 +288,39 @@ and asks for the example to be run again.
 
 | Example | What it runs | Pages |
 | --- | --- | --- |
-| `registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc` | Registry with Docker Compose, Upgrading, Work with the source code |
+| `registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc`; `docker-compose.ca.yml` to trust your own certificate authority in production | Registry with Docker Compose, Upgrading, Work with the source code |
 | `credentials-standalone/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials with Docker Compose, Issue credentials from your own system |
 | `helm/sunbird-rc/` | A Helm chart, with a values file per mode (`values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml`); `values-trial.yaml` adds Postgres and a dev-mode Vault | Kubernetes (Helm), at `use/kubernetes.md` |
 
 **Production.** The two Compose examples each have a `docker-compose.prod.yml`, used on top of the same file
 (`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes, at one
-address, with HTTPS from your certificate (`nginx/`, `certs/`); Vault as a server that you initialise and unseal; no
-published internal ports; restart policies. The Helm chart's `values.yaml` defaults are production ones, with options
-for Keycloak high availability, cert-manager, your own certificate authority, and TLS to Postgres. The setup pages'
-Production sections walk through each.
+address, with HTTPS from your certificate (`nginx/`, `certs/`); Vault as a server that you initialise and unseal; the
+Credentials and OID4VC services on a private address only (`BIND_ADDRESS`); restart policies. The Helm chart's
+`values.yaml` defaults are production ones, with options for Keycloak high availability, cert-manager, your own
+certificate authority, and TLS to Postgres. The setup pages' Production sections walk through each.
+
+**The OID4VC service** checks bearer tokens against Keycloak wherever the Registry runs (`ENABLE_AUTH=true`); with
+Credentials alone it's off unless you point it at your own provider. In every setup the public gateway refuses the
+issuer-side calls (creating offers and presentation requests, and their status), which issuers make privately, and
+serves the wallet-facing paths and the documents credentials link to (`/render-templates/`, `/contexts/`, `/vct/`).
 
 ### Testing the examples
 
 Run them after changing them, and for every release. The images are `linux/amd64` only: on Apple silicon they run
 under emulation, and a first start takes several minutes.
 
-- **Compose:** `cp .env.example .env`, `docker compose up -d --wait`, then `bash try.sh`, which fails if any step
-  fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED` to `true` and add
-  `--profile credentials`.
-- **Compose production:** `PUBLIC_HOST=rc.localhost` with a certificate from a test certificate authority, which the
-  Registry trusts through `JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=...` in an extra Compose file; then
-  `REGISTRY=https://rc.localhost/registry AUTH=https://rc.localhost bash try.sh` (force IPv4 if port 443 resets on `::1`).
-- **Helm:** `helm install rc ./sunbird-rc -n rc-test --create-namespace -f values-<mode>.yaml -f values-trial.yaml
-  --set publicHost=gateway.rc-test.svc.cluster.local --set ingress.enabled=false --wait --timeout 25m`, then
-  `kubectl -n rc-test port-forward svc/gateway 18080:80` and run the Registry example's `try.sh` with
-  `REGISTRY=http://localhost:18080/registry AUTH=http://localhost:18080` (a `.env` beside it with the trial secrets and
-  `SIGNATURE_ENABLED=true`). For Credentials only, port-forward `identity`, `credential-schema` and `credential` and run
-  the Credentials example's `try.sh` with `IDENTITY`, `SCHEMA` and `CREDENTIAL` set.
-- **Helm production options**, tested together: external Postgres with `sslMode`, HashiCorp's Vault chart in HA Raft
-  mode (it needs `server.affinity=""` on a one-node test cluster), Traefik as the ingress controller with a
-  cert-manager certificate from a test CA issuer, `trustedCA`, and `keycloak.replicas: 2` (with one pod deleted,
-  tokens still work).
-- **Let's Encrypt:** the ClusterIssuer was tested against Pebble, Let's Encrypt's test ACME server: a real HTTP-01
-  challenge through the Ingress; only `server` differs, plus `skipTLSVerify` for Pebble's own certificate.
-- **Vault auto-unseal:** the Transit seal (a second Vault) and `awskms` against LocalStack (`endpoint` set to it).
-  Initialised with recovery keys, all three servers came back unsealed after a restart.
+- **Quick check:** in the example's folder, `cp .env.example .env`, `docker compose up -d --wait`, then `bash try.sh`,
+  which fails if any step fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED` to `true`,
+  add `--profile credentials`, and run `SIGNATURE_ENABLED=true bash try.sh` (it also verifies and revokes). For the
+  Helm chart, the Kubernetes page's "Try it" runs the same scripts against the trial through `kubectl port-forward`.
+- **Full test:** the scenarios in [`testing/`](testing/README.md), which follow the published pages from scratch:
+  every setup, production on one machine with your own certificate authority, Keycloak and Vault high availability
+  (with Transit auto-unseal), schema changes and the OID4VC walkthrough, each with the checks that must hold.
+  [Tested setups](learn/tested-setups.md) is the reader-facing summary.
+- **Also tested once, for the production options:** an external Postgres with `sslMode`; Traefik as the ingress
+  controller with a cert-manager certificate; Let's Encrypt's ClusterIssuer against Pebble, its test ACME server
+  (a real HTTP-01 challenge through the Ingress; only `server` differs, plus `skipTLSVerify` for Pebble's own
+  certificate); and Vault's `awskms` seal against LocalStack.
 
 The examples are written so they can be offered to `sunbird-rc-core` as they are; each README lists how it differs
 from upstream and what testing found. Sending them upstream is deferred until they have settled.
@@ -396,7 +394,7 @@ undocumented, move overlay entries to renamed routes, and give new operations a 
 
 ## For AI agents
 
-Each build publishes [`/llms.txt`](https://rc.sunbird.org/llms.txt) (index of every page),
+Each build publishes `/llms.txt` (index of every page; for example <https://mysticmind.github.io/sunbird-rc-docs/llms.txt>),
 `/llms-full.txt` (the whole site in one file) and a `.md` version of every page, generated by
 `vitepress-plugin-llms`.
 Every page also has a **Copy page** button under its title, with a menu to view or download the page as
