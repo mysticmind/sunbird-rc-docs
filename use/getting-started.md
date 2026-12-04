@@ -7,7 +7,7 @@ description: "Choose Registry, Credentials or both, and run it with Docker Compo
 
 Sunbird RC has two components, **Registry** and **Credentials**, which you can use on their own or together. Both run with Docker Compose, on your machine and on a production server, or on Kubernetes with Helm, at the current releases: Registry {{version:registry}} and Credentials {{version:credentials}}.
 
-**You need** Docker with Compose v2 (`docker compose version`), plus `curl` and `jq` for the example scripts. About 8 GB of memory for the Registry, 2 GB for Credentials alone.
+**You need** Docker with Compose v2 (`docker compose version`), plus `curl` and `jq` for the example scripts. About 8 GB of memory for the Registry, 2 GB for Credentials alone. The commands in these docs are for bash; in zsh (the macOS default), run `setopt interactivecomments` first, so the comments in pasted commands are ignored, or start `bash`.
 
 ## Choose your path
 

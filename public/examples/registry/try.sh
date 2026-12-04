@@ -5,10 +5,12 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# .env gives KEYCLOAK_SECRET and KEYCLOAK_DEFAULT_USER_PASSWORD (or set them yourself). Tokens are asked for as
+# keycloak:8080, the address the Registry knows Keycloak by: a token's issuer must match. (No comments inside the
+# regions: the pages show them, and zsh doesn't accept comments in pasted commands by default.)
 # region setup
-if [ -f .env ]; then source .env; fi   # KEYCLOAK_SECRET and KEYCLOAK_DEFAULT_USER_PASSWORD (or set them yourself)
+if [ -f .env ]; then source .env; fi
 REGISTRY=${REGISTRY:-http://localhost:8081}
-# Ask Keycloak for tokens as "keycloak:8080", the address the Registry knows it by: a token's issuer must match
 TOKEN_URL=http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token
 token() { curl -sS --fail-with-body --resolve keycloak:8080:127.0.0.1 "$TOKEN_URL" "$@" | jq -r .access_token; }
 # endregion setup
@@ -26,8 +28,9 @@ ADMIN=$(token -d grant_type=client_credentials -d client_id=admin-api -d client_
 echo "${ADMIN:0:24}..."
 
 step '2. Invite a learner'
+# A unique email, so the flow can run again
 # region invite
-EMAIL="asha.$(date +%s)@example.org"   # unique, so the flow can run again
+EMAIL="asha.$(date +%s)@example.org"
 ID=$(curl -sS --fail-with-body -X POST "$REGISTRY/api/v1/Learner/invite" \
   -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
   -d '{"name": "Asha Rao", "email": "'"$EMAIL"'", "phone": "9000000001", "course": "Data Literacy", "grade": "A"}' \
@@ -69,10 +72,10 @@ if [ "${SIGNATURE_ENABLED:-false}" = true ]; then
     | jq -r '._osCredentialId')
   verify() { curl -sS -X POST "$REGISTRY/api/v1/verify" -H 'Content-Type: application/json' \
     -d '{"signedCredentials": "'"$CREDENTIAL_ID"'"}'; echo; }
-  verify                                                       # true
+  verify
   curl -sS --fail-with-body -X POST "$REGISTRY/api/v1/Learner/$SIGNED/revoke" \
-    -H "Authorization: Bearer $ADMIN" | jq -r '.params.status'   # SUCCESSFUL
-  verify                                                       # false: verify by id to see a revocation
+    -H "Authorization: Bearer $ADMIN" | jq -r '.params.status'
+  verify
   # endregion verify-revoke
 fi
 

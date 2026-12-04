@@ -55,10 +55,17 @@ Put your schema files in `schemas/`; the sample `Learner.json` shows the shape. 
 The Registry reads schema files when it starts, so restart it after changing one:
 
 ```bash
-docker compose restart registry && docker compose up -d --wait registry   # restart, then wait until it's healthy
+docker compose restart registry && docker compose up -d --wait registry
 ```
 
-It takes about half a minute; requests before then get an empty reply.
+That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded, create a record of it with the administrator token from [Try it](#try-it), for example for a `Student`:
+
+```bash
+curl -sS -X POST http://localhost:8081/api/v1/Student -H "Authorization: Bearer $ADMIN" \
+  -H 'Content-Type: application/json' -d '{"name": "Ravi", "phoneNumber": "9000000002", "email": "ravi@example.org", "school": "Example School"}'
+```
+
+A new schema's records are created by an administrator unless its `roles` say otherwise; the response has the record's `osid`.
 ::::
 
 :::: step
@@ -84,7 +91,7 @@ If one of these ports is already in use on your machine (often 5432, by a local 
 :::: step
 ### Try it
 
-Run the whole flow with `bash try.sh`, or step by step in one shell, from the folder with `.env`:
+Run the whole flow with `bash try.sh`, or step by step in one shell (bash, or zsh), from the folder with `.env`:
 
 <<< @/public/examples/registry/try.sh#setup{bash}
 
@@ -130,7 +137,7 @@ To check a credential, send its id to the [Verify API](/registry/api-reference/o
 
 <<< @/public/examples/registry/try.sh#verify-revoke{bash}
 
-Verify by id after revoking: verifying the whole credential document doesn't check revocation. Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) returns 500. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
+It prints `true`, then `SUCCESSFUL`, then `false`. Verify by id after revoking: verifying the whole credential document doesn't check revocation. Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) returns 500. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
 
 ::: info
 Vault runs in dev mode in this setup: in memory, so the issuer's keys are lost when it stops. [Production](#production) runs it as a server.

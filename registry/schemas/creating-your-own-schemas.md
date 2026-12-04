@@ -86,10 +86,10 @@ Place the schema JSON in the schemas folder:
 | [Kubernetes (Helm)](/use/kubernetes) | `files/schemas/` in the chart, or your own ConfigMap (`schemas.existingConfigMap`) |
 | Running from source | `java/registry/src/main/resources/public/_schemas` (create it; rebuild after changes, since the files are copied at build time) |
 
-The Registry reads schema files when it starts, so restart it:
+The Registry reads schema files when it starts, so restart it. With Docker Compose:
 
 ```bash
-docker compose restart registry && docker compose up -d --wait registry   # Docker Compose
+docker compose restart registry && docker compose up -d --wait registry
 ```
 
 On Kubernetes, upgrade the release: the chart puts the schemas in a ConfigMap and restarts the Registry when they change. See [Schemas](/use/kubernetes#schemas) for the commands.
