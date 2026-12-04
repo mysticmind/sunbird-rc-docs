@@ -16,6 +16,21 @@ data:
 - name: realm
   mountPath: /opt/jboss/keycloak/imports` }}
 {{ include "rc.service" (dict "ctx" . "name" "keycloak" "waitForDb" true "image" .Values.keycloak.image "replicas" .Values.keycloak.replicas "port" 8080 "probePath" "/auth/realms/sunbird-rc" "env" $env "volumes" $volumes "volumeMounts" $mounts "resources" .Values.keycloak.resources) }}
+{{- if gt (int .Values.keycloak.replicas) 1 }}
+---
+# For Keycloak's clustering: DNS_PING finds every pod (ready or not) through this headless Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: keycloak-cluster
+  labels: {{- include "rc.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: {{- include "rc.selector" (dict "ctx" . "name" "keycloak") | nindent 4 }}
+  ports:
+    - { name: jgroups, port: 7600 }
+{{- end }}
 ---
 {{- /* The realm file can't carry the admin-api client's secret: set it from the Secret, after every install and upgrade */}}
 apiVersion: batch/v1

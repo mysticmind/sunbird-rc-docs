@@ -61,29 +61,69 @@ Not for production: Vault keeps keys in memory, and the trial secrets are in the
 
 ## Production
 
-Start from `values.yaml`'s defaults, and set:
+Start from the mode's values file, and put your settings in your own values file (`my-values.yaml` below). Each step is one part of the setup; the optional ones say when you need them.
 
 ::::: steps
 :::: step
 ### Postgres
 
-Use a managed or replicated PostgreSQL (14 or later), with backups and failover. Create a database (`registry` by default) and give the chart its address:
+Use a managed or replicated PostgreSQL (14 or later), with backups and failover. Create a database (`registry` by default) and a user that owns it, and give the chart its address:
 
 ```yaml
 database:
   name: registry
-  external: { host: pg.internal.example.org, port: 5432, user: sunbird_rc }
+  external:
+    host: pg.internal.example.org
+    port: 5432
+    user: sunbird_rc
+    sslMode: require      # TLS to the database; verify-full also checks its certificate
 ```
 
-The Registry and Keycloak use the database's `public` schema; each Credentials service creates its own schema in it (`identity`, `credential_schema`, `credentials`).
+`sslMode` applies to every service: the Registry and Claims (JDBC), Keycloak and the Credentials services (Prisma). The Registry and Keycloak use the database's `public` schema; each Credentials service creates its own schema in it (`identity`, `credential_schema`, `credentials`).
 ::::
 
 :::: step
-### Vault
+### Vault (Credentials)
 
-For signed credentials, run Vault in HA mode with [HashiCorp's Helm chart](https://developer.hashicorp.com/vault/docs/platform/k8s/helm) (Raft storage, and auto-unseal through your cloud's KMS or an HSM). Then enable the key store and create a token for the Identity service that can only use it:
+Skip this for Registry only. Run Vault in HA mode with [HashiCorp's chart](https://developer.hashicorp.com/vault/docs/platform/k8s/helm): three servers with Raft storage, each joining the others.
+
+```yaml [vault-values.yaml]
+injector: { enabled: false }
+server:
+  image: { repository: hashicorp/vault, tag: "1.13.3" }
+  ha:
+    enabled: true
+    replicas: 3
+    raft:
+      enabled: true
+      config: |
+        listener "tcp" {
+          tls_disable = 1
+          address = "[::]:8200"
+          cluster_address = "[::]:8201"
+        }
+        storage "raft" {
+          path = "/vault/data"
+          retry_join { leader_api_addr = "http://vault-0.vault-internal:8200" }
+          retry_join { leader_api_addr = "http://vault-1.vault-internal:8200" }
+          retry_join { leader_api_addr = "http://vault-2.vault-internal:8200" }
+        }
+        service_registration "kubernetes" {}
+```
 
 ```bash
+helm repo add hashicorp https://helm.releases.hashicorp.com
+helm install vault hashicorp/vault -n vault --create-namespace -f vault-values.yaml
+kubectl -n vault exec vault-0 -- vault operator init     # 5 unseal keys and a root token: keep them safe, apart
+kubectl -n vault exec vault-0 -- vault operator unseal   # three times, with three different keys; then the same
+                                                          # for vault-1 and vault-2, which join vault-0 as followers
+```
+
+Then, with the root token, enable the key store and create a token for the Identity service that can only use it:
+
+```bash
+kubectl -n vault exec -it vault-0 -- sh
+export VAULT_TOKEN=<root token>
 vault secrets enable -path=kv kv-v2
 echo 'path "kv/*" { capabilities = ["create", "read", "update", "delete", "list"] }' | vault policy write sunbird-rc -
 vault auth tune -max-lease-ttl=87600h token/
@@ -92,8 +132,10 @@ vault token create -policy=sunbird-rc -orphan -ttl=87600h -field=token
 
 ```yaml
 vault:
-  address: http://vault.vault:8200
+  address: http://vault-active.vault:8200   # always the current leader
 ```
+
+Unseal each server again after it restarts, or set up auto-unseal through your cloud's KMS or an HSM ([`seal` stanza](https://developer.hashicorp.com/vault/docs/configuration/seal)) so they unseal themselves. The `server.affinity` default puts each server on a different node; keep it.
 ::::
 
 :::: step
@@ -102,9 +144,11 @@ vault:
 Create the Secret yourself (or with your secret manager), and name it:
 
 ```bash
+kubectl create namespace sunbird-rc
 kubectl -n sunbird-rc create secret generic sunbird-rc-secrets \
-  --from-literal=postgres-password=... --from-literal=keycloak-admin-password=... \
-  --from-literal=keycloak-client-secret=... --from-literal=keycloak-user-password=... \
+  --from-literal=postgres-password=... \
+  --from-literal=keycloak-admin-password=... --from-literal=keycloak-client-secret=... \
+  --from-literal=keycloak-user-password=... \
   --from-literal=vault-token=<the token from the Vault step>
 ```
 
@@ -113,29 +157,85 @@ secrets:
   existingSecret: sunbird-rc-secrets
 ```
 
-Use a database password without URL-reserved characters (such as `@`, `/`, `:`), or URL-encode it: the Credentials services read it as part of a URL.
+The Keycloak keys are only needed with the Registry, and `vault-token` only with Credentials. Use a database password without URL-reserved characters (such as `@`, `/`, `:`), or URL-encode it: the Credentials services read it as part of a URL.
 ::::
 
 :::: step
-### Host name, ingress and TLS
+### Ingress and TLS
+
+The chart creates one Ingress for `publicHost`, to the gateway; it works with any ingress controller. For the certificate, use [cert-manager](https://cert-manager.io/):
+
+```bash
+helm repo add jetstack https://charts.jetstack.io
+helm install cert-manager jetstack/cert-manager -n cert-manager --create-namespace --set crds.enabled=true
+```
+
+Then a ClusterIssuer: Let's Encrypt for a public host name, or your organisation's certificate authority.
+
+::: code-group
+```yaml [Let's Encrypt]
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata: { name: letsencrypt }
+spec:
+  acme:
+    server: https://acme-v02.api.letsencrypt.org/directory
+    email: ops@example.org
+    privateKeySecretRef: { name: letsencrypt-account }
+    solvers: [{ http01: { ingress: { ingressClassName: nginx } } }]
+```
+```yaml [Your CA]
+# kubectl -n cert-manager create secret tls org-ca --cert=ca.crt --key=ca.key
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata: { name: org-ca }
+spec: { ca: { secretName: org-ca } }
+```
+:::
 
 ```yaml
 publicHost: rc.example.org
 publicScheme: https
 ingress:
-  className: nginx                     # your controller's class
-  tlsSecretName: rc-example-org-tls    # e.g. issued by cert-manager
-  annotations:
-    cert-manager.io/cluster-issuer: letsencrypt
+  className: nginx                 # your controller's class
+  certManager:
+    clusterIssuer: letsencrypt     # the chart adds the annotation; the certificate goes in <release>-tls
 ```
 
-Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks them against that address, so pods must reach it too: through the ingress, with a certificate they trust (a public certificate authority, or yours added to the Registry's Java truststore).
+Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks them against that address, so pods must reach it through the ingress too. If TLS ends before the ingress (at a load balancer), leave `certManager` out and set nothing for TLS.
+::::
+
+:::: step
+### Your own certificate authority (optional)
+
+If `publicHost`'s certificate is from your organisation's or a national certificate authority rather than a public one, the Registry must trust it: it fetches Keycloak's keys from `https://<publicHost>`. Give it the CA certificate:
+
+```bash
+kubectl -n sunbird-rc create configmap trusted-ca --from-file=ca.crt=org-ca.crt
+```
+
+```yaml
+trustedCA:
+  existingConfigMap: trusted-ca
+  key: ca.crt
+```
+
+At startup, the Registry adds it to a copy of Java's truststore and uses that.
+::::
+
+:::: step
+### Keycloak high availability (optional)
+
+```yaml
+keycloak:
+  replicas: 2
+```
+
+With more than one replica, the chart turns on Keycloak's clustering: the pods find each other through a headless Service (`keycloak-cluster`, JGroups `DNS_PING` over TCP) and keep two copies of every session, so a pod can go down without signing anyone out. The chart also adds a PodDisruptionBudget. All replicas share the database.
 ::::
 
 :::: step
 ### Scale and exposure
-
-Keep the mode's values file, and adjust in yours:
 
 ```yaml
 registry: { replicas: 3 }
@@ -162,7 +262,6 @@ REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 
 ### What it doesn't do for you
 
-* **Keycloak high availability.** The chart runs Keycloak 14 as one replica. For HA, run Keycloak as its own cluster and give the Registry its address.
 * **Elasticsearch, Kafka, notifications, ID generation, encryption, metrics, file storage, DigiLocker.** Not in the chart; set their Registry settings with `registry.extraEnv` (see the [Environment Variable Reference](/registry/configure/environment-variables)).
 * **Backups**: of your Postgres, and of Vault (and its unseal keys, kept apart).
 

@@ -20,9 +20,31 @@ data:
 {{- $mounts := `
 - name: schemas
   mountPath: /home/sunbirdrc/config/public/_schemas` }}
+{{- $init := "" }}
+{{- with .Values.trustedCA.existingConfigMap }}
+{{- /* Trust an extra certificate authority: copy Java's truststore, add the CA to it, and point the JVM at the copy */}}
+{{- $volumes = printf `%s
+- name: trusted-ca
+  configMap:
+    name: %s
+- name: truststore
+  emptyDir: {}` $volumes . }}
+{{- $mounts = printf `%s
+- name: truststore
+  mountPath: /truststore` $mounts }}
+{{- $init = printf `
+- name: trust-ca
+  image: %s
+  imagePullPolicy: %s
+  command: [sh, -c, 'cp "$(dirname $(dirname $(readlink -f $(which java))))/lib/security/cacerts" /truststore/cacerts && keytool -importcert -noprompt -alias trusted-ca -file /ca/%s -keystore /truststore/cacerts -storepass changeit']
+  volumeMounts:
+    - { name: trusted-ca, mountPath: /ca }
+    - { name: truststore, mountPath: /truststore }` $r.image $.Values.imagePullPolicy $.Values.trustedCA.key }}
+{{- $env = printf "%s\n- { name: JAVA_TOOL_OPTIONS, value: \"-Djavax.net.ssl.trustStore=/truststore/cacerts -Djavax.net.ssl.trustStorePassword=changeit\" }" $env }}
+{{- end }}
 {{- $waits := list "http://keycloak:8080/auth/realms/sunbird-rc" }}
 {{- if and $r.signing .Values.credentials.enabled }}{{ $waits = concat $waits (list "http://identity:3332/health" "http://credential-schema:3333/health" "http://credential:3000/health") }}{{ end }}
-{{ include "rc.service" (dict "ctx" . "name" "registry" "waitForDb" true "waitFor" $waits "image" $r.image "replicas" $r.replicas "port" 8081 "probePath" "/health" "env" $env "volumes" $volumes "volumeMounts" $mounts "resources" $r.resources) }}
+{{ include "rc.service" (dict "ctx" . "name" "registry" "waitForDb" true "waitFor" $waits "extraInit" $init "image" $r.image "replicas" $r.replicas "port" 8081 "probePath" "/health" "env" $env "volumes" $volumes "volumeMounts" $mounts "resources" $r.resources) }}
 {{- if $r.claims }}
 ---
 {{- $cenv := include "rc.claimEnv" . }}

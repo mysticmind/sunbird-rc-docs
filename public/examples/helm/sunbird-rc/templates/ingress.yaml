@@ -5,14 +5,19 @@ kind: Ingress
 metadata:
   name: sunbird-rc
   labels: {{- include "rc.labels" . | nindent 4 }}
-  {{- with .Values.ingress.annotations }}
+  {{- $ann := .Values.ingress.annotations | default dict }}
+  {{- with .Values.ingress.certManager.clusterIssuer }}
+  {{- $ann = merge (dict "cert-manager.io/cluster-issuer" .) $ann }}
+  {{- end }}
+  {{- with $ann }}
   annotations: {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
   {{- with .Values.ingress.className }}
   ingressClassName: {{ . }}
   {{- end }}
-  {{- with .Values.ingress.tlsSecretName }}
+  {{- $tls := .Values.ingress.tlsSecretName | default (ternary (printf "%s-tls" .Release.Name) "" (ne .Values.ingress.certManager.clusterIssuer "")) }}
+  {{- with $tls }}
   tls:
     - hosts: [{{ $.Values.publicHost | quote }}]
       secretName: {{ . }}

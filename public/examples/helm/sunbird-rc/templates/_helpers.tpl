@@ -31,8 +31,11 @@ app.kubernetes.io/name: {{ .name }}
 {{- define "rc.dbUser" -}}{{ if .Values.postgresql.enabled }}postgres{{ else }}{{ .Values.database.external.user }}{{ end }}{{- end -}}
 {{/* A Prisma DATABASE_URL for one Credentials service, in its own schema; DB_PASSWORD comes from the Secret */}}
 {{- define "rc.prismaUrl" -}}
-postgres://{{ include "rc.dbUser" .ctx }}:$(DB_PASSWORD)@{{ include "rc.dbHost" .ctx }}:{{ include "rc.dbPort" .ctx }}/{{ .ctx.Values.database.name }}?schema={{ .schema }}&connect_timeout=60
+postgres://{{ include "rc.dbUser" .ctx }}:$(DB_PASSWORD)@{{ include "rc.dbHost" .ctx }}:{{ include "rc.dbPort" .ctx }}/{{ .ctx.Values.database.name }}?schema={{ .schema }}&connect_timeout=60{{ include "rc.sslParam" .ctx | replace "?" "&" }}
 {{- end -}}
+
+{{/* "?sslmode=..." for JDBC and Prisma URLs, when database.external.sslMode is set */}}
+{{- define "rc.sslParam" -}}{{ with and (not .Values.postgresql.enabled) .Values.database.external.sslMode }}?sslmode={{ . }}{{ end }}{{- end -}}
 
 {{- define "rc.publicUrl" -}}{{ .Values.publicScheme }}://{{ required "publicHost is required" .Values.publicHost }}{{- end -}}
 {{- define "rc.vaultAddr" -}}{{ if .Values.vault.dev }}http://vault:8200{{ else }}{{ .Values.vault.address }}{{ end }}{{- end -}}
@@ -43,7 +46,8 @@ same nginx routes: install one release per namespace.
 
 A Deployment and its Service. Arguments (dict): ctx, name, image, replicas, port, probePath, resources,
 env (YAML list as a string), volumes and volumeMounts (YAML strings), and optionally servicePort, serviceType,
-waitForDb (wait for Postgres before starting) and waitFor (URLs that must answer before starting).
+waitForDb (wait for Postgres before starting), waitFor (URLs that must answer before starting) and extraInit (more
+init containers, as a YAML string).
 */}}
 {{- define "rc.service" -}}
 {{- $v := .ctx.Values -}}
@@ -73,7 +77,7 @@ spec:
       {{- with $v.tolerations }}
       tolerations: {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if or .waitForDb .waitFor }}
+      {{- if or .waitForDb .waitFor .extraInit }}
       # Start once what this service needs is up, as depends_on does in Docker Compose
       initContainers:
         {{- if .waitForDb }}
@@ -81,6 +85,9 @@ spec:
           image: {{ $v.postgresql.image }}
           imagePullPolicy: {{ $v.imagePullPolicy }}
           command: [sh, -c, "until pg_isready -h {{ include "rc.dbHost" .ctx }} -p {{ include "rc.dbPort" .ctx }}; do sleep 2; done"]
+        {{- end }}
+        {{- with .extraInit }}
+        {{- . | nindent 8 }}
         {{- end }}
         {{- range $i, $url := .waitFor }}
         - name: wait-for-{{ $i }}
@@ -156,6 +163,9 @@ spec:
 - { name: DB_PORT, value: {{ include "rc.dbPort" . | quote }} }
 - { name: DB_DATABASE, value: {{ .Values.database.name | quote }} }
 - { name: DB_USER, value: {{ include "rc.dbUser" . | quote }} }
+{{- with include "rc.sslParam" . }}
+- { name: JDBC_PARAMS, value: {{ trimPrefix "?" . | quote }} }
+{{- end }}
 {{ include "rc.secretEnv" (dict "ctx" . "env" "DB_PASSWORD" "key" "postgres-password") }}
 - { name: KEYCLOAK_USER, value: {{ .Values.keycloak.adminUser | quote }} }
 {{ include "rc.secretEnv" (dict "ctx" . "env" "KEYCLOAK_PASSWORD" "key" "keycloak-admin-password") }}
@@ -165,12 +175,20 @@ spec:
 # address (IPv4 and IPv6), and its clustering layer (JGroups) refuses 0.0.0.0
 - name: BIND
   valueFrom: { fieldRef: { fieldPath: status.podIP } }
+{{- if gt (int .Values.keycloak.replicas) 1 }}
+# Clustering: find the other pods through the headless Service, over TCP, and keep two copies of every session
+- { name: JGROUPS_DISCOVERY_PROTOCOL, value: dns.DNS_PING }
+- { name: JGROUPS_DISCOVERY_PROPERTIES, value: {{ printf "dns_query=keycloak-cluster.%s.svc.cluster.local" .Release.Namespace | quote }} }
+- { name: JGROUPS_TRANSPORT_STACK, value: tcp }
+- { name: CACHE_OWNERS_COUNT, value: "2" }
+- { name: CACHE_OWNERS_AUTH_SESSIONS_COUNT, value: "2" }
+{{- end }}
 # Every token's issuer is the public address, which the Registry checks
 - { name: KEYCLOAK_FRONTEND_URL, value: {{ printf "%s/auth" (include "rc.publicUrl" .) | quote }} }
 {{- end -}}
 
 {{- define "rc.jdbcEnv" -}}
-- { name: connectionInfo_uri, value: {{ printf "jdbc:postgresql://%s:%s/%s" (include "rc.dbHost" .) (include "rc.dbPort" .) .Values.database.name | quote }} }
+- { name: connectionInfo_uri, value: {{ printf "jdbc:postgresql://%s:%s/%s%s" (include "rc.dbHost" .) (include "rc.dbPort" .) .Values.database.name (include "rc.sslParam" .) | quote }} }
 - { name: connectionInfo_username, value: {{ include "rc.dbUser" . | quote }} }
 {{ include "rc.secretEnv" (dict "ctx" . "env" "connectionInfo_password" "key" "postgres-password") }}
 {{- end -}}

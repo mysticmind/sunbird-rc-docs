@@ -30,6 +30,9 @@ database:
     host: ""
     port: 5432
     user: postgres
+    # TLS to the database: e.g. require or verify-full (applied to the Registry, Claims, Keycloak and the Credentials
+    # services). Leave empty for none.
+    sslMode: ""
   # Databases the release uses: the Registry and Keycloak share one; each Credentials service keeps its own schema in it
   name: registry
 postgresql:
@@ -49,8 +52,8 @@ vault:
 keycloak:
   image: ghcr.io/sunbird-rc/sunbird-rc-keycloak:v1.0.1
   adminUser: admin
-  # Keycloak 14 runs as a single replica here; for high availability, run Keycloak as its own cluster and point the
-  # Registry at it
+  # More than 1 turns on Keycloak's clustering: the pods find each other through a headless Service (JGroups
+  # DNS_PING over TCP) and keep two copies of every session, so one pod can go down without signing anyone out
   replicas: 1
   resources:
     requests: { cpu: 500m, memory: 1Gi }
@@ -124,8 +127,19 @@ ingress:
   enabled: true
   className: ""
   annotations: {}
-  # e.g. secretName from cert-manager; leave empty if TLS ends before the ingress
+  # The TLS certificate's Secret; leave empty if TLS ends before the ingress (at a load balancer)
   tlsSecretName: ""
+  # With cert-manager: the ClusterIssuer that issues the certificate (e.g. letsencrypt, or your organisation's CA).
+  # The chart adds the annotation, and uses tlsSecretName (default <release>-tls) for the certificate.
+  certManager:
+    clusterIssuer: ""
+
+# A certificate authority the Registry must trust, when publicHost's certificate isn't from a public one (a national or
+# organisation CA): the Registry fetches Keycloak's keys from https://<publicHost>, so it must trust that certificate.
+# Name a ConfigMap holding the CA certificate (PEM), and its key.
+trustedCA:
+  existingConfigMap: ""
+  key: ca.crt
 
 # Applied to every Sunbird RC pod
 imagePullPolicy: IfNotPresent
