@@ -40,25 +40,29 @@ services:
       SIGNING_ALGORITHM: Ed25519Signature2020
       WEB_DID_BASE_URL: http://localhost:3332
     ports: ["13332:3332"]
+    healthcheck: { test: ['CMD-SHELL', 'curl -f http://localhost:3332/health || exit 1'], interval: 5s, retries: 120 }
   credential-schema:
     platform: linux/amd64
     image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:${CREDENTIALS_VERSION:?set CREDENTIALS_VERSION, for example v2.1.0.1}
-    depends_on: { db: { condition: service_healthy }, identity: { condition: service_started } }
+    depends_on: { db: { condition: service_healthy }, identity: { condition: service_healthy } }
     environment: *common
     ports: ["13333:3333"]
+    healthcheck: { test: ['CMD-SHELL', 'curl -f http://localhost:3333/health || exit 1'], interval: 5s, retries: 120 }
   credential:
     platform: linux/amd64
     image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:${CREDENTIALS_VERSION:?set CREDENTIALS_VERSION, for example v2.1.0.1}
-    depends_on: { db: { condition: service_healthy }, credential-schema: { condition: service_started } }
+    depends_on: { db: { condition: service_healthy }, credential-schema: { condition: service_healthy } }
     environment:
       <<: *common
       QR_TYPE: W3C_VC
       STATUS_LIST_ENABLED: "false"
     ports: ["13000:3000"]
+    healthcheck: { test: ['CMD-SHELL', 'curl -f http://localhost:3000/health || exit 1'], interval: 5s, retries: 120 }
   oid4vc-service:
     platform: linux/amd64
     image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:${CREDENTIALS_VERSION:?set CREDENTIALS_VERSION, for example v2.1.0.1}
-    depends_on: [credential]
+    # Waits for the others: at startup it asks Identity for its issuer DID, and without one no token can be signed
+    depends_on: { identity: { condition: service_healthy }, credential: { condition: service_healthy } }
     environment:
       <<: *common
       PORT: "3400"

@@ -401,6 +401,22 @@ release, so a page always says which version it documents.
 So after `npm run api-docs` for a new release, fix what the check reports: add new routes to a page or mark them
 undocumented, move overlay entries to renamed routes, and give new operations a summary.
 
+
+### The contract check
+
+The generated specs say what the code declares; the contract check tests what the services actually do. While the
+services are up, `npm run api-docs` also runs `scripts/api-docs/contract.mjs`: a realistic sequence of requests to
+the Credentials services (DIDs, a schema, issuing, rendering, verifying, searching, revoking, and the OID4VC offer,
+token, credential and presentation request). For each response it checks the status code is one the page documents,
+and that the response has the fields of the documented example. When it fails, correct the overlay (or the page):
+the services are what's true.
+
+```bash
+npm run check-api-contract                 # against services already running on the api-docs ports (npm run api-docs -- --keep)
+npm run check-api-contract -- --compose    # against the Credentials Docker Compose setup, with the oid4vc profile
+```
+
+It doesn't cover the Registry's APIs yet, which need tokens and the Claims service.
 ## For AI agents
 
 Each build publishes `/llms.txt` (index of every page; for example <https://mysticmind.github.io/sunbird-rc-docs/llms.txt>),

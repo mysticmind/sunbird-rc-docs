@@ -58,6 +58,11 @@ paths:
           content:
             application/json:
               example: { access_token: ..., token_type: Bearer, expires_in: 300, c_nonce: ..., c_nonce_expires_in: 300 }
+        '400':
+          description: The code is unknown, expired or already used (each code works once)
+          content:
+            application/json:
+              example: { error: invalid_grant }
   /oid4vc/nonce:
     post:
       responses:

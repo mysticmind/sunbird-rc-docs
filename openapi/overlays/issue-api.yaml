@@ -121,7 +121,12 @@ paths:
                     id: { type: string, example: 'did:rcw:subject-id' }
       responses:
         '201':
-          description: The matching signed credentials, newest first, each with its id. No match returns 500 (Error fetching credentials), not an empty list
+          description: The matching signed credentials, newest first, each with its id
+        '500':
+          description: No credential matches (not an empty list)
+          content:
+            application/json:
+              example: { statusCode: 500, message: Error fetching credentials }
   /credentials/{id}:
     get:
       summary: Get a credential
