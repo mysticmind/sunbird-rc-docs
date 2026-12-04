@@ -61,6 +61,10 @@ profile); Signed credentials; Wallets; then Production on the same machine.
 * The walkthrough completes with the token header.
 * With `OID4VC_ENABLED=true`, the Registry's own offer request is logged as refused, as the page warns.
 
+**Checks: the Registry's API, against the docs** (with signing on, before production)
+* `npm run check-api-contract -- --registry <the setup's folder>` passes: schemas, invitations, sign-in, attestation
+  (raise, list, read, grant), records, search, and verify and revoke, each response as the API pages document it.
+
 **Checks: production (local)**
 * Vault: init, unseal with three keys, the policy and limited token; the services run with the limited token (check
   with `docker compose config` that `VAULT_TOKEN` isn't the root token).

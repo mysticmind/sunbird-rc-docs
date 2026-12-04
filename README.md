@@ -414,9 +414,14 @@ the services are what's true.
 ```bash
 npm run check-api-contract                 # against services already running on the api-docs ports (npm run api-docs -- --keep)
 npm run check-api-contract -- --compose    # against the Credentials Docker Compose setup, with the oid4vc profile
+npm run check-api-contract -- --registry public/examples/registry   # against the Registry Docker Compose setup
 ```
 
-It doesn't cover the Registry's APIs yet, which need tokens and the Claims service.
+The Registry checks run against the Registry's Docker Compose setup (its folder, for the `.env`), because they need
+real sign-in and the Claims service, which the api-docs services don't run. They create their own schemas through the
+Schema API, invite a teacher and a student, raise an attestation and grant it, read, update and search records, and,
+with `SIGNATURE_ENABLED=true`, verify and revoke a signed credential. Set `CONTRACT_VERBOSE=1` to see the body of each
+failed response.
 ## For AI agents
 
 Each build publishes `/llms.txt` (index of every page; for example <https://mysticmind.github.io/sunbird-rc-docs/llms.txt>),
