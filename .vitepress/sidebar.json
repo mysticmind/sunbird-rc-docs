@@ -117,7 +117,7 @@
         ]
       },
       {
-        "text": "Set up",
+        "text": "Setup",
         "collapsed": true,
         "items": [
           {
@@ -133,7 +133,7 @@
             "link": "/registry/develop/source-code"
           },
           {
-            "text": "Run the registry UI",
+            "text": "Run the Registry UI",
             "link": "/registry/develop/frontend"
           }
         ]
@@ -179,7 +179,7 @@
         ]
       },
       {
-        "text": "Configure and operate",
+        "text": "Configuration and operations",
         "collapsed": true,
         "items": [
           {
@@ -281,7 +281,7 @@
         ]
       },
       {
-        "text": "Set up",
+        "text": "Setup",
         "collapsed": true,
         "items": [
           {
