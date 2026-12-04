@@ -59,7 +59,7 @@ Along the way, Sunbird RC handles enrolment, authentication, data ownership, sea
 | Quality | What it means |
 | --- | --- |
 | **Scalable** | Built from independently deployable microservices that can be scaled horizontally as volumes grow. |
-| **Always up to date** | Supports both synchronous and asynchronous updates, so data stays current. |
+| **Always up to date** | Records are updated through the APIs, with an option to create records asynchronously through Kafka for high volumes. |
 | **Interoperable** | Built on open standards and protocols, so it integrates with other systems and applications without reinventing the wheel. |
 
 ## A registry is an authoritative source, not just a database

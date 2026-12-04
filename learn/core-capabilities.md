@@ -82,7 +82,7 @@ A governing body or authority can build a registry that acts as a **single sourc
 == Share with consent
 
 * **Presentation via OpenID4VP**: the verifier describes the claims it needs via [DCQL](/help/terminology#dcql) (Presentation Exchange is not supported), and the wallet fetches the request object and returns a `vp_token` by `direct_post`.
-* Request objects are signed with the verifier's DID when `VERIFIER_DID` is set; the Docker Compose setup sends them unsigned (`OID4VP_SIGN_REQUEST=false`).
+* Request objects are signed by default, with the verifier's DID (`VERIFIER_DID`, or a `did:web` issuer DID); the docs' setups send them unsigned (`OID4VP_SIGN_REQUEST=false`).
 * **Consent is enforced at the wallet**: the holder decides what to disclose against the query; there is no blanket handover.
 * The verifier polls the presentation status to confirm what was shared.
 ::::

@@ -12,11 +12,11 @@ How Sunbird RC protects registry data and signing keys, and what stays your resp
 
 | Area | Registry | Credentials |
 | --- | --- | --- |
-| Authentication | OpenID Connect tokens from [Keycloak](/help/terminology#keycloak) (or another provider) | None of their own: keep the services on a private network |
+| Authentication | OpenID Connect tokens from [Keycloak](/help/terminology#keycloak) (or another provider) | None in the docs' setups (Credential Issuance has none; the setups turn it off on Identity and Credential Schema): keep the services on a private network |
 | Authorization | Roles and record ownership, set per schema | None: whoever can reach a service can call it |
 | Data protection | Private and internal fields; optional encryption of private fields | Credentials are signed; private keys stay in [Vault](/help/terminology#vault) |
 | [Consent](/help/terminology#consent) | Field-level consent carried in the token | The [holder](/help/terminology#holder) chooses what to disclose from their [wallet](/help/terminology#wallet) ([OpenID4VP](/help/terminology#openid4vp)) |
-| Audit | Optional audit records per entity type | Not provided |
+| Audit | Audit records, on by default (`audit_enabled`), for entity types with an `<Entity>_Audit` schema | Not provided |
 | [Revocation](/help/terminology#revocation) | The Registry keeps a list of revoked credentials | Recorded in the database; see [Revocation](#revocation) for its limits |
 
 ## Registry
@@ -60,8 +60,8 @@ The same goes for the Registry's Claims service.
 
 **Keys in Vault.** Each issuer's private key is created by the Identity service and stored in HashiCorp Vault (KV
 version 2); it is never returned by an API. [Verifiers](/help/terminology#verifier) check signatures with the public key in the issuer's [DID](/help/terminology#did)
-document. Credentials are signed with Ed25519, RSA or ES256 (P-256). The Identity service talks to Vault over plain
-HTTP, so keep Vault on the same private network. In production, give the Identity service a token that can only use
+document. Credentials are signed with Ed25519, RSA or ES256 (P-256). The docs' setups reach Vault over plain HTTP
+(the Identity service uses whatever `VAULT_BASE_URL` says, so HTTPS works too): keep Vault on the same private network. In production, give the Identity service a token that can only use
 the key store, not the root token, and plan for unsealing: after a restart Vault stays sealed until it is unsealed,
 by hand or with auto-unseal (see [Kubernetes (Helm)](/use/kubernetes#vault-credentials)).
 
@@ -75,8 +75,8 @@ discloses only what the verifier's query asks for, with their consent. See
   {{version:credentials}} only verifying it by id (`GET /credentials/{id}/verify`) reports that. The [status list](/help/terminology#status-list)
   {{status:credentials-status-list}} doesn't work, so a verifier that checks a credential it was handed, including
   through OpenID4VP, does not see the revocation. See [Revocation](/credentials/architecture/technical-specification#revocation).
-* **Registry:** revoking, updating or deleting a record revokes its credential, and the Registry's Verify API rejects
-  revoked credentials. See [Entity APIs](/registry/api-reference/registry#revoke-a-credential).
+* **Registry:** revoking, updating or deleting a record revokes its credential. The Registry's Verify API shows the
+  revocation only when you verify by the credential's id (`false`); verifying the whole credential still returns `true`. See [Entity APIs](/registry/api-reference/registry#revoke-a-credential).
 
 ## What you are responsible for
 

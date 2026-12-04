@@ -97,7 +97,7 @@ Sends SMS or emails to users. The registry uses it to send invite notifications,
 
 ### Metrics service
 
-Handles all the events emitted by the registry through Kafka and stores them in ClickHouse. It exposes an API that returns all the emitted events.
+Handles all the events emitted by the registry through Kafka and stores them in ClickHouse. It exposes an API with the counts per entity type and operation, and weekly aggregates (see [Metrics](/registry/configure/metrics)).
 
 ### Encryption
 

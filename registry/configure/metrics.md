@@ -11,8 +11,7 @@ Sample event:
 ```json
 {
   "eid": "ADD", "ets": 1678958110872, "ver": "3.1", "mid": "abc-123",
-  "actor": { "id": "123", "type": "User" },
-  "context": { "channel": "sunbird-rc-core", "env": "dev" },
+  "actor": { "id": "123", "type": "USER" },
   "object": { "id": "xyz-123", "type": "Student" },
   "edata": { "...": "entity fields, masked per the schema's privateFields/internalFields config" }
 }

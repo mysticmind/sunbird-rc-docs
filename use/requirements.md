@@ -12,8 +12,8 @@ use the [Registry](#registry) table, the [Credentials](#credentials) table, or b
 
 | Software / language | Recommended | Minimum version |
 | --- | --- | --- |
-| Java | 11 | 11 |
-| Go | 1.25.0 | 1.25.0 |
+| Java | 11 (Registry, Claims); the ID generation and encryption images run Java 8 | 11 |
+| Go (building the notification and metrics services from source) | 1.25.0 | 1.25.0 |
 | Node.js (Credentials services) | 20.11.0 | 20.11.0 |
 | Linux | 24.04 LTS | 22.04 LTS |
 | Docker | 29.8.1 | 25.0.0 |
@@ -24,7 +24,7 @@ use the [Registry](#registry) table, the [Credentials](#credentials) table, or b
 | ClickHouse (metrics service) | 23.4.2.11 | 23.4.2.11 |
 | Keycloak | 14.0.0 | 14.0.0 |
 | MinIO (file storage) | Any current release | Any current release |
-| Kafka (Confluent Platform images, with Zookeeper) | 7.6.1 | 7.6.1 |
+| Kafka (Confluent Platform images, with Zookeeper) | 7.6.1 (`sunbird-rc-core`'s main Compose file uses `latest`) | 7.6.1 |
 | nginx | `sunbird-rc-nginx` image | `sunbird-rc-nginx` image |
 | Docker Compose | 5.5.1 | 2.0.0 |
 | Kubernetes (with Helm) | 1.33 | 1.30 |
@@ -38,7 +38,7 @@ use the [Registry](#registry) table, the [Credentials](#credentials) table, or b
 | Linux | 24.04 LTS | 22.04 LTS |
 | Docker | 29.8.1 | 25.0.0 |
 | PostgreSQL | 16 (as in the Docker Compose setup) | 14 |
-| nginx | 1.30.4 | 1.30.0 |
+| nginx | `sunbird-rc-nginx` image | `sunbird-rc-nginx` image |
 | Docker Compose | 5.5.1 | 2.0.0 |
 | Kubernetes (with Helm) | 1.33 | 1.30 |
 | Helm | 4.x | 3.14 |

@@ -52,7 +52,7 @@ Written to be portable to `sunbird-rc-core`. Compared with its root `docker-comp
 
 * **Image versions written in full**, from the releases: no `RELEASE_VERSION`, no pin file. Upstream uses
   `RELEASE_VERSION` for images that have no `v2.1.0` tag (notification, ID generation, encryption), `:latest` for
-  Keycloak, and no tag for seven others.
+  Keycloak, and no tag for eight others.
 * **`platform: linux/amd64`** on the Sunbird RC images, which are published for amd64 only; without it, Docker on
   Apple silicon fails to pull some of them ("no matching manifest for linux/arm64").
 * **`keycloak-init`** sets the `admin-api` client secret from `.env` with `kcadm.sh`. The exported realm can't carry

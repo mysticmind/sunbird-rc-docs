@@ -4,7 +4,7 @@
 #   (or set COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml in .env)
 #
 # - nginx is the only service reachable from outside: HTTPS on 443 at PUBLIC_HOST with your certificate (in certs/),
-#   HTTP redirected to it, and the services under the same paths as sunbird-rc-core: /registry/, /claim-ms/, /auth/,
+#   HTTP redirected to it, and the services under sunbird-rc-core's paths: /registry/, /claim-ms/, /auth/,
 #   and /oid4vc/, /vp/ and /.well-known/ for wallets (nginx/routes.conf). Behind a load balancer that terminates TLS,
 #   set PROXY_TEMPLATE=http
 # - Keycloak issues tokens for its public address, and the Registry checks them against it

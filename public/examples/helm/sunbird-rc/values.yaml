@@ -121,7 +121,8 @@ oid4vc:
     requests: { cpu: 250m, memory: 512Mi }
     limits: { memory: 1Gi }
 
-# The gateway: nginx with sunbird-rc-core's routes (/registry/, /auth/, /claim-ms/, and the OID4VC paths), the one
+# The gateway: nginx with sunbird-rc-core's routes (/registry/, /auth/, /claim-ms/, and the OID4VC paths) plus a few
+# of its own (see use/kubernetes.md), the one
 # Service that faces outside. Expose it through the ingress below, or a LoadBalancer Service.
 gateway:
   image: ghcr.io/sunbird-rc/sunbird-rc-nginx:v1.0.1

@@ -91,7 +91,7 @@ Wallet protocols are provided by the [OID4VC service](/help/terminology#oid4vc-s
 ### Presentation: OpenID4VP {{status:credentials-oid4vp}}
 
 * **Query language**: DCQL. DIF Presentation Exchange (`presentation_definition`) is not supported.
-* **Request**: by reference (`request_uri`), answered with `direct_post`. The request object is signed (JAR) with the verifier's DID as `client_id` when `VERIFIER_DID` is set, or sent unsigned with a `redirect_uri:` client id; the Docker Compose setup sends it unsigned. A legacy `client_id_scheme` mode serves older wallets.
+* **Request**: by reference (`request_uri`), answered with `direct_post`. The request object is signed (JAR) by default, with the verifier's DID as `client_id`: `VERIFIER_DID`, or else the issuer DID if it's a `did:web` (with neither, creating the request fails). With `OID4VP_SIGN_REQUEST=false` it's sent unsigned with a `redirect_uri:` client id, as the docs' setups do. A legacy `client_id_scheme` mode serves older wallets.
 * **Formats verified**: `vc+sd-jwt` (with key binding), `jwt_vc_json`, `ldp_vc`, and `mso_mdoc` (not the full ISO/IEC 18013-7 profile).
 * **Limits**: revocation is checked only through a status list, so in v2.1.0.1 a revoked credential presented to a verifier passes; for `ldp_vc` there is no separate holder signature check.
 

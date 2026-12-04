@@ -63,7 +63,7 @@ Sunbird RC is an open-source framework for building electronic registries and is
 - **Designed to Scale:** Independent microservices, each run and scaled on its own as a registry grows.
 - **Resilient Under Load:** Entity creation can be processed asynchronously through Kafka to absorb spikes in demand.
 - **Open by Default:** Built on W3C Verifiable Credentials, DIDs and OpenID4VC, with no vendor lock-in.
-- **Registries Without Code:** Define a schema, and Sunbird RC automatically generates the APIs, attestation workflows and credentials.
+- **Registries Without Code:** Define a schema, and Sunbird RC generates the APIs; add attestation policies for attestation workflows, and a credential template (with signing on) for credentials.
 - **Instant Verification:** Verify a credential in seconds by scanning its QR code.
 
 <NewsletterBox />

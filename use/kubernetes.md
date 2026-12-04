@@ -5,7 +5,7 @@ description: "Run Sunbird RC on Kubernetes with Helm, for production at scale: R
 
 # Kubernetes (Helm)
 
-For production across several nodes, and at national scale. The `sunbird-rc` chart runs **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, behind a gateway with `sunbird-rc-core`'s routes. For one server, Docker Compose is simpler: see [Registry with Docker Compose](/registry/install/docker-compose) or [Credentials with Docker Compose](/credentials/install/docker-compose).
+For production across several nodes, and at national scale. The `sunbird-rc` chart runs **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, behind a gateway with `sunbird-rc-core`'s routes, plus a few of its own. For one server, Docker Compose is simpler: see [Registry with Docker Compose](/registry/install/docker-compose) or [Credentials with Docker Compose](/credentials/install/docker-compose).
 
 Choose the mode with its values file:
 
@@ -19,7 +19,7 @@ The chart is in [`public/examples/helm/sunbird-rc`]({{repo-tree}}/public/example
 
 | Service | Replicas by default | Notes |
 | --- | --- | --- |
-| `gateway` | 2 | nginx with `sunbird-rc-core`'s routes for the mode: `/registry/`, `/auth/`, `/claim-ms/`, and the OID4VC paths (including the render templates, contexts and type metadata credentials link to). The one Service behind the Ingress |
+| `gateway` | 2 | nginx with `sunbird-rc-core`'s routes for the mode (`/registry/`, `/auth/`, `/claim-ms/`, and the OID4VC paths), plus its own: the OID4VC keys at `/.well-known/jwks.json`, the documents credentials link to (render templates, contexts, type metadata), and refusals for the issuer calls. The one Service behind the Ingress |
 | `registry` | 2 | Waits for Keycloak, and for the Credentials services when signing is on |
 | `claim-ms` | 2 | |
 | `keycloak` | 1 | Imports the `sunbird-rc` realm; a job sets the `admin-api` client secret from the Secret |

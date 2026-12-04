@@ -84,7 +84,8 @@ Give the registry the same values (see the [Environment Variable Reference](/reg
 source .env
 export connectionInfo_uri=jdbc:postgresql://localhost:5432/registry connectionInfo_username=postgres \
   connectionInfo_password=$POSTGRES_PASSWORD sunbird_sso_admin_client_secret=$KEYCLOAK_SECRET \
-  sunbird_keycloak_user_set_password=true sunbird_keycloak_user_password=$KEYCLOAK_DEFAULT_USER_PASSWORD
+  sunbird_keycloak_user_set_password=true sunbird_keycloak_user_password=$KEYCLOAK_DEFAULT_USER_PASSWORD \
+  elastic_search_password=   # required by the configuration even with Elasticsearch off
 ```
 
 The registry's defaults already point at Keycloak on `http://localhost:8080`, so request tokens from that address too. Claims are on by default (`claims_enabled=true`): to work on attestation, run the Claims service from source as well (`java/claim`; the Compose file's `claim-ms` waits for a registry inside Compose); otherwise also export `claims_enabled=false`.

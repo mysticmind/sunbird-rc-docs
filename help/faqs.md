@@ -117,7 +117,7 @@ Yes, this can be done through scripts that allow bulk import of the source data 
 
 ### Can we configure rules-based validation on data which comes into the registry either through API or data being input through a form?
 
-Yes, since Sunbird RC supports defining a registry schema using a JSON Schema format, the properties can be defined with validations like mentioned here: [https://json-schema.org/draft/2019-09/json-schema-validation.html#:\\~:text=JSON%20Schema%20validation%20asserts%20constraints,descriptive%20metadata%20and%20usage%20hints](https://json-schema.org/draft/2019-09/json-schema-validation.html#:\\~:text=JSON%20Schema%20validation%20asserts%20constraints,descriptive%20metadata%20and%20usage%20hints).
+Yes, since Sunbird RC supports defining a registry schema using a JSON Schema format, the properties can be defined with validations like mentioned here: [JSON Schema draft-07 validation](https://json-schema.org/draft-07/json-schema-validation).
 
 ### Is there a facility to easily create a form for inputting data into registry followed by approval process?
 

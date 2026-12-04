@@ -124,7 +124,7 @@ Records you create are signed; records created by invitation are not. Despite it
 
 <<< @/public/examples/registry/try.sh#signed{bash}
 
-The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates for the schema (an `issuer` in the template is replaced by it).
+The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates (or reuses) for the template's `issuer` value, which replaces it. The template must have an `issuer`, or issuing fails.
 
 To check a credential, send its id to the [Verify API](/registry/api-reference/other-apis#verify); to withdraw it, [revoke](/registry/api-reference/registry#revoke-a-credential) it. `try.sh` does both:
 
@@ -157,7 +157,7 @@ These services are in the full `sunbird-rc-core` Compose file but not in this se
 
 Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-tree}}/public/examples/registry/nginx) folder on top. If you tried the setup on this machine first, remove it (`down -v`, see [Stop and clean up](#stop-and-clean-up)): production starts with new secrets and Vault as a server. The production files change these things:
 
-* **One way in.** nginx, with `sunbird-rc-core`'s image and routes, serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. The other services publish no port, apart from the private ones below.
+* **One way in.** nginx, with `sunbird-rc-core`'s image and routes (plus the OID4VC keys and credential documents, and refusals for the issuer calls), serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. The other services publish no port, apart from the private ones below.
 * **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry (and the OID4VC service) check them against it.
 * **Issuer calls stay private.** nginx refuses creating OID4VC offers and presentation requests, and reading their status, from outside. Your systems reach the Credentials services on `BIND_ADDRESS` (`127.0.0.1` unless you set it in `.env`, never a public address): Identity on 3332 and Credential Schema on 3333 (for issuer DIDs and schemas), Credential Issuance on 3000, and OID4VC on 3400 (with a token).
 * **Vault as a server.** Its data is kept on a volume; you initialise it once and unseal it after every restart.

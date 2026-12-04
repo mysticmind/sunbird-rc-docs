@@ -1,5 +1,5 @@
 {{- if or .Values.registry.enabled (and .Values.credentials.enabled .Values.oid4vc.enabled) }}
-{{- /* nginx with sunbird-rc-core's routes. Routes are written for the services this release runs, so nginx needs
+{{- /* nginx with sunbird-rc-core's routes, plus the OID4VC keys and credential documents and refusals for the issuer calls. Routes are written for the services this release runs, so nginx needs
 no DNS resolver of its own (sunbird-rc-core's nginx.conf uses Docker's, which Kubernetes doesn't have). */ -}}
 apiVersion: v1
 kind: ConfigMap

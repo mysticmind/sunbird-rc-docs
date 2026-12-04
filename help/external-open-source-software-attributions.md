@@ -30,7 +30,8 @@ What a deployment runs alongside the Sunbird RC services.
 
 | Software | Used for | Licence |
 | --- | --- | --- |
-| [OpenJDK](https://openjdk.org/) (Java 11) | Registry, Claims, ID generation and encryption services | [GPL-2.0 with Classpath Exception](https://spdx.org/licenses/GPL-2.0-with-classpath-exception.html) |
+| [OpenJDK](https://openjdk.org/) (Java 11, Eclipse Temurin images) | Registry and Claims | [GPL-2.0 with Classpath Exception](https://spdx.org/licenses/GPL-2.0-with-classpath-exception.html) |
+| Java 8 (the `frolvlad/alpine-java:jdk8-slim` base image) | ID generation and encryption services | See the base image (Oracle Java SE 8) |
 | [Spring Framework](https://spring.io/projects/spring-framework) and [Spring Boot](https://spring.io/projects/spring-boot) | The Java services | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Apache Tomcat](https://tomcat.apache.org/) | Web server embedded in the Java services | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Node.js](https://nodejs.org/) | Identity, Credential Schema, Credential Issuance and OID4VC services | [MIT](https://spdx.org/licenses/MIT.html) |
@@ -55,7 +56,8 @@ What a deployment runs alongside the Sunbird RC services.
 | [Handlebars.java](https://github.com/jknack/handlebars.java) | Templates | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Guava](https://github.com/google/guava), [Apache Commons](https://commons.apache.org/), [Apache Groovy](https://groovy-lang.org/) | General utilities and expressions | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Keycloak adapters](https://www.keycloak.org/), [JJWT](https://github.com/jwtk/jjwt), [Spring Security](https://spring.io/projects/spring-security) | Authentication | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
-| [java-jwt](https://github.com/auth0/java-jwt) | Tokens | [MIT](https://spdx.org/licenses/MIT.html) |
+| [Auth0 Java SDK](https://github.com/auth0/auth0-java) | The Auth0 identity provider option | [MIT](https://spdx.org/licenses/MIT.html) |
+| [JJWT](https://github.com/jwtk/jjwt) | Tokens | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Bouncy Castle](https://www.bouncycastle.org/) | Cryptography | [MIT](https://spdx.org/licenses/MIT.html) |
 | [Elasticsearch Java client](https://www.elastic.co/guide/en/elasticsearch/client/java-rest/current/index.html), [Spring for Apache Kafka](https://spring.io/projects/spring-kafka) | Search and events | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Jedis](https://github.com/redis/jedis) | Redis client | [MIT](https://spdx.org/licenses/MIT.html) |

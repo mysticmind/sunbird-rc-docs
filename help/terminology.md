@@ -128,7 +128,7 @@ The primary system for a set of transactions, with its workflows and user interf
 ## V
 
 ### Vault {#vault}
-HashiCorp Vault, which keeps issuers' private keys for the Credentials services. Keys never leave it.
+HashiCorp Vault, which keeps issuers' private keys for the Credentials services. The Identity service reads a key from it to sign; no API ever returns a private key.
 
 ### Verifiable credential {#verifiable-credential}
 A [credential](#credential) signed by its [issuer](#issuer) so that anyone can check who issued it and that it hasn't been changed, without asking the issuer. See [Verifiable credentials explained](/learn/verifiable-credentials).

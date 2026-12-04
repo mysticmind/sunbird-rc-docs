@@ -25,7 +25,7 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `kafka_create_entity_topic`                                                                                                              | if async, the topic new async create requests are pushed to                                                                   |
 | `kafka_post_create_entity_topic`                                                                                                         | if async, the topic the create-entity response is pushed to                                                                   |
 | `search_offset`                                                                                                                          | default search offset                                                                                                         |
-| `search_limit`                                                                                                                           | default/max search result limit                                                                                               |
+| `search_limit`                                                                                                                           | default search result limit (a request's `limit` overrides it, with no cap)                                                                                               |
 | `search_expandInternal`                                                                                                                  | boolean: expand search results to include internal objects                                                                   |
 | `database_provider`                                                                                                                      | which database to use: `SQLG` (PostgreSQL, the supported option); `NEO4J`, `CASSANDRA`, `ORIENTDB` and `TINKERGRAPH` (in memory) are [experimental](/help/faqs#what-databases-can-be-used-for-registry) |
 | `connectionInfo_uri`                                                                                                                     | DB connection URL, e.g. `jdbc:postgresql://localhost:5432/yourdb`                                                             |
@@ -178,7 +178,7 @@ These settings are in `application.yml` but have no effect in v2.1.0:
 * `registry_rootentity_type`: nothing in the registry code reads it.
 * `elastic_search_enabled`: nothing reads it; `search_providerName` selects Elasticsearch.
 * `search_attestation_db`: it is mapped to `registry.attestationPolicy.search_enabled`, but the code reads `attestationPolicy.search_enabled`.
-* `view_template_decrypt_private_fields`: it is mapped to a top-level key of that name, but the code reads `view_template.decrypt_private_fields`.
+* `view_template_decrypt_private_fields` in `application.yml`: it is mapped to a top-level key of that name, but the code reads `view_template.decrypt_private_fields`. As an environment variable, though, it works: Spring matches it to that property.
 * `sunbird_sso_client_id` and `keycloack_user_email_actions` (spelled `keycloack`): they feed a `keycloak.*` block that nothing reads. Use `identity_user_actions` for email actions.
 * `authentication_url`, `authentication_realm`, `authentication_publickey`: only commented-out code uses them. Tokens are checked against `oauth2_resource_uri`.
 * `cassandra_db_cache_size`, `cassandra_db_cache_clean_wait`, `cassandr_index_storage`, `cassandra_index_hostname`: the Cassandra provider doesn't read them.
@@ -197,12 +197,16 @@ Listens on port 8082 and has no authentication of its own.
 
 ## Certificate Api Service
 
+_Its code isn't in `sunbird-rc-core` {{version:registry}} (the image is from an earlier release), so these settings couldn't be checked against the code._
+
 | Property                 | Description                                                                               |
 | ------------------------ | ----------------------------------------------------------------------------------------- |
 | `QR_TYPE`                | `W3C-VC`, `URL-W3C-VC` (VC sent as a URL), or `URL` (QR contains only entity name + osid) |
 | `CERTIFICATE_DOMAIN_URL` | base URL used when `QR_TYPE` is `URL`                                                     |
 
 ## Certificate Signer Service
+
+_Its code isn't in `sunbird-rc-core` {{version:registry}} (the image is from an earlier release), so these settings couldn't be checked against the code._
 
 | Property             | Description                                               |
 | -------------------- | --------------------------------------------------------- |
@@ -240,6 +244,8 @@ Email is sent through Gmail's SMTP server (`smtp.gmail.com:587`), which can't be
 
 ## Bulk Issuance Service
 
+_Its code isn't in `sunbird-rc-core` {{version:registry}} (the image is from an earlier release), so these settings couldn't be checked against the code._
+
 | Property                                                                                    | Description         |
 | ------------------------------------------------------------------------------------------- | ------------------- |
 | `REGISTRY_BASE_URL`                                                                         | registry host       |
@@ -247,6 +253,8 @@ Email is sent through Gmail's SMTP server (`smtp.gmail.com:587`), which can't be
 | `KEYCLOAK_PUBLIC_KEY` / `KEYCLOAK_URL` / `KEYCLOAK_REALM`                                   | Keycloak connection |
 
 ## DigiLocker Certificate API
+
+_Its code isn't in `sunbird-rc-core` {{version:registry}} (the image is from an earlier release), so these settings couldn't be checked against the code._
 
 | Property | Description |
 | --- | --- |
