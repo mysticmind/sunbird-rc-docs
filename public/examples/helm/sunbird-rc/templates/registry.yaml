@@ -44,7 +44,13 @@ data:
 {{- end }}
 {{- $waits := list "http://keycloak:8080/auth/realms/sunbird-rc" }}
 {{- if and $r.signing .Values.credentials.enabled }}{{ $waits = concat $waits (list "http://identity:3332/health" "http://credential-schema:3333/health" "http://credential:3000/health") }}{{ end }}
-{{ include "rc.service" (dict "ctx" . "name" "registry" "waitForDb" true "waitFor" $waits "extraInit" $init "image" $r.image "replicas" $r.replicas "port" 8081 "probePath" "/health" "env" $env "volumes" $volumes "volumeMounts" $mounts "resources" $r.resources) }}
+{{- /* Restart the Registry when its schemas change: the chart's files, or the data of your own ConfigMap (read from the
+cluster, so update the ConfigMap, then helm upgrade) */}}
+{{- $schemaSum := (.Files.Glob "files/schemas/*.json").AsConfig | sha256sum }}
+{{- with .Values.schemas.existingConfigMap }}
+{{- $schemaSum = (lookup "v1" "ConfigMap" $.Release.Namespace .).data | toJson | sha256sum }}
+{{- end }}
+{{ include "rc.service" (dict "ctx" . "name" "registry" "checksum" $schemaSum "waitForDb" true "waitFor" $waits "extraInit" $init "image" $r.image "replicas" $r.replicas "port" 8081 "probePath" "/health" "env" $env "volumes" $volumes "volumeMounts" $mounts "resources" $r.resources) }}
 {{- if $r.claims }}
 ---
 {{- $cenv := include "rc.claimEnv" . }}

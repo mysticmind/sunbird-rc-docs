@@ -31,7 +31,7 @@ The chart is in [`public/examples/helm/sunbird-rc`]({{repo-tree}}/public/example
 * Kubernetes 1.30 or later, `kubectl` and Helm 3.14 or later (Helm 4 works).
 * **Production:** an ingress controller, and a host name for Sunbird RC whose DNS points at it. The trial needs neither.
 * **Production:** a PostgreSQL database, and (for signed credentials) a HashiCorp Vault. See [Production](#production).
-* The images are published for `linux/amd64` only: run Sunbird RC on amd64 nodes.
+* The images are published for `linux/amd64` only: run production on amd64 nodes. Elsewhere (an arm64 laptop's local cluster, for a trial) they run only under emulation, more slowly.
 
 Get the chart:
 
@@ -43,7 +43,7 @@ cd public/examples/helm
 
 ## Try it
 
-On any cluster, with no ingress or DNS: add [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) after the mode's file. It runs Postgres and a dev-mode Vault inside the release, one replica each, turns the Ingress off, and sets `publicHost` to the gateway's in-cluster name, `gateway.sunbird-rc.svc.cluster.local`: tokens are issued for that address and the Registry checks them there, so pods must reach it. Install in another namespace and you must change it to match (`--set publicHost=gateway.<namespace>.svc.cluster.local`).
+On any cluster, with no ingress or DNS: add [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) after the mode's file. It runs Postgres inside the release (and a dev-mode Vault, with Credentials), one replica of each service, turns the Ingress and the PodDisruptionBudgets off, and sets `publicHost` to the gateway's in-cluster name, `gateway.sunbird-rc.svc.cluster.local`: tokens are issued for that address and the Registry checks them there, so pods must reach it. Install in another namespace and you must change it to match (`--set publicHost=gateway.<namespace>.svc.cluster.local`).
 
 Install one release per namespace: the services keep their Docker Compose names (`registry`, `keycloak`, `identity`, ...), so the gateway uses the same routes. Then run the Docker Compose examples' scripts against it, through `kubectl port-forward`. The trial's secrets are in the values file: the `admin-api` client secret is `trial-client-secret`, the default user password `trial-owner`, and the Keycloak admin password `trial-admin`.
 
@@ -103,6 +103,8 @@ Not for production: Vault keeps keys in memory, and the trial secrets are in the
 ## Production
 
 Start from the mode's values file, and put your settings in your own values file (`my-values.yaml` below). Each step is one part of the setup; the optional ones say when you need them.
+
+To try an option on the trial first, add your values file after `values-trial.yaml` (`-f values-trial.yaml -f my-values.yaml`). The trial turns the Ingress and the PodDisruptionBudgets off: set `ingress.enabled: true` (and `podDisruptionBudget: true`) in yours to try those.
 
 ::::: steps
 :::: step
@@ -259,6 +261,7 @@ spec:
 ```
 ```yaml [Your CA]
 # kubectl -n cert-manager create secret tls org-ca --cert=ca.crt --key=ca.key
+# then save this as org-ca.yaml and: kubectl apply -f org-ca.yaml
 apiVersion: cert-manager.io/v1
 kind: ClusterIssuer
 metadata: { name: org-ca }
@@ -332,7 +335,11 @@ Every service has resource requests and limits (`resources`), and a PodDisruptio
 helm install rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-registry-credentials.yaml -f my-values.yaml \
   --wait --timeout 20m
 kubectl -n sunbird-rc get pods
-REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
+
+# The Registry's example script, through the Ingress, with your client secret and default user password
+cd ../registry
+KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<default user password> \
+  REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 ```
 ::::
 :::::
@@ -341,6 +348,24 @@ REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 
 * **Elasticsearch, Kafka, notifications, ID generation, encryption, metrics, file storage, DigiLocker.** Not in the chart; set their Registry settings with `registry.extraEnv` (see the [Environment Variable Reference](/registry/configure/environment-variables)).
 * **Backups**: of your Postgres, and of Vault (and its unseal keys, kept apart).
+
+## Schemas
+
+The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas).
+
+::: code-group
+```bash [Chart folder]
+cp Student.json sunbird-rc/files/schemas/
+helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait
+```
+```bash [Your ConfigMap]
+# my-values.yaml: schemas: { existingConfigMap: my-schemas }
+kubectl -n sunbird-rc create configmap my-schemas --from-file=schemas/ --dry-run=client -o yaml | kubectl apply -f -
+helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait
+```
+:::
+
+On the trial, use the trial's files: `-f sunbird-rc/values-registry.yaml -f sunbird-rc/values-trial.yaml`.
 
 ## Upgrade
 

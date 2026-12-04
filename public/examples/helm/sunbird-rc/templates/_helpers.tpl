@@ -70,6 +70,9 @@ spec:
         app.kubernetes.io/name: {{ .name }}
       annotations:
         checksum/secrets: {{ include (print .ctx.Template.BasePath "/secrets.yaml") .ctx | sha256sum }}
+        {{- with .checksum }}
+        checksum/config: {{ . }}
+        {{- end }}
     spec:
       {{- with $v.nodeSelector }}
       nodeSelector: {{- toYaml . | nindent 8 }}

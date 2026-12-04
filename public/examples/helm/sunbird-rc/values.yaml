@@ -83,7 +83,8 @@ claimMs:
     requests: { cpu: 250m, memory: 512Mi }
     limits: { memory: 1Gi }
 
-# Schemas: the files in the chart's files/schemas/ folder, or a ConfigMap of your own (one key per schema file)
+# Schemas: the files in the chart's files/schemas/ folder, or a ConfigMap of your own (one key per schema file). The
+# Registry restarts on helm upgrade when they change
 schemas:
   existingConfigMap: ""
 

@@ -88,7 +88,8 @@ The Registry reads schema files when it starts, so restart it:
 
 ```bash
 docker compose restart registry && docker compose up -d --wait registry   # Docker Compose
-kubectl -n sunbird-rc rollout restart deploy/registry && kubectl -n sunbird-rc rollout status deploy/registry   # Helm
 ```
+
+On Kubernetes, upgrade the release: the chart puts the schemas in a ConfigMap and restarts the Registry when they change. See [Schemas](/use/kubernetes#schemas) for the commands.
 
 **Next:** [Schema configuration](/registry/schemas/schema-configuration) for privacy, ownership and attestation, then [Using the APIs](/registry/api-reference/registry/using-the-apis). Other reading paths: [Where to start](/learn/where-to-start).
