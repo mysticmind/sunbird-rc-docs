@@ -53,6 +53,7 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | `.vitepress/theme/custom.css` | Brand colours and the site's styles (callouts, steps, tables, home page) |
 | `.vitepress/theme/index.ts` | Registers the components below, and adds image zoom and the behaviour described under "Built in" |
 | `.vitepress/theme/components/` | The components listed under "Writing syntax", the Mermaid renderer, the announcements, the newsletter box and the DPG badge |
+| `testing/` | How the setups are tested: the scenarios, their checks and the brief for an independent run (not part of the site) |
 | `scripts/` | API docs generation and check (`api-docs/`), the version check and `npm run new-release` (`versions/`), the capability check (`capabilities/`), and the one-off GitBook migration |
 
 ## Writing syntax
@@ -225,6 +226,8 @@ Then it prints what is left, which needs a person:
 * **Add `x-since` tags** for the new API fields the release notes mention.
 * **Update `capabilities.json`** for what the release adds or changes (see "Capabilities").
 * **Run the examples against the new release** (see "Examples"), since their image tags changed.
+* **Test the setups once the site is deployed**: every scenario in [`testing/`](testing/README.md), following the
+  published pages; then update [Tested setups](learn/tested-setups.md).
 * **Check the pages that describe the current release:** "What's new", "Before you upgrade" on Upgrading, and the roadmap.
 * **Run `npm run check-versions` and `npm run build`.**
 

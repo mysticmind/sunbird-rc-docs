@@ -17,8 +17,9 @@ Decide whether Sunbird RC fits your programme.
 2. [Core capabilities](/learn/core-capabilities): what Registry and Credentials do, and the status of each capability.
 3. [Use cases](/learn/use-cases): where it applies, with demo walkthroughs.
 4. [Security and privacy](/learn/security-and-privacy): how data and keys are protected, and what stays your responsibility.
-5. [Adopters](/learn/adopters): who runs it today.
-6. [Roadmap](/learn/roadmap): what comes next.
+5. [Tested setups](/learn/tested-setups): which setups were tested, and what wasn't.
+6. [Adopters](/learn/adopters): who runs it today.
+7. [Roadmap](/learn/roadmap): what comes next.
 
 ## Technical architect
 
@@ -56,7 +57,7 @@ Run Sunbird RC, locally and in production.
 1. [Get started](/use/getting-started): which setup you need.
 2. The Docker Compose setup for the [Registry](/registry/install/docker-compose) or [Credentials](/credentials/install/docker-compose).
 3. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/docker-compose#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/use/kubernetes).
-4. [Requirements](/use/requirements#typical-production-requirements): sizing.
+4. [Requirements](/use/requirements#typical-production-requirements): sizing, and [Tested setups](/learn/tested-setups) for what was tested and what wasn't.
 5. [Backup and restore](/registry/configure/backup-and-restore) and [Environment variables](/registry/configure/environment-variables).
 6. [Troubleshooting](/use/troubleshooting): health checks and the common fixes.
 

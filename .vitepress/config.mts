@@ -84,7 +84,7 @@ export default defineConfig({
   base: BASE,
   cleanUrls: true,
   lastUpdated: true,
-  srcExclude: ['README.md', 'CONTRIBUTING.md'],
+  srcExclude: ['README.md', 'CONTRIBUTING.md', 'testing/**'],
   ignoreDeadLinks: 'localhostLinks',
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}favicon.svg` }],
