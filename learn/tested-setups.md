@@ -58,7 +58,7 @@ These need things a test machine doesn't have, so they are documented but weren'
 
 ## Known problems found while testing
 
-Some problems are in Sunbird RC itself, not the docs. The docs state them where they apply, and they are reported to the project:
+Some problems are in Sunbird RC itself, not the docs. The docs state them where they apply, and fixes are being prepared for the project:
 
 * The revocation status list doesn't work in Credentials {{version:credentials}}: see [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
 * The Registry's own wallet-offer setting doesn't give holders a usable offer: see [Wallets](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp).

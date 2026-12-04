@@ -39,5 +39,5 @@ compare afterwards.
 
 | Date | Release | Result |
 | --- | --- | --- |
-| 2026-12-04 | Registry v2.1.0, Credentials v2.1.0.1 | Two full rounds of all scenarios; every finding fixed in the docs, the examples or the chart. Problems in Sunbird RC itself are listed on Tested setups and were reported upstream |
+| 2026-12-04 | Registry v2.1.0, Credentials v2.1.0.1 | Two full rounds of all scenarios; every finding fixed in the docs, the examples or the chart. Problems in Sunbird RC itself are listed on Tested setups, and kept for upstream pull requests |
 | 2026-12-04 | Registry v2.1.0, Credentials v2.1.0.1 | A third round from this runbook (its brief and scenarios as written, including the API contract checks): every scenario passed; fixes for pasting into zsh, port-forward timing, the Transit unsealer, a private CA on the client, and the Verify API's revoked-credential response |
