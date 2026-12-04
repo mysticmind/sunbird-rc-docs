@@ -138,7 +138,7 @@ To check a credential, send its id to the [Verify API](/registry/api-reference/o
 
 <<< @/public/examples/registry/try.sh#verify-revoke{bash}
 
-It prints `true`, then `SUCCESSFUL`, then `false`. Verify by id after revoking: verifying the whole credential document doesn't check revocation. Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) returns 500. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
+It prints `true`, then `SUCCESSFUL`, then `false`. Verify by id after revoking: verifying the whole credential document doesn't check revocation. (To verify the whole document after revoking anyway, save it first: once it's revoked, the Registry returns 500 for it.) Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) returns 500. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
 
 ::: info
 Vault runs in dev mode in this setup: in memory, so the issuer's keys are lost when it stops. [Production](#production) runs it as a server.
@@ -216,6 +216,8 @@ Put the certificate for `PUBLIC_HOST` in `certs/`: the certificate with its chai
 curl -fsSO {{repo-raw}}/public/examples/registry/docker-compose.ca.yml
 sed -i.bak 's/^COMPOSE_FILE=.*/COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.ca.yml/' .env
 ```
+
+It takes effect at the next `up` (in the next steps). Clients outside the server must trust the certificate too, including `try.sh` on your machine: point curl at the CA, for example `export CURL_CA_BUNDLE=$PWD/certs/ca.pem`.
 
 **Behind a load balancer that terminates TLS?** Set `PROXY_TEMPLATE=http` in `.env`: nginx then serves plain HTTP on port 80 for the load balancer, with no certificate. Keep `PUBLIC_SCHEME=https`, and make sure services inside the server reach `https://<PUBLIC_HOST>` through the load balancer.
 ::::
