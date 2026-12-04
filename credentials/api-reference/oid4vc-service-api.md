@@ -6,7 +6,7 @@ title: "OID4VC Service API"
 
 <ApiVersion spec="oid4vc-api" />
 
-The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**OID4VCI**) and OpenID for Verifiable Presentations (**OID4VP**) for the Sunbird RC stack. It issues and verifies credentials in multiple formats (`jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc`) and supports the [W3C VC Render Method](https://www.w3.org/TR/vc-render-method/) for rendering credentials visually.
+The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**OID4VCI**) and OpenID for Verifiable Presentations (**OID4VP**) for the Sunbird RC stack. It issues and verifies credentials in multiple formats (`jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc`, which is experimental) and supports the [W3C VC Render Method](https://www.w3.org/TR/vc-render-method/) for rendering credentials visually.
 
 > **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)
 
@@ -129,7 +129,6 @@ curl --location --request POST '{{schema_base}}/credential-schema' \
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
-    "id": "{{$guid}}",
     "name": "OID4VC Pilot Credential",
     "author": "{{issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
@@ -157,7 +156,6 @@ printf '{
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
-    "id": "{{$guid}}",
     "name": "OID4VC Pilot Credential",
     "author": "{{issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
@@ -187,14 +185,18 @@ The key part enabling OID4VCI is the `oid4vciConfig` block:
 
 | Field | Description |
 | --- | --- |
-| `oid4vciEnabled` | Must be `true` for the schema to be offerable via `/oid4vc/offer`. |
-| `oid4vciFormats` | One or more of `jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, `mso_mdoc`. |
+| `oid4vciEnabled` | Must be `true`, and the schema PUBLISHED, for the schema to be offerable via `/oid4vc/offer`. |
+| `oid4vciFormats` | One or more of `jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, `mso_mdoc` (experimental). Defaults to `ldp_vc`. |
 | `display` | Human-readable display metadata surfaced in issuer metadata / wallets. |
-| `vct` | (SD-JWT only) the Verifiable Credential Type identifier. |
-| `mdoc` | (mso_mdoc only) `{ docType, namespace }` per ISO/IEC 18013-5. |
-| `renderMethod` | (optional) embeds a W3C VC Render Method template. |
+| `vct` | (SD-JWT only) the Verifiable Credential Type identifier. Optional: defaults to the schema name; a value that isn't a URI is published as `<PUBLIC_URL>/vct/<slug>`. |
+| `mdoc` | (mso_mdoc only) `{ docType, namespace, elementMapping? }` per ISO/IEC 18013-5; `elementMapping` maps a claim name to another `{ namespace, elementIdentifier }`. |
+| `renderMethod` | (optional, experimental) embeds a W3C VC Render Method template in `ldp_vc` and `jwt_vc_json` credentials: `{ type, name, url }` or `{ type, name, svg }`. |
 
-**Response**: `201 Created` with the persisted schema, including `schema.id`.
+**Response**: `201 Created` with the persisted schema, including `schema.id` (a `did:schema:<uuid>` the service generates).
+
+::: warning
+Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0.1, so it stops being offered. Create a new schema instead.
+:::
 
 #### List OID4VCI-enabled schemas
 
@@ -207,7 +209,7 @@ http GET '{{schema_base}}/credential-schema/oid4vci-configs'
 ```
 :::
 
-Returns an array of schemas that have `oid4vciEnabled: true`, each including `schemaId`, `formats`, and (where applicable) `mdoc.docType` / `mdoc.namespace`. Used by wallets/issuers to discover what can be offered.
+Returns an array of PUBLISHED schemas that have `oid4vciEnabled: true`, each including `schemaId`, `formats`, and (where applicable) `mdoc.docType` / `mdoc.namespace`. Used by wallets/issuers to discover what can be offered.
 
 ***
 
@@ -242,7 +244,10 @@ printf '{
 ```json
 {
   "offer_id": "...",
+  "credential_offer_uri": "http://localhost:3400/oid4vc/offer/...",
+  "qr_data": "openid-credential-offer://?credential_offer_uri=http%3A%2F%2Flocalhost%3A3400%2Foid4vc%2Foffer%2F...",
   "credential_offer": {
+    "credential_issuer": "http://localhost:3400",
     "credential_configuration_ids": ["{{schema_id}}_jwt_vc_json"],
     "grants": {
       "urn:ietf:params:oauth:grant-type:pre-authorized_code": {
@@ -290,7 +295,10 @@ http --form POST '{{oid4vc_base}}/oid4vc/token' \
 ```json
 {
   "access_token": "...",
-  "c_nonce": "..."
+  "token_type": "Bearer",
+  "expires_in": 300,
+  "c_nonce": "...",
+  "c_nonce_expires_in": 300
 }
 ```
 
@@ -345,7 +353,8 @@ printf '{
 ```json
 {
   "format": "jwt_vc_json",
-  "credential": "..."
+  "credential": "...",
+  "c_nonce": "..."
 }
 ```
 
@@ -474,11 +483,15 @@ By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request
 
 ```json
 {
+  "client_id": "redirect_uri:http://localhost:3400/vp/response",
+  "response_uri": "http://localhost:3400/vp/response",
   "nonce": "...",
   "state": "...",
   "dcql_query": { ... }
 }
 ```
+
+Keep `client_id` (as `vp_client_id`): the VP must be addressed to it.
 
 #### Sign the VP token (wallet stand-in)
 
@@ -489,7 +502,7 @@ curl --location --request POST '{{identity_base}}/utils/sign-jwt' \
 --data-raw '{
   "DID": "{{holder_did}}",
   "payload": {
-    "aud": "{{oid4vc_base}}",
+    "aud": "{{vp_client_id}}",
     "nonce": "{{vp_nonce}}",
     "vp": { "verifiableCredential": ["{{issued_credential}}"] }
   },
@@ -500,7 +513,7 @@ curl --location --request POST '{{identity_base}}/utils/sign-jwt' \
 printf '{
   "DID": "{{holder_did}}",
   "payload": {
-    "aud": "{{oid4vc_base}}",
+    "aud": "{{vp_client_id}}",
     "nonce": "{{vp_nonce}}",
     "vp": { "verifiableCredential": ["{{issued_credential}}"] }
   },
@@ -510,7 +523,11 @@ printf '{
 ```
 :::
 
+`aud` must be the request object's `client_id`, or the presentation fails with `audience mismatch`.
+
 #### Submit the Verifiable Presentation (`direct_post`)
+
+`vp_token` is a JSON object keyed by the DCQL credential query `id`, each value an array of presentations. A wallet posts it form-encoded, as a JSON string; a JSON body can send it as an object.
 
 ::: code-group
 ```shell [cURL]
@@ -518,19 +535,19 @@ curl --location --request POST '{{oid4vc_base}}/vp/response' \
 --header 'Content-Type: application/json' \
 --data-raw '{
   "state": "{{vp_state}}",
-  "vp_token": "{{vp_jwt}}"
+  "vp_token": { "pilot_cred": ["{{vp_jwt}}"] }
 }'
 ```
 ```shell [HTTPie]
 printf '{
   "state": "{{vp_state}}",
-  "vp_token": "{{vp_jwt}}"
+  "vp_token": { "pilot_cred": ["{{vp_jwt}}"] }
 }'| http POST '{{oid4vc_base}}/vp/response' \
  Content-Type:'application/json'
 ```
 :::
 
-**Response**: `200 OK`, `{ "status": "ok" }`.
+**Response**: `200 OK`, `{ "redirect_uri": null, "status": "ok" }`. If verification fails: `403`, with `{ "verified": false, "checks": {...}, "error": "..." }`.
 
 #### Verifier polls the transaction status
 
@@ -582,7 +599,7 @@ The holder-binding negative test repeats the full flow from Section 4 (fresh `/v
 
 ### 6. mso\_mdoc: Issuance & Verification
 
-ISO/IEC 18013-5 mobile-document (mDL) format issuance and verification, using an EC P-256 issuer key.
+ISO/IEC 18013-5 mobile-document (mDL) format issuance and verification, using an EC P-256 issuer key. `mso_mdoc` is experimental: the issuer certificate is self-signed, so verifiers outside the deployment can't chain it to a trusted authority.
 
 > mdoc **presentation** (OID4VP) requires a wallet to build a CBOR `DeviceResponse` signed with COSE, which can't be produced in a API endpoint.
 
@@ -632,7 +649,6 @@ curl --location --request POST '{{schema_base}}/credential-schema' \
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
-    "id": "{{$guid}}",
     "name": "OID4VC Pilot Credential",
     "author": "{{issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
@@ -679,7 +695,6 @@ printf '{
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
-    "id": "{{$guid}}",
     "name": "OID4VC Pilot Credential",
     "author": "{{issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
@@ -754,7 +769,7 @@ printf '{ "verifiableCredential": "{{mdoc_credential}}" }'| http POST '{{credent
 
 ```json
 {
-  "checks": [{ "proof": "OK" }],
+  "checks": [{ "expired": "OK", "proof": "OK" }],
   "docType": "org.iso.18013.5.1.mDL"
 }
 ```
@@ -781,7 +796,6 @@ curl --location --request POST '{{schema_base}}/credential-schema' \
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
-    "id": "{{$guid}}",
     "name": "OID4VC Pilot Credential",
     "author": "{{issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
@@ -829,7 +843,6 @@ printf '{
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
-    "id": "{{$guid}}",
     "name": "OID4VC Pilot Credential",
     "author": "{{issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
@@ -903,7 +916,7 @@ http GET '{render_template_url}'
 ```
 :::
 
-**Response**: `200 OK`, `Content-Type: image/svg+xml`, body containing `<svg`.
+**Response**: `200 OK`, `Content-Type: image/svg+xml` with `Content-Disposition: attachment`, body containing `<svg`.
 
 The consumer recomputes the multibase/multihash SHA-256 digest of the returned SVG bytes and asserts it equals the credential's `digestMultibase`. This is how a verifier confirms the rendering template hasn't been tampered with.
 
@@ -925,7 +938,6 @@ curl --location --request POST '{{schema_base}}/credential-schema' \
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
-    "id": "{{$guid}}",
     "name": "OID4VC Pilot Credential",
     "author": "{{issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
@@ -969,7 +981,6 @@ printf '{
   "schema": {
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
-    "id": "{{$guid}}",
     "name": "OID4VC Pilot Credential",
     "author": "{{issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
@@ -1011,7 +1022,7 @@ printf '{
 ```
 :::
 
-Note the additional `vct` field (Verifiable Credential Type), required for SD-JWT VC.
+Note the additional `vct` field (Verifiable Credential Type). It is optional: without it the schema name is used, and a value that isn't a URI is published as `<PUBLIC_URL>/vct/<slug>`.
 
 #### Create offer, exchange token, request credential
 
@@ -1050,13 +1061,13 @@ printf '{ "verifiableCredential": "{{sdjwt_credential}}" }'| http POST '{{creden
 ```
 :::
 
-**Response**: `{ "checks": [{ "proof": "OK" }] }`.
+**Response**: `{ "checks": [{ "expired": "OK", "proof": "OK" }] }`.
 
 ***
 
 ### Appendix: Collection Variables
 
-The Postman collection uses these variables to pass state between requests. When implementing your own client, model equivalent state:
+The Postman collection (`services/oid4vc-service/oid4vc-service.postman_collection.json` in `sunbird-rc-core`) uses these variables to pass state between requests; its presentation requests still send `vp_token` as a bare JWT addressed to the service URL, which v2.1.0.1 rejects, so follow Section 4 instead. When implementing your own client, model equivalent state:
 
 | Variable                                                                        | Set by                                               | Used by                                                          |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
@@ -1068,7 +1079,7 @@ The Postman collection uses these variables to pass state between requests. When
 | `pop_jwt`                                                                       | `POST /utils/sign-jwt`                               | `POST /oid4vc/credential`(`proof.jwt`)                           |
 | `issued_credential`, `mdoc_credential`, `render_credential`, `sdjwt_credential` | `POST /oid4vc/credential`                            | `POST /credentials/verify`, VP token payload                     |
 | `vp_transaction_id`, `vp_request_uri`                                           | `POST /vp/request`                                   | `GET /vp/status/{id}`, wallet fetch of request object            |
-| `vp_nonce`, `vp_state`                                                          | `GET {vp_request_uri}`                               | VP JWT payload, `POST /vp/response`                              |
+| `vp_nonce`, `vp_state`, `vp_client_id`                                          | `GET {vp_request_uri}`                               | VP JWT payload (`nonce`, `aud`), `POST /vp/response`             |
 | `vp_jwt`                                                                        | `POST /utils/sign-jwt`                               | `POST /vp/response` (`vp_token`)                                 |
 | `render_template_url`, `render_digest`                                          | Decoded from issued render-method credential         | `GET {render_template_url}` digest check                         |
 

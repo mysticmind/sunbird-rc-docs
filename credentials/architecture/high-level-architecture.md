@@ -11,7 +11,7 @@ Sunbird RC's credentialling service is made up of three core microservices, plus
 
 ## Identity microservice
 
-The central lynchpin for maintaining identities across the system. All identities in Sunbird RC are DID-compliant and web-resolvable. The other two microservices (Credential Schema and Credential Issuance) depend on it to generate any identity.
+Creates and resolves DIDs, holds the private keys in HashiCorp Vault, and signs on behalf of issuers; keys never leave it. Issuer DIDs are `did:rcw` by default (resolved only by this deployment) or `did:web` (resolvable by anyone over HTTPS). Since v2.1.0.1, credential and schema ids are minted without DID documents, so they don't resolve unless `RESOLVABLE_CREDENTIAL_IDS` / `RESOLVABLE_SCHEMA_IDS` is `true`.
 
 ## Credential Schema microservice
 
@@ -19,7 +19,7 @@ Stores the schema of each verifiable credential, along with its associated view 
 
 ## Credential Issuance microservice
 
-The core issuance service. It takes a payload, transforms it into a W3C-compliant verifiable credential in JSON-LD format, and signs it using the private key generated when the issuer was created.
+The core issuance service. It takes a payload, validates it against its credential schema, builds a W3C verifiable credential, and has the Identity service sign it with the issuer's key, as JSON-LD (`ldp_vc`, the default), `jwt_vc_json`, `vc+sd-jwt` or `mso_mdoc` (experimental).
 
 ## OID4VC microservice (optional, v2.1.0+)
 
@@ -53,15 +53,16 @@ flowchart TB
     OID4VC --> Schema
     OID4VC --> Redis
     Creds --> Identity
+    Creds --> Schema
     Creds --> IssuanceDB
-    Identity --> Schema
+    Schema -.->|only with RESOLVABLE_SCHEMA_IDS| Identity
     Identity --> Vault
     Identity --> IdentityDB
     Schema --> SchemaDB
 
     classDef ingress fill:#fcd9d9,stroke:#c0504d,color:#1d1d1f
     classDef core fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
-    classDef aux fill:#d9f2d9,stroke:#3f8f3f,color:#1d1d1f
+    classDef aux fill:#ebe0f5,stroke:#8a63b0,color:#1d1d1f
     classDef db fill:#fbeaa5,stroke:#b8962e,color:#1d1d1f
     class Ingress ingress
     class OID4VC,Creds,Identity,Schema core
@@ -69,7 +70,7 @@ flowchart TB
     class IssuanceDB,IdentityDB,SchemaDB db
 ```
 
-<DiagramKey keys="ingress: Entry point, core: Core credentialling services, scale: Auxiliary services, db: Databases" />
+<DiagramKey keys="ingress: Entry point, core: Core credentialling services, aux: Auxiliary services, db: Databases" />
 
 ## How it works
 
@@ -104,12 +105,11 @@ sequenceDiagram
 
     loop Creating a credential Schema and template for presentation
         Caller->>+Schema: Create Schema
-        Schema->>+Identity: Create an identity<br/>for the schema
-        Identity->>Identity: Generate a Key Pair
-        Identity-->>Vault: Persist Key Pair to Vault
-        Identity-->DB: Persist Identity in database
-        Identity-->>-Schema: Return DID compliant Identifier
-        Schema-->DB: Persist Schema into Database
+        Schema->>Schema: Mint a did:schema id<br/>(no keys)
+        opt RESOLVABLE_SCHEMA_IDS=true
+            Schema->>Identity: Store a keyless DID document
+        end
+        Schema-->>DB: Persist Schema into Database
         Schema-->>-Caller: Return schema Identifier
         Caller->>+Schema: Add template to schema
         Schema-->>DB: Add Template to Schema
@@ -121,22 +121,20 @@ sequenceDiagram
         Caller->>+Issuance: Request to Issue a credential
         Issuance-->>+Schema: Request to Retrieve associated credential schema
         Schema-->>-Issuance: Retrieve associated schema
-        Issuance->>+Identity: Request Issuer Identity
-        Identity->>+Vault: Request Keys for Issuer
-        Vault->>-Identity: Retrieve Keys for Issuer
-        Identity-->>-Issuance: Retrieve Issuer DID with Keys
         Issuance->>Issuance: Validate payload against Schema<br/>and convert to JSON-LD W3C-VC data model
-        Issuance->>Issuance: Sign payload and add proof
+        Issuance->>+Identity: Sign payload as the issuer DID
+        Identity->>+Vault: Read issuer private key
+        Vault->>-Identity: Private key
+        Identity-->>-Issuance: Signed credential (proof added)
         Issuance-->>-Caller: Issue W3C compliant Verifiable Credentials
     end
 
     loop Verify a Sunbird-RC issued Verifiable Credential
         Caller->>+Issuance: Request to verify a Verifiable Credential
         Issuance->>+Identity: Request to retrieve the DID document for the issuer
-        Identity-->>Vault: Retrieve public Key of the Issuer
         Identity-->>-Issuance: DID Document of the issuer including the public key
         Issuance->>Issuance: Validate the proof section of the VC<br/>using Issuer's public key
-        Issuance->>Issuance: Validate against revocation list
+        Issuance->>Issuance: Check revocation: database status (verify by id)<br/>and status list (if STATUS_LIST_ENABLED)
         Issuance-->>-Caller: Respond with the Verification status
     end
 ```
@@ -148,7 +146,7 @@ This sequence diagram explains the OID4VC/VP flow:
 * Creating an identity
 * Creating a schema
 * Fetching issuer metadata (OID4VCI discovery)
-* Issuing a credential (OID4VCI, wallet-initiated pre-authorized flow)
+* Issuing a credential (OID4VCI, issuer-initiated pre-authorized code flow)
 * Verifying a credential (OID4VP, DCQL-based presentation)
 
 ```mermaid
@@ -173,11 +171,7 @@ sequenceDiagram
 
     loop Creating a credential Schema with OID4VCI config
         Caller->>+Schema: Create Schema<br/>(formats, vct, display, mdoc config)
-        Schema->>+Identity: Create an identity<br/>for the schema author
-        Identity->>Identity: Generate a Key Pair
-        Identity-->>Vault: Persist Key Pair to Vault
-        Identity-->>Database: Persist Identity in database
-        Identity-->>-Schema: Return DID compliant Identifier
+        Schema->>Schema: Mint a did:schema id<br/>(no keys)
         Schema-->>Database: Persist Schema + oid4vciConfig into Database
         Schema-->>-Caller: Return schema Identifier
     end
@@ -205,22 +199,22 @@ sequenceDiagram
         Wallet->>+OID4VC: POST /oid4vc/credential<br/>(access_token, proof.jwt)
         OID4VC->>OID4VC: Verify PoP proof + nonce
         OID4VC->>+Creds: Request to issue credential<br/>(claims, schemaId, format, holder key)
-        Creds->>+Identity: Request Issuer Identity / Keys
-        Identity->>+Vault: Request Keys for Issuer
-        Vault->>-Identity: Retrieve Keys for Issuer
-        Identity-->>-Creds: Retrieve Issuer DID with Keys
-        Creds->>Creds: Validate payload against Schema<br/>and convert to JSON-LD / SD-JWT / mdoc
-        Creds->>Creds: Sign payload and add proof<br/>(binds holder key via cnf)
+        Creds->>Creds: Validate payload against Schema
+        Creds->>+Identity: Sign as the issuer DID<br/>(JSON-LD / JWT / SD-JWT / mdoc)
+        Identity->>+Vault: Read issuer private key
+        Vault->>-Identity: Private key
+        Identity-->>-Creds: Signed credential<br/>(SD-JWT binds holder key via cnf)
         Creds-->>-OID4VC: Signed Verifiable Credential
-        OID4VC-->>-Wallet: Issue W3C / SD-JWT / mdoc<br/>Verifiable Credential + new c_nonce
+        OID4VC-->>-Wallet: Issue W3C / SD-JWT / mdoc (experimental)<br/>Verifiable Credential + new c_nonce
     end
     Note over Wallet,OID4VC: POST /oid4vc/deferred exists, but in v2.1.0.1 credentials<br/>are always issued immediately, so wallets never need it.
 
     Note over Caller,Database: OID4VP: Credential Presentation
     loop Verify a Sunbird-RC issued Verifiable Credential
         Caller->>+OID4VC: POST /vp/request<br/>(dcql_query)
-        OID4VC->>+Identity: Sign request object (JAR)<br/>with verifier DID
-        Identity-->>-OID4VC: Signed JWS
+        opt OID4VP_SIGN_REQUEST=true and a did:web VERIFIER_DID (off in the shipped Compose files)
+            OID4VC->>Identity: Sign request object (JAR)<br/>with verifier DID
+        end
         OID4VC->>OID4VC: Create VP transaction<br/>(nonce, state)
         OID4VC-->>-Caller: transaction_id, request_uri, qr_data
         Caller-->>Wallet: Present verification QR / deep link
@@ -228,13 +222,14 @@ sequenceDiagram
         OID4VC-->>-Wallet: Signed/unsigned request object<br/>(dcql_query)
         Wallet->>Wallet: Select matching credential(s),<br/>build vp_token + holder binding proof
         Wallet->>+OID4VC: POST /vp/response<br/>(vp_token, state)
-        OID4VC->>OID4VC: Validate client_id/response_uri,<br/>nonce, audience
-        OID4VC->>+Creds: Verify embedded credential(s)<br/>(signature, revocation, holder binding)
+        OID4VC->>OID4VC: Validate client_id/response_uri,<br/>holder signature, nonce, audience
+        OID4VC->>+Creds: Verify each embedded credential
         Creds->>+Identity: Resolve Issuer DID Document<br/>/ public key
         Identity-->>-Creds: DID Document with public key
         Creds->>Creds: Validate proof against<br/>Issuer's public key
-        Creds->>Creds: Validate against revocation list
+        Creds->>Creds: Check status list entry, if any
         Creds-->>-OID4VC: Verification checks result
+        OID4VC->>OID4VC: Check holder binding
         OID4VC->>OID4VC: Evaluate DCQL match,<br/>store verified result
         OID4VC-->>-Wallet: status: ok
         Caller->>+OID4VC: GET /vp/status/:id

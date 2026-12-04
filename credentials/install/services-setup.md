@@ -74,13 +74,13 @@ Environment variables passed to each credentialling service.
 | `VAULT_PROXY`      | `false`                                                                           |
 | `SIGNING_ALGORITHM`| Default signature suite for new DIDs, e.g. `Ed25519Signature2020`                 |
 | `JWKS_URI`         | JWKS URI of the OAuth2 resource server for handling Bearer tokens                 |
-| `ENABLE_AUTH`      | Enable/disable authentication (e.g. `false`). If unset, auth is on                |
+| `ENABLE_AUTH`      | Set `false` to turn authentication off. Unset or empty means on                   |
 | `WEB_DID_BASE_URL` | Base URL to generate a web-based DID                                              |
 | `PORT`             | Listen port (default `3332`)                                                      |
 
 The Compose file also passes `VAULT_ADDR`, which the Vault container uses; identity-service itself reads `VAULT_BASE_URL`.
 
-Supported signature suites: `Ed25519Signature2020`, `Ed25519Signature2018`, `RsaSignature2018`. From v2.1.0, `/did/generate` also accepts `keyPairType: "JsonWebKey2020"` (EC P-256), which `mso_mdoc` issuer DIDs require.
+Supported signature suites: `Ed25519Signature2020`, `Ed25519Signature2018`, `RsaSignature2018`. From v2.1.0, `/did/generate` also accepts `keyPairType: "JsonWebKey2020"` (EC P-256). `mso_mdoc` (experimental) needs a P-256 key on the issuer DID: create it with `keyPairType: "JsonWebKey2020"`. Such a DID can't sign `ldp_vc`.
 
 == Credential Schema Service
 
@@ -89,7 +89,8 @@ Supported signature suites: `Ed25519Signature2020`, `Ed25519Signature2018`, `Rsa
 | `DATABASE_URL`      | `postgres://<username>:<password>@<db_url>:<db_port>/<db_name>` |
 | `IDENTITY_BASE_URL` | Identity service URL, e.g. `http://identity:3332`               |
 | `JWKS_URI`          | JWKS URI of the OAuth2 resource server                          |
-| `ENABLE_AUTH`       | Enable/disable authentication                                   |
+| `ENABLE_AUTH`       | Set `false` to turn authentication off. Unset or empty means on |
+| `RESOLVABLE_SCHEMA_IDS` | `true` stores a keyless DID document for each schema id, so it resolves through the Identity service. Default `false` (from v2.1.0.1): ids are `did:schema:<uuid>` with no DID document |
 | `PORT`              | Listen port (default `3333`)                                    |
 
 == Credential Issuance Service
@@ -101,7 +102,8 @@ Supported signature suites: `Ed25519Signature2020`, `Ed25519Signature2018`, `Rsa
 | `SCHEMA_BASE_URL`             | Credential schema service URL, e.g. `http://credential-schema:3333`                        |
 | `CREDENTIAL_SERVICE_BASE_URL` | Base URL for the credential service, used to set the verify URL in the QR code             |
 | `QR_TYPE`                     | Set to `W3C_VC` to embed a compressed VC in the QR code instead of a verify-credential URL |
-| `STATUS_LIST_ENABLED`         | Set to `true` to embed a status list entry in issued credentials and check it on verify (default off) |
+| `STATUS_LIST_ENABLED`         | Set to `true` to embed a RevocationList2020 status entry in issued credentials and check it on verify (default off). Doesn't work in v2.1.0.1: see [Revocation](/credentials/architecture/technical-specification#revocation) |
+| `RESOLVABLE_CREDENTIAL_IDS`   | `true` stores a keyless DID document for each credential and status list id, so it resolves. Default `false` (from v2.1.0.1): ids are `did:rcw:<uuid>` that don't resolve |
 | `PORT`                        | Listen port (default `3000`)                                                               |
 
 The Compose file also passes `JWKS_URI` and `ENABLE_AUTH` here, but credentials-service has no auth guard and does not read them.
@@ -114,13 +116,13 @@ Optional, v2.1.0 and later. Defaults below are the service defaults from `servic
 | -------------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | `PORT`                           | `3400`                   | Listen port                                                                                                       |
 | `PUBLIC_URL`                     | `http://localhost:3400`  | Wallet-facing base URL, used in issuer metadata, offer URIs and the PoP `aud`. Compose: `OID4VC_PUBLIC_URL`       |
-| `INTERNAL_URL`                   | `PUBLIC_URL`             | URL other containers use to reach this service. Compose: `OID4VC_INTERNAL_URL`                                    |
+| `INTERNAL_URL`                   | `PUBLIC_URL`             | URL other containers use to reach this service. Compose sets it to `http://oid4vc-service:3400`                     |
 | `CREDENTIAL_SERVICE_BASE_URL`    | `http://localhost:3000`  | credentials-service URL                                                                                           |
 | `IDENTITY_BASE_URL`              | `http://localhost:3332`  | identity-service URL                                                                                              |
 | `SCHEMA_BASE_URL`                | `http://localhost:3333`  | credential-schema URL                                                                                             |
-| `SESSION_STORE`                  | `memory`                 | `memory` (single instance) or `redis` (production). Compose: `OID4VC_SESSION_STORE`                               |
-| `REDIS_URL`                      | `redis://localhost:6379` | Redis URL when `SESSION_STORE=redis`. Compose: `OID4VC_REDIS_URL`                                                 |
-| `ISSUER_DID`                     | empty                    | DID that signs access tokens and request objects. Empty means auto-generated on first boot (dev only)             |
+| `SESSION_STORE`                  | `memory`                 | `memory` (single instance) or `redis` (several replicas). Compose sets `memory`; on Kubernetes, setting `oid4vc.redisUrl` switches to `redis` |
+| `REDIS_URL`                      | `redis://localhost:6379` | Redis URL when `SESSION_STORE=redis` (Redis is not part of the Compose setup)                                      |
+| `ISSUER_DID`                     | empty                    | DID that signs access tokens, and the fallback issuer for schemas without an author. Empty means a new `did:rcw` is generated at every start, so tokens don't survive a restart (dev only). Compose: `OID4VC_ISSUER_DID` |
 | `VERIFIER_DID`                   | empty                    | DID used as the signed OpenID4VP `client_id`; should be a resolvable `did:web`. Compose: `OID4VC_VERIFIER_DID`    |
 | `OID4VP_ENABLED`                 | `true`                   | Enables the `/vp/*` verifier endpoints                                                                            |
 | `DRAFT13_COMPAT_MODE`            | `false`                  | Emit OpenID4VCI draft-13 shapes. Compose: `OID4VC_DRAFT13_COMPAT`                                                 |

@@ -1,5 +1,5 @@
 # Additions for openapi/oid4vc-api.yaml (oid4vc-service), merged in by ApiOperation.vue.
-# Checked against services/oid4vc-service at v2.1.0. Its controllers take untyped bodies, so the generated spec
+# Checked against services/oid4vc-service at v2.1.0.1. Its controllers take untyped bodies, so the generated spec
 # has none. The issuer and verifier routes (offer, vp/request, vp/status) need a bearer token only when
 # ENABLE_AUTH=true; credential, deferred and notification take the access token from the token endpoint.
 x-wallet-token: &wallet-token
@@ -23,7 +23,7 @@ paths:
                     The schema id, or schemaId_<format> for a schema with several formats, as listed in the issuer
                     metadata
                   example: did:schema:schema-id
-                format: { type: string, enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc], description: Defaults to the schema's first format }
+                format: { type: string, enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc], description: "Defaults to the schema's first format. mso_mdoc is experimental" }
                 claims: { type: object, description: The credentialSubject claims to issue, example: { name: Jane Doe } }
                 tags: { type: array, items: { type: string }, description: Tags for the issued credential }
                 deferred_claim_id: { type: string, description: 'Ties the offer to a Registry claim. Deferred issuance is a placeholder in v2.1.0.1: the claim is treated as ready, so the credential is issued immediately' }
@@ -34,12 +34,12 @@ paths:
             application/json:
               example:
                 offer_id: 4f1c...
-                credential_offer_uri: openid-credential-offer://?credential_offer_uri=...
+                credential_offer_uri: http://localhost:3400/oid4vc/offer/4f1c...
                 credential_offer:
                   credential_issuer: http://localhost:3400
                   credential_configuration_ids: [did:schema:schema-id]
                   grants: { 'urn:ietf:params:oauth:grant-type:pre-authorized_code': { pre-authorized_code: ... } }
-                qr_data: openid-credential-offer://...
+                qr_data: openid-credential-offer://?credential_offer_uri=http%3A%2F%2Flocalhost%3A3400%2Foid4vc%2Foffer%2F4f1c...
   /oid4vc/token:
     post:
       requestBody:
@@ -83,15 +83,16 @@ paths:
                   description: Proof of possession, signed by the holder's key over the c_nonce
                   properties:
                     proof_type: { type: string, example: jwt }
-                    jwt: { type: string, example: eyJhbGciOiJFZERTQSJ9... }
+                    jwt: { type: string, example: eyJhbGciOiJFUzI1NiJ9... }
       responses:
         '200':
-          description: The credential, or a transaction_id to poll when issuance is deferred
+          description: The credential. (A transaction_id is never returned in v2.1.0.1, because deferred issuance is a placeholder.)
           content:
             application/json:
-              example: { credential: eyJhbGciOiJFZERTQSJ9..., c_nonce: ..., format: jwt_vc_json }
+              example: { credential: eyJhbGciOiJFUzI1NiJ9..., c_nonce: ..., format: jwt_vc_json }
   /oid4vc/deferred:
     post:
+      description: Placeholder in v2.1.0.1. Credentials are always issued immediately, so no transaction_id is ever handed out.
       parameters: *wallet-token
       requestBody:
         required: true
@@ -107,6 +108,7 @@ paths:
           description: 'The credential. While it is still pending: HTTP 202 with {"pending": true, "interval": 60}.'
   /oid4vc/notification:
     post:
+      description: The notification is only logged.
       parameters: *wallet-token
       requestBody:
         content:
@@ -163,14 +165,24 @@ paths:
               required: [state, vp_token]
               properties:
                 state: { type: string, description: From the request object, example: '{state}' }
-                vp_token: { type: string, description: The verifiable presentation, example: '{vp-token}' }
+                vp_token:
+                  type: string
+                  description: >-
+                    A JSON object keyed by the DCQL credential query id, each value an array of presentations, sent
+                    JSON-encoded. For jwt_vc_json, each presentation is a VP JWT whose aud is the request object's
+                    client_id and whose nonce is its nonce.
+                  example: '{"pilot_cred":["eyJhbGciOiJFUzI1NiJ9..."]}'
                 mdoc_generated_nonce: { type: string, description: (mso_mdoc) the wallet's nonce }
       responses:
         '200':
-          description: Accepted
+          description: Verified
           content:
             application/json:
-              example: { status: ok }
+              example: { redirect_uri: null, status: ok }
+        '400':
+          description: Missing or unknown state, or the transaction isn't pending (already answered)
+        '403':
+          description: Verification failed. The body has verified false, the checks that passed, and the error.
   /vp/status/{id}:
     get:
       description: Needs a bearer token when ENABLE_AUTH=true. Returns the checks and the disclosed claims.

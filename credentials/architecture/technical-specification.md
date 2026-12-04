@@ -21,7 +21,7 @@ Sunbird RC's credentialing subsystem builds, signs, stores and verifies these cr
 | --- | --- |
 | **Portable** | Once issued, a credential is controlled by its holder and can be carried, stored and presented independently of the issuer's systems. |
 | **Tamper-evident** | Every credential is cryptographically signed by the issuer. Any modification after issuance invalidates the signature. |
-| **Interoperable** | Issuance and verification run over open protocols (W3C VC Data Model, OpenID4VCI, OpenID4VP), so credentials from one deployment can be verified by any conformant party, not just other Sunbird RC instances. |
+| **Interoperable** | Issuance and verification run over open protocols (W3C VC Data Model, OpenID4VCI, OpenID4VP), so credentials from one deployment can be verified by other parties that can resolve the issuer's DID (use `did:web` for that), not just other Sunbird RC instances. See [Standards and Interoperability](/learn/standards-and-interoperability) for the profile supported. |
 
 ## Terminology
 
@@ -32,7 +32,7 @@ Sunbird RC's credentialing subsystem builds, signs, stores and verifies these cr
 | **Verifier** | The entity that checks a credential's or presentation's validity. |
 | **Verifiable Credential (VC)** | A signed, machine-verifiable statement about a subject, per the W3C VC Data Model. |
 | **Verifiable Presentation (VP)** | A holder-constructed, signed bundle of one or more credentials (or selected claims from them) shared with a verifier. |
-| **DID** | Decentralized Identifier: a web-resolvable identifier used for issuers, and minted per-credential as the credential's own id. |
+| **DID** | Decentralized Identifier: identifies issuers (`did:rcw`, resolved by this deployment, or `did:web`, resolvable by anyone). Credentials and schemas get DID-shaped ids that resolve only with `RESOLVABLE_CREDENTIAL_IDS` / `RESOLVABLE_SCHEMA_IDS` set to `true`. |
 | **Proof** | The cryptographic signature block attached to a credential, binding it to the issuer's key. |
 | **Credential Schema** | The JSON Schema defining a credential type's structure, stored and versioned in the Credential Schema service. |
 | **Status List** | A bitstring-based revocation mechanism (RevocationList2020-style): one bit per credential, one list per issuer. |
@@ -55,29 +55,36 @@ Both field sets are optional on the internal credential type, so either context 
 
 ## Credential Schema
 
-Schemas are stored as JSON documents combining metadata with an embedded JSON Schema for the credential subject. Example (`services/credential-schema/samples/proof_of_marks.json`, trimmed):
+Schemas are stored as JSON documents combining metadata (the [VC JSON Schema](https://w3c-ccg.github.io/vc-json-schemas/) envelope) with an embedded JSON Schema (2019-09) for the credential subject. A create request (`POST /credential-schema`):
 
 ```json
 {
-  "@context": ["https://www.w3.org/2018/credentials/v1"],
-  "type": "ProofOfMarks",
-  "version": "1.0.0",
-  "name": "ProofOfMarks",
-  "author": "did:example:issuer",
-  "authored": "2024-01-01T00:00:00Z",
   "schema": {
-    "$id": "proof-of-marks.json",
-    "$schema": "http://json-schema.org/draft-07/schema",
-    "type": "object",
-    "properties": {
-      "studentName": { "type": "string" },
-      "marks": { "type": "number" }
-    },
-    "required": ["studentName", "marks"],
-    "additionalProperties": false
-  }
+    "type": "https://w3c-ccg.github.io/vc-json-schemas/",
+    "version": "1.0.0",
+    "name": "Proof of Marks",
+    "author": "did:rcw:<issuer-uuid>",
+    "authored": "2026-01-01T00:00:00Z",
+    "schema": {
+      "$id": "Proof-of-Marks-1.0",
+      "$schema": "https://json-schema.org/draft/2019-09/schema",
+      "description": "The holder scored these marks",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentName": { "type": "string" },
+        "marks": { "type": "number" }
+      },
+      "required": ["studentName", "marks"],
+      "additionalProperties": false
+    }
+  },
+  "tags": ["marks"],
+  "status": "PUBLISHED"
 }
 ```
+
+The inner schema needs all of `$id`, `$schema`, `description`, `type`, `properties`, `required` and `additionalProperties`. With `"additionalProperties": false`, list `id` among the properties if credentials have a subject id. The service gives the schema a `did:schema:<uuid>` id (with no DID document unless `RESOLVABLE_SCHEMA_IDS=true`); the version defaults to `0.0.0`. A schema's status (draft, published, deprecated, revoked) is not checked when issuing directly.
 
 ### Wallet-interoperability config (`oid4vciConfig`)
 
@@ -90,14 +97,16 @@ A schema can opt into OpenID4VCI issuance by setting an `oid4vciConfig` block:
     "oid4vciFormats": ["ldp_vc", "jwt_vc_json", "vc+sd-jwt", "mso_mdoc"],
     "display": [{ "name": "Proof of Marks", "locale": "en" }],
     "vct": "ProofOfMarks",
-    "mdoc": { "docType": "org.iso.18013.5.1.mDL", "namespace": "org.iso.18013.5.1" },
+    "mdoc": { "docType": "org.example.marks.1", "namespace": "org.example.marks.1" },
     "renderMethod": { "type": "SvgRenderingTemplate", "name": "default", "svg": "..." }
   }
 }
 ```
 
 ::: info
-Only schemas with `oid4vciEnabled: true` are surfaced by the OID4VC service's credential-offer flow.
+Only PUBLISHED schemas with `oid4vciEnabled: true` are surfaced by the OID4VC service's credential-offer flow. `mso_mdoc` is experimental, and `renderMethod` applies only to `ldp_vc` and `jwt_vc_json`.
+
+Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0.1, so the new version is no longer offered. Create a new schema with the config instead.
 :::
 
 ## Credential Issuance API
@@ -105,8 +114,14 @@ Only schemas with `oid4vciEnabled: true` are surfaced by the OID4VC service's cr
 ```http
 POST /credentials/issue
 {
-  "credential": { "...W3C credentialSubject fields..." },
-  "credentialSchemaId": "proof-of-marks",
+  "credential": {
+    "@context": ["https://www.w3.org/2018/credentials/v1", { "@vocab": "https://example.org/terms#" }],
+    "type": ["VerifiableCredential", "ProofOfMarks"],
+    "issuer": "did:rcw:<issuer-uuid>",
+    "issuanceDate": "2026-01-01T00:00:00Z",
+    "credentialSubject": { "id": "did:example:student-1", "studentName": "Asha Rao", "marks": 87 }
+  },
+  "credentialSchemaId": "did:schema:<uuid>",
   "credentialSchemaVersion": "1.0.0",
   "tags": ["marks-2024"],
   "format": "ldp_vc"
@@ -116,9 +131,9 @@ POST /credentials/issue
 The service:
 
 1. Validates the subject against the schema
-2. Mints the credential's id as a fresh DID (via the Identity service)
-3. Optionally reserves a Status List index for future revocation
-4. Signs the credential in the requested format: `ldp_vc` via jsonld-signatures Ed25519Signature2020/2018 or RsaSignature2018; `jwt_vc_json` / `vc+sd-jwt` / `mso_mdoc` via the Identity service's enveloped-proof signer
+2. Gives the credential a `did:rcw:<uuid>` id. It has a (keyless) DID document in the Identity service only with `RESOLVABLE_CREDENTIAL_IDS=true`, or always with `method: "web"`
+3. With `STATUS_LIST_ENABLED=true`, reserves a Status List index for future revocation (this fails in v2.1.0.1; see [Revocation](#revocation))
+4. Has the Identity service sign the credential in the requested format: `ldp_vc` with Ed25519Signature2020/2018 or RsaSignature2018; `jwt_vc_json` and `vc+sd-jwt` with ES256; `mso_mdoc` (experimental) with ES256 COSE
 
 ## Credential Verification API
 
@@ -138,14 +153,14 @@ Response:
 
 ```json
 {
-  "status": "...",
-  "checks": [{ "active": true, "revoke": false, "expired": false, "proof": true }],
-  "warnings": [],
-  "errors": []
+  "status": "ISSUED",
+  "checks": [{ "revoked": "OK", "expired": "OK", "proof": "OK" }]
 }
 ```
 
-Verification checks the signature proof and, if the credential carries a status-list entry, checks the corresponding bit for revocation.
+Each check is `OK` or `NOK`. `replay` is added when `options.challenge` or `options.domain` is passed. Failures come back as `{"errors": [...]}`.
+
+Verifying by id (`GET /credentials/{id}/verify`) reports the database revocation status. Verifying a credential in the body (`POST /credentials/verify`) doesn't, so `revoked` appears there only when `STATUS_LIST_ENABLED=true` and the credential carries a status list entry, which v2.1.0.1 doesn't add (see [Revocation](#revocation)).
 
 ## Revocation
 
@@ -153,12 +168,21 @@ Verification checks the signature proof and, if the credential carries a status-
 DELETE /credentials/{id}
 ```
 
-Marks the credential `REVOKED` in the database and (when `STATUS_LIST_ENABLED` is set) flips its bit in a per-issuer Status List (bitstring, 100,000 entries per list, allocated on issuance). The signed Status List credential itself can be served:
+Marks the credential `REVOKED` in the database. With `STATUS_LIST_ENABLED=true`, it is also meant to flip the credential's bit in a per-issuer RevocationList2020 status list (bitstring, 100,000 entries per list, allocated on issuance). The signed Status List credential is served at:
 
 ```http
 GET /credentials/status-list/{id}
+```
+
+A separate endpoint lists an issuer's revoked credentials from the database (the Registry uses it):
+
+```http
 GET /credentials/revocation-list?issuerId={issuerId}
 ```
+
+::: warning Status lists don't work in v2.1.0.1
+Tested with the v2.1.0.1 images: with `STATUS_LIST_ENABLED=true`, allocating a status list index fails (the Credential Issuance service logs `Error allocating status list index` and `TypeError: base64url.encode is not a function`), and the credential is issued without a `credentialStatus` entry, in every format. Revocation is then visible only by verifying by id. Separately, `vc+sd-jwt` credentials are built from the credential subject alone, so they would not carry a status entry even if allocation worked.
+:::
 
 ## DID and key generation
 
@@ -175,7 +199,7 @@ By default, DIDs are minted as `did:rcw:<uuid>`. Passing `method: "web"` produce
 
 Any other `method` value is accepted but only names the DID: `method: "key"` gives `did:key:<uuid>`, which is not a real `did:key` (whose identifier encodes the public key), and other parties can't resolve it. Use `rcw` for DIDs that only this deployment resolves, and `web` for DIDs others must resolve.
 
-**Supported key types:** Ed25519VerificationKey2020/2018, RsaVerificationKey2018 and JsonWebKey2020 (EC P-256, used for `mso_mdoc`'s COSE ES256 signing).
+**Supported key types:** Ed25519VerificationKey2020/2018, RsaVerificationKey2018 and JsonWebKey2020 (EC P-256). A JsonWebKey2020 DID signs the ES256 formats only, not `ldp_vc`. For `jwt_vc_json` and `vc+sd-jwt`, the Identity service adds a P-256 key (`#jwt-key-1`) to the issuer DID the first time it signs. Pass `"withKey": false` to create a DID with no keys (from v2.1.0.1).
 
 ::: tip
 Keys are generated on request and held in Vault, never returned in plaintext.
@@ -192,7 +216,7 @@ The Identity service resolves DIDs from its own database, and `did:web` DIDs hos
 
 ## Wallet interoperability (OpenID4VCI / OpenID4VP)
 
-Beyond the direct issue/verify APIs above, the OID4VC service exposes the same issuance and verification capability over open wallet protocols. This service now ships as part of the standard release build (`ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service`), alongside Identity, Credential Schema and Credential Issuance.
+Beyond the direct issue/verify APIs above, the OID4VC service exposes the same issuance and verification capability over open wallet protocols. It ships with every release (`ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service`), alongside Identity, Credential Schema and Credential Issuance, and is started separately (the `oid4vc` Docker Compose profile).
 
 :::: tabs
 == Issuance (OpenID4VCI)
@@ -215,7 +239,7 @@ Discovery via `/.well-known/openid-credential-issuer`.
 4. `GET /vp/status/:id`
 ::::
 
-This lets any OpenID4VCI/VP-compliant wallet (not just a Sunbird-built one) fetch and present credentials issued through this service.
+Wallets that support this profile (OpenID4VCI pre-authorized code flow, OpenID4VP with DCQL) can fetch and present credentials issued through this service, without a Sunbird-specific SDK. See [Standards and Interoperability](/learn/standards-and-interoperability#wallet-protocols) for the draft levels and the wallets tested.
 
 ## Use cases
 

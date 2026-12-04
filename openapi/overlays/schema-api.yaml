@@ -1,5 +1,5 @@
 # Additions and corrections for openapi/schema-api.yaml (credential-schema), merged in by ApiOperation.vue.
-# Checked against services/credential-schema at v2.1.0. The generated spec describes the create and update
+# Checked against services/credential-schema at v2.1.0.1. The generated spec describes the create and update
 # bodies as the bare schema (VCModelSchema), but the service takes it wrapped with tags, status and
 # oid4vciConfig (CreateCredentialDTO); it also gets several parameters wrong.
 components:
@@ -83,13 +83,13 @@ components:
               type: array
               items:
                 type: string
-              description: Any of ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc
+              description: Any of ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc (experimental). Defaults to ldp_vc.
               example:
                 - ldp_vc
                 - jwt_vc_json
             vct:
               type: string
-              description: (vc+sd-jwt) the credential type identifier
+              description: (vc+sd-jwt) the credential type identifier. Defaults to the schema name
             display:
               type: array
               items:
@@ -97,10 +97,10 @@ components:
               description: Display metadata shown by wallets
             renderMethod:
               type: object
-              description: 'W3C VC Render Method template: type, name, and url or svg'
+              description: 'W3C VC Render Method template (experimental; ldp_vc and jwt_vc_json only): type, name, and url or svg'
             mdoc:
               type: object
-              description: (mso_mdoc) docType and namespace; required for mso_mdoc
+              description: '(mso_mdoc, experimental) docType, namespace and optional elementMapping ({claim: {namespace, elementIdentifier}}); required for mso_mdoc'
     TemplateBody:
       required:
         - schemaId
@@ -186,7 +186,8 @@ paths:
         A body with only a status changes that version's status in place. Anything else creates a new version with the
         same id and deprecates the current one. For a DRAFT or DEPRECATED schema, a changed schema bumps the minor
         version and other changes the patch version; for a PUBLISHED schema, a changed schema bumps the major version
-        and other changes the minor version. A REVOKED schema cannot be updated.
+        and other changes the minor version. A REVOKED schema cannot be updated. In v2.1.0.1 the new version does
+        not keep the schema's oid4vciConfig, so it is no longer offered to wallets.
       parameters:
         - name: id
           in: path
@@ -224,6 +225,7 @@ paths:
   /credential-schema/oid4vci-configs:
     get:
       summary: List schemas enabled for OID4VCI
+      description: PUBLISHED schemas whose oid4vciConfig has oid4vciEnabled true. The OID4VC service builds its issuer metadata from this.
   /template:
     get:
       summary: List a schema's rendering templates

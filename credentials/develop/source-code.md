@@ -12,7 +12,7 @@ The services are in [`services/`](https://github.com/Sunbird-RC/sunbird-rc-core/
 * Node.js `v20.11.0` ([nodejs.org](https://nodejs.org/)) and `yarn`, plus Docker with Compose v2 for Postgres and Vault
 * Runs identity-service, credential-schema, and credentials-service locally, plus the optional oid4vc-service (v2.1.0+) for OpenID4VCI / OpenID4VP. Vault and Postgres are required; run them from the [Docker Compose setup](/credentials/install/services-setup) (`docker compose up -d --wait db vault vault-init`).
 * Environment variables: the [Compose file]({{repo-url}}/public/examples/credentials-standalone/docker-compose.yml) shows the values each service expects (for example `DATABASE_URL`, and the Vault settings), and [Service configuration](/credentials/install/services-setup#service-configuration) lists them.
-* Per service: `cd` into the service directory, `yarn install`, then `yarn start`. oid4vc-service uses npm instead (`npm install`, then `npm run start`).
+* Per service: `cd` into the service directory, `yarn install`, `npx prisma migrate deploy` (creates the service's tables; the images do this on start), then `yarn start`. oid4vc-service has no database and uses npm instead (`npm install`, then `npm run start`).
 
 **Dependency chain**
 
@@ -25,4 +25,7 @@ flowchart LR
     DB --> Creds[Credentials Service]
     Identity --> Creds
     Schema --> Creds
+    Creds -.-> OID4VC[OID4VC Service<br/>optional]
+    Schema -.-> OID4VC
+    Identity -.-> OID4VC
 ```

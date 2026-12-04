@@ -11,7 +11,8 @@ flowchart LR
     Wallet -->|OpenID4VCI / OpenID4VP| OID4VC[oid4vc-service]
     OID4VC -->|issue / verify| Creds[credentials-service]
     OID4VC -->|oid4vci-configs| Schema[credential-schema]
-    Creds -->|signing| Identity[identity-service]
+    OID4VC -->|token signing, DID resolution| Identity[identity-service]
+    Creds -->|signing| Identity
     Identity --> Vault[(Vault)]
 ```
 
@@ -28,14 +29,14 @@ flowchart LR
 
 Chosen per credential type via `oid4vciConfig.oid4vciFormats`:
 
-| Format     | Selective disclosure | Notes                              |
-| ---------- | -------------------- | ---------------------------------- |
-| `ldp_vc`   | No                   | W3C Data Integrity (Ed25519) proof |
-| JWT VC     | No                   | Signed by identity-service         |
-| SD-JWT VC  | Yes                  | Via `_sd` digests                  |
-| `mso_mdoc` | Per-element          | ES256 COSE\_Sign1, ISO/IEC 18013-5 |
+| Format        | Selective disclosure | Notes                                                    |
+| ------------- | -------------------- | -------------------------------------------------------- |
+| `ldp_vc`      | No                   | Linked Data Proof (Ed25519Signature2020)                 |
+| `jwt_vc_json` | No                   | ES256, signed by identity-service                        |
+| `vc+sd-jwt`   | Yes                  | ES256, via `_sd` digests of top-level claims              |
+| `mso_mdoc`    | Per-element          | Experimental: ES256 COSE\_Sign1, ISO/IEC 18013-5, self-signed issuer certificate |
 
-Credentials can also carry a W3C VC Render Method entry (inline SVG or a hosted URL) for wallet-side visual rendering.
+`ldp_vc` and `jwt_vc_json` credentials can also carry a W3C VC Render Method entry (inline SVG or a hosted URL) for wallet-side visual rendering; this is experimental.
 
 ## Issuance flow
 
@@ -43,7 +44,7 @@ Credentials can also carry a W3C VC Render Method entry (inline SVG or a hosted 
 ::: step
 ### Discovery
 
-`GET /.well-known/openid-credential-issuer`: `oid4vc-service` looks up opted-in schemas live from `credential-schema` and returns one `credential_configurations_supported` entry per schema and format. The entry ID is the bare `<schemaId>` for a single-format schema, and `<schemaId>_<format>` when the schema enables several formats.
+`GET /.well-known/openid-credential-issuer`: `oid4vc-service` looks up opted-in, PUBLISHED schemas live from `credential-schema` and returns one `credential_configurations_supported` entry per schema and format. The entry ID is the bare `<schemaId>` for a single-format schema, and `<schemaId>_<format>` when the schema enables several formats.
 :::
 
 ::: step
@@ -77,19 +78,19 @@ The wallet presents a proof-of-possession (bound via `kid`, or an inline JWK/`di
 ::: step
 ### Request
 
-Verification requests default to a signed JAR (`client_id` is a `did:...`); unsigned and legacy pre-draft-22 modes are available (see [Wallet Integration](/credentials/wallets/wallet-integration), Wallet compatibility flags).
+Requests are signed (JAR, with a `did:` `client_id`) when `OID4VP_SIGN_REQUEST` is `true` (the service default) and `VERIFIER_DID` is a `did:web`. The shipped Docker Compose files send them unsigned, with a `redirect_uri:` `client_id`. A legacy pre-draft-22 mode is also available (see [Wallet Integration](/credentials/wallets/wallet-integration), Wallet compatibility flags).
 :::
 
 ::: step
 ### Response
 
-The wallet posts to `/vp/response` (`direct_post`) with its `vp_token`.
+The wallet posts to `/vp/response` (`direct_post`) with its `vp_token`: a JSON object keyed by the DCQL credential query id, each value an array of presentations.
 :::
 
 ::: step
 ### Verification chain
 
-`oid4vc-service` checks, in order: holder/device signature, nonce/session-transcript freshness, each embedded credential's signature and revocation status, holder binding, and finally DCQL satisfaction against the disclosed claims.
+`oid4vc-service` checks, in order: holder/device signature, nonce/session-transcript freshness, each embedded credential's signature and revocation status, holder binding, and finally DCQL satisfaction against the disclosed claims. Some checks are limited in v2.1.0.1: see What the checks cover on [Wallet Integration](/credentials/wallets/wallet-integration#verifier-flow).
 :::
 
 ::: step
@@ -99,7 +100,7 @@ The wallet posts to `/vp/response` (`direct_post`) with its `vp_token`.
 :::
 ::::
 
-For the complete config reference, see `services/oid4vc-service/README.md` §4 in the `sunbird-rc-core` repo.
+For the configuration reference, see [Service configuration](/credentials/install/services-setup#service-configuration). The `services/oid4vc-service/README.md` in `sunbird-rc-core` has background on the design; its setup steps differ from this site's.
 
 ## Getting started
 
@@ -110,4 +111,4 @@ docker compose --profile oid4vc up -d --wait
 curl -s http://localhost:3400/health
 ```
 
-For the full local deployment walkthrough (including Apple Silicon build notes), manual testing guide, and production hardening checklist, see `services/oid4vc-service/README.md` §5–§8.
+For a request-by-request walkthrough, see the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api); for production, see [Production](/credentials/install/services-setup#production).

@@ -4,6 +4,7 @@
 paths:
   /utils/sign-mdoc:
     post:
+      description: mso_mdoc is experimental. The issuer certificate is a self-signed X.509 certificate, with no trust chain.
       requestBody:
         required: true
         content:

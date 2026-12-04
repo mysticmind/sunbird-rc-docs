@@ -4,7 +4,7 @@ title: "Credentialling"
 
 # Credentialling
 
-Release history for the Credentialling Services: Identity, Credential Schema, and Credential.
+Release history for the Credentialling Services: Identity, Credential Schema, Credential Issuance and (from v2.1.0) OID4VC.
 
 Registry and Credentials are both released from the `sunbird-rc-core` repository, on one version line. A full release
 such as `v2.1.0` covers both; a patch release such as `v2.1.0.1` covers only the product it changes. Use a Credentials
@@ -32,7 +32,7 @@ A patch on top of v2.1.0. The Identity service creates keys only for DIDs that s
 [v2.1.0](/credentials/releases/v2.1.0)
 :::
 
-The first feature-bearing release in roughly two years. A new `oid4vc-service` makes the platform speak **OpenID4VCI** for issuance (pre-authorized code flow) and **OpenID4VP** for presentation (DCQL queries), so a wallet that supports them can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier with no Sunbird-specific integration. Four credential formats are supported end-to-end (`mso_mdoc` is experimental), and W3C VC Data Model 2.0 lands alongside the existing 1.1 support.
+The first feature-bearing release in roughly two years. A new `oid4vc-service` makes the platform speak **OpenID4VCI** for issuance (pre-authorized code flow) and **OpenID4VP** for presentation (DCQL queries), so a wallet that supports that profile can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier without a Sunbird-specific SDK. Four credential formats are supported end-to-end (`mso_mdoc` is experimental), and W3C VC Data Model 2.0 lands alongside the existing 1.1 support.
 
 ---
 
