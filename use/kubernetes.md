@@ -87,7 +87,16 @@ KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner S
 
 `try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record and fetches its signed credential.
 
-To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough against the trial, port-forward the services it calls (`identity` 3332, `credential-schema` 3333, `credential` 3000, and `oid4vc-service` 3400, as in the Credentials only tab). With the Registry, creating offers needs the `admin-api` token. Verify and revoke a signed credential with the [Registry API](/registry/api-reference/registry#revoke-a-credential) at `http://localhost:8080/registry`.
+To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough against the trial, port-forward the services it calls, at the ports it uses:
+
+```bash
+for s in identity:3332 credential-schema:3333 credential:3000 oid4vc-service:3400; do
+  kubectl -n sunbird-rc port-forward svc/${s%:*} ${s#*:}:${s#*:} &
+done
+kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+```
+
+The offer and request URIs it returns use `publicHost` (`http://gateway.sunbird-rc.svc.cluster.local/...`); from your machine, fetch them at `http://localhost:8080/...` instead. With the Registry, creating offers needs the `admin-api` token. Verify and revoke a signed credential with the [Registry API](/registry/api-reference/registry#revoke-a-credential) at `http://localhost:8080/registry`.
 
 A phone wallet can't use the trial: offers and metadata carry `publicHost`, the gateway's in-cluster name. For a real wallet, install with a `publicHost` it can reach (see [Production](#production)).
 
@@ -157,9 +166,10 @@ server:
 ```bash
 helm repo add hashicorp https://helm.releases.hashicorp.com
 helm install vault hashicorp/vault -n vault --create-namespace -f vault-values.yaml
-kubectl -n vault exec vault-0 -- vault operator init     # 5 unseal keys and a root token: keep them safe, apart
-kubectl -n vault exec vault-0 -- vault operator unseal   # three times, with three different keys; then the same
-                                                          # for vault-1 and vault-2, which join vault-0 as followers
+kubectl -n vault exec vault-0 -- vault operator init          # 5 unseal keys and a root token: keep them safe, apart
+kubectl -n vault exec -it vault-0 -- vault operator unseal    # three times, with three different keys (it asks
+                                                               # for each); then the same for vault-1 and vault-2,
+                                                               # which join vault-0 as followers
 ```
 
 Then, with the root token, enable the key store and create a token for the Identity service that can only use it:
@@ -178,7 +188,11 @@ vault:
   address: http://vault-active.vault:8200   # always the current leader
 ```
 
-The `server.affinity` default puts each server on a different node; keep it.
+The `server.affinity` default puts each server on a different node; keep it. (On a one-node test cluster the second and third servers can't schedule: add `--set server.affinity=""` to the install.)
+
+On the trial, `values-trial.yaml` runs its own dev-mode Vault: to try this Vault instead, also set `vault.dev: false` and the new token (`secrets.vaultToken`) in your values file.
+
+To remove it: `helm uninstall vault -n vault`, then delete its volumes (`kubectl -n vault delete pvc -l app.kubernetes.io/instance=vault`) and the namespace. The volumes hold the keys: delete them only when you mean to.
 
 **Auto-unseal (recommended).** Without it, every server that restarts stays sealed until someone enters three unseal keys. With auto-unseal, Vault unseals itself through a key held elsewhere: add a `seal` stanza to the `config` above, then initialise with recovery keys instead of unseal keys:
 
@@ -201,7 +215,11 @@ seal "awskms" {
 # A separate, small Vault holds the unseal key (on-premises, or where no cloud KMS is allowed).
 # On it: vault secrets enable transit; vault write -f transit/keys/autounseal; and a token whose policy allows only
 # update on transit/encrypt/autounseal and transit/decrypt/autounseal (create it with -period so Vault renews it).
-# Give the token to these servers as VAULT_TOKEN, through server.extraSecretEnvironmentVars.
+# Give the token to these servers as VAULT_TOKEN:
+#   kubectl -n vault create secret generic vault-transit --from-literal=token=<token>
+#   server.extraSecretEnvironmentVars: [{ envName: VAULT_TOKEN, secretName: vault-transit, secretKey: token }]
+# To try it locally, the unsealer can be a dev-mode release of the same chart (server.dev.enabled=true);
+# in production it is a separate, long-running Vault of its own.
 seal "transit" {
   address    = "https://unsealer.example.org:8200"
   key_name   = "autounseal"
@@ -317,7 +335,7 @@ With more than one replica, the chart turns on Keycloak's clustering: the pods f
 
 ```yaml
 registry: { replicas: 3 }
-oid4vc: { redisUrl: redis://redis.internal:6379 }   # Redis lets it run more than one replica
+oid4vc: { redisUrl: redis://redis.internal:6379 }   # with Redis it runs 2 replicas; redis://:<password>@host:6379, or rediss:// for TLS
 gateway: { exposeClaims: false }                    # the Claims service has no authentication
 ```
 

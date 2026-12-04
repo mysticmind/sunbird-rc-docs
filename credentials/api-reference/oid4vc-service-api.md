@@ -8,7 +8,7 @@ title: "OID4VC service API"
 
 The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**OID4VCI**) and OpenID for Verifiable Presentations (**OID4VP**) for the Sunbird RC stack. It issues and verifies credentials in multiple formats (`jwt_vc_json`, `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc`, which is experimental) and supports the [W3C VC Render Method](https://www.w3.org/TR/vc-render-method/) for rendering credentials visually.
 
-> **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)
+> **Prerequisite:** the Credentials services running: Postgres, Vault, Identity, Credential Schema, Credential Issuance and the OID4VC service (`identity`, `credential-schema`, `credential` and `oid4vc-service` in the Docker Compose and Helm setups), plus Redis when `SESSION_STORE=redis`.
 
 > **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header, checked against the realm in `JWKS_URI` (any valid token from that realm; there is no role check). The wallet-facing endpoints stay open.
 >
@@ -508,7 +508,7 @@ http GET '{{vp_request_uri}}'
 ```
 :::
 
-By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request object (JAR, `application/oauth-authz-req+jwt`) with a `did:`-prefixed `client_id`. It returns plain JSON instead when the request was created with `"signed": false`, when `OID4VP_SIGN_REQUEST=false` (the default in the shipped Docker Compose files), or when `OID4VP_LEGACY_CLIENT_ID_SCHEME=true`. See [Wallet integration](/credentials/wallets/wallet-integration) for the modes. Either way the payload includes:
+By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request object (JAR, `application/oauth-authz-req+jwt`) with a `did:`-prefixed `client_id`. It returns plain JSON instead when the request was created with `"signed": false`, when `OID4VP_SIGN_REQUEST=false` (the setting in the docs' Docker Compose files and Helm chart), or when `OID4VP_LEGACY_CLIENT_ID_SCHEME=true`. See [Wallet integration](/credentials/wallets/wallet-integration) for the modes. Either way the payload includes:
 
 ```json
 {
@@ -666,7 +666,7 @@ printf '{
 ```
 :::
 
-Response DID's `verificationMethod[0].type` is `JsonWebKey2020` with `publicKeyJwk.crv: "P-256"`.
+Response DID's `verificationMethod[0].type` is `JsonWebKey2020` with `publicKeyJwk.crv: "P-256"`. Save its `id` as `mdoc_issuer_did`: it is the `author` of the mdoc schema below, so mdoc credentials are signed with this P-256 key.
 
 #### Create an `mso_mdoc` schema
 
@@ -681,7 +681,7 @@ curl --location --request POST '{{schema_base}}/credential-schema' \
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
     "name": "OID4VC Pilot Credential",
-    "author": "{{issuer_did}}",
+    "author": "{{mdoc_issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
     "schema": {
       "$id": "OID4VC-Pilot-Credential-1.0",
@@ -727,7 +727,7 @@ printf '{
     "type": "https://w3c-ccg.github.io/vc-json-schemas/",
     "version": "1.0.0",
     "name": "OID4VC Pilot Credential",
-    "author": "{{issuer_did}}",
+    "author": "{{mdoc_issuer_did}}",
     "authored": "2026-01-01T00:00:00.000Z",
     "schema": {
       "$id": "OID4VC-Pilot-Credential-1.0",
@@ -1104,7 +1104,7 @@ The Postman collection (`services/oid4vc-service/oid4vc-service.postman_collecti
 | ------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
 | `issuer_token`                                                                  | Keycloak: the `admin-api` client's token (Registry setups) | `Authorization` on `POST /oid4vc/offer`, `POST /vp/request`, `GET /vp/status/{id}`; leave out when `ENABLE_AUTH` is off |
 | `credential_issuer`                                                             | `GET /.well-known/openid-credential-issuer`          | PoP JWT `aud` |
-| `issuer_did`, `holder_did`, `impostor_did`                                      | `POST /did/generate`                                 | Schema `author`, PoP/VP JWT signing                              |
+| `issuer_did`, `holder_did`, `impostor_did`, `mdoc_issuer_did`                                    | `POST /did/generate`                                 | Schema `author`, PoP/VP JWT signing                              |
 | `schema_id`, `mdoc_schema_id`, `render_schema_id`, `sdjwt_schema_id`            | `POST /credential-schema`                            | `credential_configuration_id` in `/oid4vc/offer`                 |
 | `offer_id`                                                                      | `POST /oid4vc/offer`                                 | `GET /oid4vc/offer/{offer_id}`                                   |
 | `pre_auth_code`                                                                 | `POST /oid4vc/offer` (via `credential_offer.grants`) | `POST /oid4vc/token`                                             |
