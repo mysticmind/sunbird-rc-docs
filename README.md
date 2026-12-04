@@ -371,6 +371,8 @@ generated paths, and `.vitepress/theme/openapi-merge.js` merges them in for both
 * `parameters` merge by name and location; `x-remove: true` drops a parameter the code declares but ignores.
 * An object with `x-remove: true` drops that key, for example a response code the code doesn't return
   (`'200': { x-remove: true }` with a `'201'` beside it).
+* `x-contract-optional: [field, ...]` on a response lists fields its example shows that the service returns only
+  sometimes (for example search's `nextPage` and `prevPage`), so the contract check doesn't require them.
 * `x-variants` holds other requests to the same endpoint, shown with `<ApiOperation ... variant="name" />`.
 * `x-instance-of: "PUT /api/v1/{entityName}/{entityId}/**"` shows a generated operation under a concrete path.
 * `x-undocumented: <reason>` leaves a generated operation off the pages on purpose.
@@ -422,6 +424,11 @@ real sign-in and the Claims service, which the api-docs services don't run. They
 Schema API, invite a teacher and a student, raise an attestation and grant it, read, update and search records, and,
 with `SIGNATURE_ENABLED=true`, verify and revoke a signed credential. Set `CONTRACT_VERBOSE=1` to see the body of each
 failed response.
+
+A response passes when its status is one the operation documents (or `default` covers it) and it matches the
+documented example for that status, the operation's or one of its `x-variants`': the example's fields (less any in
+`x-contract-optional`), or for a list its first item's. An example written as JSON text is compared as JSON. Reads
+of a record or a credential are compared by type only, since their fields come from the entity's schema.
 ## For AI agents
 
 Each build publishes `/llms.txt` (index of every page; for example <https://mysticmind.github.io/sunbird-rc-docs/llms.txt>),
