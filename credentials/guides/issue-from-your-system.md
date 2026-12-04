@@ -46,6 +46,7 @@ The example runs Postgres, Vault and the three Credentials services:
 
 ::: details docker-compose.yml
 <<< @/public/examples/credentials-standalone/docker-compose.yml
+
 :::
 
 Download the files into a new folder and start the stack:
@@ -82,7 +83,7 @@ Create it once and keep the DID: every credential you issue names it. `rcw` DIDs
 ::: step
 ### 2. Create a credential schema
 
-The schema says what a credential of this kind contains: a JSON Schema for `credentialSubject`, wrapped in the [VC JSON Schema](https://w3c-ccg.github.io/vc-json-schemas/) envelope.
+The schema says what a credential of this kind contains: a JSON Schema for `credentialSubject`, wrapped in the [VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) envelope.
 
 <<< @/public/examples/credentials-standalone/try.sh#schema{bash}
 
@@ -137,6 +138,7 @@ The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+
 Look up a holder's credentials by subject (or by tags with `GET /credentials?tags=`):
 
 <<< @/public/examples/credentials-standalone/try.sh#search{bash}
+
 :::
 
 ::: step

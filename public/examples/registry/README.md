@@ -21,14 +21,14 @@ Needs Docker with Compose, `curl` and `jq`.
 ```bash
 cp .env.example .env
 docker compose up -d --wait
-./try.sh
+bash try.sh
 ```
 
 Signed credentials: set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true` in `.env`, then
 
 ```bash
 docker compose --profile credentials up -d --wait
-./try.sh          # also creates a record and fetches its signed credential
+bash try.sh          # also creates a record and fetches its signed credential
 ```
 
 Add `--profile oid4vc` for wallets. Stop with `docker compose --profile credentials --profile oid4vc down` (add `-v`

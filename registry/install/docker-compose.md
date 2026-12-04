@@ -73,18 +73,18 @@ docker compose up -d --wait
 | `registry` | 8081 | The Registry APIs; Swagger at `http://localhost:8081/swagger-ui.html` |
 | `keycloak` | 8080 | Sign-in for administrators and record owners |
 | `claim-ms` | 8082 | Attestation claims |
-| `db` | | Postgres, for all of them |
+| `db` | 5432 | Postgres, for all of them (stop any local Postgres on 5432 first, or change the host port) |
 | `keycloak-init` | | Sets the `admin-api` secret from `.env`, then exits |
 ::::
 
 :::: step
 ### Try it
 
-Run the whole flow with `bash try.sh`, or step by step:
+Run the whole flow with `bash try.sh`, or step by step in one shell, from the folder with `.env`:
 
 <<< @/public/examples/registry/try.sh#setup{bash}
 
-A token's issuer must match the address the Registry knows Keycloak by, `http://keycloak:8080`, so the script asks for tokens at that address, pointed at your machine with `--resolve`. Your own applications must do the same: request tokens from the URL the Registry is configured with (`OAUTH2_RESOURCES_0_URI`).
+A token's issuer must match the address the Registry knows Keycloak by, `http://keycloak:8080`, so the script asks for tokens at that address, pointed at your machine with `--resolve`. Your own applications must do the same: request tokens from the realm the Registry is configured with (`OAUTH2_RESOURCES_0_URI`), at its token endpoint: that URL followed by `/protocol/openid-connect/token`.
 
 **An administrator token**, from the `admin-api` client's service account, which has the `admin` role:
 
@@ -101,6 +101,7 @@ A token's issuer must match the address the Registry knows Keycloak by, `http://
 **The administrator reads and searches.** Search leaves out the fields the schema marks private (`email` and `phone`):
 
 <<< @/public/examples/registry/try.sh#admin-read{bash}
+
 ::::
 :::::
 

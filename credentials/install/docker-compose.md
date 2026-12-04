@@ -7,6 +7,8 @@ description: "Run the Sunbird RC Credentials services with Docker Compose, on yo
 
 Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`public/examples/credentials-standalone`]({{repo-url}}/public/examples/credentials-standalone) in this documentation's repository, and [Issue credentials from your own system](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
 
+**You need** Docker with Compose v2, plus `curl` and `jq`, and about 2 GB of free memory. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes a few minutes.
+
 ```bash
 mkdir sunbird-rc-credentials && cd sunbird-rc-credentials
 for f in docker-compose.yml .env.example try.sh; do
@@ -30,11 +32,18 @@ As downloaded, Vault runs in dev mode (in memory, so keys are lost when it stops
 
 Swagger UI: `<service-url>/api` on each service (for example `http://localhost:3332/api`).
 
+To stop the services, and to delete their data as well:
+
+```bash
+docker compose --profile oid4vc down      # stop, keep the data
+docker compose --profile oid4vc down -v   # stop and delete the data
+```
+
 On Kubernetes, use the Helm chart's Credentials-only mode: see [Kubernetes (Helm)](/use/kubernetes). To change the services themselves, see [Work with the source code](/credentials/develop/source-code).
 
 ## Production
 
-Production runs from the same files as the Docker Compose tab, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/credentials-standalone/docker-compose.prod.yml) on top:
+Production runs from the same files as above, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/credentials-standalone/docker-compose.prod.yml) on top:
 
 * **Private ports.** The services have no authentication of their own, so their ports listen only on `BIND_ADDRESS` (`127.0.0.1` by default). Set it to a private address your own system can reach, never a public one.
 * **Wallets over HTTPS.** With the `oid4vc` profile, nginx (`sunbird-rc-core`'s image) serves the OID4VC service at `PUBLIC_HOST` over HTTPS, with your certificate in `certs/` (`fullchain.pem` and `privkey.pem`). Point the host's DNS at the server and open ports 80 and 443; behind a load balancer that terminates TLS, set `PROXY_TEMPLATE=http`.

@@ -7,7 +7,7 @@
 #   docker compose --profile credentials --profile oid4vc up -d --wait   # ... and wallets (OpenID4VCI / OpenID4VP)
 #
 # The image versions are those of the current Registry and Credentials releases; the docs build checks them, so
-# there is nothing to pin. For local use only: see "Before production" on the docs page.
+# there is nothing to pin. For local use only: see "Production" on the docs page.
 name: sunbird-rc-registry
 
 x-db: &db

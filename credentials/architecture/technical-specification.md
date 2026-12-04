@@ -57,7 +57,7 @@ Both field sets are optional on the internal credential type, so either context 
 
 ## Credential Schema
 
-Schemas are stored as JSON documents combining metadata (the [VC JSON Schema](https://w3c-ccg.github.io/vc-json-schemas/) envelope) with an embedded JSON Schema (2019-09) for the credential subject. A create request (`POST /credential-schema`):
+Schemas are stored as JSON documents combining metadata (the [VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) envelope) with an embedded JSON Schema (2019-09) for the credential subject. A create request (`POST /credential-schema`):
 
 ```json
 {

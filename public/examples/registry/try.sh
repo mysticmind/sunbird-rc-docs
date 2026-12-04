@@ -4,9 +4,9 @@
 # and the .env next to this file. The docs page registry/install/docker-compose.md shows each step from this file.
 set -euo pipefail
 cd "$(dirname "$0")"
-source .env
 
 # region setup
+source .env   # KEYCLOAK_SECRET and KEYCLOAK_DEFAULT_USER_PASSWORD; run from the folder with .env
 REGISTRY=${REGISTRY:-http://localhost:8081}
 # Ask Keycloak for tokens as "keycloak:8080", the address the Registry knows it by: a token's issuer must match
 TOKEN_URL=http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token
@@ -26,8 +26,8 @@ ADMIN=$(token -d grant_type=client_credentials -d client_id=admin-api -d client_
 echo "${ADMIN:0:24}..."
 
 step '2. Invite a learner'
-EMAIL="asha.$(date +%s)@example.org"   # unique, so the script can run again
 # region invite
+EMAIL="asha.$(date +%s)@example.org"   # unique, so the flow can run again
 ID=$(curl -sS --fail-with-body -X POST "$REGISTRY/api/v1/Learner/invite" \
   -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
   -d '{"name": "Asha Rao", "email": "'"$EMAIL"'", "phone": "9000000001", "course": "Data Literacy", "grade": "A"}' \

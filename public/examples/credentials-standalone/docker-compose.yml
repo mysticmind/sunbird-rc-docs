@@ -3,7 +3,7 @@
 #
 #   cp .env.example .env
 #   docker compose up -d
-#   ./try.sh
+#   bash try.sh
 #
 # For local use only: Vault runs in dev mode (in memory, unsealed, fixed root token), so keys are lost when it
 # stops, and the services run without authentication. See the guide's "Before production" section.

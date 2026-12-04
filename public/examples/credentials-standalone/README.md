@@ -20,7 +20,7 @@ Needs Docker with Compose, `curl` and `jq`.
 ```bash
 cp .env.example .env
 docker compose up -d --wait
-./try.sh
+bash try.sh
 ```
 
 `try.sh` exits non-zero if any step fails, or if the revoked credential still verifies by id. To run it against
