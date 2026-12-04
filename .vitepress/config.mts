@@ -193,8 +193,8 @@ export default defineConfig({
     nav: [
       { text: 'Learn', link: '/learn/overview', activeMatch: '^/(learn|help)/' },
       { text: 'Get started', link: '/use/getting-started', activeMatch: '^/use/' },
-      { text: 'Registry', link: '/registry/architecture/high-level-architecture', activeMatch: '^/registry/' },
-      { text: 'Credentials', link: '/credentials/architecture/high-level-architecture', activeMatch: '^/credentials/' },
+      { text: 'Registry', link: '/registry/', activeMatch: '^/registry/' },
+      { text: 'Credentials', link: '/credentials/', activeMatch: '^/credentials/' },
       {
         text: 'Releases',
         items: [

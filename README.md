@@ -41,9 +41,9 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | Path | Contents |
 | --- | --- |
 | `index.md` | The home page: one card per role ("Choose your path"), each linking to its reading path on `learn/where-to-start.md`, then the intro and "Why Sunbird RC" |
-| `learn/`, `use/`, `community/`, `help/` | Learn ("Where to start", then Understand: Overview, How it works and the two primers; and Evaluate: capabilities, standards, use cases, adopters, Roadmap), Get started (`use/`: Get started, Requirements, Kubernetes with Helm, Upgrading, What's new), Community, and Reference (`help/`: FAQs, Glossary, attributions) |
-| `registry/` | Everything for the Registry: `architecture/`, `install/` (Docker Compose), `schemas/` (with attestation policies and existing data stores), `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
-| `credentials/` | Everything for Credentials: `architecture/`, `install/` (Docker Compose), `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
+| `learn/`, `use/`, `community/`, `help/` | Learn ("Where to start", then Understand: Overview, How it works and the two primers; and Evaluate: capabilities, standards, what you get, security and privacy, use cases, adopters, Roadmap), Get started (`use/`: Get started, Requirements, Kubernetes with Helm, Upgrading, Troubleshooting, What's new), Community, and Reference (`help/`: FAQs, Glossary, attributions) |
+| `registry/` | Everything for the Registry: `index.md` (the landing page: what it is, its capabilities, and links to set up, integrate and operate), `architecture/`, `install/` (Docker Compose), `schemas/` (with attestation policies and existing data stores), `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
+| `credentials/` | Everything for Credentials: `index.md` (the landing page), `architecture/`, `install/` (Docker Compose), `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
 | `public/` | Images, video and the logo, and the runnable examples (`public/examples/`, see "Examples"), served as-is |
 | `.vitepress/config.mts` | Site settings (see "Site settings"), navigation and plugins |

@@ -43,6 +43,10 @@
             "link": "/learn/what-you-get-and-what-you-build"
           },
           {
+            "text": "Security and privacy",
+            "link": "/learn/security-and-privacy"
+          },
+          {
             "text": "Use cases",
             "link": "/learn/use-cases"
           },
@@ -78,6 +82,10 @@
         "link": "/use/upgrading"
       },
       {
+        "text": "Troubleshooting",
+        "link": "/use/troubleshooting"
+      },
+      {
         "text": "What's new",
         "link": "/use/releases"
       }
@@ -86,6 +94,10 @@
   {
     "text": "Registry",
     "items": [
+      {
+        "text": "Registry",
+        "link": "/registry/"
+      },
       {
         "text": "Architecture",
         "collapsed": true,
@@ -246,6 +258,10 @@
   {
     "text": "Credentials",
     "items": [
+      {
+        "text": "Credentials",
+        "link": "/credentials/"
+      },
       {
         "text": "Architecture",
         "collapsed": true,

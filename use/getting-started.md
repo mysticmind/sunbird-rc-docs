@@ -19,6 +19,6 @@ Sunbird RC has two components, **Registry** and **Credentials**, which you can u
 
 To issue to and verify from wallets (OpenID4VCI and OpenID4VP), add the optional OID4VC service: see [Wallet integration](/credentials/wallets/wallet-integration).
 
-Each setup page ends with its **production** section: HTTPS, Vault as a server, and nothing else exposed. For production across several nodes, or at national scale, use [Kubernetes (Helm)](/use/kubernetes).
+Each setup page ends with its **production** section: HTTPS, Vault as a server, and nothing else exposed. For production across several nodes, or at national scale, use [Kubernetes (Helm)](/use/kubernetes). For sizing, see [Requirements](/use/requirements); if something doesn't start, see [Troubleshooting](/use/troubleshooting).
 
 **Already running Sunbird RC?** See [Upgrading](/use/upgrading).

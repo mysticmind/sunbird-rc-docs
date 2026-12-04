@@ -46,7 +46,7 @@ The process of defining the schemas is similar to designing a database or entity
 
 ### Do the private fields get stored as encrypted format?
 
-Yes, if you turn encryption on. Encryption is off by default, and the encryption service is not in the [Docker Compose setup](/registry/install/docker-compose#not-included): run `encryption-service` (from the full `sunbird-rc-core` Compose file) and set `ENCRYPTION_ENABLED=true` for the registry to encrypt private fields through it.
+Yes, if you turn encryption on. Encryption is off by default, and the encryption service is not in the [Docker Compose setup](/registry/install/docker-compose#not-included): run `encryption-service` (from the full `sunbird-rc-core` Compose file) and set `ENCRYPTION_ENABLED=true` for the registry to encrypt private fields through it. See [Security and privacy](/learn/security-and-privacy#registry).
 
 ### Is there a sandbox environment available for testing the Sunbird RC registry engine and API handshakes?
 
@@ -60,7 +60,7 @@ With Docker Compose, for development and production alike: see [Registry with Do
 
 ### How are the security and privacy concerns handled when working with verifiable identity?
 
-Credentials are signed with the issuer's private key, which is held in HashiCorp Vault and never returned; only the public key is shared, and verifiers use it to check the signature. Holders prove control of a credential with their own wallet key when presenting it through OpenID4VP. Registry data is protected by field-level privacy, consent and, optionally, encryption of private fields.
+Credentials are signed with the issuer's private key, which is held in HashiCorp Vault and never returned; holders prove control of a credential with their own wallet key when presenting it. Registry data is protected by authentication, roles and ownership, field-level privacy, consent and, optionally, encryption of private fields. See [Security and privacy](/learn/security-and-privacy), which also lists what stays your responsibility.
 
 ### How can I follow updates?
 
@@ -154,16 +154,7 @@ Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and 
 
 ### The registry is throwing unauthorized issues (401) on retrieving entity. The registry throws "getaddrinfo ENOTFOUND keycloak" error.
 
-A token's issuer must match the address the Registry knows Keycloak by (`OAUTH2_RESOURCES_0_URI`; `http://keycloak:8080` in the Docker Compose setup). From your machine, request tokens at that address while pointing the name at your machine, for example with `curl --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token ...`. See [Registry with Docker Compose](/registry/install/docker-compose) and [Generate an admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token).
-
-If that doesn't resolve the problem, follow these steps.
-
-1. Goto the registry container / docker-compose and identify the value set for `sunbird_sso_url` . Copy the value for further user.
-2. Goto keycloak admin console and select the realm Ex:`sunbird rc (if no new realm was created)` and goto `Realm Settings`
-3. Paste the value copied in `Frontend URL` text box
-4. Click on `Save`
-5. If your url is not secure / doesn't have a SSL, goto `login` tab, select `none` for `Require SSL` and click on `Save`
-6. Restart the registry
+A token's issuer must match the address the Registry knows Keycloak by (`OAUTH2_RESOURCES_0_URI`). See [401 Unauthorized with a valid token](/use/troubleshooting#_401-unauthorized-with-a-valid-token) and [`getaddrinfo ENOTFOUND keycloak`](/use/troubleshooting#getaddrinfo-enotfound-keycloak) in Troubleshooting.
 
 ### How can I create QR codes for credentials?
 
@@ -232,42 +223,17 @@ The realm's browser flow is already `browser` in the Docker Compose setup. If yo
 
 ### How to fix the "401 unauthorized code" error when authentication enabled and providing the correct token?
 
-Check what url host being used to generate a token
-
-* If you are not using [http://keycloak:8080/auth](http://keycloak:8080/auth) then follow these steps -
-  1. Change the keycloak frontend url using keycloak UI
-  2. Login to the keycloak UI
-  3. Select the realm - default `sunbird-rc`
-  4. Go to `General Settings`
-  5. Check for the field `frontend url`
-  6. i.e., if you want to use `http://localhost:8080/auth` to generate token then set this value
-  7. Recreate the registry container
-  8. Regenerate a new token and use.
-* If you have fixed point 2, then check if the client credentials are valid -
-  1. Login to keycloak UI and select the realm
-  2. Go to `Credentials` tab
-  3. Regenerate the secret and copy
-  4. Use them as keycloak secret in the registry
-  5. Env Variable exposed in docker-compose.yml is `KEYCLOAK_SECRET` which can be set in .env file and recreate the registry container
+Request the token at the address the Registry trusts as issuer, and check the `admin-api` client's secret. See [401 Unauthorized with a valid token](/use/troubleshooting#_401-unauthorized-with-a-valid-token).
 
 ### How to fix the `Role creation exception` error in registry logs?
 
-In the registry, while creating/inviting an entity it throws/returns an error mentioning `Role creation exception`. This could be because `admin-api,` the client which is configured for the registry does not have the required roles. The below steps need to be configured for the same.
-
-1. Goto keycloak admin console ([http://keycloak-host/auth/](http://keycloak-host/auth/)
-2. Login admin credentials
-3. Goto `clients` tab in configure section on the left
-4. Click on `admin-api` client and goto `Service Account Roles` tab
-5. In `Client roles` drop-down, select `realm-management`
-6. Make sure `manage-realm` is present `Assigned Roles` section
-7. If not select `manage-realm` from `Available Roles` section and click on `Add selected`
-8. Restart the registry service
+The `admin-api` client needs the `manage-realm` role. See [`Role creation exception` in the Registry's logs](/use/troubleshooting#role-creation-exception-in-the-registry-s-logs).
 
 ## Identity service
 
 ### How to fix 'The database schema is not empty. Read more about how to baseline an existing production database' error?
 
-Follow the steps [here](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining) in prisma documentation to initialise the migration with empty migration. Then restart the identity service. Or start from an empty database; Docker Compose starts the services in the right order.
+This is Prisma error P3005. See [Prisma P3005: the database schema is not empty](/use/troubleshooting#prisma-p3005-the-database-schema-is-not-empty).
 
 ## Frontend
 

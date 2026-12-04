@@ -237,9 +237,10 @@ Your applications get tokens from `https://<PUBLIC_HOST>/auth/realms/sunbird-rc/
 
 Also plan for:
 
-* **Backups**: the `db-data` and `vault-data` volumes, and Vault's unseal keys kept apart from them. See [Backup and Restore](/registry/configure/backup-and-restore).
+* **Backups**: the `db-data` and `vault-data` volumes, and Vault's unseal keys kept apart from them. See [Backup and restore](/registry/configure/backup-and-restore).
 * **Upgrades**: see [Upgrading](/use/upgrading).
-* **Size**: see [Infrastructure requirements](/use/requirements#registry).
+* **Size**: see [Requirements](/use/requirements#typical-production-requirements).
+* **Problems**: see [Troubleshooting](/use/troubleshooting).
 
 ## Stop and clean up
 

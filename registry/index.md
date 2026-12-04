@@ -1,1 +1,43 @@
-<!--@include: ./architecture/high-level-architecture.md-->
+---
+title: "Registry"
+description: "The Registry component of Sunbird RC: authoritative, attested records of people, organisations and things, built from configuration."
+---
+
+# Registry
+
+The Registry builds an authoritative source of record for people, organisations and things. You describe each
+entity type with a JSON schema; the Registry then provides the APIs to create, invite, read, search and update
+records, with ownership and sign-in, field-level privacy, consent, and attestation workflows. The current release is
+**{{version:registry}}**.
+
+## Alone or with Credentials
+
+* **On its own**, the Registry needs Postgres and Keycloak, plus the Claims service for attestation.
+* **With [Credentials](/credentials/)**, it issues a signed verifiable credential for each record through the
+  Credentials services (Signature V2), and revokes it when the record changes or is deleted.
+
+## Capabilities
+
+{{capabilities:registry}}
+
+Capabilities that need both components are on [Core capabilities](/learn/core-capabilities#capability-matrix).
+
+## Set up
+
+* [Registry with Docker Compose](/registry/install/docker-compose), for one server, and
+  [Kubernetes (Helm)](/use/kubernetes) for several nodes. Both have production sections.
+* [Requirements](/use/requirements#registry), then [Create your own schemas](/registry/schemas/creating-your-own-schemas)
+  and [Schema configuration](/registry/schemas/schema-configuration).
+
+## Integrate
+
+* [Using the APIs](/registry/api-reference/registry/using-the-apis): from invite to attestation, and getting tokens.
+* [Entity APIs](/registry/api-reference/registry) and the rest of the API reference.
+* [Identity providers and SSO](/registry/identity/identity-providers).
+
+## Operate
+
+* [Environment variables](/registry/configure/environment-variables) and [Configuration files](/registry/configure/configuration-files).
+* [Backup and restore](/registry/configure/backup-and-restore), [Upgrading](/use/upgrading) and
+  [Troubleshooting](/use/troubleshooting).
+* [Registry architecture](/registry/architecture/high-level-architecture) and [Registry releases](/registry/releases).

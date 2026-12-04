@@ -14,8 +14,9 @@ Decide whether Sunbird RC fits your programme.
 1. [Why Sunbird RC](/learn/overview#why-sunbird-rc): the problems it solves. New to the ideas? [Registries explained](/learn/registries) and [Verifiable credentials explained](/learn/verifiable-credentials) cover the basics.
 2. [Core capabilities](/learn/core-capabilities): what Registry and Credentials do, and the status of each capability.
 3. [Use cases](/learn/use-cases): where it applies, with demo walkthroughs.
-4. [Adopters](/learn/adopters): who runs it today.
-5. [Roadmap](/learn/roadmap): what comes next.
+4. [Security and privacy](/learn/security-and-privacy): how data and keys are protected, and what stays your responsibility.
+5. [Adopters](/learn/adopters): who runs it today.
+6. [Roadmap](/learn/roadmap): what comes next.
 
 ## Technical architect
 
@@ -25,7 +26,8 @@ Evaluate how Sunbird RC fits your systems and standards.
 2. [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture): the services, and what each needs.
 3. [Standards and interoperability](/learn/standards-and-interoperability): the formats, proofs, DIDs and wallet protocols it implements, and what it doesn't.
 4. [What you get and what you build](/learn/what-you-get-and-what-you-build): where Sunbird RC stops and your work starts.
-5. [Requirements](/use/requirements): software versions and sizing.
+5. [Security and privacy](/learn/security-and-privacy): authentication, keys, consent and their limits.
+6. [Requirements](/use/requirements): software versions and sizing.
 
 ## Developer
 
@@ -54,6 +56,7 @@ Run Sunbird RC, locally and in production.
 3. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/docker-compose#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/use/kubernetes).
 4. [Requirements](/use/requirements#typical-production-requirements): sizing.
 5. [Backup and restore](/registry/configure/backup-and-restore) and [Environment variables](/registry/configure/environment-variables).
+6. [Troubleshooting](/use/troubleshooting): health checks and the common fixes.
 
 ## Wallet and verifier integrator
 
