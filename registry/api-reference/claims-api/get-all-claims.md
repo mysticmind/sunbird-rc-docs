@@ -1,8 +1,8 @@
 ---
-title: "Get All Claims"
+title: "Get all claims"
 ---
 
-# Get All Claims
+# Get all claims
 
 <ApiVersion spec="registry-api" />
 

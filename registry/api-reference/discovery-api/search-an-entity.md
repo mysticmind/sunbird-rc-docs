@@ -1,8 +1,8 @@
 ---
-title: "Search An Entity"
+title: "Search entities"
 ---
 
-# Search An Entity
+# Search entities
 
 <ApiVersion spec="registry-api" />
 
@@ -11,14 +11,16 @@ title: "Search An Entity"
 Or `GET` `/api/v1/{entity-name}/search?search=<base64 encoded payload>`
 
 ::: info
-Search must be enabled for the entity in its schema (`_osConfig.enableSearch`, which is `true` by default). If it is not, the API returns HTTP 200 with `params.status` set to `UNSUCCESSFUL` and the message `Searching on entity {entity-name} not allowed`. Other errors are also returned as HTTP 200 with `UNSUCCESSFUL` status.
+Search must be enabled for the entity in its schema (`_osConfig.enableSearch`, which is `true` by default). If it is not, the API returns HTTP 200 with `params.status` set to `UNSUCCESSFUL` and the message `Searching on entity {entity-name} not allowed`. Other errors are also returned as HTTP 200 with `UNSUCCESSFUL` status, except an unknown entity type (404).
+
+Search does not need a token, whatever the schema's `roles`. With the default native search, private and internal fields are left out of the results (`remove_non_public_fields_for_native_search`, default `true`).
 :::
 
 > Important Fields in Request Body
 
-| Field            | Type   | Description                                                                                                                                                             |
-| ---------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| limit            | Number | Number of responses to be retrieved out of total number of search results                                                                                               |
-| offset           | Number | Starting point for responses to be returned                                                                                                                             |
-| viewTemplateId   | String | Any operation to be carried on the response before it is returned via API, that can be provided here. For eg: Combining First Name and Last Name into Single Field Name |
-| Filter Operators | String | eq, neq, gte, gt, lte, lt, contains, notContains, between, or, startsWith, notStartsWith, endsWith, notEndsWith, queryString are some of the operators provided         |
+| Field          | Type   | Description |
+| -------------- | ------ | ----------- |
+| filters        | Object | Map of field name to a condition, for example `{"school": {"eq": "UP Public School"}}`. Operators: `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `between`, `or`, `contains`, `notContains`, `startsWith`, `notStartsWith`, `endsWith`, `notEndsWith`, `queryString` |
+| limit          | Number | Number of results to return. Default `2000` (registry setting `search_limit`) |
+| offset         | Number | Number of results to skip. Default `0` (`search_offset`) |
+| viewTemplateId | String | A view template to apply to each result before it is returned, for example to combine first and last name into one field |

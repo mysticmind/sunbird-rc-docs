@@ -1,5 +1,11 @@
 # Hand-written additions to openapi/keycloak-api.yaml (generated from Keycloak's OIDC discovery): the token
 # requests the pages show, for an entity user, an admin user and an admin client.
+servers:
+  - url: '{keycloak-url}'
+    description: >-
+      the Keycloak address the Registry trusts as token issuer (`OAUTH2_RESOURCES_0_URI`): `http://keycloak:8080` with
+      the Docker Compose setup (add `--resolve keycloak:8080:127.0.0.1` to curl on the host), `https://<PUBLIC_HOST>` in
+      production
 paths:
   /auth/realms/{realm}/protocol/openid-connect/token:
     post:
@@ -27,7 +33,9 @@ paths:
               properties:
                 username:
                   type: string
-                  description: The `_osConfig.ownershipAttributes.userId` of the entity according to the schema
+                  description: >-
+                    The value of the record field that the schema's `_osConfig.ownershipAttributes[].userId` points to
+                    (for the example `Learner` schema, the email address)
                   example: '{username}'
                 password:
                   type: string
@@ -50,7 +58,7 @@ paths:
                 - password
       x-variants:
         generate-admin-token-1:
-          summary: Generate token API
+          summary: Token for a user with the admin role
           responses:
             '200':
               description: OK
@@ -78,7 +86,7 @@ paths:
                       example: '{username}'
                     password:
                       type: string
-                      description: The password you set for that user in the `Credential` section
+                      description: The password you set for that user in the `Credentials` tab
                       example: '{password}'
                     grant_type:
                       type: string
@@ -94,7 +102,7 @@ paths:
                     - username
                     - password
         generate-admin-token-2:
-          summary: Generate token api
+          summary: Admin token for the admin-api client
           responses:
             '200':
               description: OK
@@ -122,12 +130,14 @@ paths:
                       example: client_credentials
                     client_id:
                       type: string
-                      description: Use the client name that was used above
-                      example: '{client_id}'
+                      description: Set to `admin-api`, the client whose service account has the `admin` role
+                      example: admin-api
                     client_secret:
                       type: string
-                      description: Use the client secret that was generated in the above steps
-                      example: '{client_secret}'
+                      description: >-
+                        The `admin-api` client's secret: the value of `KEYCLOAK_SECRET` in your `.env` file, which
+                        `keycloak-init` sets in Keycloak
+                      example: '{KEYCLOAK_SECRET}'
                   required:
                     - grant_type
                     - client_id

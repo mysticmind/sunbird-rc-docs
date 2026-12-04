@@ -5,15 +5,27 @@ paths:
       summary: Get Aggregates
       responses:
         '200':
-          description: 'Object with aggregates over the period of configured time. Eg {schema: {add: 3, delete: 1}}}'
+          description: >-
+            Counts per entity type and operation over the last `SCHEDULE_INTERVAL` days, as computed by the last run
+            of the aggregation job. Counts are strings.
+          content:
+            application/json:
+              example:
+                teacher:
+                  ADD: '3'
+                  DELETE: '1'
   /v1/metrics:
     get:
       summary: Get Count
       responses:
         '200':
-          description: >-
-            Retrieve all the events for each entityType based grouped on the basis of operationType. Eg: {schema: { add:
-            5, read: 2}}
+          description: All recorded events, counted per entity type and grouped by operation. Counts are strings.
+          content:
+            application/json:
+              example:
+                teacher:
+                  ADD: '5'
+                  READ: '2'
   /health:
     get:
-      x-undocumented: Not documented yet
+      x-undocumented: Health check, described in one line on the Metrics APIs overview page

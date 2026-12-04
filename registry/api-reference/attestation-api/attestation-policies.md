@@ -1,10 +1,14 @@
 ---
-title: "Attestation Policies"
+title: "Attestation policies"
 ---
 
-# Attestation Policies
+# Attestation policies
 
 <ApiVersion spec="registry-api" />
+
+::: warning Experimental
+The runtime policy APIs are not covered by the Registry's tests, policies are stored without validation, and stored policies are only used when `attestationPolicy.search_enabled` is on (see below). Prefer defining policies in the schema's `_osConfig.attestationPolicies`.
+:::
 
 Attestation policies are usually defined in a schema's `_osConfig.attestationPolicies` (see [Schema Configuration](/registry/schemas/schema-configuration)). The APIs below let users create and manage additional policies for an entity type at runtime. Policies created this way are stored in the registry and start in `DRAFT` status.
 

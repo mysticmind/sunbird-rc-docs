@@ -8,7 +8,9 @@ info:
   version: sunbird-rc realm
 servers:
   - url: '{keycloak-url}'
-    description: usually http://localhost:8080
+    description: >-
+      http://keycloak:8080 with the docs' Docker Compose setup (the token issuer the Registry trusts), or
+      https://<publicHost> behind the production gateway
 paths:
   /auth/realms/{realm}/protocol/openid-connect/token:
     post:

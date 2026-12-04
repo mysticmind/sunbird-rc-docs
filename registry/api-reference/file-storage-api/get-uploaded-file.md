@@ -1,8 +1,8 @@
 ---
-title: "Get Uploaded File"
+title: "Get an uploaded file"
 ---
 
-# Get Uploaded File
+# Get an uploaded file
 
 <ApiVersion spec="registry-api" />
 

@@ -1,14 +1,18 @@
 ---
-title: "Using The APIs"
+title: "Using the APIs"
 ---
 
-# Using The APIs
+# Using the APIs
 
 The following guide walks you through the different Registry APIs using the example of a student-teacher registry.
 
+::: info What this guide assumes
+It assumes `Teacher` and `Student` schemas whose `inviteRoles` include `anonymous` (so the invites need no token), whose `ownershipAttributes.userId` points at `phoneNumber`, and, for the claim at the end, a `Student` attestation policy whose attestor is `Teacher`. The [Docker Compose example](/registry/install/docker-compose) ships a different schema, `Learner`: there, invite with an [admin token](/registry/api-reference/registry/generate-admin-token) and sign in with the learner's email address. Its `try.sh` runs that flow end to end.
+:::
+
 ## Inviting An Entity
 
-We can create entities in the registry using the [Invite Entity API Endpoint](/registry/api-reference/registry/invite-an-entity).
+We can create entities in the registry using the [Invite Entity API Endpoint](/registry/api-reference/registry/invite-an-entity). Invited records are not signed; see the note on that page.
 
 To create a `Teacher` entity named Pranav Agate who teaches Math at UP Public School, we would make the following API call:
 
@@ -62,19 +66,23 @@ Important variables in the response body:
 
 | Field                       | In   | Type     | Description                                                                                    |
 | --------------------------- | ---- | -------- | ---------------------------------------------------------------------------------------------- |
-| `result.{entity-type}.osid` | body | `string` | The ID of the create entity in the registry, used for retrieval and modification of the entity |
+| `result.{entity-type}.osid` | body | `string` | The ID of the created record, used to read and change it                                       |
 
 ## Requesting Access To An Entity's Data
 
-A client application can request access to an entity's data through an OAuth 2.0 flow by creating a scope in the registry that maps (via the `User Property` mapper) the scope to give the client permission to access the data.
+There are two ways to get a token for the `Teacher`: sign in through the browser (the OAuth 2.0 authorization code flow, this section), or send the username and password directly ([Authenticating As An Entity](#authenticating-as-an-entity), simpler for scripts and tests).
 
-To go through the consent flow, we must first decide which scope to request. In this case, we will be requesting the `openid` scope to get access to all the public fields of the entity. Then, we must construct a URL to request the entity to grant us access to their data as follows:
+::: tip Token address
+Request tokens from the Keycloak address the Registry trusts as issuer (`OAUTH2_RESOURCES_0_URI`). With the Docker Compose setup that is `http://keycloak:8080`; from your machine, add `--resolve keycloak:8080:127.0.0.1` to curl (for the browser and HTTPie, add `127.0.0.1 keycloak` to your hosts file instead). In production, use `https://<PUBLIC_HOST>`. A token from another address, such as `http://localhost:8080`, is rejected with 401.
+:::
+
+To go through the browser flow, we must first decide which scope to request. In this case, we will be requesting the `openid` scope. Then, we must construct a URL that sends the entity to Keycloak's sign-in page as follows:
 
 > The following example has been indented and split into multiple lines for readability only.
 
 ```
-# Keycloak's consent endpoint
-http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/auth?
+# Keycloak's authorization endpoint
+http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/auth?
  scope=openid& # The space separated list of scopes we want the entity to grant us access to
  response_type=code& # Return an authorization code once the entity grants access
  redirect_uri=*& # Send the code to this URL
@@ -83,32 +91,33 @@ http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/auth?
 
 Here is what the URL looks like when it's url-encoded:
 
-`http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/auth?scope=openid&response_type=code&redirect_uri=*&client_id=registry-frontend`
+`http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/auth?scope=openid&response_type=code&redirect_uri=*&client_id=registry-frontend`
 
-To go through the consent flow, click on the URL and login as an entity. In this case, we can login as the `Teacher` entity we created in the [Inviting An Entity section](#inviting-an-entity) - enter `1234567890` as the username and the default user password as the password.
+Open the URL and sign in as an entity. In this case, we can sign in as the `Teacher` entity we created in the [Inviting An Entity section](#inviting-an-entity): enter `1234567890` as the username and the default user password as the password.
 
 > Here, `registry-frontend` is the preconfigured client we use to make requests to keycloak. The default password for all entities is the value of `KEYCLOAK_DEFAULT_USER_PASSWORD` in your `.env` file.
 
-Once you have authenticated yourself as the `Teacher`, you will see a consent screen, asking you to grant access to `Registry Frontend`. Click `YES` to grant access to the client and continue with the consent flow.
+The shipped `registry-frontend` client does not ask for consent, so Keycloak redirects straight after sign-in. (To make users approve access first, turn on `Consent Required` for the client in the Keycloak console; they then see a screen asking them to grant access to `Registry Frontend`.)
 
-Once you click `YES`, it will redirect you to `http://localhost:8080/auth/*`. You will see an error page, as we have not setup a frontend application to parse the response and request an access token automatically. For this example (and to gain a better understanding of how the consent flow works), we will parse keycloak's response manually.
+The redirect goes to the `redirect_uri` with the response appended. You will see an error page, as we have not set up a frontend application to parse the response and request an access token automatically. For this example (and to gain a better understanding of how the flow works), we will parse keycloak's response manually.
 
-Notice that the URL query parameters contain two variables: `session_state` and `code`. The `code` parameter is of most importance here - it is a one-time code that will allow us to retrieve an access token with access to the entity's data. Copy the value of the `code` parameter (everything after `code=` in the URL). To retrieve an access token, we make the following request:
+Notice that the URL query parameters contain two variables: `session_state` and `code`. The `code` parameter is of most importance here: it is a one-time code that will allow us to retrieve an access token with access to the entity's data. Copy the value of the `code` parameter (everything after `code=` in the URL). To retrieve an access token, we make the following request:
 
 ::: code-group
 ```shell [cURL]
 curl --location \
+	--resolve keycloak:8080:127.0.0.1 \
 	--request POST \
 	--header 'content-type: application/x-www-form-urlencoded' \
 	--data 'client_id=registry-frontend' \
 	--data 'code={code}' \
 	--data 'redirect_uri=*' \
 	--data 'grant_type=authorization_code' \
-	'http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token'
+	'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token'
 ```
 ```shell [HTTPie]
 http --form post \
-	'http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
+	'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
 	'content-type: application/x-www-form-urlencoded' \
 	'client_id=registry-frontend' \
 	'code={code}' \
@@ -138,33 +147,34 @@ Important variables in the response body:
 
 | Field          | In   | Type     | Description                                                                    |
 | -------------- | ---- | -------- | ------------------------------------------------------------------------------ |
-| `access_token` | body | `string` | Access token used to retrieve/update entity                                    |
-| `expires_in`   | body | `number` | Number of seconds before the access token will be declared invalid             |
-| `token_type`   | body | `string` | Should be `Bearer`, else we have gotten the wrong token                        |
-| `scope`        | body | `string` | This should contain `openid`, and this means we successfully got user consent! |
+| `access_token` | body | `string` | Send it as `Authorization: Bearer {access-token}`                              |
+| `expires_in`   | body | `number` | Number of seconds before the access token expires                              |
+| `token_type`   | body | `string` | `Bearer`                                                                       |
+| `scope`        | body | `string` | The scopes granted; it contains `openid`, the scope requested above            |
 
 Once we have the access token, we can start retrieving and modifying entity data.
 
 ## Authenticating As An Entity
 
-We can authenticate as entities using the [Authenticate As Entity API Endpoint](/registry/api-reference/registry/authenticating-as-an-entity). **This step is only required if consent is turned off for the frontend client.**
+We can authenticate as entities using the [Authenticate As Entity API Endpoint](/registry/api-reference/registry/authenticating-as-an-entity). This password grant needs no browser, which makes it the usual choice for scripts and tests; the shipped `registry-frontend` client allows it.
 
 So to authenticate as the `Teacher` entity we just created, we would make the following API call:
 
 ::: code-group
 ```shell [cURL]
 curl --location \
+	--resolve keycloak:8080:127.0.0.1 \
 	--request POST \
 	--header 'content-type: application/x-www-form-urlencoded' \
 	--data 'client_id=registry-frontend' \
 	--data 'username=1234567890' \
 	--data 'password={password}' \
 	--data 'grant_type=password' \
-	'http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token'
+	'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token'
 ```
 ```shell [HTTPie]
 http --form post \
-	'http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
+	'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
 	'content-type: application/x-www-form-urlencoded' \
 	'client_id=registry-frontend' \
 	'username=1234567890' \
@@ -194,10 +204,10 @@ Important variables in the response body:
 
 | Field          | In   | Type     | Description                                                        |
 | -------------- | ---- | -------- | ------------------------------------------------------------------ |
-| `access_token` | body | `string` | Access token used to retrieve/update entity                        |
-| `expires_in`   | body | `number` | Number of seconds before the access token will be declared invalid |
-| `token_type`   | body | `string` | Should be `Bearer`, else we have gotten the wrong token            |
-| `scope`        | body | `string` | Using this token, what information we can access about the entity  |
+| `access_token` | body | `string` | Send it as `Authorization: Bearer {access-token}`                  |
+| `expires_in`   | body | `number` | Number of seconds before the access token expires                  |
+| `token_type`   | body | `string` | `Bearer`                                                           |
+| `scope`        | body | `string` | The scopes granted to the token                                    |
 
 ## Retrieving An Entity
 
@@ -240,8 +250,8 @@ Important variables in the response body:
 
 | Field              | In   | Type     | Description                                                                                                                                                                                                                            |
 | ------------------ | ---- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `osOwner`          | body | `string` | User ID of the entity in Keycloak.                                                                                                                                                                                                     |
-| `_osState/{field}` | body | `string` | State of an attestable field. Can be `DRAFT` (when it has not been sent for attestation), `ATTESTATION_REQUESTED` (when sent for attestation), `PUBLISHED` (when successfully attested) and `REJECTED` (when rejected by the attestor) |
+| `osOwner`          | body | `array`  | Keycloak user IDs of the record's owners.                                                                                                                                                                                              |
+| `_osState/{field}` | body | `string` | State of an attestable field. Can be `DRAFT` (when it has not been sent for attestation), `ATTESTATION_REQUESTED` (when sent for attestation), `PUBLISHED` (when successfully attested), `REJECTED` (when rejected by the attestor) and `INVALID` (when the value changed after it was attested) |
 
 ## Updating An Entity
 
@@ -280,7 +290,7 @@ echo '{
 
 > Replace the `{id}` above with the entity's `osid` you saved from the create entity request. Replace the `{access-token}` with the `Teacher` entity's access token from the consent/authentication step.
 
-> We need to send the whole entity and not just the updated fields because that is how RESTful APIs work. A PUT call should replace the existing record in the database with the new object as-is. To know more about this, take a look at the accepted answer on [this SO question](https://stackoverflow.com/questions/28459418/use-of-put-vs-patch-methods-in-rest-api-real-life-scenarios).
+> The Registry merges the body into the stored record: fields you leave out keep their values. For an array property, send the whole array: items keep their `osid`, items without one are added, and items you leave out are removed. If the record has a signed credential, the update revokes it and issues a new one.
 
 This will update the entity in the registry and return the following object:
 
@@ -304,7 +314,7 @@ This will update the entity in the registry and return the following object:
 
 We can delete entities in the registry using the [Delete Entity API Endpoint](/registry/api-reference/registry/delete-an-entity).
 
-So to delete the subject our `Teacher` entity, we would make the following API call:
+So to delete our `Teacher` entity, we would make the following API call:
 
 ::: code-group
 ```shell [cURL]

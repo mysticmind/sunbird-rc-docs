@@ -4,5 +4,8 @@ title: "Attestation API"
 
 # Attestation API
 
-Attestation APIs allow us to raise an attestation for certain fields. These attestation will be sent to certain entity who then can approve/reject. This attested entity can then retrieve a document in **`VC/PDF/HTML/SVG`** format\
-In the following subpages, we will see APIs that will help us in achieving the same.
+Attestation APIs raise a request to attest some of a record's fields. The request goes to an attestor, who approves or rejects it with the [Claims API](/registry/api-reference/claims-api). Once attested, the data can be retrieved as a verifiable credential (and, with the legacy Signature V1 certificate service, as PDF, HTML or SVG).
+
+- [Raise an attestation](/registry/api-reference/attestation-api/raise-an-attestation)
+- [Get attestation certificate](/registry/api-reference/attestation-api/get-attestation-certificate)
+- [Attestation policies](/registry/api-reference/attestation-api/attestation-policies)

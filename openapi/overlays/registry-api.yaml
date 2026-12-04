@@ -1,5 +1,10 @@
 # Hand-written additions to openapi/registry-api.yaml (generated from the Registry at each release): summaries,
 # descriptions, examples and response descriptions the code does not carry. Merged in by openapi-merge.js.
+servers:
+  - url: '{registry-url}'
+    description: >-
+      the Registry's address: `http://localhost:8081` with the Docker Compose setup, `https://<PUBLIC_HOST>/registry`
+      in production
 paths:
   /api/v1/{entityName}/attestationPolicy:
     post:
@@ -89,13 +94,15 @@ paths:
         - name: accept
           in: header
           required: true
-          description: One of `application/pdf`, `application/json`, `text/html`, `image/svg+xml`
+          description: >-
+            One of `application/pdf`, `application/json`, `text/html`, `image/svg+xml`. Rendering needs
+            `certificate_enabled=true` and the Signature V1 certificate-api service (legacy)
           schema:
             type: string
         - name: template
           in: header
           required: false
-          description: if `enable_external_templates` is set to true, send in a url which has html template
+          description: The URL of an HTML template to render with; honoured only when `enable_external_templates=true`
           schema:
             type: string
         - name: template-key
@@ -113,15 +120,17 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
         '200':
-          description: Successful retrieval of certification
+          description: The certificate, in the format the `accept` header asked for
           content:
-            application/json:
-              example: PDF File
+            application/pdf:
+              schema:
+                type: string
+                format: binary
         '400':
           description: The certificate could not be generated
         '404':
@@ -134,8 +143,8 @@ paths:
           in: header
           required: false
           description: >-
-            Set to `Bearer {access-token}` if roles in schema of which attestation is to raised does not contain
-            `anonymous` else token can be empty
+            Set to `Bearer {access-token}` of the record's owner, unless the schema's `roles` include
+            `anonymous`
           schema:
             type: string
       responses:
@@ -369,7 +378,7 @@ paths:
                 data:
                   - school: UP Public School
                     name: Pranav Agate
-                    contact: '1234567890'
+                    phoneNumber: '1234567890'
                     subject: Math
                     osid: '{id}'
                     osOwner:
@@ -424,7 +433,9 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty
+          description: >-
+            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -458,7 +469,7 @@ paths:
         - name: property
           in: path
           required: true
-          description: any String for eg templates for uploading html template
+          description: Any name to group the files under, for example `templates` for HTML templates
           schema:
             type: string
         - name: documentId
@@ -478,15 +489,17 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty
+          description: >-
+            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
         '200':
-          description: Success response of uploaded file
+          description: The file's contents, as `application/octet-stream`
           content:
-            application/json:
-              example: '{file contents that was uploaded}'
+            application/octet-stream:
+              example: '{file contents}'
         '403':
           description: The caller is neither authorized for this entity nor an attestor for it
         '500':
@@ -529,7 +542,9 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty
+          description: >-
+            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            the schema's `roles` include `anonymous`
           schema:
             type: string
       requestBody:
@@ -570,12 +585,15 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty
+          description: >-
+            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
         '200':
-          description: Files deleted
+          description: >-
+            Files deleted. `errors` lists the bucket of each location that could not be deleted.
           content:
             application/json:
               example:
@@ -588,14 +606,14 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              properties:
-                (body):
-                  type: string
-                  description: The file locations to delete, exactly as returned in `documentLocations` by the upload API
-                  example: '{(body)}'
-              required:
-                - (body)
+              type: array
+              description: >-
+                A JSON array of the file locations to delete, exactly as returned in `documentLocations` by the upload
+                API
+              items:
+                type: string
+              example:
+                - '{entity-type}/{entity-id}/{property}/documents/{document-id}'
     post:
       summary: Upload A File
       parameters:
@@ -620,7 +638,9 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty
+          description: >-
+            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -706,6 +726,7 @@ paths:
   /utils/sign:
     post:
       summary: Sign API
+      description: Legacy, Signature V1 only. The example shows a credential from the V1 certificate signer.
       parameters:
         - name: authorization
           in: header
@@ -714,8 +735,12 @@ paths:
           schema:
             type: string
       responses:
+        '503':
+          description: Signing is off (`signature_enabled=false`); `params.errmsg` is `Signature service not enabled!`
         '200':
-          description: Successfully generated signed credentials
+          description: >-
+            The signed credential in `result`. If signing fails (as it does with Signature V2), the response is still
+            200, with `params.status` set to `UNSUCCESSFUL`
           content:
             application/json:
               example:
@@ -791,7 +816,7 @@ paths:
                         "application/json"
                     ],
                     "schemes": [
-                        "https"
+                        "http"
                     ],
                     "swagger": "2.0",
                     "info": {
@@ -799,7 +824,7 @@ paths:
                         "title": "Sunbird Registry and Credential",
                         "version": "1.0.0"
                     },
-                    "host": "ndear.xiv.in",
+                    "host": "localhost:8081",
                     "basePath": "/",
                     "paths": {
                         ...
@@ -820,14 +845,15 @@ paths:
             type: string
       responses:
         '200':
-          description: Verified Signature Response. The exact contents of `results` depend on the signature service in use.
+          description: >-
+            The signature service's result: `true` if the credential verifies, `false` if it does not (for example, a
+            tampered credential, or with Signature V2 a credential revoked in the Credentials service)
           content:
             application/json:
-              example:
-                verified: true
-                results: []
+              example: true
         '400':
-          description: The credential is revoked, or verification failed. For other failures the body is empty.
+          description: >-
+            The credential is on the Registry's revoked list (body shown), or verification could not run (empty body)
           content:
             application/json:
               example:
@@ -842,29 +868,34 @@ paths:
               properties:
                 signedCredentials:
                   type: object
-                  description: The signed credential to verify
+                  description: >-
+                    The signed credential to verify, as returned by `GET /api/v1/{entity}/{id}` with
+                    `Accept: application/vc+ld+json`. With Signature V2, the credential's ID (a string) is also accepted
               required:
                 - signedCredentials
               example:
                 signedCredentials:
                   '@context':
                     - https://www.w3.org/2018/credentials/v1
-                    - '{context_url}'
+                    - '@vocab': https://example.org/terms#
+                  id: '{credential-id}'
                   type:
                     - VerifiableCredential
-                  issuanceDate: '2021-08-27T10:57:57.237Z'
+                    - CourseCompletion
+                  issuer: '{issuer-did}'
+                  issuanceDate: '2026-12-01T00:00:00Z'
                   credentialSubject:
-                    type: Beneficiary
-                    name: Ade Hastuti
-                    account_number: '229899429'
-                  issuer: did:web:openg2p
+                    id: mailto:bala@example.org
+                    type: Learner
+                    name: Bala Iyer
+                    course: Data Literacy
+                    grade: B
                   proof:
-                    type: RsaSignature2018
-                    created: '2022-11-23T10:25:57Z'
-                    verificationMethod: did:india
+                    type: Ed25519Signature2020
+                    created: '2026-12-01T10:25:57Z'
+                    verificationMethod: '{issuer-did}#{key-id}'
                     proofPurpose: assertionMethod
-                    jws: >-
-                      eyJhbGciOiJQUzI1NiIsImI2NCI6ZmFsc2UsImNyaXQiOlsiYjY0Il19..IiTScpcohbqKX61qLqf9RUDVKm0dXGREHScvOCITy86k7LSD_UH9izT8SRDg-nG9D4KI5VGQDhNahNb3g-UYcpnmUsXVnty_KdIdQE008PZPDeQRGL06V9HCz5txIUsDhGVhkaOoXUNoCV9asjIfOjMd9mZsEQlcGVZ_7NiUB6QYU0Dl4XjCXxMY3dv81Nc6wNlM4Tv_Y8QTqvwM-cir34LypwnSb8MFeBJA7k2gN2Undm0XUlgrg717Zz9t7YmDOWnCbt5_Ct1CW8MaviPkREZoo1vQs8W92piBlVyfX4TqMnysByoME7umyuJmIru5KRPO7PVrNorN8b8GCwYSXg
+                    proofValue: '{proof-value}'
   /api/v1/{entityName}/{entityId}/revoke:
     post:
       summary: Revoke a Credential
@@ -884,12 +915,12 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
         '200':
-          description: Entity is Succesfully revoked
+          description: The credential is revoked
           content:
             application/json:
               example:
@@ -904,9 +935,9 @@ paths:
                   errmsg: ''
                 responseCode: OK
         '401':
-          description: Issue in the token authentication - unauthorised
+          description: The caller is not authorized for this record
         '500':
-          description: Credential is already revoked
+          description: The credential is already revoked (shown), the record has no credential, or revoking failed
           content:
             application/json:
               example:
@@ -945,7 +976,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -987,7 +1018,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if `roles` in schema config is not anonymous else this can be empty
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
           schema:
             type: string
         - name: mode
@@ -1019,6 +1050,10 @@ paths:
           description: The data failed schema validation
         '404':
           description: The entity type is not part of the system
+        '500':
+          description: >-
+            The record could not be created, including when the caller lacks one of the schema's `roles` (details in
+            `params.errmsg`)
       requestBody:
         required: true
         content:
@@ -1052,7 +1087,7 @@ paths:
         - name: authorization
           in: header
           required: true
-          description: Set to `Bearer {access-token}` A valid token of the owner is required
+          description: Set to `Bearer {access-token}` of the records' owner
           schema:
             type: string
         - name: viewTemplateId
@@ -1104,7 +1139,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to Bearer {access-token} if roles in Schema is not anonymous. Else token can be empty
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -1145,32 +1180,32 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if roles in schema is not anonymous. Else authorization can be empty
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
           schema:
             type: string
         - name: accept
           in: header
           required: false
           description: >-
-            Selects the response format. Defaults to `application/json`. Other allowed values include
-            `application/vc+ld+json`, `application/ld+json`, `application/pdf`, `image/svg+xml`, `text/html` (the last
-            three need the certificate service to be enabled)
+            Selects the response format. Defaults to `application/json`. `application/vc+ld+json` returns the record's
+            signed credential (when signing is on). Also accepted: `application/ld+json`, and `application/pdf`,
+            `image/svg+xml`, `text/html`, which need `certificate_enabled=true` and the Signature V1 certificate-api
+            service (legacy)
           schema:
             type: string
         - name: template-key
           in: header
           required: false
           description: >-
-            `template-key` is an optional header, it can be used for `pdf/html/svg` responses. It should be one of the
-            keys mentioned in certificateTemplates in the schema config.
+            For `pdf/html/svg` responses: one of the keys of `certificateTemplates` in the schema's `_osConfig`
           schema:
             type: string
         - name: template
           in: header
           required: false
           description: >-
-            `template` is an optional header where we can pass the URL of the external template directly in the API. To
-            use this `enable_external_templates` ENV needs to be enabled
+            For `pdf/html/svg` responses: the URL of an HTML template to render with; honoured only when
+            `enable_external_templates=true`
           schema:
             type: string
         - name: template-id
@@ -1203,6 +1238,8 @@ paths:
           description: The caller is neither the owner nor an attestor for this entity
         '404':
           description: The entity type is not part of the system
+        '500':
+          description: The record could not be read, for example because the ID does not exist (details in `params.errmsg`)
     put:
       summary: Update An Entity
       parameters:
@@ -1221,7 +1258,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to Bearer {access-token} if roles in schema is not anonymous. Else token can be empty
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -1240,13 +1277,21 @@ paths:
                   status: SUCCESSFUL
                   errmsg: ''
                 responseCode: OK
+        '401':
+          description: The caller may not change this record
+        '404':
+          description: The entity type is not part of the system
+        '500':
+          description: The record could not be updated (details in `params.errmsg`)
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              description: The entity's data
+              description: The fields to change. They are merged into the stored record; fields left out keep their values
+              example:
+                subject: Biology
     patch:
       x-undocumented: Marked in the code as a candidate for deprecation ("check the usage and deprecate the api if not used")
   /api/v1/{entityName}/invite:
@@ -1322,7 +1367,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if roles in Schema is not anonymous. Else token can be empty
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -1409,23 +1454,18 @@ paths:
               example:
                 name: '{schema-name}'
                 schema: >-
-                  {   "$schema": "http://json-schema.org/draft-07/schema",   "type": "object",   "properties": {     
-                  "Place": {         "$ref": "#/definitions/Place"      }   },   "required": [      "Place"   ],  
-                  "title": "Place",   "definitions": {      "Place": {         "$id": "#/properties/Place",        
-                  "type": "object",         "title": "The Place Schema",         "required": [           
-                  "name",            "city"],         "properties": {            "name": {               "type":
-                  "string"            },            "city": {               "type": "string"            }},  
-                  "_osConfig": {      "privateFields": [         "name"      ],      "signedFields": [],      "roles":
-                  [         "anonymous"      ],      "ownershipAttributes": [],      "attestationPolicies": [        
-                  {            "name": "schemaAttestation",            "conditions":
-                  "(ATTESTOR#$.[*]#.contains('board-cbse'))",            "type": "MANUAL",            "attestorPlugin":
-                  "did:internal:ClaimPluginActor?entity=board-cbse",            "attestationProperties": {}        
-                  }      ],      "credentialTemplate": {         "@context": [           
-                  "https://www.w3.org/2018/credentials/v1",            "{someUrlForTemplate}"         ],         "type":
-                  [            "VerifiableCredential",            "{TypeOfCertificate}"         ],         "issuer":
-                  "{issuerName}",         "issuanceDate": "{issuanceDate}",         "credentialSubject": {           
-                  "type": "Place",            "name": "{name}"},         "evidence": {            "type":
-                  "{SomeType}"}},      "certificateTemplates": {        "html": "{templateUrl}"      }   }}}}
+                  {"$schema": "http://json-schema.org/draft-07/schema", "type": "object", "properties": {"Place":
+                  {"$ref": "#/definitions/Place"}}, "required": ["Place"], "title": "Place", "definitions": {"Place":
+                  {"$id": "#/properties/Place", "type": "object", "title": "The Place Schema", "required": ["name",
+                  "city"], "properties": {"name": {"type": "string"}, "city": {"type": "string"}}}}, "_osConfig":
+                  {"privateFields": ["$.name"], "signedFields": [], "roles": ["anonymous"], "ownershipAttributes": [],
+                  "attestationPolicies": [{"name": "schemaAttestation", "conditions":
+                  "(ATTESTOR#$.[*]#.contains('board-cbse'))", "type": "MANUAL", "attestorPlugin":
+                  "did:internal:ClaimPluginActor?entity=board-cbse", "attestationProperties": {}}],
+                  "credentialTemplate": {"@context": ["https://www.w3.org/2018/credentials/v1",{"@vocab":
+                  "https://example.org/terms#"}], "type": ["VerifiableCredential", "PlaceCredential"], "issuer":
+                  "did:web:issuer.example.org", "issuanceDate": "2026-12-01T00:00:00Z", "credentialSubject": {"type":
+                  "Place", "name": "{{name}}", "city": "{{city}}"}}}}
     get:
       x-undocumented: A generic entity operation that also works on Schema; see the entity API pages
   /api/v1/Schema/{entityId}:
@@ -1588,24 +1628,18 @@ paths:
                   description: The schema fields to update (`name`, `description`, `schema`, `status`)
                   example:
                     schema: >-
-                      {   "$schema": "http://json-schema.org/draft-07/schema",   "type": "object",   "properties":
-                      {      "Place": {         "$ref": "#/definitions/Place"      }   },   "required": [      "Place"  
-                      ],   "title": "Place",   "definitions": {      "Place": {         "$id":
-                      "#/properties/Place",         "type": "object",         "title": "The Place Schema",        
-                      "required": [            "name",            "city"],         "properties": {            "name":
-                      {               "type": "string"            },            "city": {               "type":
-                      "string"            }},   "_osConfig": {      "privateFields": [         "name"      ],     
-                      "signedFields": [],      "roles": [         "anonymous"      ],      "ownershipAttributes":
-                      [],      "attestationPolicies": [         {            "name": "schemaAttestation",           
-                      "conditions": "(ATTESTOR#$.[*]#.contains('board-cbse'))",            "type": "MANUAL",           
-                      "attestorPlugin": "did:internal:ClaimPluginActor?entity=board-cbse",           
-                      "attestationProperties": {}         }      ],      "credentialTemplate": {         "@context":
-                      [            "https://www.w3.org/2018/credentials/v1",            "{someUrlForTemplate}"        
-                      ],         "type": [            "VerifiableCredential",            "{TypeOfCertificate}"        
-                      ],         "issuer": "{issuerName}",         "issuanceDate": "{issuanceDate}",        
-                      "credentialSubject": {            "type": "Place",            "name": "{name}"},        
-                      "evidence": {            "type": "{SomeType}"}},      "certificateTemplates": {        "html":
-                      "{templateUrl}"      }   }}}}
+                      {"$schema": "http://json-schema.org/draft-07/schema", "type": "object", "properties": {"Place":
+                      {"$ref": "#/definitions/Place"}}, "required": ["Place"], "title": "Place", "definitions":
+                      {"Place": {"$id": "#/properties/Place", "type": "object", "title": "The Place Schema",
+                      "required": ["name", "city"], "properties": {"name": {"type": "string"}, "city": {"type":
+                      "string"}}}}, "_osConfig": {"privateFields": ["$.name"], "signedFields": [], "roles":
+                      ["anonymous"], "ownershipAttributes": [], "attestationPolicies": [{"name": "schemaAttestation",
+                      "conditions": "(ATTESTOR#$.[*]#.contains('board-cbse'))", "type": "MANUAL", "attestorPlugin":
+                      "did:internal:ClaimPluginActor?entity=board-cbse", "attestationProperties": {}}],
+                      "credentialTemplate": {"@context": ["https://www.w3.org/2018/credentials/v1",{"@vocab":
+                      "https://example.org/terms#"}], "type": ["VerifiableCredential", "PlaceCredential"], "issuer":
+                      "did:web:issuer.example.org", "issuanceDate": "2026-12-01T00:00:00Z", "credentialSubject":
+                      {"type": "Place", "name": "{{name}}", "city": "{{city}}"}}}}
   /search:
     post:
       x-undocumented: Legacy API, off unless registry_base_apis_enable=true (the default is false)

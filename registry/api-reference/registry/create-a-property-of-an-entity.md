@@ -1,13 +1,13 @@
 ---
-title: "Create A Property Of An Entity"
-description: "To add property to an existing entity, we need to make the following HTTP request"
+title: "Add a property to an entity"
+description: "Adds an item to a property of an existing record"
 ---
 
-# Create A Property Of An Entity
+# Add a property to an entity
 
 <ApiVersion spec="registry-api" />
 
-To add property to an existing entity, we need to make the following HTTP request
+Adds a value to a property of an existing record, for example a new item to an array property such as `education`. The path after the record's ID names the property.
 
 ## Create a property in already existing entity
 

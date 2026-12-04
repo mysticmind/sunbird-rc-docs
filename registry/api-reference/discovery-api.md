@@ -4,4 +4,6 @@ title: "Discovery API"
 
 # Discovery API
 
-Discovery API allow us to search for particular entity. In the following subpages, We will see the API that allow us to discover entities.
+The Discovery API searches the records of an entity type.
+
+- [Search entities](/registry/api-reference/discovery-api/search-an-entity)

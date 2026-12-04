@@ -94,7 +94,7 @@ try {
   const registry = {
     openapi: '3.0.0',
     info: { title: 'Sunbird RC Registry API', version: release },
-    servers: [{ url: '{registry-url}', description: "the Registry's address, for example http://localhost:8091 with the Docker Compose setup, which maps the container's port 8081 to 8091" }],
+    servers: [{ url: '{registry-url}', description: "the Registry's address: http://localhost:8081 with the docs' Docker Compose setup, or https://<publicHost>/registry behind the production gateway" }],
     paths: registryFromSource(core),
     components: runtime.components,
   }
@@ -115,7 +115,7 @@ try {
   write('keycloak-api', {
     openapi: '3.0.0',
     info: { title: 'Keycloak token endpoint', version: 'sunbird-rc realm' },
-    servers: [{ url: '{keycloak-url}', description: 'usually http://localhost:8080' }],
+    servers: [{ url: '{keycloak-url}', description: 'http://keycloak:8080 with the docs\' Docker Compose setup (the token issuer the Registry trusts), or https://<publicHost> behind the production gateway' }],
     paths: {
       [tokenPath]: {
         post: {

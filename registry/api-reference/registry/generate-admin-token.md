@@ -6,63 +6,43 @@ title: "Generate admin token"
 
 <ApiVersion spec="keycloak-api" />
 
-## Pre-requisites
+Admin APIs, such as the [Schema APIs](/registry/api-reference/schema) and invites for schemas whose `inviteRoles` is `admin`, need a token that carries the realm role `admin`.
 
-#### Steps to create an admin role
+## Token for the admin-api client
 
-* Goto keycloak admin page, Ex: \<domain>/auth/
-* Log in with the Keycloak admin credentials you set in your `.env` file: `KEYCLOAK_ADMIN_USER` (default `admin`) and `KEYCLOAK_ADMIN_PASSWORD`.
-* Goto roles section and add a `admin` role if not present
+The `sunbird-rc` realm ships a confidential client, `admin-api`, whose service account has the `admin` role. The Registry uses the same client. In the Docker Compose setup, `keycloak-init` sets its secret from `KEYCLOAK_SECRET` in `.env`, so there is nothing to set up in the Keycloak console: request a token with the client credentials grant.
 
-You can create a new user or update the existing user with the above role. A [client](#steps-to-create-a-client-with-an-admin-role) can also be used if you have a backend service that will call the registry APIs.
+<ApiOperation spec="keycloak-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-2" />
 
-#### Steps to create a user and attach an admin role
+::: warning Do not regenerate the admin-api secret in the console
+The Registry signs in to Keycloak with the same secret (`sunbird_sso_admin_client_secret`). To change it, change `KEYCLOAK_SECRET` in `.env` and start the services again, so that `keycloak-init` and the Registry both pick it up.
+:::
 
-* Goto keycloak admin page, Ex: \<domain>/auth/
-* Goto `users` section and click on `Add user` button.
-* Fill in the required information and click on `Save` button
-* Goto `Credential` section and provide the password for the user
-* Once the user is created goto `Role Mappings` section
-* Select `admin` role from the `Available Roles` and click on `Add selected`
-
-**Use the below API to generate the token for the above user**
-
-## Request
-
-To get a token for the admin user, make the following request:
-
-## Generate token API
-
-<ApiOperation spec="keycloak-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-1" />
+::: tip Token address
+Request the token from the Keycloak address the Registry trusts as issuer (`OAUTH2_RESOURCES_0_URI`). With the Docker Compose setup that is `http://keycloak:8080`; from your machine, add `--resolve keycloak:8080:127.0.0.1` to curl. In production, use `https://<PUBLIC_HOST>`. A token from another address, such as `http://localhost:8080`, is rejected with 401. The realm is `sunbird-rc`.
+:::
 
 Important variables in the response body:
 
 | Field          | In   | Type     | Description                                                        |
 | -------------- | ---- | -------- | ------------------------------------------------------------------ |
-| `access_token` | body | `string` | Access token used to retrieve/update entity                        |
-| `expires_in`   | body | `number` | Number of seconds before the access token will be declared invalid |
-| `token_type`   | body | `string` | Should be `Bearer`, else we have gotten the wrong token            |
-| `scope`        | body | `string` | Using this token, what information we can access about the entity  |
+| `access_token` | body | `string` | Send it as `Authorization: Bearer {access-token}`                  |
+| `expires_in`   | body | `number` | Number of seconds before the access token expires                  |
+| `token_type`   | body | `string` | `Bearer`                                                           |
 
-> `{keycloak-url}` is usually [http://localhost:8080](http://localhost:8080), and `{realm}` is usually `sunbird-rc`.
->
-> The `{keycloak-url}` is usually `localhost:{port}`. The port can be found under the `keycloak` section in the `docker-compose.yml` file. The `{realm}` can be found at the top of the `realm-export.json` file used to configure keycloak.
+## Token for a user with the admin role
 
-#### Steps to create a client with an admin role
+A person can also get an admin token by signing in as a Keycloak user that has the `admin` realm role. The `admin` role already exists in the shipped realm. To create such a user in the Keycloak admin console (`http://localhost:8080/auth/` with the Docker Compose setup, signing in with `KEYCLOAK_ADMIN_USER` and `KEYCLOAK_ADMIN_PASSWORD` from `.env`):
 
-* Goto keycloak admin page
-* Goto `clients` section and click on `Add` button
-* Give a new client id and click on the save button
-* Update the `access type` to `confidential`.
-* Turn on `Service Accounts Enabled` button.
-* Add a `Valid Redirect Url` Ex: [http://localhost:8081/auth](http://localhost:8081/auth)
-* And click on the save button
-* Goto `Service Account Roles` tab
-* Select `admin` role from the `Available Roles` and click on `Add selected`
-* Goto `Credentials` section and click on `Regenerate secret` and copy the value
+* Select the `sunbird-rc` realm, open `Users` and click `Add user`.
+* Fill in the user's details and click `Save`.
+* In the `Credentials` tab, set a password and turn off `Temporary`.
+* In the `Role Mappings` tab, select `admin` under `Available Roles` and click `Add selected`.
 
-**Use the below API to get the token for the above client created**
+Then request a token with the password grant, through the `registry-frontend` client:
 
-## Generate token api
+<ApiOperation spec="keycloak-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-1" />
 
-<ApiOperation spec="keycloak-api" path="/auth/realms/{realm}/protocol/openid-connect/token" method="post" variant="generate-admin-token-2" />
+## Another client for a back-end service
+
+To give a back-end service its own credentials instead of sharing `admin-api`, create a client in the `sunbird-rc` realm: set `Access Type` to `confidential`, turn on `Service Accounts Enabled`, add the `admin` role in the `Service Account Roles` tab, and copy the secret from the `Credentials` tab. Request its token as for `admin-api`, with its own `client_id` and `client_secret`.

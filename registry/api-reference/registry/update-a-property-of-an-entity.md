@@ -1,13 +1,13 @@
 ---
-title: "Update A Property Of An Entity"
-description: "To update the property of an existing entity, we need to make the following HTTP request"
+title: "Update a property of an entity"
+description: "Changes one item of a property of an existing record"
 ---
 
-# Update A Property Of An Entity
+# Update a property of an entity
 
 <ApiVersion spec="registry-api" />
 
-To update the property of an existing entity, we need to make the following HTTP request
+Changes one item of a property of an existing record, identified by the item's `osid`. If the record has a signed credential, the change revokes it, and attestations of the changed property are invalidated.
 
 ## Update a property which is already added to entity
 

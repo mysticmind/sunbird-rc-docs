@@ -1,8 +1,8 @@
 ---
-title: "Get Claim by ID"
+title: "Get claim by ID"
 ---
 
-# Get Claim by ID
+# Get claim by ID
 
 <ApiVersion spec="registry-api" />
 

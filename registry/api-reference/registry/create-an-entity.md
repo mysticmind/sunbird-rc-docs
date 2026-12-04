@@ -1,15 +1,13 @@
 ---
-title: "Create An Entity"
-description: "To create an entity, we need to make the following HTTP request"
+title: "Create an entity"
+description: "Adds a record of an entity type"
 ---
 
-# Create An Entity
+# Create an entity
 
 <ApiVersion spec="registry-api" />
 
-To create an entity, we need to make the following HTTP request
-
-## Request
+Adds a record of an entity type. The body is validated against the entity's schema. Who may create records is set by the schema's `roles`. If the schema has a `credentialTemplate` and signing is on, the record is signed when it is created.
 
 ## Create a record for entity-type
 
@@ -23,4 +21,4 @@ Important Fields in Response Body
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `result.{entity-type}.osid` | `string` | The ID of the create entity in the registry, used for retrieval and modification of the entity |
+| `result.{entity-type}.osid` | `string` | The ID of the created record, used to read and change it |

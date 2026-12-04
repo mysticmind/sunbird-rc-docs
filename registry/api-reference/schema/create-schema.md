@@ -1,12 +1,10 @@
 ---
-title: "Create Schema"
+title: "Create schema"
 ---
 
-# Create Schema
+# Create schema
 
 <ApiVersion spec="registry-api" />
-
-## Request
 
 ## Create a Schema
 
@@ -16,4 +14,6 @@ Important Fields in Response Body
 
 | Field                  | Type     | Description                                                                                     |
 | ---------------------- | -------- | ----------------------------------------------------------------------------------------------- |
-| `result.{Schema}.osid` | `string` | The ID of the created schema in the registry, used for retrieval and modification of the entity |
+| `result.Schema.osid`   | `string` | The ID of the created schema, used to get, update, publish and delete it                        |
+
+A new schema is in `DRAFT` status unless the body sets `status` to `PUBLISHED`: [publish it](/registry/api-reference/schema/publish-a-schema) before creating records of its entity type.

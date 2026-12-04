@@ -1,13 +1,13 @@
 ---
-title: "Delete An Entity"
-description: "To soft delete an entity, we need to make the following HTTP request"
+title: "Delete an entity"
+description: "Deletes a record and revokes its credential"
 ---
 
-# Delete An Entity
+# Delete an entity
 
 <ApiVersion spec="registry-api" />
 
-To soft delete an entity, we need to make the following HTTP request
+Deletes a record. This is a soft delete (the record is marked deleted and no longer returned), unless the Registry runs with `hard_delete_enabled=true`.
 
 ## Deleting an Entity
 

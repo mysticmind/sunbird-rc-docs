@@ -1,12 +1,10 @@
 ---
-title: "Get Schema"
+title: "Get schema"
 ---
 
-# Get Schema
+# Get schema
 
 <ApiVersion spec="registry-api" />
-
-## Request
 
 ## Fetch a Schema
 

@@ -1,11 +1,11 @@
 ---
-title: "Get Count"
+title: "Get count"
 ---
 
-# Get Count
+# Get count
 
 <ApiVersion spec="metrics-api" />
 
-<ApiOperation spec="metrics-api" path="/v1/metrics" method="get" />
+Returns, for each entity type, the number of events recorded per operation since the Metrics service started collecting.
 
-Get count of events emitted for each entityType
+<ApiOperation spec="metrics-api" path="/v1/metrics" method="get" />

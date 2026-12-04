@@ -9,8 +9,8 @@ info:
 servers:
   - url: '{registry-url}'
     description: >-
-      the Registry's address, for example http://localhost:8091 with the Docker Compose setup, which maps the
-      container's port 8081 to 8091
+      the Registry's address: http://localhost:8081 with the docs' Docker Compose setup, or
+      https://<publicHost>/registry behind the production gateway
 paths:
   /api/v1/{entity}/{entityId}/{property}/documents:
     post:

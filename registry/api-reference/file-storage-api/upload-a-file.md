@@ -1,8 +1,8 @@
 ---
-title: "Upload A File"
+title: "Upload a file"
 ---
 
-# Upload A File
+# Upload a file
 
 <ApiVersion spec="registry-api" />
 

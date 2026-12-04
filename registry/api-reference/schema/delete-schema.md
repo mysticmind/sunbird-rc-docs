@@ -1,12 +1,10 @@
 ---
-title: "Delete Schema"
+title: "Delete schema"
 ---
 
-# Delete Schema
+# Delete schema
 
 <ApiVersion spec="registry-api" />
-
-## Request
 
 ## Delete a Schema
 

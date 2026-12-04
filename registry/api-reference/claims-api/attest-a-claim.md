@@ -1,8 +1,8 @@
 ---
-title: "Attest A Claim"
+title: "Attest a claim"
 ---
 
-# Attest A Claim
+# Attest a claim
 
 <ApiVersion spec="registry-api" />
 
