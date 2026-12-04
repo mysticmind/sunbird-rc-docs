@@ -57,11 +57,11 @@ When the holder presents a credential to an accepting party or verifier (such as
 The Credentials component also supports standards-based flows that work with **standards-based wallets**, not just a Sunbird-built one. These are provided by the optional [OID4VC service](/help/terminology#oid4vc-service).
 
 :::: tabs
-== Issuance ([OpenID4VCI](/help/terminology#openid4vci))
+== Issuance (OpenID4VCI)
 
 The issuer publishes a credential offer; the wallet resolves it, exchanges a pre-authorized code for an access token, and fetches the signed credential directly into wallet storage: a standardized, wallet-interoperable alternative to manual download.
 
-== Verification ([OpenID4VP](/help/terminology#openid4vp))
+== Verification (OpenID4VP)
 
 The verifier describes the claims it needs using [DCQL](/help/terminology#dcql); the wallet returns a presentation (with `vc+sd-jwt`, disclosing only the requested claims), which the verifier checks against the issuer's public key.
 ::::
