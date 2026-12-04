@@ -186,7 +186,7 @@ Point DNS for a host name at the server, open ports 80 and 443, and set `PUBLIC_
 | `/registry/` | The Registry APIs, e.g. `/registry/api/v1/Learner` |
 | `/auth/` | Keycloak |
 | `/claim-ms/` | Claims |
-| `/oid4vc/`, `/vp/`, `/.well-known/openid-credential-issuer`, `/.well-known/openid-configuration`, `/oid4vc-jwks.json` | OID4VC, with the `oid4vc` profile (`/oid4vc-jwks.json` is the service's `/.well-known/jwks.json`, which lists keys only after the first issuance) |
+| `/oid4vc/`, `/vp/`, `/.well-known/openid-credential-issuer`, `/.well-known/openid-configuration`, `/oid4vc-jwks.json` | OID4VC, with the `oid4vc` profile (`/oid4vc-jwks.json` is the same key set as `/.well-known/jwks.json`) |
 
 ::: warning
 The Claims service has no authentication of its own. Remove its route from `nginx/routes.conf` unless clients outside the server need it.
@@ -254,7 +254,11 @@ Also plan for:
 
 ## Stop and clean up
 
+Run one of these:
+
 ```bash
 docker compose --profile credentials --profile oid4vc down      # stop, keep the data
-docker compose --profile credentials --profile oid4vc down -v   # stop and delete the data
+docker compose --profile credentials --profile oid4vc down -v   # or: stop and delete the data
 ```
+
+To delete the data later, run `down -v` while the stack is up: after a plain `down`, Vault's unnamed volumes are left behind.

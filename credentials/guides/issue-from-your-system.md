@@ -148,7 +148,8 @@ When the record behind a credential changes or is withdrawn, revoke the credenti
 
 <<< @/public/examples/credentials-standalone/try.sh#revoke{bash}
 
-```json
+```
+REVOKED
 {"status":"REVOKED","checks":[{"revoked":"NOK","expired":"OK","proof":"OK"}]}
 ```
 

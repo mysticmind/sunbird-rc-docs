@@ -32,12 +32,14 @@ As downloaded, Vault runs in dev mode (in memory, so keys are lost when it stops
 
 Swagger UI: `<service-url>/api` on each service (for example `http://localhost:3332/api`).
 
-To stop the services, and to delete their data as well:
+To stop the services, run one of these:
 
 ```bash
 docker compose --profile oid4vc down      # stop, keep the data
-docker compose --profile oid4vc down -v   # stop and delete the data
+docker compose --profile oid4vc down -v   # or: stop and delete the data
 ```
+
+To delete the data later, run `down -v` while the stack is up: after a plain `down`, it can't find Vault's unnamed volumes, which are left behind.
 
 On Kubernetes, use the Helm chart's Credentials-only mode: see [Kubernetes (Helm)](/use/kubernetes). To change the services themselves, see [Work with the source code](/credentials/develop/source-code).
 

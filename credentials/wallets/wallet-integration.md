@@ -37,6 +37,7 @@ The status reports six core checks: `holderSignature`, `nonce`, `credentialSigna
 
 ::: warning What the checks cover in v2.1.0.1
 * `revocation` can only see revocations recorded in a [status list](/help/terminology#status-list), and in v2.1.0.1 no credential gets a status list entry (allocation fails even with `STATUS_LIST_ENABLED=true`; see [Revocation](/credentials/architecture/technical-specification#revocation)). So a revoked credential still passes. The check is attempted only for `jwt_vc_json` and `vc+sd-jwt` presentations (and `vc+sd-jwt` credentials can't carry a status entry); for `ldp_vc` and `mso_mdoc` it is reported as passed without a check.
+* Credentials issued through OpenID4VCI list the service's internal address (`INTERNAL_URL`, for example `http://oid4vc-service:3400/contexts/...`) in their `@context`. A verifier outside your network can't fetch it, so `ldp_vc` credentials from this flow can't be verified elsewhere unless that address is reachable.
 * For `ldp_vc`, there is no separate holder signature: `holderSignature` reflects the credential's own proof, and holder binding only requires the credential subject to have an id.
 :::
 ::::

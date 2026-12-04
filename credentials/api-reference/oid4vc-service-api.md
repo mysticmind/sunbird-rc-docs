@@ -10,7 +10,7 @@ The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**O
 
 > **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)
 
-> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header, checked against the realm in `JWKS_URI` (any valid token from that realm; there is no role check). The wallet-facing endpoints stay open. The docs' setups with the Registry turn it on with their Keycloak: the examples send it as `{{issuer_token}}`: the `admin-api` token from [Try it](/registry/install/docker-compose#try-it). Leave the header out when authentication is off. The Credentials-only setup leaves it off unless you point it at your own provider. In production, the gateway refuses those three calls from outside: make them to the service directly, from inside.
+> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header, checked against the realm in `JWKS_URI` (any valid token from that realm; there is no role check). The wallet-facing endpoints stay open. The docs' setups with the Registry turn it on with their Keycloak: the examples send it from the `issuer_token` variable: the `admin-api` token from [Try it](/registry/install/docker-compose#try-it). The Credentials-only setup has authentication off by default: leave the `Authorization` line out there. The Credentials-only setup leaves it off unless you point it at your own provider. In production, the gateway refuses those three calls from outside: make them to the service directly, from inside.
 
 #### Base URLs
 
@@ -20,6 +20,22 @@ The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**O
 | `schema_base`     | `http://localhost:3333` | credential-schema service |
 | `credential_base` | `http://localhost:3000` | credentials-service       |
 | `oid4vc_base`     | `http://localhost:3400` | oid4vc-service            |
+
+The requests below use the Postman collection's variables, in double braces. To run them in a shell, set each one as a shell variable and use `$name` in its place. The values each step returns, saved to a file with `> out.json`:
+
+```bash
+oid4vc_base=http://localhost:3400 identity_base=http://localhost:3332 schema_base=http://localhost:3333 credential_base=http://localhost:3000
+credential_issuer=$(curl -s $oid4vc_base/.well-known/openid-credential-issuer | jq -r .credential_issuer)
+# POST /did/generate                 -> issuer_did, holder_did:  jq -r '.[0].id'
+# POST /credential-schema            -> schema_id:               jq -r '.schema.id'
+# POST /oid4vc/offer                 -> offer_id:                jq -r .offer_id
+#                                       pre_auth_code:           jq -r '.credential_offer.grants["urn:ietf:params:oauth:grant-type:pre-authorized_code"]["pre-authorized_code"]'
+# POST /oid4vc/token                 -> access_token, c_nonce:   jq -r .access_token / jq -r .c_nonce
+# POST /utils/sign-jwt               -> pop_jwt, vp_jwt:         jq -r .jwt
+# POST /oid4vc/credential            -> issued_credential:       jq -r .credential
+# POST /vp/request                   -> vp_transaction_id, vp_request_uri: jq -r .transaction_id / jq -r .request_uri
+# GET  the request object            -> vp_nonce, vp_state, vp_client_id: jq -r .nonce / .state / .client_id
+```
 
 ***
 
@@ -77,7 +93,7 @@ http GET '{{oid4vc_base}}/.well-known/jwks.json'
 ```
 :::
 
-Returns the issuer's public JSON Web Key Set, used by wallets/verifiers to validate signatures. It's empty (`{"keys": []}`) until the service issues its first credential through OpenID4VCI.
+Returns the public keys of the DIDs the Identity service holds (issuers' and any others it generated), used by wallets/verifiers to validate signatures. It's empty only until the first DID is generated.
 
 ***
 
@@ -218,6 +234,8 @@ Returns an array of PUBLISHED schemas that have `oid4vciEnabled: true`, each inc
 The core issuance flow (pre-authorized code grant), demonstrated here for `jwt_vc_json` but identical in shape for `ldp_vc`, `vc+sd-jwt`, and `mso_mdoc`; only `format` and the request/response payload shape differ.
 
 #### Create a credential offer
+
+`credential_configuration_id` can be the bare schema id with `format`, as here, or the issuer metadata's key for one format (`<schemaId>_<format>`), without `format`. Both work.
 
 ::: code-group
 ```shell [cURL]
@@ -748,7 +766,7 @@ printf '{
 :::
 
 ::: v-pre
-`GET {{schema_base}}/credential-schema/oid4vci-configs` will list this schema with `formats: ["mso_mdoc"]` and the `mdoc.docType`/`mdoc.namespace` echoed back.
+`GET /credential-schema/oid4vci-configs` on the Credential Schema service will list this schema with `formats: ["mso_mdoc"]` and the `mdoc.docType`/`mdoc.namespace` echoed back.
 :::
 
 #### Create an mdoc offer, exchange for token, request credential
