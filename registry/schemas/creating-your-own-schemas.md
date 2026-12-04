@@ -23,8 +23,9 @@ Setting `school` on a Student makes a claim (that the student attends that schoo
 
 ## Write a schema
 
+Save this as `Student.json` (the file name is up to you; the entity's name comes from `title`):
 
-```json [student.json]
+```json [Student.json]
 {
   "$schema": "http://json-schema.org/draft-07/schema",
   "type": "object",

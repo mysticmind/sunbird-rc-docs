@@ -54,6 +54,7 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
   -f sunbird-rc/values-registry.yaml -f sunbird-rc/values-trial.yaml --wait --timeout 20m
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+sleep 3
 cd ../registry
 KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner \
   REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
@@ -66,9 +67,11 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
 kubectl -n sunbird-rc port-forward svc/identity 3332:3332 &
 kubectl -n sunbird-rc port-forward svc/credential-schema 3333:3333 &
 kubectl -n sunbird-rc port-forward svc/credential 3000:3000 &
+sleep 3
 cd ../credentials-standalone && bash try.sh
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+sleep 3
 curl -fsS http://localhost:8080/.well-known/openid-credential-issuer
 ```
 
@@ -77,6 +80,7 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
   -f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml --wait --timeout 20m
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+sleep 3
 cd ../registry
 KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner SIGNATURE_ENABLED=true \
   REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
@@ -93,9 +97,10 @@ for s in identity:3332 credential-schema:3333 credential:3000 oid4vc-service:340
   kubectl -n sunbird-rc port-forward svc/${s%:*} ${s#*:}:${s#*:} &
 done
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+sleep 3
 ```
 
-Skip the last line if Try it already forwards port 8080.
+Skip the gateway line if Try it already forwards port 8080. (`sleep 3` gives the port-forwards a moment to start listening; without it, the first request can fail.)
 
 The offer and request URIs it returns use `publicHost` (`http://gateway.sunbird-rc.svc.cluster.local/...`); from your machine, fetch them at `http://localhost:8080/...` instead. With the Registry, creating offers needs the `admin-api` token, as the walkthrough's `issuer_token`:
 
@@ -108,10 +113,10 @@ issuer_token=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/ope
 
 A phone wallet can't use the trial: offers and metadata carry `publicHost`, the gateway's in-cluster name. For a real wallet, install with a `publicHost` it can reach (see [Production](#production)).
 
-To remove the trial, stop the port-forwards (in the shell that started them), then the release:
+To remove the trial, stop the port-forwards, then the release:
 
 ```bash
-kill $(jobs -p)
+pkill -f 'kubectl -n sunbird-rc port-forward'
 helm uninstall rc -n sunbird-rc && kubectl delete namespace sunbird-rc
 ```
 
@@ -286,6 +291,9 @@ spec:
     solvers: [{ http01: { ingress: { ingressClassName: nginx } } }]
 ```
 ```yaml [Your CA]
+# Your CA's certificate and key; for a test, make one:
+#   openssl req -x509 -newkey rsa:2048 -nodes -days 30 -subj "/CN=Test CA" -keyout ca.key -out ca.crt \
+#     -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign
 # kubectl -n cert-manager create secret tls org-ca --cert=ca.crt --key=ca.key
 # then save this as org-ca.yaml and: kubectl apply -f org-ca.yaml
 apiVersion: cert-manager.io/v1
@@ -307,6 +315,15 @@ ingress:
 With Let's Encrypt, cert-manager proves the host name is yours with an HTTP-01 challenge: Let's Encrypt fetches a token from `http://<publicHost>/.well-known/acme-challenge/...`, which cert-manager serves through your ingress controller. So `publicHost`'s DNS must point at the ingress controller, and port 80 must be reachable from the internet. Try it first with Let's Encrypt's staging server (`https://acme-staging-v02.api.letsencrypt.org/directory`), which has generous rate limits, then switch `server` to production. If port 80 can't be opened, use a [DNS-01 solver](https://cert-manager.io/docs/configuration/acme/dns01/) with your DNS provider instead.
 
 Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks them against that address, so pods must reach it through the ingress too. If TLS ends before the ingress (at a load balancer), leave `certManager` out and set nothing for TLS.
+
+To remove cert-manager later (`helm uninstall` keeps its resource types, so delete those too):
+
+```bash
+kubectl delete clusterissuer --all
+helm uninstall cert-manager -n cert-manager
+kubectl get crd -o name | grep cert-manager.io | xargs kubectl delete
+kubectl delete namespace cert-manager
+```
 ::::
 
 :::: step
@@ -315,8 +332,11 @@ Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks 
 If `publicHost`'s certificate is from your organisation's or a national certificate authority rather than a public one, the Registry must trust it: it fetches Keycloak's keys from `https://<publicHost>`. Give it the CA certificate:
 
 ```bash
-kubectl -n sunbird-rc create configmap trusted-ca --from-file=ca.crt=org-ca.crt
+kubectl create namespace sunbird-rc --dry-run=client -o yaml | kubectl apply -f -
+kubectl -n sunbird-rc create configmap trusted-ca --from-file=ca.crt=ca.crt
 ```
+
+The first line creates the namespace if the Secrets step hasn't: the ConfigMap must exist before you install. `ca.crt` is the CA certificate, the same file the CA ClusterIssuer uses.
 
 ```yaml
 trustedCA:
@@ -357,6 +377,8 @@ Every service has resource requests and limits (`resources`), and a PodDisruptio
 :::: step
 ### Install and check
 
+With your mode's values file (`values-registry.yaml`, `values-credentials.yaml` or `values-registry-credentials.yaml`, as here):
+
 ```bash
 helm install rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-registry-credentials.yaml -f my-values.yaml \
   --wait --timeout 20m
@@ -380,7 +402,7 @@ KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<defaul
 
 ## Schemas
 
-The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas.
+The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas. Run these from the chart's folder, `public/examples/helm` in the checkout (after Try it, `cd ../helm`).
 
 ::: code-group
 ```bash [Chart folder]
