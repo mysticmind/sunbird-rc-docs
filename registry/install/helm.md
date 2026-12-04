@@ -135,7 +135,39 @@ vault:
   address: http://vault-active.vault:8200   # always the current leader
 ```
 
-Unseal each server again after it restarts, or set up auto-unseal through your cloud's KMS or an HSM ([`seal` stanza](https://developer.hashicorp.com/vault/docs/configuration/seal)) so they unseal themselves. The `server.affinity` default puts each server on a different node; keep it.
+The `server.affinity` default puts each server on a different node; keep it.
+
+**Auto-unseal (recommended).** Without it, every server that restarts stays sealed until someone enters three unseal keys. With auto-unseal, Vault unseals itself through a key held elsewhere: add a `seal` stanza to the `config` above, then initialise with recovery keys instead of unseal keys:
+
+```bash
+kubectl -n vault exec vault-0 -- vault operator init -recovery-shares=5 -recovery-threshold=3
+```
+
+All three servers then unseal on their own, now and after every restart. Keep the recovery keys safe: they're needed for some administrative operations, not for unsealing.
+
+::: code-group
+```hcl [Cloud KMS (AWS)]
+# Give the pods AWS credentials: IAM roles for service accounts (IRSA), or
+# server.extraSecretEnvironmentVars with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
+seal "awskms" {
+  region     = "ap-south-1"
+  kms_key_id = "<KMS key id or alias>"
+}
+```
+```hcl [Another Vault (Transit)]
+# A separate, small Vault holds the unseal key (on-premises, or where no cloud KMS is allowed).
+# On it: vault secrets enable transit; vault write -f transit/keys/autounseal; and a token whose policy allows only
+# update on transit/encrypt/autounseal and transit/decrypt/autounseal (create it with -period so Vault renews it).
+# Give the token to these servers as VAULT_TOKEN, through server.extraSecretEnvironmentVars.
+seal "transit" {
+  address    = "https://unsealer.example.org:8200"
+  key_name   = "autounseal"
+  mount_path = "transit/"
+}
+```
+:::
+
+Google Cloud KMS (`gcpckms`) and Azure Key Vault (`azurekeyvault`) work the same way; see [Vault's seal configuration](https://developer.hashicorp.com/vault/docs/configuration/seal). Auto-unseal through an HSM (PKCS#11) needs Vault Enterprise.
 ::::
 
 :::: step
@@ -201,6 +233,8 @@ ingress:
   certManager:
     clusterIssuer: letsencrypt     # the chart adds the annotation; the certificate goes in <release>-tls
 ```
+
+With Let's Encrypt, cert-manager proves the host name is yours with an HTTP-01 challenge: Let's Encrypt fetches a token from `http://<publicHost>/.well-known/acme-challenge/...`, which cert-manager serves through your ingress controller. So `publicHost`'s DNS must point at the ingress controller, and port 80 must be reachable from the internet. Try it first with Let's Encrypt's staging server (`https://acme-staging-v02.api.letsencrypt.org/directory`), which has generous rate limits, then switch `server` to production. If port 80 can't be opened, use a [DNS-01 solver](https://cert-manager.io/docs/configuration/acme/dns01/) with your DNS provider instead.
 
 Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks them against that address, so pods must reach it through the ingress too. If TLS ends before the ingress (at a load balancer), leave `certManager` out and set nothing for TLS.
 ::::
