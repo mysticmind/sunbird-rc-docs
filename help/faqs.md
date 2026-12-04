@@ -265,7 +265,7 @@ The registry itself supports only PostgreSQL; other databases are experimental. 
 
 ### How to setup keycloak with sunbird RC and what are the prerequisites needed?
 
-Follow the [Docker Compose Setup](/registry/install/docker-compose), which brings up Keycloak along with the other services and covers the Keycloak steps. All the prerequisites are mentioned in [Pre-requisites](/use/developer-setup).\
+Follow the [Docker Compose Setup](/registry/install/docker-compose), which brings up Keycloak along with the other services and sets it up. What you need to run it is in [Get started](/use/getting-started).\
 The following keycloak configurations need to be configured in SB-RC.
 
 These are the `sunbird_sso_*` settings of the `registry` service in [docker-compose.yml](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:registry}}/docker-compose.yml).

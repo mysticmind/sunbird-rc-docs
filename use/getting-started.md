@@ -1,69 +1,24 @@
 ---
-title: "Getting started"
+title: "Get started"
+description: "Choose Registry, Credentials or both, and run it with Docker Compose."
 ---
 
-# Getting started
+# Get started
 
-Sunbird RC is one open-source package with two components, **Registry** and **Credentials**. You can use either one on its own, or both together. Pick the path that matches what you need.
+Sunbird RC has two components, **Registry** and **Credentials**, which you can use on their own or together. Both run with Docker Compose, on your machine and in production, at the current releases: Registry {{version:registry}} and Credentials {{version:credentials}}.
 
-## New to Sunbird RC? Choose your path
+**You need** Docker with Compose v2 (`docker compose version`), plus `curl` and `jq` for the example scripts. About 8 GB of memory for the Registry, 2 GB for Credentials alone.
 
-| Path                       | Choose this if you want to…                                                                        |
-| -------------------------- | -------------------------------------------------------------------------------------------------- |
-| **Registry only**          | Build an authoritative registry of people, entities or things, with APIs, attestation and consent. |
-| **Credentials only**       | Issue and verify W3C verifiable credentials from data you already hold in another system.          |
-| **Registry + Credentials** | Build a registry and issue verifiable credentials from its records.                                |
+## Choose your path
 
-Before you start, install the [Pre-requisites](/use/developer-setup) for your path.
+| You want to | Set up | Then |
+| --- | --- | --- |
+| **Keep a registry** of people, organisations or things, with sign-in, attestation and consent | [Registry](/registry/install/docker-compose) | [Create your own schemas](/registry/schemas/creating-your-own-schemas), [Registry APIs](/registry/api-reference/registry/using-the-apis) |
+| **Issue verifiable credentials** from data you already hold in another system | [Credentials](/credentials/install/services-setup) | [Issue credentials from your own system](/credentials/guides/issue-from-your-system), [Credentials APIs](/credentials/api-reference/credential-issuance-apis) |
+| **Both**: a registry that issues credentials from its records | [Registry](/registry/install/docker-compose), then [signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2) | [Create your own schemas](/registry/schemas/creating-your-own-schemas), [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2) |
 
-:::: tabs
-== Registry only
+To issue to and verify from wallets (OpenID4VCI and OpenID4VP), add the optional OID4VC service: see [Wallet Integration](/credentials/wallets/wallet-integration).
 
-**Quick start**
+Each setup page ends with its **production** section: HTTPS, Vault as a server, and nothing else exposed.
 
-* [Docker Compose Setup](/registry/install/docker-compose): the default settings leave credential signing off, so the Registry runs on its own.
-
-**Next steps**
-
-* [Creating Your Own Schemas](/registry/schemas/creating-your-own-schemas)
-* [Registry API reference](/registry/api-reference/registry/using-the-apis)
-* [Core Capabilities](/learn/core-capabilities)
-
-== Credentials only
-
-**Quick start**
-
-* [Credentials Docker Compose Setup](/credentials/install/services-setup)
-
-**Next steps**
-
-* [Issue credentials from your own system](/credentials/guides/issue-from-your-system): a hands-on walk-through, from a local stack to a revoked credential
-* [Credentials API reference](/credentials/api-reference/credential-issuance-apis)
-* [Wallet Integration](/credentials/wallets/wallet-integration): optional, to issue to and verify from standards-based wallets
-
-== Registry + Credentials
-
-**Quick start**
-
-1. Follow [Docker Compose Setup](/registry/install/docker-compose).
-2. Turn on [signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2): set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true` in `.env`, then run `docker compose --profile credentials up -d --wait`. This adds Vault and the Credentials services, and restarts the Registry with signing on.
-
-**Next steps**
-
-* [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2): how the Registry signs credentials
-* [Wallet Integration](/credentials/wallets/wallet-integration): optional
-::::
-
-## Going to production
-
-Production also runs with Docker Compose: follow the setup for your component, then its production section, for the [Registry](/registry/install/docker-compose#production) or the [Credentials services](/credentials/install/services-setup#production).
-
-## Already running Sunbird RC?
-
-See [For existing adopters](/use/for-existing-adopters) for what's new, what changed, compatibility and upgrade steps.
-
-## In this section
-
-* [Pre-requisites](/use/developer-setup)
-* [Installation](/use/installation)
-* [For existing adopters](/use/for-existing-adopters)
+**Already running Sunbird RC?** See [Upgrading](/use/for-existing-adopters).

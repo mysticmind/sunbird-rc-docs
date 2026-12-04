@@ -41,8 +41,8 @@ features:
   - icon: ⚙️
     title: DevOps engineer
     details: Install and run Sunbird RC on your infrastructure
-    link: /use/installation
-    linkText: Installation options
+    link: /use/getting-started
+    linkText: Get started
   - icon: 🪪
     title: Wallet and verifier integrator
     details: Issue credentials to, and verify them from, any OpenID4VC wallet

@@ -22,7 +22,7 @@ This page is for building and running the **Registry** from source, for example 
 :::
 
 ::: info
-**Java version**: JDK 11
+**You need** JDK 11 ([Adoptium](https://adoptium.net/); the build uses the Maven wrapper, so no Maven install), `make`, `curl` and Docker with Compose v2.
 :::
 
 ::::: steps

@@ -44,16 +44,8 @@
     "text": "Use",
     "items": [
       {
-        "text": "Choose your path",
+        "text": "Get started",
         "link": "/use/getting-started"
-      },
-      {
-        "text": "Prerequisites",
-        "link": "/use/developer-setup"
-      },
-      {
-        "text": "Installation options",
-        "link": "/use/installation"
       },
       {
         "text": "What's new",
