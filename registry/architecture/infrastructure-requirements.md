@@ -27,10 +27,12 @@ Software versions and infrastructure needed to run the Sunbird RC registry.
 | nginx | 1.30.4 | 1.30.0 |
 | Angular | 10 | 10 |
 | Docker Compose | 5.5.1 | 2.0.0 |
+| Kubernetes (with Helm) | 1.33 | 1.30 |
+| Helm | 4.x | 3.14 |
 
 ## Typical production requirements
 
-Sunbird RC is deployed with Docker Compose; see the production section of [Docker Compose Setup](/registry/install/docker-compose#production).
+Sunbird RC runs with Docker Compose on one server ([Docker Compose Setup](/registry/install/docker-compose#production)) or on Kubernetes with Helm across several nodes ([Kubernetes (Helm)](/registry/install/helm)).
 
 
 | Component | Nodes | Specification |

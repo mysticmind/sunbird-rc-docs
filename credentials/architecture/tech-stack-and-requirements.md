@@ -17,6 +17,8 @@ Software versions needed to run Sunbird RC credentialling services.
 | PostgreSQL | 18.6 | 14 |
 | nginx | 1.30.4 | 1.30.0 |
 | Docker Compose | 5.5.1 | 2.0.0 |
+| Kubernetes (with Helm) | 1.33 | 1.30 |
+| Helm | 4.x | 3.14 |
 | HashiCorp Vault | 1.13.3 | 1.13.3 |
 | Redis (optional, OID4VC session store) | `redis:latest` (as in core Compose) | n/a |
 

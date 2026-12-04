@@ -1,0 +1,30 @@
+{{- if .Values.ingress.enabled }}
+{{- /* One Ingress for everything: the gateway does the path routing, so any ingress controller works */}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sunbird-rc
+  labels: {{- include "rc.labels" . | nindent 4 }}
+  {{- with .Values.ingress.annotations }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with .Values.ingress.className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with .Values.ingress.tlsSecretName }}
+  tls:
+    - hosts: [{{ $.Values.publicHost | quote }}]
+      secretName: {{ . }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.publicHost | quote }}
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: gateway
+                port: { number: 80 }
+{{- end }}

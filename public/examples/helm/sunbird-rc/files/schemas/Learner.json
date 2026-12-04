@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "type": "object",
+  "properties": {
+    "Learner": { "$ref": "#/definitions/Learner" }
+  },
+  "required": ["Learner"],
+  "title": "Learner",
+  "definitions": {
+    "Learner": {
+      "$id": "#/properties/Learner",
+      "type": "object",
+      "title": "A learner and the course they completed",
+      "required": ["name", "email", "course"],
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "course": { "type": "string" },
+        "grade": { "type": "string" }
+      }
+    }
+  },
+  "_osConfig": {
+    "uniqueIndexFields": ["email"],
+    "privateFields": ["$.email", "$.phone"],
+    "ownershipAttributes": [
+      { "email": "/email", "mobile": "/phone", "userId": "/email" }
+    ],
+    "roles": ["admin"],
+    "inviteRoles": ["admin"],
+    "credentialTemplate": {
+      "@context": [
+        "https://www.w3.org/2018/credentials/v1",
+        { "@vocab": "https://example.org/terms#" }
+      ],
+      "type": ["VerifiableCredential", "CourseCompletion"],
+      "issuanceDate": "2026-12-01T00:00:00Z",
+      "credentialSubject": {
+        "id": "mailto:{{email}}",
+        "type": "Learner",
+        "name": "{{name}}",
+        "course": "{{course}}",
+        "grade": "{{grade}}"
+      },
+      "issuer": "did:web:issuer.example.org"
+    }
+  }
+}

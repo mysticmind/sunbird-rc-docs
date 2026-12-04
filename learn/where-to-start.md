@@ -51,7 +51,7 @@ Run Sunbird RC, locally and in production.
 
 1. [Get started](/use/getting-started): which setup you need.
 2. The Docker Compose setup for the [Registry](/registry/install/docker-compose) or [Credentials](/credentials/install/services-setup).
-3. Production: the [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/services-setup#production) section, with HTTPS, Vault as a server and nothing else exposed.
+3. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/services-setup#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/registry/install/helm).
 4. [Requirements](/registry/architecture/infrastructure-requirements): sizing.
 5. [Backup and restore](/registry/configure/backup-and-restore) and [Environment variables](/registry/configure/environment-variables).
 

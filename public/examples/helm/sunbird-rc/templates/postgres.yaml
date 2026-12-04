@@ -1,0 +1,50 @@
+{{- if .Values.postgresql.enabled }}
+{{- /* A single Postgres pod with a persistent volume, for trials. In production, use your own (database.external). */}}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+  labels: {{- include "rc.labels" . | nindent 4 }}
+spec:
+  serviceName: db
+  replicas: 1
+  selector:
+    matchLabels: {{- include "rc.selector" (dict "ctx" . "name" "db") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "rc.labels" . | nindent 8 }}
+        app.kubernetes.io/name: db
+    spec:
+      containers:
+        - name: postgres
+          image: {{ .Values.postgresql.image }}
+          env:
+            - { name: POSTGRES_DB, value: {{ .Values.database.name | quote }} }
+            - { name: POSTGRES_USER, value: postgres }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+            {{- include "rc.secretEnv" (dict "ctx" . "env" "POSTGRES_PASSWORD" "key" "postgres-password") | nindent 12 }}
+          ports: [{ containerPort: 5432 }]
+          readinessProbe:
+            exec: { command: [pg_isready, -U, postgres] }
+            periodSeconds: 5
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: [ReadWriteOnce]
+        {{- with .Values.postgresql.storageClass }}
+        storageClassName: {{ . }}
+        {{- end }}
+        resources: { requests: { storage: {{ .Values.postgresql.storage }} } }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  labels: {{- include "rc.labels" . | nindent 4 }}
+spec:
+  selector: {{- include "rc.selector" (dict "ctx" . "name" "db") | nindent 4 }}
+  ports: [{ port: 5432 }]
+{{- end }}

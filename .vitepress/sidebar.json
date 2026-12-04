@@ -88,6 +88,10 @@
           {
             "text": "Docker Compose",
             "link": "/registry/install/docker-compose"
+          },
+          {
+            "text": "Kubernetes (Helm)",
+            "link": "/registry/install/helm"
           }
         ],
         "collapsed": true

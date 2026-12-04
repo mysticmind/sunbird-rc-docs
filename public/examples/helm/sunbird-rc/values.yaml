@@ -1,0 +1,131 @@
+# Sunbird RC on Kubernetes. The defaults are for production: Postgres and Vault are yours (external), every service
+# runs with resource limits and probes, and secrets come from Kubernetes Secrets. For a trial on one cluster, see
+# values-trial.yaml, which runs Postgres and a dev-mode Vault inside the release.
+#
+# Image versions are those of Registry v2.1.0 and Credentials v2.1.0.1, written in full: the docs build checks them
+# against .vitepress/versions.json, and npm run new-release updates them.
+
+# The address users, wallets and other systems use, without the scheme, e.g. rc.example.org. Keycloak issues tokens
+# for <publicScheme>://<publicHost>/auth, and the Registry checks them against it, so pods must reach that address too
+# (through your ingress or load balancer).
+publicHost: rc.example.org
+publicScheme: https
+
+# Secrets. Either name an existing Secret with these keys, or leave existingSecret empty and set the values here
+# (the chart then creates the Secret). Keys: postgres-password, keycloak-admin-password, keycloak-client-secret,
+# keycloak-user-password, vault-token.
+secrets:
+  existingSecret: ""
+  postgresPassword: ""
+  keycloakAdminPassword: ""
+  keycloakClientSecret: ""
+  keycloakUserPassword: ""
+  vaultToken: ""
+
+# Postgres. In production, use a managed or replicated Postgres (set external.*). postgresql.enabled runs a single
+# Postgres pod with a persistent volume, for trials only.
+database:
+  external:
+    host: ""
+    port: 5432
+    user: postgres
+  # Databases the release uses: the Registry and Keycloak share one; each Credentials service keeps its own schema in it
+  name: registry
+postgresql:
+  enabled: false
+  image: postgres:16
+  storage: 20Gi
+  storageClass: ""
+
+# HashiCorp Vault holds the issuers' private keys (Credentials). In production, run Vault in HA mode (HashiCorp's
+# Helm chart) with a KV v2 engine at kv/ and a token limited to it (secrets.vaultToken). vault.dev runs a dev-mode
+# Vault (in memory, keys lost on restart) for trials only.
+vault:
+  address: http://vault.vault:8200
+  dev: false
+  image: hashicorp/vault:1.13.3
+
+keycloak:
+  image: ghcr.io/sunbird-rc/sunbird-rc-keycloak:v1.0.1
+  adminUser: admin
+  # Keycloak 14 runs as a single replica here; for high availability, run Keycloak as its own cluster and point the
+  # Registry at it
+  replicas: 1
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { memory: 2Gi }
+
+registry:
+  image: ghcr.io/sunbird-rc/sunbird-rc-core:v2.1.0
+  replicas: 2
+  claims: true
+  # Signed credentials from records (Signature V2): needs credentials.enabled
+  signing: false
+  # Create a wallet offer for each credential issued: needs oid4vc.enabled
+  oid4vcOffers: false
+  # Extra environment variables, e.g. search_providerName for Elasticsearch
+  extraEnv: {}
+  resources:
+    requests: { cpu: 500m, memory: 1Gi }
+    limits: { memory: 2Gi }
+
+claimMs:
+  image: ghcr.io/sunbird-rc/sunbird-rc-claim-ms:v2.1.0
+  replicas: 2
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 1Gi }
+
+# Schemas: the files in the chart's files/schemas/ folder, or a ConfigMap of your own (one key per schema file)
+schemas:
+  existingConfigMap: ""
+
+# The Credentials services (Identity, Credential Schema, Credential Issuance)
+credentials:
+  enabled: false
+  statusList: false
+  identity:
+    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:v2.1.0.1
+    replicas: 2
+  credentialSchema:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:v2.1.0.1
+    replicas: 2
+  credential:
+    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:v2.1.0.1
+    replicas: 2
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 1Gi }
+
+# OpenID4VCI and OpenID4VP for wallets: needs credentials.enabled. Sessions are kept in memory, so it runs as one
+# replica unless redisUrl is set.
+oid4vc:
+  enabled: false
+  image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:v2.1.0.1
+  redisUrl: ""
+  resources:
+    requests: { cpu: 250m, memory: 512Mi }
+    limits: { memory: 1Gi }
+
+# The gateway: nginx with sunbird-rc-core's routes (/registry/, /auth/, /claim-ms/, and the OID4VC paths), the one
+# Service that faces outside. Expose it through the ingress below, or a LoadBalancer Service.
+gateway:
+  image: ghcr.io/sunbird-rc/sunbird-rc-nginx:v1.0.1
+  replicas: 2
+  # The Claims service has no authentication of its own: set false to leave /claim-ms/ out
+  exposeClaims: true
+  service:
+    type: ClusterIP
+
+ingress:
+  enabled: true
+  className: ""
+  annotations: {}
+  # e.g. secretName from cert-manager; leave empty if TLS ends before the ingress
+  tlsSecretName: ""
+
+# Applied to every Sunbird RC pod
+imagePullPolicy: IfNotPresent
+podDisruptionBudget: true
+nodeSelector: {}
+tolerations: []

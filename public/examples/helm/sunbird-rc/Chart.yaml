@@ -1,0 +1,10 @@
+apiVersion: v2
+name: sunbird-rc
+description: Sunbird RC Registry and Credentials on Kubernetes, with Keycloak, Claims and the optional OID4VC service
+type: application
+# The chart's own version; appVersion is the Registry release whose images values.yaml uses
+version: 2.1.0
+appVersion: "v2.1.0"
+home: https://github.com/mysticmind/sunbird-rc-docs/tree/main/public/examples/helm/sunbird-rc
+sources:
+  - https://github.com/Sunbird-RC/sunbird-rc-core

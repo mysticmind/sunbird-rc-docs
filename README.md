@@ -279,6 +279,7 @@ and asks for the example to be run again.
 | --- | --- | --- |
 | `registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc` | Registry Docker Compose Setup, Upgrading, Work with the source code |
 | `credentials-standalone/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials Docker Compose Setup, Issue Credentials from Your Own System |
+| `helm/sunbird-rc/` | A Helm chart: gateway, Registry, Keycloak, Claims, Credentials services, OID4VC; `values-trial.yaml` adds Postgres and a dev-mode Vault | Kubernetes (Helm) |
 
 Each has a `docker-compose.prod.yml` for production, used on top of the same file (`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes and HTTPS with your certificate (`nginx/`, `certs/`), at one address, Vault as a server that you initialise and unseal, no published internal ports, and restart policies. The setup pages' Production sections walk through it.
 
@@ -289,6 +290,8 @@ emulation and a first start takes several minutes. The production files can be t
 test certificate authority, added to the Registry's Java truststore (`JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=...`)
 in an extra Compose file; then `REGISTRY=https://rc.localhost/registry AUTH=https://rc.localhost ./try.sh` (force IPv4
 if port 443 resets on `::1`).
+
+To test the Helm chart: `helm install rc ./sunbird-rc -n rc-test --create-namespace -f values-trial.yaml --set publicHost=gateway.rc-test.svc.cluster.local --set ingress.enabled=false --wait --timeout 25m`, then `kubectl -n rc-test port-forward svc/gateway 18080:80` and run the Registry example's `try.sh` with `REGISTRY=http://localhost:18080/registry AUTH=http://localhost:18080` (a `.env` beside it with the trial secrets and `SIGNATURE_ENABLED=true`). The version check also covers the chart's image tags and `appVersion`.
 
 The examples are written so they can be offered to `sunbird-rc-core` as they are; each README lists how it differs
 from upstream and what testing found. Sending them upstream is deferred until they have settled.

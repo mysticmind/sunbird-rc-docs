@@ -1,0 +1,29 @@
+{{- if not .Values.schemas.existingConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: registry-schemas
+  labels: {{- include "rc.labels" . | nindent 4 }}
+data:
+  {{- range $path, $_ := .Files.Glob "files/schemas/*.json" }}
+  {{ base $path }}: {{ $.Files.Get $path | quote }}
+  {{- end }}
+---
+{{- end }}
+{{- $r := .Values.registry }}
+{{- $env := include "rc.registryEnv" . }}
+{{- $volumes := printf `
+- name: schemas
+  configMap:
+    name: %s` (default "registry-schemas" .Values.schemas.existingConfigMap) }}
+{{- $mounts := `
+- name: schemas
+  mountPath: /home/sunbirdrc/config/public/_schemas` }}
+{{- $waits := list "http://keycloak:8080/auth/realms/sunbird-rc" }}
+{{- if and $r.signing .Values.credentials.enabled }}{{ $waits = concat $waits (list "http://identity:3332/health" "http://credential-schema:3333/health" "http://credential:3000/health") }}{{ end }}
+{{ include "rc.service" (dict "ctx" . "name" "registry" "waitForDb" true "waitFor" $waits "image" $r.image "replicas" $r.replicas "port" 8081 "probePath" "/health" "env" $env "volumes" $volumes "volumeMounts" $mounts "resources" $r.resources) }}
+{{- if $r.claims }}
+---
+{{- $cenv := include "rc.claimEnv" . }}
+{{ include "rc.service" (dict "ctx" . "name" "claim-ms" "waitForDb" true "waitFor" (list "http://registry:8081/health") "image" .Values.claimMs.image "replicas" .Values.claimMs.replicas "port" 8082 "probePath" "/health" "env" $cenv "resources" .Values.claimMs.resources) }}
+{{- end }}

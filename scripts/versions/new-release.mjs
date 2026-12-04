@@ -217,17 +217,22 @@ for (const p of products) {
   if (adopters.includes(heading)) put('use/for-existing-adopters.md', adopters.replace(heading, `${heading}* [${version}](/${dir}/releases/${version})\n`))
   else todo.push(`Add ${label} ${version} to "Previous versions" in use/for-existing-adopters.md.`)
 
-  // The runnable examples: their Compose files write each image tag in full, so move this product's images on
+  // The runnable examples: their Compose files and Helm values write each image tag in full, so move this product's
+  // images on; the Helm chart's appVersion follows the Registry release
+  if (p === 'registry') {
+    for (const name of readdirSync(join(ROOT, 'public/examples'), { recursive: true }).filter((n) => n.endsWith('Chart.yaml'))) {
+      const file = `public/examples/${name}`
+      put(file, text(file).replace(/^appVersion:.*$/m, `appVersion: "${version}"`))
+    }
+  }
   const release = versions[p].releases[version]
-  for (const d of readdirSync(join(ROOT, 'public/examples'), { withFileTypes: true }).filter((e) => e.isDirectory())) {
-    for (const name of readdirSync(join(ROOT, 'public/examples', d.name)).filter((n) => /\.ya?ml$/.test(n))) {
-      const file = `public/examples/${d.name}/${name}`
-      const before = text(file)
-      const after = before.replace(/ghcr\.io\/sunbird-rc\/([a-z0-9-]+):(\S+)/g, (m, image) => (image in release ? `ghcr.io/sunbird-rc/${image}:${release[image]}` : m))
-      if (after !== before) {
-        put(file, after)
-        todo.push(`Run public/examples/${d.name} against ${PRODUCTS[p].label} ${version} (see its README) to check it still works.`)
-      }
+  for (const name of readdirSync(join(ROOT, 'public/examples'), { recursive: true }).filter((n) => /\.ya?ml$/.test(n))) {
+    const file = `public/examples/${name}`
+    const before = text(file)
+    const after = before.replace(/ghcr\.io\/sunbird-rc\/([a-z0-9-]+):(\S+)/g, (m, image) => (image in release ? `ghcr.io/sunbird-rc/${image}:${release[image]}` : m))
+    if (after !== before) {
+      put(file, after)
+      todo.push(`Run public/examples/${name.split('/')[0]} against ${PRODUCTS[p].label} ${version} (see its README) to check it still works.`)
     }
   }
 

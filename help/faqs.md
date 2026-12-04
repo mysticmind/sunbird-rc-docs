@@ -56,7 +56,7 @@ One of them is the [education walkthrough](/learn/use-case-walkthroughs#educatio
 
 ### How do we deploy Sunbird RC?
 
-With Docker Compose, for development and production alike: see [Docker Compose Setup](/registry/install/docker-compose) for the Registry (with the Credentials services as an option) and [Credentials Docker Compose Setup](/credentials/install/services-setup) for the Credentials services on their own. Each has a production section.
+With Docker Compose, for development and production alike: see [Docker Compose Setup](/registry/install/docker-compose) for the Registry (with the Credentials services as an option) and [Credentials Docker Compose Setup](/credentials/install/services-setup) for the Credentials services on their own. Each has a production section. For production across several nodes, or at national scale, use [Kubernetes (Helm)](/registry/install/helm).
 
 ### How are the security and privacy concerns handled when working with verifiable identity?
 
