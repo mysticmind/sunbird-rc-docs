@@ -479,7 +479,7 @@ http GET '{{vp_request_uri}}'
 ```
 :::
 
-By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request object (JAR, `application/oauth-authz-req+jwt`) with a `did:`-prefixed `client_id`. It returns plain JSON instead when the request was created with `"signed": false`, when `OID4VP_SIGN_REQUEST=false` (the default in the shipped Docker Compose files), or when `OID4VP_LEGACY_CLIENT_ID_SCHEME=true`. See [Wallet Integration](/credentials/wallets/wallet-integration) for the modes. Either way the payload includes:
+By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request object (JAR, `application/oauth-authz-req+jwt`) with a `did:`-prefixed `client_id`. It returns plain JSON instead when the request was created with `"signed": false`, when `OID4VP_SIGN_REQUEST=false` (the default in the shipped Docker Compose files), or when `OID4VP_LEGACY_CLIENT_ID_SCHEME=true`. See [Wallet integration](/credentials/wallets/wallet-integration) for the modes. Either way the payload includes:
 
 ```json
 {

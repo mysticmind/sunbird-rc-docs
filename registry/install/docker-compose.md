@@ -134,7 +134,7 @@ docker compose --profile credentials --profile oid4vc up -d --wait
 curl -f http://localhost:3400/health
 ```
 
-With `OID4VC_ENABLED=true` in `.env`, the Registry also creates a wallet offer for each credential it issues. See [Wallet Integration](/credentials/wallets/wallet-integration).
+With `OID4VC_ENABLED=true` in `.env`, the Registry also creates a wallet offer for each credential it issues. See [Wallet integration](/credentials/wallets/wallet-integration).
 
 ## Not included
 
@@ -238,7 +238,7 @@ Your applications get tokens from `https://<PUBLIC_HOST>/auth/realms/sunbird-rc/
 Also plan for:
 
 * **Backups**: the `db-data` and `vault-data` volumes, and Vault's unseal keys kept apart from them. See [Backup and Restore](/registry/configure/backup-and-restore).
-* **Upgrades**: see [Upgrading](/use/for-existing-adopters).
+* **Upgrades**: see [Upgrading](/use/upgrading).
 * **Size**: see [Infrastructure requirements](/registry/architecture/infrastructure-requirements).
 
 ## Stop and clean up

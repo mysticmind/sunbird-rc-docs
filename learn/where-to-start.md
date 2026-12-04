@@ -15,7 +15,7 @@ Decide whether Sunbird RC fits your programme.
 2. [Core capabilities](/learn/core-capabilities): what Registry and Credentials do, and the status of each capability.
 3. [Use case walkthroughs](/learn/use-case-walkthroughs): how others have applied it.
 4. [Adopters](/learn/adopters): who runs it today.
-5. [Roadmap](/help/roadmap): what comes next.
+5. [Roadmap](/learn/roadmap): what comes next.
 
 ## Technical architect
 
@@ -36,7 +36,7 @@ Build on the APIs.
 1. [Run the Registry](/registry/install/docker-compose) on your machine; its `try.sh` runs a first flow.
 2. [Create your own schemas](/registry/schemas/creating-your-own-schemas), then [configure them](/registry/schemas/schema-configuration): privacy, ownership, attestation.
 3. [Using the APIs](/registry/api-reference/registry/using-the-apis): create, read, search and invite.
-4. [Attestation policies](/registry/api-reference/attestation-api/attestation-policies): who approves what.
+4. [Attestation policies](/registry/schemas/attestation-policies): who approves what.
 5. [Signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2): issue a verifiable credential from each record.
 
 **With Credentials only**: credentials from data you already hold.
@@ -50,8 +50,8 @@ Build on the APIs.
 Run Sunbird RC, locally and in production.
 
 1. [Get started](/use/getting-started): which setup you need.
-2. The Docker Compose setup for the [Registry](/registry/install/docker-compose) or [Credentials](/credentials/install/services-setup).
-3. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/services-setup#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/registry/install/helm).
+2. The Docker Compose setup for the [Registry](/registry/install/docker-compose) or [Credentials](/credentials/install/docker-compose).
+3. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/docker-compose#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/use/kubernetes).
 4. [Requirements](/registry/architecture/infrastructure-requirements): sizing.
 5. [Backup and restore](/registry/configure/backup-and-restore) and [Environment variables](/registry/configure/environment-variables).
 
@@ -60,7 +60,7 @@ Run Sunbird RC, locally and in production.
 Issue credentials to wallets, and verify what they present.
 
 1. [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols): the OpenID4VCI and OpenID4VP profile Sunbird RC implements, and the wallets tested so far.
-2. Run the OID4VC service: the `oid4vc` profile of the [Credentials](/credentials/install/services-setup) or [Registry](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp) setup.
+2. Run the OID4VC service: the `oid4vc` profile of the [Credentials](/credentials/install/docker-compose) or [Registry](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp) setup.
 3. [Wallet integration](/credentials/wallets/wallet-integration): the issuer and verifier flows, and the compatibility flags.
 4. [OpenID for Verifiable Credentials](/credentials/wallets/openid4vci) and the [OID4VC service API](/credentials/api-reference/oid4vc-service-api).
 
@@ -69,5 +69,5 @@ Issue credentials to wallets, and verify what they present.
 Move to the current releases: Registry {{version:registry}} and Credentials {{version:credentials}}.
 
 1. [What's new](/use/releases): the latest releases, and which work together.
-2. [Upgrading](/use/for-existing-adopters): what changed, compatibility and the upgrade steps.
+2. [Upgrading](/use/upgrading): what changed, compatibility and the upgrade steps.
 3. The release notes: [Registry](/registry/releases) and [Credentials](/credentials/releases).

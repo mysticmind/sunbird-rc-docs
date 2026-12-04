@@ -8,7 +8,7 @@ title: "Wallet integration (OpenID4VC)"
 **Applies to** Sunbird RC v2.1.0 and later · **Service** `oid4vc-service` · **Protocols** OpenID4VCI (pre-authorized code flow), OpenID4VP (DCQL); see [Wallet compatibility flags](/credentials/wallets/wallet-integration#wallet-compatibility-flags) for draft levels
 :::
 
-From v2.1.0, Sunbird RC speaks wallet protocols directly: a wallet that supports the profile below (OpenID4VCI pre-authorized code flow, OpenID4VP with DCQL) can receive a credential from a Sunbird RC issuer and present it back to a Sunbird RC verifier without a Sunbird-specific SDK or proprietary API. The protocols are implemented at mixed draft levels and only some wallets have been tried: see [Standards and Interoperability](/learn/standards-and-interoperability#wallet-protocols).
+From v2.1.0, Sunbird RC speaks wallet protocols directly: a wallet that supports the profile below (OpenID4VCI pre-authorized code flow, OpenID4VP with DCQL) can receive a credential from a Sunbird RC issuer and present it back to a Sunbird RC verifier without a Sunbird-specific SDK or proprietary API. The protocols are implemented at mixed draft levels and only some wallets have been tried: see [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols).
 
 :::: steps
 ::: step
@@ -41,7 +41,7 @@ The status reports six core checks: `holderSignature`, `nonce`, `credentialSigna
 :::
 ::::
 
-For setup, see the [Docker Compose setup](/credentials/install/services-setup); for a request-by-request walkthrough, the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api).
+For setup, see the [Docker Compose setup](/credentials/install/docker-compose); for a request-by-request walkthrough, the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api).
 
 ## Wallet compatibility flags
 
@@ -89,7 +89,7 @@ Issuer/verifier-side calls like `POST /oid4vc/offer` and `POST /vp/request` are 
 
 Deep links: `openid-credential-offer://...` (offers), `openid4vp://...` (presentation requests), both delivered as `qr_data`. Holder binding accepts a `did:key`, `did:jwk` or inline JWK, or a DID this deployment's Identity service resolves (its own DIDs, or `did:web`) as `kid` in the PoP JWT, so wallets that don't publish DIDs still work. `oid4vc-service` itself holds no credential keys or storage; only short-lived session state and its own protocol signing key (which lives in Vault via `identity-service`).
 
-For the environment variables (TTL settings, auth, issuer DID), see [Service configuration](/credentials/install/services-setup#service-configuration). Each credential is signed by its schema's `author` DID, falling back to `ISSUER_DID`.
+For the environment variables (TTL settings, auth, issuer DID), see [Service configuration](/credentials/install/docker-compose#service-configuration). Each credential is signed by its schema's `author` DID, falling back to `ISSUER_DID`.
 
 ::: tip
 **Wallets tested so far.** The `oid4vc-service` Postman collection issues `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` and presents `jwt_vc_json`. Its README reports these third-party wallets working: walt.id for `jwt_vc_json` and `vc+sd-jwt` issuance and `vc+sd-jwt` presentation, and Paradym for `jwt_vc_json` and `vc+sd-jwt` presentation. Other wallets may work but haven't been reported.

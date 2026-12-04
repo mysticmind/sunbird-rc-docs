@@ -29,7 +29,7 @@ npm run preview    # serve the production build at http://localhost:4173
 
    ```markdown
    ---
-   title: "Docker Compose Setup"
+   title: "Registry with Docker Compose"
    description: "Run the full Sunbird RC stack on one machine with Docker Compose."
    ---
    ```
@@ -41,8 +41,8 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | Path | Contents |
 | --- | --- |
 | `index.md` | The home page: one card per role ("Choose your path"), each linking to its reading path on `learn/where-to-start.md`, then the intro and "Why Sunbird RC" |
-| `learn/`, `use/`, `community/`, `help/` | Learn (with "Where to start"), Use (Get started, What's new, Upgrading), Community and Reference pages |
-| `registry/` | Everything for the Registry: `architecture/`, `install/` (Docker Compose, and Kubernetes with Helm), `schemas/`, `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
+| `learn/`, `use/`, `community/`, `help/` | Learn (with "Where to start" and the Roadmap), Get started (Get started, Kubernetes with Helm, Upgrading, What's new), Community and Reference pages |
+| `registry/` | Everything for the Registry: `architecture/`, `install/` (Docker Compose), `schemas/` (with attestation policies and existing data stores), `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
 | `credentials/` | Everything for Credentials: `architecture/`, `install/` (Docker Compose), `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
 | `public/` | Images, video and the logo, and the runnable examples (`public/examples/`, see "Examples"), served as-is |
@@ -215,7 +215,7 @@ It needs the tag in `sunbird-rc-core` and the release's images on GHCR. It then:
 2. writes the release notes page, `<product>/releases/<version>.md`: the header, a link to the GitHub release or, when
    there is none, to the changes since the previous release, the images, and `release-todo` notes holding the
    commits that touch the product;
-3. adds the release to the product's release list, the sidebar, the releases overview and "For existing adopters";
+3. adds the release to the product's release list, the sidebar, the releases overview and "Upgrading";
 4. moves the product's image tags in the runnable examples' Compose files to the new release;
 5. with `--api-docs`, regenerates the API reference (`npm run api-docs`, which needs Docker) and lists the fields and
    operations that are new, for `x-since` tags.
@@ -227,7 +227,7 @@ Then it prints what is left, which needs a person:
 * **Add `x-since` tags** for the new API fields the release notes mention.
 * **Update `capabilities.json`** for what the release adds or changes (see "Capabilities").
 * **Run the examples against the new release** (see "Examples"), since their image tags changed.
-* **Check the pages that describe the current release:** "What's new" for existing adopters, and the roadmap.
+* **Check the pages that describe the current release:** "What's new", "Before you upgrade" on Upgrading, and the roadmap.
 * **Run `npm run check-versions` and `npm run build`.**
 
 ## Capabilities
@@ -252,7 +252,7 @@ Pages use placeholders, filled in by the build like the version ones:
 | --- | --- |
 | `{{capabilities}}` | The capability matrix (on Core Capabilities) |
 | `{{capabilities:credentials}}` | The matrix for one product: `registry`, `credentials` or `both` |
-| `{{capability-statuses}}` | The table of status labels (on the Roadmap) |
+| `{{capability-statuses}}` | The table of status labels (on Core Capabilities and the Roadmap) |
 | `{{status:credentials-mdoc}}` | A status badge for one capability, to put next to a heading |
 
 The cards at the top of Core Capabilities (`CoreCapabilities.vue`) name capabilities by id and take their status
@@ -285,9 +285,9 @@ and asks for the example to be run again.
 
 | Example | What it runs | Pages |
 | --- | --- | --- |
-| `registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc` | Registry Docker Compose Setup, Upgrading, Work with the source code |
-| `credentials-standalone/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials Docker Compose Setup, Issue Credentials from Your Own System |
-| `helm/sunbird-rc/` | A Helm chart, with a values file per mode (`values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml`); `values-trial.yaml` adds Postgres and a dev-mode Vault | Kubernetes (Helm) |
+| `registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc` | Registry with Docker Compose, Upgrading, Work with the source code |
+| `credentials-standalone/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials with Docker Compose, Issue credentials from your own system |
+| `helm/sunbird-rc/` | A Helm chart, with a values file per mode (`values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml`); `values-trial.yaml` adds Postgres and a dev-mode Vault | Kubernetes (Helm), at `use/kubernetes.md` |
 
 **Production.** The two Compose examples each have a `docker-compose.prod.yml`, used on top of the same file
 (`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes, at one

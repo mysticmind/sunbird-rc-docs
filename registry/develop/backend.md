@@ -4,12 +4,12 @@ title: "Setup Backend"
 
 # Setup Backend
 
-[Sunbird RC on GitHub](https://github.com/Sunbird-RC) · [Docker Compose Setup](/registry/install/docker-compose)
+[Sunbird RC on GitHub](https://github.com/Sunbird-RC) · [Registry with Docker Compose](/registry/install/docker-compose)
 
 | What                        | Where                                                                                                                                                                                              |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Backend repos               | [github.com/Sunbird-RC](https://github.com/Sunbird-RC)                                                                                                                                             |
-| Deployment | [Docker Compose Setup](/registry/install/docker-compose), for development and production |
+| Deployment | [Registry with Docker Compose](/registry/install/docker-compose), for development and production |
 | Schemas | Your own: in `schemas/` for the [Docker Compose setup](/registry/install/docker-compose); in `java/registry/src/main/resources/public/_schemas` when running from source (create the folder; see [Create your own schemas](/registry/schemas/creating-your-own-schemas)) |
 
 ::: info

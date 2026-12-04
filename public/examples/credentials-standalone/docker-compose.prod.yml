@@ -9,7 +9,7 @@
 #   certificate in certs/ (PROXY_TEMPLATE=http behind a load balancer that terminates TLS)
 # - Vault runs as a server with its data on a volume; you initialise and unseal it yourself (see the docs page)
 # - Every service restarts unless stopped
-# See "Production" on credentials/install/services-setup.md.
+# See "Production" on credentials/install/docker-compose.md.
 
 services:
   db:

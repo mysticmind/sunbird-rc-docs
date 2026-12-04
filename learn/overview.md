@@ -80,7 +80,7 @@ Hear Dr Pramod Varma (then CTO of EkStep Foundation) explain the thinking behind
 ## Explore further
 
 * [Why do we need Sunbird RC?](/learn/why-do-we-need-sunbird-rc)
-* [Core Capabilities](/learn/core-capabilities)
+* [Core capabilities](/learn/core-capabilities)
 * [Workflows](/learn/workflows)
 * [What you get and what you build](/learn/what-you-get-and-what-you-build)
 * [Possibilities](/learn/possibilities)

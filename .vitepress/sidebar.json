@@ -41,23 +41,31 @@
       {
         "text": "Adopters",
         "link": "/learn/adopters"
+      },
+      {
+        "text": "Roadmap",
+        "link": "/learn/roadmap"
       }
     ]
   },
   {
-    "text": "Use",
+    "text": "Get started",
     "items": [
       {
         "text": "Get started",
         "link": "/use/getting-started"
       },
       {
-        "text": "What's new",
-        "link": "/use/releases"
+        "text": "Kubernetes (Helm)",
+        "link": "/use/kubernetes"
       },
       {
         "text": "Upgrading",
-        "link": "/use/for-existing-adopters"
+        "link": "/use/upgrading"
+      },
+      {
+        "text": "What's new",
+        "link": "/use/releases"
       }
     ]
   },
@@ -88,16 +96,12 @@
           {
             "text": "Registry with Docker Compose",
             "link": "/registry/install/docker-compose"
-          },
-          {
-            "text": "Kubernetes (Helm)",
-            "link": "/registry/install/helm"
           }
         ],
         "collapsed": true
       },
       {
-        "text": "Schemas",
+        "text": "Schemas and attestation",
         "items": [
           {
             "text": "Introduction",
@@ -112,8 +116,16 @@
             "link": "/registry/schemas/schema-configuration"
           },
           {
+            "text": "Attestation policies",
+            "link": "/registry/schemas/attestation-policies"
+          },
+          {
             "text": "Custom passwords",
             "link": "/registry/schemas/create-schemas-with-custom-password"
+          },
+          {
+            "text": "Use existing data stores",
+            "link": "/registry/schemas/existing-data-stores"
           }
         ],
         "collapsed": true
@@ -288,10 +300,6 @@
               {
                 "text": "Get attestation certificate",
                 "link": "/registry/api-reference/attestation-api/get-attestation-certificate"
-              },
-              {
-                "text": "Attestation policies",
-                "link": "/registry/api-reference/attestation-api/attestation-policies"
               }
             ],
             "collapsed": true
@@ -432,7 +440,11 @@
         "items": [
           {
             "text": "Credentials with Docker Compose",
-            "link": "/credentials/install/services-setup"
+            "link": "/credentials/install/docker-compose"
+          },
+          {
+            "text": "Kubernetes (Helm)",
+            "link": "/use/kubernetes"
           }
         ],
         "collapsed": true
@@ -604,10 +616,6 @@
         ]
       },
       {
-        "text": "Leveraging existing data stores",
-        "link": "/help/leveraging-existing-data-stores-directories"
-      },
-      {
         "text": "Open source attributions",
         "link": "/help/external-open-source-software-attributions"
       }
@@ -627,10 +635,6 @@
       {
         "text": "Contribution guidebook",
         "link": "/community/contribution-guidebook"
-      },
-      {
-        "text": "Roadmap",
-        "link": "/help/roadmap"
       },
       {
         "text": "Code of Conduct",

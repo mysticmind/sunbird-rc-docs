@@ -16,7 +16,7 @@
 //      otherwise the previous one, reported), makes it current and adds it to the compatibility list
 //   2. writes <product>/releases/<version>.md: header, the GitHub release or a compare link, the commits that touch
 //      the product (for the writer), the images, and release-todo notes for the parts a person writes
-//   3. adds it to the product's release list, the sidebar, the releases overview and "For existing adopters"
+//   3. adds it to the product's release list, the sidebar, the releases overview and "Upgrading"
 //   4. with --api-docs, regenerates the API reference and lists what is new in it
 // Every release-todo note fails the build (scripts/versions/check.mjs) until it is replaced with the real text.
 import { execFileSync } from 'node:child_process'
@@ -173,7 +173,7 @@ for (const p of products) {
   ].join('\n'))
 }
 
-// 3. Release lists, sidebar, overview and "For existing adopters"
+// 3. Release lists, sidebar, overview and "Upgrading"
 for (const p of products) {
   const { label, dir } = PRODUCTS[p]
   // The product's release list: drop the "latest" marks, add the new release first
@@ -211,11 +211,11 @@ for (const p of products) {
   const overview = text('use/releases.md').replace(new RegExp(`^(\\| ${label} \\| [^|]+ \\| )[^|]+( \\|)$`, 'm'), `$1${longDate}$2`)
   put('use/releases.md', overview)
 
-  // "For existing adopters": the release first in the product's list of versions
-  const adopters = text('use/for-existing-adopters.md')
+  // "Upgrading": the release first in the product's list of versions
+  const adopters = text('use/upgrading.md')
   const heading = `**${label}**\n\n`
-  if (adopters.includes(heading)) put('use/for-existing-adopters.md', adopters.replace(heading, `${heading}* [${version}](/${dir}/releases/${version})\n`))
-  else todo.push(`Add ${label} ${version} to "Previous versions" in use/for-existing-adopters.md.`)
+  if (adopters.includes(heading)) put('use/upgrading.md', adopters.replace(heading, `${heading}* [${version}](/${dir}/releases/${version})\n`))
+  else todo.push(`Add ${label} ${version} to "Previous versions" in use/upgrading.md.`)
 
   // The runnable examples: their Compose files and Helm values write each image tag in full, so move this product's
   // images on; the Helm chart's appVersion follows the Registry release
@@ -288,6 +288,6 @@ if (flag('--api-docs')) {
 
 todo.unshift('Finish the release notes: search for release-todo (the build fails until none is left).')
 todo.push(`Update .vitepress/capabilities.json for what this release adds or changes: new capabilities (with "since": "${version}"), and status changes (an Experimental capability now Released, one that is now Legacy). The matrix, badges and cards on learn/core-capabilities.md follow.`)
-todo.push('Check the pages that describe the current release by hand: the pin file on registry/install/docker-compose.md and use/for-existing-adopters.md, "What\'s new" in use/for-existing-adopters.md, and help/roadmap.md.')
+todo.push('Check the pages that describe the current release by hand: the pin file on registry/install/docker-compose.md and use/upgrading.md, "Before you upgrade" in use/upgrading.md, "What\'s new" in use/releases.md, and learn/roadmap.md.')
 todo.push('Run npm run check-versions, then npm run build.')
 console.log(`\nStill to do:\n${todo.map((t, i) => `  ${i + 1}. ${t}`).join('\n')}`)

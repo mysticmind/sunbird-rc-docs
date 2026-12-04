@@ -31,7 +31,7 @@ Software versions and infrastructure needed to run the Sunbird RC registry.
 
 ## Typical production requirements
 
-Sunbird RC runs with Docker Compose on one server ([Docker Compose Setup](/registry/install/docker-compose#production)) or on Kubernetes with Helm across several nodes ([Kubernetes (Helm)](/registry/install/helm)).
+Sunbird RC runs with Docker Compose on one server ([Registry with Docker Compose](/registry/install/docker-compose#production)) or on Kubernetes with Helm across several nodes ([Kubernetes (Helm)](/use/kubernetes)).
 
 
 | Component | Nodes | Specification |

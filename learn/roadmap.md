@@ -10,7 +10,7 @@ Sunbird RC is one package with two components, Registry and Credentials, which c
 
 {{capability-statuses}}
 
-The status of each capability is on [Core Capabilities](/learn/core-capabilities#capability-matrix).
+The status of each capability is on [Core capabilities](/learn/core-capabilities#capability-matrix).
 
 ## Current
 

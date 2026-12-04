@@ -5,7 +5,7 @@ optional profiles: `credentials` (Vault and the Credentials services, for signed
 `oid4vc` (OpenID4VCI and OpenID4VP for wallets). `try.sh` runs a first flow against it.
 
 The docs page that explains it is
-"Docker Compose Setup" (`registry/install/docker-compose.md`);
+"Registry with Docker Compose" (`registry/install/docker-compose.md`);
 it shows the requests straight from `try.sh`.
 
 ## Production

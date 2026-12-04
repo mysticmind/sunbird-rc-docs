@@ -157,14 +157,14 @@ Verifying by id now reports it revoked. Verifying the credential document doesn'
 
 ## Deliver to wallets
 
-To let holders receive credentials straight into a wallet, add the optional OID4VC service and enable OpenID4VCI on the schema. See [Wallet Integration](/credentials/wallets/wallet-integration).
+To let holders receive credentials straight into a wallet, add the optional OID4VC service and enable OpenID4VCI on the schema. See [Wallet integration](/credentials/wallets/wallet-integration).
 
 ## Before production
 
 The example is for local use. Before issuing real credentials:
 
-* **Authentication.** The Credential Issuance service has no authentication of its own, and the example turns it off on the others. Keep all three reachable only from your system: the [production setup](/credentials/install/services-setup#production) binds them to a private address.
-* **Vault.** The example runs Vault in dev mode: in memory, so the issuer's keys are lost when it stops. The [production setup](/credentials/install/services-setup#production) runs it as a server, with storage and unsealing.
+* **Authentication.** The Credential Issuance service has no authentication of its own, and the example turns it off on the others. Keep all three reachable only from your system: the [production setup](/credentials/install/docker-compose#production) binds them to a private address.
+* **Vault.** The example runs Vault in dev mode: in memory, so the issuer's keys are lost when it stops. The [production setup](/credentials/install/docker-compose#production) runs it as a server, with storage and unsealing.
 * **Secrets.** Change `POSTGRES_PASSWORD` and `VAULT_TOKEN`, and keep them out of version control.
 * **DIDs.** Use `did:web` for issuers whose credentials are verified outside your deployment.
 * **Revocation.** Decide whether verifiers need to see revocations. In v2.1.0.1 they can only by verifying by id through your deployment (`GET /credentials/{id}/verify`), because the status list doesn't work yet.
@@ -173,4 +173,4 @@ The example is for local use. Before issuing real credentials:
 
 * API reference: [Identity](/credentials/api-reference/identity-service-apis), [Credential Schema](/credentials/api-reference/credential-schema-apis), [Credential Issuance](/credentials/api-reference/credential-issuance-apis)
 * [Credentials technical specification](/credentials/architecture/technical-specification)
-* [Standards and Interoperability](/learn/standards-and-interoperability)
+* [Standards and interoperability](/learn/standards-and-interoperability)

@@ -34,7 +34,7 @@ For code and documentation contributions to `sunbird-rc-core`, the [contributing
    2. Create it in the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) by selecting the issue template: Bug report, Feature request or Documentation
    3. Never report a security vulnerability in a public issue; use the **Security → Report a vulnerability** tab on the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/security) instead
 3. **Find issues to contribute**
-   1. Look for issues/items tagged as “[good first issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)”. If there are no good first issues, see the [Roadmap](/help/roadmap).
+   1. Look for issues/items tagged as “[good first issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)”. If there are no good first issues, see the [Roadmap](/learn/roadmap).
    2. Navigate using the components (labels) to find items relevant to your skillset/area of interest
    3. Comment on the ticket by tagging at least the current assignee and the reporter to get more clarity if needed or validate your approach to solving the issue. If you are clear on what needs to be done, you can go ahead & create a Pull Request to contribute code.
 4. **Processes and Rituals**

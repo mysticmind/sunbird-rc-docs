@@ -63,7 +63,7 @@ Place the schema JSON in the schemas folder:
 | Setup | Schema folder |
 | --- | --- |
 | [Docker Compose setup](/registry/install/docker-compose) | `schemas/`, next to `docker-compose.yml` |
-| [Kubernetes (Helm)](/registry/install/helm) | `files/schemas/` in the chart, or your own ConfigMap (`schemas.existingConfigMap`) |
+| [Kubernetes (Helm)](/use/kubernetes) | `files/schemas/` in the chart, or your own ConfigMap (`schemas.existingConfigMap`) |
 | Running from source | `java/registry/src/main/resources/public/_schemas` (create it; rebuild after changes, since the files are copied at build time) |
 
 The Registry reads schema files when it starts, so restart it:

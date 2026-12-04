@@ -5,7 +5,7 @@ description: "Run Sunbird RC on Kubernetes with Helm, for production at scale: R
 
 # Kubernetes (Helm)
 
-For production across several nodes, and at national scale. The `sunbird-rc` chart runs **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, behind a gateway with `sunbird-rc-core`'s routes. For one server, [Docker Compose](/registry/install/docker-compose) is simpler.
+For production across several nodes, and at national scale. The `sunbird-rc` chart runs **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, behind a gateway with `sunbird-rc-core`'s routes. For one server, Docker Compose is simpler: see [Registry with Docker Compose](/registry/install/docker-compose) or [Credentials with Docker Compose](/credentials/install/docker-compose).
 
 Choose the mode with its values file:
 
@@ -307,7 +307,7 @@ The chart's `values.yaml` has the image of every service at the current releases
 helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait --timeout 20m
 ```
 
-See [Upgrading](/use/for-existing-adopters) for what changed between releases.
+See [Upgrading](/use/upgrading) for what changed between releases.
 
 ## Coming from the `devops` charts
 

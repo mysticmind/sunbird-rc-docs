@@ -8,4 +8,4 @@ Attestation APIs raise a request to attest some of a record's fields. The reques
 
 - [Raise an attestation](/registry/api-reference/attestation-api/raise-an-attestation)
 - [Get attestation certificate](/registry/api-reference/attestation-api/get-attestation-certificate)
-- [Attestation policies](/registry/api-reference/attestation-api/attestation-policies)
+- [Attestation policies](/registry/schemas/attestation-policies)

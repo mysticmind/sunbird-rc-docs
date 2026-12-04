@@ -22,10 +22,10 @@ One open-source package with two components. You can use either one on its own, 
 
 When both are used together, Registry's signing and DID features (Signature V2) are provided by the Credentials services.
 
-For the full picture, see [Sunbird RC Overview](/learn/overview), [Why do we need Sunbird RC?](/learn/why-do-we-need-sunbird-rc) and [Core Capabilities](/learn/core-capabilities).
+For the full picture, see [Sunbird RC Overview](/learn/overview), [Why do we need Sunbird RC?](/learn/why-do-we-need-sunbird-rc) and [Core capabilities](/learn/core-capabilities).
 
 ::: tip
-**Works with standards-based wallets.** Through the OID4VC microservice, Sunbird RC speaks OpenID4VCI (issuance, pre-authorized code flow) and OpenID4VP (presentation, DCQL queries), so third-party wallets that support this profile can fetch, hold and present credentials issued by the platform. See [Standards and Interoperability](/learn/standards-and-interoperability#wallets-tested) for the wallets tested so far.
+**Works with standards-based wallets.** Through the OID4VC microservice, Sunbird RC speaks OpenID4VCI (issuance, pre-authorized code flow) and OpenID4VP (presentation, DCQL queries), so third-party wallets that support this profile can fetch, hold and present credentials issued by the platform. See [Standards and interoperability](/learn/standards-and-interoperability#wallets-tested) for the wallets tested so far.
 :::
 
 ## What you build or bring

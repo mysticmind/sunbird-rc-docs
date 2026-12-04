@@ -1,9 +1,9 @@
 ---
-title: "Leveraging Existing data stores"
+title: "Use existing data stores"
 description: "Leverage existing trustworthy sources of data to accelerate registry implementation."
 ---
 
-# Leveraging Existing data stores
+# Use existing data stores
 
 Leverage existing trustworthy sources of data to accelerate registry implementation.
 

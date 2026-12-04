@@ -5,7 +5,7 @@ description: "Run the Sunbird RC Credentials services with Docker Compose, on yo
 
 # Credentials with Docker Compose
 
-Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`public/examples/credentials-standalone`]({{repo-url}}/public/examples/credentials-standalone) in this documentation's repository, and [Issue Credentials from Your Own System](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
+Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`public/examples/credentials-standalone`]({{repo-url}}/public/examples/credentials-standalone) in this documentation's repository, and [Issue credentials from your own system](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
 
 ```bash
 mkdir sunbird-rc-credentials && cd sunbird-rc-credentials
@@ -30,7 +30,7 @@ As downloaded, Vault runs in dev mode (in memory, so keys are lost when it stops
 
 Swagger UI: `<service-url>/api` on each service (for example `http://localhost:3332/api`).
 
-On Kubernetes, use the Helm chart's Credentials-only mode: see [Kubernetes (Helm)](/registry/install/helm). To change the services themselves, see [Work with the source code](/credentials/develop/source-code).
+On Kubernetes, use the Helm chart's Credentials-only mode: see [Kubernetes (Helm)](/use/kubernetes). To change the services themselves, see [Work with the source code](/credentials/develop/source-code).
 
 ## Production
 

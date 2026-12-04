@@ -7,7 +7,7 @@ description: "The open standards Sunbird RC implements, how far, and what it doe
 
 The open standards Sunbird RC implements, how far, and what it doesn't implement. Use it to check Sunbird RC against your requirements before you build on it.
 
-This page describes **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, and was checked against their source code. Status labels are explained on the [Roadmap](/help/roadmap#status-labels); the full list of capabilities is on [Core Capabilities](/learn/core-capabilities#capability-matrix).
+This page describes **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, and was checked against their source code. Status labels are explained on [Core capabilities](/learn/core-capabilities#status-labels), which also has the full list of capabilities in its [capability matrix](/learn/core-capabilities#capability-matrix).
 
 ## At a glance
 
@@ -79,7 +79,7 @@ So in v2.1.0.1, the only way to see that a credential was revoked is to verify i
 
 ## Wallet protocols
 
-Wallet protocols are provided by the OID4VC service, which is optional and enabled separately. See [Wallet Integration](/credentials/wallets/wallet-integration).
+Wallet protocols are provided by the OID4VC service, which is optional and enabled separately. See [Wallet integration](/credentials/wallets/wallet-integration).
 
 ### Issuance: OpenID4VCI {{status:credentials-oid4vci}}
 

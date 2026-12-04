@@ -4,14 +4,14 @@ A local stack of the Sunbird RC Credentials services (Identity, Credential Schem
 Postgres and Vault, without the Registry, and a script that issues, verifies and revokes a credential against it.
 
 The guide that explains each step is
-"Issue Credentials from Your Own System"
+"Issue credentials from your own system"
 (`credentials/guides/issue-from-your-system.md`); it shows the requests straight from `try.sh`.
 
 ## Production
 
 `docker-compose.prod.yml` (with `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml` in `.env`) adds nginx with
 HTTPS (`nginx/`, your certificate in `certs/`), Vault as a server that you initialise and unseal, no published internal ports, and restart policies. See
-"Production" on `credentials/install/services-setup.md`.
+"Production" on `credentials/install/docker-compose.md`.
 
 ## Run it
 

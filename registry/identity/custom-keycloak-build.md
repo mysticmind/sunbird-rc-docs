@@ -44,7 +44,7 @@ docker build -t <your-registry>/sunbird-rc-keycloak:<tag> --build-arg KEYCLOAK_D
 ::: step
 ### Push it
 
-Push it to your Docker registry, then use it in place of `ghcr.io/sunbird-rc/sunbird-rc-keycloak`: the `keycloak` service's `image` in the [Docker Compose setup](/registry/install/docker-compose), or `keycloak.image` in the [Helm chart](/registry/install/helm).
+Push it to your Docker registry, then use it in place of `ghcr.io/sunbird-rc/sunbird-rc-keycloak`: the `keycloak` service's `image` in the [Docker Compose setup](/registry/install/docker-compose), or `keycloak.image` in the [Helm chart](/use/kubernetes).
 :::
 ::::
 

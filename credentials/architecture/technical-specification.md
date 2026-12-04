@@ -21,7 +21,7 @@ Sunbird RC Credentials builds, signs, stores and verifies these credentials on t
 | --- | --- |
 | **Portable** | Once issued, a credential is controlled by its holder and can be carried, stored and presented independently of the issuer's systems. |
 | **Tamper-evident** | Every credential is cryptographically signed by the issuer. Any modification after issuance invalidates the signature. |
-| **Interoperable** | Issuance and verification run over open protocols (W3C VC Data Model, OpenID4VCI, OpenID4VP), so credentials from one deployment can be verified by other parties that can resolve the issuer's DID (use `did:web` for that), not just other Sunbird RC instances. See [Standards and Interoperability](/learn/standards-and-interoperability) for the profile supported. |
+| **Interoperable** | Issuance and verification run over open protocols (W3C VC Data Model, OpenID4VCI, OpenID4VP), so credentials from one deployment can be verified by other parties that can resolve the issuer's DID (use `did:web` for that), not just other Sunbird RC instances. See [Standards and interoperability](/learn/standards-and-interoperability) for the profile supported. |
 
 ## Terminology
 
@@ -239,7 +239,7 @@ Discovery via `/.well-known/openid-credential-issuer`.
 4. `GET /vp/status/:id`
 ::::
 
-Wallets that support this profile (OpenID4VCI pre-authorized code flow, OpenID4VP with DCQL) can fetch and present credentials issued through this service, without a Sunbird-specific SDK. See [Standards and Interoperability](/learn/standards-and-interoperability#wallet-protocols) for the draft levels and the wallets tested.
+Wallets that support this profile (OpenID4VCI pre-authorized code flow, OpenID4VP with DCQL) can fetch and present credentials issued through this service, without a Sunbird-specific SDK. See [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols) for the draft levels and the wallets tested.
 
 ## Use cases
 

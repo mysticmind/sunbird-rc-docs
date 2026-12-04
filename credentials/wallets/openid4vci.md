@@ -78,7 +78,7 @@ The wallet presents a proof-of-possession (bound via `kid`, or an inline JWK/`di
 ::: step
 ### Request
 
-Requests are signed (JAR, with a `did:` `client_id`) when `OID4VP_SIGN_REQUEST` is `true` (the service default) and `VERIFIER_DID` is a `did:web`. The shipped Docker Compose files send them unsigned, with a `redirect_uri:` `client_id`. A legacy pre-draft-22 mode is also available (see [Wallet Integration](/credentials/wallets/wallet-integration), Wallet compatibility flags).
+Requests are signed (JAR, with a `did:` `client_id`) when `OID4VP_SIGN_REQUEST` is `true` (the service default) and `VERIFIER_DID` is a `did:web`. The shipped Docker Compose files send them unsigned, with a `redirect_uri:` `client_id`. A legacy pre-draft-22 mode is also available (see [Wallet integration](/credentials/wallets/wallet-integration), Wallet compatibility flags).
 :::
 
 ::: step
@@ -90,7 +90,7 @@ The wallet posts to `/vp/response` (`direct_post`) with its `vp_token`: a JSON o
 ::: step
 ### Verification chain
 
-`oid4vc-service` checks, in order: holder/device signature, nonce/session-transcript freshness, each embedded credential's signature and revocation status, holder binding, and finally DCQL satisfaction against the disclosed claims. Some checks are limited in v2.1.0.1: see What the checks cover on [Wallet Integration](/credentials/wallets/wallet-integration#verifier-flow).
+`oid4vc-service` checks, in order: holder/device signature, nonce/session-transcript freshness, each embedded credential's signature and revocation status, holder binding, and finally DCQL satisfaction against the disclosed claims. Some checks are limited in v2.1.0.1: see What the checks cover on [Wallet integration](/credentials/wallets/wallet-integration#verifier-flow).
 :::
 
 ::: step
@@ -100,15 +100,15 @@ The wallet posts to `/vp/response` (`direct_post`) with its `vp_token`: a JSON o
 :::
 ::::
 
-For the configuration reference, see [Service configuration](/credentials/install/services-setup#service-configuration). The `services/oid4vc-service/README.md` in `sunbird-rc-core` has background on the design; its setup steps differ from this site's.
+For the configuration reference, see [Service configuration](/credentials/install/docker-compose#service-configuration). The `services/oid4vc-service/README.md` in `sunbird-rc-core` has background on the design; its setup steps differ from this site's.
 
 ## Getting started
 
-With the [Credentials Docker Compose setup](/credentials/install/services-setup) (or the [Registry's](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp), with `--profile credentials` added):
+With the [Credentials Docker Compose setup](/credentials/install/docker-compose) (or the [Registry's](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp), with `--profile credentials` added):
 
 ```bash
 docker compose --profile oid4vc up -d --wait
 curl -s http://localhost:3400/health
 ```
 
-For a request-by-request walkthrough, see the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api); for production, see [Production](/credentials/install/services-setup#production).
+For a request-by-request walkthrough, see the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api); for production, see [Production](/credentials/install/docker-compose#production).

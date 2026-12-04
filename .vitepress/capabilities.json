@@ -42,7 +42,7 @@
       "name": "Attestation and claim workflows",
       "status": "released",
       "note": "On by default, including in the Docker Compose setup",
-      "page": "/registry/api-reference/attestation-api/attestation-policies"
+      "page": "/registry/schemas/attestation-policies"
     },
     {
       "id": "registry-consent",

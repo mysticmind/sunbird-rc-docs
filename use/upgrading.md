@@ -1,37 +1,28 @@
 ---
 title: "Upgrading"
-description: "What's new, what changed, and how to upgrade an existing Sunbird RC deployment."
+description: "What changed, what stays compatible, and how to upgrade an existing Sunbird RC deployment."
 ---
 
 # Upgrading
 
-What's new, what changed, and how to upgrade an existing Sunbird RC deployment.
+What changed, what stays compatible, and how to upgrade an existing Sunbird RC deployment.
 
-Already running Sunbird RC? This page brings together what you need before moving to a newer release: what's new, what changed, what stays compatible, and how to upgrade.
+Already running Sunbird RC? This page brings together what you need before moving to a newer release: what changed, what stays compatible, and how to upgrade.
 
 ::: info
 **One detail is still being confirmed:** whether credentials issued under Signature V1 can still be verified after switching to V2 (marked **Being confirmed** below). Check the release notes and ask on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions) before relying on it.
 :::
 
-## What's new
+## Before you upgrade
 
-**Credentials v2.1.0.1** is a patch for the Credentials services, and runs with Registry v2.1.0. The identity service
-creates keys only for DIDs that sign, and credential, status list and schema ids are created without DID documents by
-default. If anything resolves those ids, set `RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS` (see the
-[v2.1.0.1 release notes](/credentials/releases/v2.1.0.1)).
+[What's new](/use/releases) summarises each release. Two changes in the current releases affect an upgrade:
 
-**v2.1.0** adds the **OID4VC service**, which lets standards-based wallets receive credentials through OpenID4VCI (pre-authorized code flow) and present them through OpenID4VP (DCQL queries). The service is **opt-in**: it only runs when you enable the `oid4vc` profile, so an existing deployment keeps working as before until you turn it on.
-
-The release also:
-
-* adds support for the W3C Verifiable Credentials Data Model 2.0
-* adds status list support in the credentials service, turned off by default (`STATUS_LIST_ENABLED=false`); in v2.1.0.1 it doesn't work, as no credential gets a status entry
-* adds EC P-256 (`JsonWebKey2020`) keys in the identity service, used for ES256 signatures on `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` credentials
-* fixes known CVEs and updates the runtime and dependencies of every service in the repository
-
-* [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0)
-* [Registry v2.1.0 release notes](/registry/releases/v2.1.0)
-* [Wallet Integration](/credentials/wallets/wallet-integration): how the OID4VC service works with wallets
+* **Credentials v2.1.0.1** creates credential, status list and schema ids without DID documents by default. If
+  anything resolves those ids, set `RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS` (see the
+  [v2.1.0.1 release notes](/credentials/releases/v2.1.0.1)).
+* **v2.1.0** adds the OID4VC service. It is **opt-in**: it only runs when you enable the `oid4vc` profile, so an
+  existing deployment keeps working as before until you turn it on (see
+  [Enable the OID4VC service](#optional-enable-the-oid4vc-service) below).
 
 ## What changed from v1 to v2
 
@@ -105,7 +96,7 @@ Credentials `{{version:credentials}}` creates credential, status list and schema
 docker compose --profile credentials --profile oid4vc up -d --wait
 ```
 
-See [Wallet Integration](/credentials/wallets/wallet-integration) for the settings it needs. For the Registry to create a wallet offer when it issues a credential, set `OID4VC_ENABLED=true` in `.env`.
+See [Wallet integration](/credentials/wallets/wallet-integration) for the settings it needs. For the Registry to create a wallet offer when it issues a credential, set `OID4VC_ENABLED=true` in `.env`.
 :::
 
 :::: step

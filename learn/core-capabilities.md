@@ -11,11 +11,17 @@ What Sunbird RC can do out of the box, with Registry and Credentials, used on th
 
 Sunbird RC is one open-source package with two components, **Registry** and **Credentials**. You can use either one on its own, or both together. This page lists what each component can do and the status of each capability.
 
+## Status labels
+
+Every capability on this site carries one of these labels.
+
+{{capability-statuses}}
+
 ## Capability matrix
 
-Each capability's status, and the release it arrived in where that is recent. The labels are explained on the [Roadmap](/help/roadmap#status-labels).
+Each capability's status, and the release it arrived in where that is recent. The labels are explained under [Status labels](#status-labels).
 
-For the standards behind these capabilities, and what Sunbird RC doesn't implement, see [Standards and Interoperability](/learn/standards-and-interoperability).
+For the standards behind these capabilities, and what Sunbird RC doesn't implement, see [Standards and interoperability](/learn/standards-and-interoperability).
 
 {{capabilities}}
 
@@ -107,7 +113,7 @@ Definitions of each level, and how they map to existing Sunbird RC concepts such
 
 **Where it fits.** The Authority Service sits in front of Sunbird RC and works across both components. Whether it is optional, and how it is used alongside direct calls to the Registry and Credentials APIs, is being confirmed.
 
-**Status and scope.** Not included in any release. The target release and first-release scope are being confirmed; see the [Roadmap](/help/roadmap). Follow progress on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
+**Status and scope.** Not included in any release. The target release and first-release scope are being confirmed; see the [Roadmap](/learn/roadmap). Follow progress on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
 
 ## Core Registry Verbs
 

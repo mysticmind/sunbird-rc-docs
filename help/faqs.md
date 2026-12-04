@@ -24,7 +24,7 @@ Yes. The Credentials services (identity, credential schema, credential issuance 
 
 ### What makes Sunbird RC verifiable credentials secure and tamper-proof?
 
-Each credential carries a digital signature made with the issuer's private key (Ed25519, RSA, or ES256 on P-256), which is held in HashiCorp Vault and never leaves the Identity service. Any change to the credential breaks the signature, and verifiers check it with the issuer's public key from its DID document. The QR code on a rendered credential links to its verify endpoint by default, or with `QR_TYPE=W3C_VC` contains the whole signed credential, encoded with MOSIP PixelPass. See [Standards and Interoperability](/learn/standards-and-interoperability).
+Each credential carries a digital signature made with the issuer's private key (Ed25519, RSA, or ES256 on P-256), which is held in HashiCorp Vault and never leaves the Identity service. Any change to the credential breaks the signature, and verifiers check it with the issuer's public key from its DID document. The QR code on a rendered credential links to its verify endpoint by default, or with `QR_TYPE=W3C_VC` contains the whole signed credential, encoded with MOSIP PixelPass. See [Standards and interoperability](/learn/standards-and-interoperability).
 
 ### Can the credentials issued by Sunbird RC be in multiple languages?
 
@@ -56,7 +56,7 @@ One of them is the [education walkthrough](/learn/use-case-walkthroughs#educatio
 
 ### How do we deploy Sunbird RC?
 
-With Docker Compose, for development and production alike: see [Docker Compose Setup](/registry/install/docker-compose) for the Registry (with the Credentials services as an option) and [Credentials Docker Compose Setup](/credentials/install/services-setup) for the Credentials services on their own. Each has a production section. For production across several nodes, or at national scale, use [Kubernetes (Helm)](/registry/install/helm).
+With Docker Compose, for development and production alike: see [Registry with Docker Compose](/registry/install/docker-compose) for the Registry (with the Credentials services as an option) and [Credentials with Docker Compose](/credentials/install/docker-compose) for the Credentials services on their own. Each has a production section. For production across several nodes, or at national scale, use [Kubernetes (Helm)](/use/kubernetes).
 
 ### How are the security and privacy concerns handled when working with verifiable identity?
 
@@ -87,7 +87,7 @@ Sunbird RC welcomes contributions from the community. There are several ways in 
 3. Write down your requirements and the features you will use.
 4. Run a setup from [Get started](/use/getting-started):
    * Credentials only: [Issue credentials from your own system](/credentials/guides/issue-from-your-system), which runs the Credentials services on their own with Docker Compose.
-   * Registry and credentials: [Docker Compose Setup](/registry/install/docker-compose), which starts both.
+   * Registry and credentials: [Registry with Docker Compose](/registry/install/docker-compose), which starts both.
 5. [Create your own schemas](/registry/schemas/creating-your-own-schemas) and [configure them](/registry/schemas/schema-configuration).
 6. For complete examples on the current release, see the [reference implementations](https://github.com/Sunbird-RC/sunbird-rc-reference-implementations).
 7. If you are still stuck, use the site search, or ask on Discord or GitHub Discussions.
@@ -103,7 +103,7 @@ Sunbird RC welcomes contributions from the community. There are several ways in 
 
 ### What are the differences between registry release v1 and release v2?
 
-The main change is how the Registry signs credentials: from v2 it can use the legacy signer (Signature V1) or the Credentials services (Signature V2), chosen with `signature_provider`. v2 also paginates the list-entity and search APIs, with a different response structure. See [What changed from v1 to v2](/use/for-existing-adopters#what-changed-from-v1-to-v2) for the full comparison, and the release notes for details.
+The main change is how the Registry signs credentials: from v2 it can use the legacy signer (Signature V1) or the Credentials services (Signature V2), chosen with `signature_provider`. v2 also paginates the list-entity and search APIs, with a different response structure. See [What changed from v1 to v2](/use/upgrading#what-changed-from-v1-to-v2) for the full comparison, and the release notes for details.
 
 ## Registry
 
@@ -154,7 +154,7 @@ Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and 
 
 ### The registry is throwing unauthorized issues (401) on retrieving entity. The registry throws "getaddrinfo ENOTFOUND keycloak" error.
 
-A token's issuer must match the address the Registry knows Keycloak by (`OAUTH2_RESOURCES_0_URI`; `http://keycloak:8080` in the Docker Compose setup). From your machine, request tokens at that address while pointing the name at your machine, for example with `curl --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token ...`. See [Docker Compose Setup](/registry/install/docker-compose) and [Generate admin token](/registry/api-reference/registry/generate-admin-token).
+A token's issuer must match the address the Registry knows Keycloak by (`OAUTH2_RESOURCES_0_URI`; `http://keycloak:8080` in the Docker Compose setup). From your machine, request tokens at that address while pointing the name at your machine, for example with `curl --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token ...`. See [Registry with Docker Compose](/registry/install/docker-compose) and [Generate admin token](/registry/api-reference/registry/generate-admin-token).
 
 If that doesn't resolve the problem, follow these steps.
 
@@ -214,7 +214,7 @@ The registry itself supports only PostgreSQL; other databases are experimental. 
 
 ### How to setup keycloak with sunbird RC and what are the prerequisites needed?
 
-Follow the [Docker Compose Setup](/registry/install/docker-compose), which brings up Keycloak along with the other services and sets it up. What you need to run it is in [Get started](/use/getting-started).\
+Follow the [Registry with Docker Compose](/registry/install/docker-compose), which brings up Keycloak along with the other services and sets it up. What you need to run it is in [Get started](/use/getting-started).\
 The following keycloak configurations need to be configured in SB-RC.
 
 These are the `sunbird_sso_*` settings of the `registry` service in the Docker Compose setup's [docker-compose.yml]({{repo-url}}/public/examples/registry/docker-compose.yml).
