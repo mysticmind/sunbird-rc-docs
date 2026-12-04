@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # region setup
-source .env   # KEYCLOAK_SECRET and KEYCLOAK_DEFAULT_USER_PASSWORD; run from the folder with .env
+if [ -f .env ]; then source .env; fi   # KEYCLOAK_SECRET and KEYCLOAK_DEFAULT_USER_PASSWORD (or set them yourself)
 REGISTRY=${REGISTRY:-http://localhost:8081}
 # Ask Keycloak for tokens as "keycloak:8080", the address the Registry knows it by: a token's issuer must match
 TOKEN_URL=http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token

@@ -7,7 +7,7 @@ description: "Run the Sunbird RC Registry with Docker Compose: Keycloak, the Reg
 
 Runs the Registry with Postgres, Keycloak (sign-in) and the Claims service (attestation), with authentication on. Two optional profiles add signed credentials from records (the Credentials services) and wallet support (OpenID4VCI / OpenID4VP).
 
-The Compose file sets the image of every service to the version that goes with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, so there is nothing to pin. The files are in [`public/examples/registry`]({{repo-url}}/public/examples/registry) in this documentation's repository, with a `try.sh` that runs the first flow below.
+The Compose file sets the image of every service to the version that goes with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, so there is nothing to pin. The files are in [`public/examples/registry`]({{repo-tree}}/public/examples/registry) in this documentation's repository, with a `try.sh` that runs the first flow below.
 
 ::: info
 **System requirements**: 4 cores · 8 GB RAM · 20 GB disk for a local setup. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes several minutes.
@@ -116,11 +116,13 @@ docker compose --profile credentials up -d --wait
 
 The Registry restarts with signing on. A schema needs a `credentialTemplate` for its records to be signed; in the sample, it maps the learner's fields into a W3C credential. The template's `credentialSubject` must have an `id`, or issuing fails.
 
-Records you create are signed; records created by invitation are not (by default, `invite_signature_enabled=true` skips signing for invites). With signing on, `try.sh` also creates a record and fetches its credential:
+Records you create are signed; records created by invitation are not. Despite its name, `invite_signature_enabled=true` (the default) makes invitations skip signing; set it to `false` to sign them too. With signing on, `try.sh` also creates a record and fetches its credential:
 
 <<< @/public/examples/registry/try.sh#signed{bash}
 
-The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates for the schema. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
+The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates for the schema (an `issuer` in the template is replaced by it).
+
+To check a credential, send its id to the [Verify API](/registry/api-reference/other-apis#verify); to withdraw it, use [Revoke a credential](/registry/api-reference/registry#revoke-a-credential). Verify by id after revoking: verifying the whole credential document doesn't check revocation. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
 
 ::: info
 Vault runs in dev mode in this setup: in memory, so the issuer's keys are lost when it stops. [Production](#production) runs it as a server.
@@ -132,10 +134,10 @@ To issue credentials to wallets and verify presentations from them, also start t
 
 ```bash
 docker compose --profile credentials --profile oid4vc up -d --wait
-curl -f http://localhost:3400/health
+curl -fsS http://localhost:3400/health
 ```
 
-With `OID4VC_ENABLED=true` in `.env`, the Registry also creates a wallet offer for each credential it issues. See [Wallet integration](/credentials/wallets/wallet-integration).
+`OID4VC_ENABLED=true` in `.env` turns on the Registry's wallet-offer hook, but in {{version:registry}} it doesn't give a holder a usable offer: it asks the OID4VC service for an offer by the schema's name, which only works if that credential schema has been opted into OpenID4VCI, and the offer it gets back is only logged, not returned or stored. To put a record's credential in a wallet, create the offer yourself with the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api), from a schema opted in as [Wallet integration](/credentials/wallets/wallet-integration) describes.
 
 ## Not included
 
@@ -143,7 +145,7 @@ These services are in the full `sunbird-rc-core` Compose file but not in this se
 
 ## Production
 
-Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-url}}/public/examples/registry/nginx) folder on top. They change four things:
+Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-tree}}/public/examples/registry/nginx) folder on top. They change four things:
 
 * **One way in.** nginx, with `sunbird-rc-core`'s image and routes, serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. No other service publishes a port.
 * **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry checks them against it.
@@ -177,7 +179,7 @@ Point DNS for a host name at the server, open ports 80 and 443, and set `PUBLIC_
 | `/registry/` | The Registry APIs, e.g. `/registry/api/v1/Learner` |
 | `/auth/` | Keycloak |
 | `/claim-ms/` | Claims |
-| `/oid4vc/`, `/vp/`, `/.well-known/openid-credential-issuer`, `/.well-known/openid-configuration`, `/oid4vc-jwks.json` | OID4VC, with the `oid4vc` profile |
+| `/oid4vc/`, `/vp/`, `/.well-known/openid-credential-issuer`, `/.well-known/openid-configuration`, `/oid4vc-jwks.json` | OID4VC, with the `oid4vc` profile (`/oid4vc-jwks.json` is the service's `/.well-known/jwks.json`, which lists keys only after the first issuance) |
 
 ::: warning
 The Claims service has no authentication of its own. Remove its route from `nginx/routes.conf` unless clients outside the server need it.

@@ -13,9 +13,9 @@ Choose the mode with its values file:
 | --- | --- | --- |
 | **Registry only** | `values-registry.yaml` | The Registry, Keycloak and the Claims service, behind the gateway |
 | **Credentials only** | `values-credentials.yaml` | Identity, Credential Schema and Credential Issuance, for issuing from your own system, and the OID4VC service for wallets behind the gateway |
-| **Registry and Credentials** | `values-registry-credentials.yaml` | All of them: the Registry signs a credential for each record, and creates a wallet offer for it |
+| **Registry and Credentials** | `values-registry-credentials.yaml` | All of them: the Registry signs a credential for each record, and the OID4VC service serves wallets |
 
-The chart is in [`public/examples/helm/sunbird-rc`]({{repo-url}}/public/examples/helm/sunbird-rc) in this documentation's repository: [`values.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values.yaml) has every setting, with production defaults, and [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) the settings for a trial.
+The chart is in [`public/examples/helm/sunbird-rc`]({{repo-tree}}/public/examples/helm/sunbird-rc) in this documentation's repository: [`values.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values.yaml) has every setting, with production defaults, and [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) the settings for a trial.
 
 | Service | Replicas by default | Notes |
 | --- | --- | --- |
@@ -29,7 +29,7 @@ The chart is in [`public/examples/helm/sunbird-rc`]({{repo-url}}/public/examples
 ## Before you start
 
 * Kubernetes 1.30 or later, `kubectl` and Helm 3.14 or later (Helm 4 works).
-* An ingress controller, and a host name for Sunbird RC whose DNS points at it.
+* **Production:** an ingress controller, and a host name for Sunbird RC whose DNS points at it. The trial needs neither.
 * **Production:** a PostgreSQL database, and (for signed credentials) a HashiCorp Vault. See [Production](#production).
 * The images are published for `linux/amd64` only: run Sunbird RC on amd64 nodes.
 
@@ -37,24 +37,54 @@ Get the chart:
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/mysticmind/sunbird-rc-docs.git
-cd sunbird-rc-docs && git sparse-checkout set public/examples/helm && cd public/examples/helm
+cd sunbird-rc-docs && git sparse-checkout set public/examples/helm public/examples/registry public/examples/credentials-standalone
+cd public/examples/helm
 ```
 
 ## Try it
 
-Add `values-trial.yaml` after the mode's file: it runs Postgres and a dev-mode Vault inside the release, one replica each.
+On any cluster, with no ingress or DNS: add [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) after the mode's file. It runs Postgres and a dev-mode Vault inside the release, one replica each, turns the Ingress off, and sets `publicHost` to the gateway's in-cluster name, `gateway.sunbird-rc.svc.cluster.local`: tokens are issued for that address and the Registry checks them there, so pods must reach it. Install in another namespace and you must change it to match (`--set publicHost=gateway.<namespace>.svc.cluster.local`).
 
-```bash
+Install one release per namespace: the services keep their Docker Compose names (`registry`, `keycloak`, `identity`, ...), so the gateway uses the same routes. Then run the Docker Compose examples' scripts against it, through `kubectl port-forward`. The trial's secrets are in the values file: the `admin-api` client secret is `trial-client-secret`, the default user password `trial-owner`, and the Keycloak admin password `trial-admin`.
+
+::: code-group
+
+```bash [Registry only]
 helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
-  -f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml \
-  --set publicHost=rc.example.org --wait --timeout 20m
+  -f sunbird-rc/values-registry.yaml -f sunbird-rc/values-trial.yaml --wait --timeout 20m
+
+kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+cd ../registry
+KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner \
+  REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
 ```
 
-Install one release per namespace: the services keep the names they have in the Docker Compose setup (`registry`, `keycloak`, `identity`, ...), so the gateway can use the same routes. Then run the Docker Compose examples' scripts against it: the [Registry's `try.sh`]({{repo-url}}/public/examples/registry/try.sh) through the gateway, or for Credentials only the [Credentials `try.sh`]({{repo-url}}/public/examples/credentials-standalone/try.sh) against the in-cluster APIs (with `kubectl port-forward`):
+```bash [Credentials only]
+helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
+  -f sunbird-rc/values-credentials.yaml -f sunbird-rc/values-trial.yaml --wait --timeout 20m
+
+kubectl -n sunbird-rc port-forward svc/identity 3332:3332 &
+kubectl -n sunbird-rc port-forward svc/credential-schema 3333:3333 &
+kubectl -n sunbird-rc port-forward svc/credential 3000:3000 &
+cd ../credentials-standalone && bash try.sh
+```
+
+```bash [Registry and Credentials]
+helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
+  -f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml --wait --timeout 20m
+
+kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+cd ../registry
+KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner SIGNATURE_ENABLED=true \
+  REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
+```
+
+:::
+
+`try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record and fetches its signed credential. To remove the trial:
 
 ```bash
-REGISTRY=http://rc.example.org/registry AUTH=http://rc.example.org bash try.sh   # Registry
-IDENTITY=http://localhost:3332 SCHEMA=http://localhost:3333 CREDENTIAL=http://localhost:3000 bash try.sh   # Credentials
+helm uninstall rc -n sunbird-rc && kubectl delete namespace sunbird-rc
 ```
 
 Not for production: Vault keeps keys in memory, and the trial secrets are in the file.

@@ -2,9 +2,15 @@
 # production: Vault keeps keys in memory, and the secrets below are known to everyone.
 #
 #   helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
-#     -f values-registry-credentials.yaml -f values-trial.yaml --set publicHost=<host>
+#     -f values-registry-credentials.yaml -f values-trial.yaml
+#
+# Reached with kubectl port-forward, so no ingress or DNS is needed. Tokens are issued for publicHost and the Registry
+# checks them there, so it is the gateway's in-cluster name: change the namespace in it if you install elsewhere.
 
+publicHost: gateway.sunbird-rc.svc.cluster.local
 publicScheme: http
+ingress:
+  enabled: false
 
 secrets:
   postgresPassword: trial-postgres

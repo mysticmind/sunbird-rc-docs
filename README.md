@@ -83,7 +83,7 @@ Pages can also use placeholders that the build fills in, code blocks included:
 | --- | --- | --- |
 | `{{version:registry}}`, `{{version:credentials}}`, `{{version:registry:<image>}}`, `{{version-compatibility}}` | The current releases, an image's version, the compatibility table | "Versions" |
 | `{{capabilities}}`, `{{capability-statuses}}`, `{{status:<id>}}` | The capability matrix, the status labels, a status badge | "Capabilities" |
-| `{{repo-url}}`, `{{repo-raw}}` | This repository's files on GitHub, to browse or to download | "Examples" |
+| `{{repo-url}}`, `{{repo-tree}}`, `{{repo-raw}}` | This repository's files and folders on GitHub, to browse or to download | "Examples" |
 
 When blocks are nested, the outer block needs more colons than the inner one.
 Components are used as tags in Markdown; Vue components need no import, as `.vitepress/theme/index.ts` registers them.
@@ -263,8 +263,9 @@ id, a `page` or heading that doesn't exist, a `since` without release notes (or 
 ## Examples
 
 `public/examples/` holds runnable setups that guides take their code from, so what a page shows is what was run.
-Pages link to them in this repository on GitHub, with two placeholders: `{{repo-url}}` to browse a file
-(`{{repo-url}}/public/examples/<example>/<file>`) and `{{repo-raw}}` to download it with `curl`. Both come from
+Pages link to them in this repository on GitHub, with three placeholders: `{{repo-url}}` to browse a file
+(`{{repo-url}}/public/examples/<example>/<file>`), `{{repo-tree}}` to browse a folder, and `{{repo-raw}}` to download a
+file with `curl`. All come from
 `REPO` and `BRANCH` in `.vitepress/config.mts`. Each example has a README saying how to run it.
 
 A guide shows a file, or one region of it, with VitePress snippet imports:

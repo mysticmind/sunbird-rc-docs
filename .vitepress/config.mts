@@ -67,12 +67,15 @@ const wrappers: Record<string, string> = {
 // GitHub, for the pages and their Markdown copies:
 //   {{repo-url}}  browse a file, e.g. {{repo-url}}/public/examples/registry/docker-compose.yml
 //   {{repo-raw}}  download it, e.g. curl -fsSO {{repo-raw}}/public/examples/registry/docker-compose.yml
+//   {{repo-tree}} browse a folder, e.g. {{repo-tree}}/public/examples/registry
 const REPO_URL = `${REPO}/blob/${BRANCH}`
+const REPO_TREE = `${REPO}/tree/${BRANCH}`
 const REPO_RAW = `${REPO.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/${BRANCH}`
 const fill = (src: string, where?: string) =>
   applyCapabilities(applyVersions(src, versions, where), capabilities, where)
     .replace(/\{\{repo-url\}\}/g, REPO_URL)
     .replace(/\{\{repo-raw\}\}/g, REPO_RAW)
+    .replace(/\{\{repo-tree\}\}/g, REPO_TREE)
 
 export default defineConfig({
   title: 'Sunbird RC',
