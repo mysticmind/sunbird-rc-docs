@@ -322,8 +322,15 @@ under emulation, and a first start takes several minutes.
   (a real HTTP-01 challenge through the Ingress; only `server` differs, plus `skipTLSVerify` for Pebble's own
   certificate); and Vault's `awskms` seal against LocalStack.
 
-The examples are written so they can be offered to `sunbird-rc-core` as they are; each README lists how it differs
-from upstream and what testing found. Sending them upstream is deferred until they have settled.
+**Where they'll live.** They are here for now, so a page and the files it shows change, and are tested, together.
+Once a release goes by without the chart needing changes, the plan is:
+
+- **The Helm chart** moves to its own home, the `Sunbird-RC/devops` repo (replacing its deprecated charts) or a new
+  chart repo, published as a versioned OCI chart on GHCR with its own release and CI. The docs then install it by
+  version (`helm install ... oci://ghcr.io/...`), and the version check covers the chart's version.
+- **The Docker Compose setups** are offered to `sunbird-rc-core`, next to its own Compose file. They are written so
+  they can be sent as they are; each README lists how it differs from upstream and what testing found.
+- **`try.sh` and `testing/`** stay here, since they test the docs.
 
 ## API reference
 
