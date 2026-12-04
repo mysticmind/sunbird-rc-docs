@@ -137,7 +137,9 @@ docker compose --profile credentials --profile oid4vc up -d --wait
 curl -fsS http://localhost:3400/health
 ```
 
-`OID4VC_ENABLED=true` in `.env` turns on the Registry's wallet-offer hook, but in {{version:registry}} it doesn't give a holder a usable offer: it asks the OID4VC service for an offer by the schema's name, which only works if that credential schema has been opted into OpenID4VCI, and the offer it gets back is only logged, not returned or stored. To put a record's credential in a wallet, create the offer yourself with the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api), from a schema opted in as [Wallet integration](/credentials/wallets/wallet-integration) describes.
+Creating offers and presentation requests, and reading their status, need a bearer token from the `sunbird-rc` realm: the OID4VC service checks it against Keycloak (`ENABLE_AUTH=true`). Use the `admin-api` token from [Try it](#try-it), `-H "Authorization: Bearer $ADMIN"`. The wallet-facing endpoints stay open.
+
+`OID4VC_ENABLED=true` in `.env` turns on the Registry's wallet-offer hook, but in {{version:registry}} it doesn't give a holder a usable offer: it asks the OID4VC service for an offer by the schema's name, which only works if that credential schema has been opted into OpenID4VCI, and the offer it gets back is only logged, not returned or stored. It also sends no token, so with the OID4VC service's authentication on, the request is refused. To put a record's credential in a wallet, create the offer yourself with the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api), from a schema opted in as [Wallet integration](/credentials/wallets/wallet-integration) describes.
 
 ## Not included
 
@@ -148,7 +150,8 @@ These services are in the full `sunbird-rc-core` Compose file but not in this se
 Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-tree}}/public/examples/registry/nginx) folder on top. They change four things:
 
 * **One way in.** nginx, with `sunbird-rc-core`'s image and routes, serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. No other service publishes a port.
-* **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry checks them against it.
+* **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry (and the OID4VC service) check them against it.
+* **Issuer calls stay private.** nginx refuses creating OID4VC offers and presentation requests, and reading their status, from outside: your systems call the OID4VC service on `BIND_ADDRESS:3400` (`127.0.0.1` unless you set it in `.env`), with a token.
 * **Vault as a server.** Its data is kept on a volume; you initialise it once and unseal it after every restart.
 * **Restarts.** Every service restarts unless you stop it.
 

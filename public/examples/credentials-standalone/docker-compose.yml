@@ -138,8 +138,11 @@ services:
       OID4VP_SIGN_REQUEST: ${OID4VP_SIGN_REQUEST:-false}
       VERIFIER_DID: ${OID4VC_VERIFIER_DID:-}
       DRAFT13_COMPAT_MODE: ${OID4VC_DRAFT13_COMPAT:-false}
-      ENABLE_AUTH: 'false'
-      JWKS_URI: ''
+      # Bearer auth on creating offers and presentation requests: this setup has no Keycloak, so set these in .env to
+      # use your own OpenID Connect provider's realm
+      ENABLE_AUTH: ${OID4VC_ENABLE_AUTH:-false}
+      JWKS_URI: ${OID4VC_JWKS_URI:-}
+      AUTH_ISSUER: ${OID4VC_AUTH_ISSUER:-}
     healthcheck:
       test: ['CMD-SHELL', 'curl -f http://localhost:3400/health || exit 1']
       interval: 5s

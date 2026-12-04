@@ -10,7 +10,7 @@ The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**O
 
 > **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)
 
-> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header validated against `JWKS_URI`. The wallet-facing endpoints stay open. `ENABLE_AUTH` defaults to off for this service.
+> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header, checked against the realm in `JWKS_URI` (any valid token from that realm; there is no role check). The wallet-facing endpoints stay open. The docs' setups with the Registry turn it on with their Keycloak: add `-H "Authorization: Bearer $ADMIN"` to those three calls, with the `admin-api` token from [Try it](/registry/install/docker-compose#try-it). The Credentials-only setup leaves it off unless you point it at your own provider. In production, the gateway refuses those three calls from outside: make them to the service directly, from inside.
 
 #### Base URLs
 

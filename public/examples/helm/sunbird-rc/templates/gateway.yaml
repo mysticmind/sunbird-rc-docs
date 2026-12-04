@@ -43,6 +43,11 @@ data:
         }
         {{- end }}
         {{- if and .Values.credentials.enabled .Values.oid4vc.enabled }}
+        # Issuer and verifier calls are never wallet-facing, and the service runs without authentication: refuse them
+        # here; issuers call http://oid4vc-service:3400 inside the cluster
+        location = /oid4vc/offer { return 403; }
+        location = /vp/request { return 403; }
+        location /vp/status/ { return 403; }
         location /oid4vc/ {
             proxy_pass http://oid4vc-service:3400;
         }
@@ -53,6 +58,9 @@ data:
             proxy_pass http://oid4vc-service:3400;
         }
         location /.well-known/openid-configuration {
+            proxy_pass http://oid4vc-service:3400;
+        }
+        location = /.well-known/jwks.json {
             proxy_pass http://oid4vc-service:3400;
         }
         location /oid4vc-jwks.json {

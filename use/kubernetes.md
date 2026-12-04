@@ -67,6 +67,10 @@ kubectl -n sunbird-rc port-forward svc/identity 3332:3332 &
 kubectl -n sunbird-rc port-forward svc/credential-schema 3333:3333 &
 kubectl -n sunbird-rc port-forward svc/credential 3000:3000 &
 cd ../credentials-standalone && bash try.sh
+
+# The OID4VC service, through the gateway as wallets reach it
+kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+curl -fsS http://localhost:8080/.well-known/openid-credential-issuer
 ```
 
 ```bash [Registry and Credentials]
@@ -81,9 +85,14 @@ KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner S
 
 :::
 
-`try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record and fetches its signed credential. To remove the trial:
+`try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record and fetches its signed credential.
+
+A phone wallet can't use the trial: offers and metadata carry `publicHost`, the gateway's in-cluster name. For a real wallet, install with a `publicHost` it can reach (see [Production](#production)).
+
+To remove the trial, stop the port-forwards, then the release:
 
 ```bash
+kill $(jobs -p)   # in the shell that started them
 helm uninstall rc -n sunbird-rc && kubectl delete namespace sunbird-rc
 ```
 
@@ -308,6 +317,8 @@ gateway: { exposeClaims: false }                    # the Claims service has no 
 ```
 
 The Credentials APIs have no authentication of their own, so the chart doesn't route them through the gateway: your systems call them inside the cluster (`http://credential.<namespace>.svc:3000` and so on). To reach them from outside, put them behind your own authenticated API gateway.
+
+The gateway routes the OID4VC service's wallet-facing endpoints only: it refuses creating offers (`POST /oid4vc/offer`) and presentation requests (`POST /vp/request`), and reading their status (`/vp/status/`), so your issuer and verifier systems call `http://oid4vc-service.<namespace>.svc:3400` inside the cluster. Those calls also need a bearer token: with the Registry, the chart checks them against the release's Keycloak (any token from the `sunbird-rc` realm). Credentials only has no Keycloak, so set `oid4vc.auth.jwksUri` and `oid4vc.auth.issuer` to your own OpenID Connect provider's to turn it on; left empty, it stays off.
 
 Every service has resource requests and limits (`resources`), and a PodDisruptionBudget when it runs more than one replica.
 ::::

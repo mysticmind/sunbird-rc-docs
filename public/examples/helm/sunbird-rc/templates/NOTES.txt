@@ -13,7 +13,12 @@ At {{ include "rc.publicUrl" . }}:
 
 At {{ include "rc.publicUrl" . }}:
   {{- end }}
-  /oid4vc/       OpenID4VCI and OpenID4VP for wallets
+  /.well-known/openid-credential-issuer, /.well-known/openid-configuration, /.well-known/jwks.json
+                 OpenID4VCI discovery and keys
+  /oid4vc/...    OpenID4VCI for wallets (offers, token, credential)
+  /vp/...        OpenID4VP for wallets (request objects, responses)
+  Creating offers and presentation requests is refused here: call
+  http://oid4vc-service.{{ .Release.Namespace }}.svc:3400 inside the cluster{{ if .Values.registry.enabled }}, with a token from the sunbird-rc realm{{ end }}.
 {{- end }}
 {{- if .Values.credentials.enabled }}
 

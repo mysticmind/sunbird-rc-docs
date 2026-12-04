@@ -295,6 +295,19 @@ spec:
 - { name: REDIS_URL, value: {{ .Values.oid4vc.redisUrl | quote }} }
 - { name: OID4VP_ENABLED, value: "true" }
 - { name: OID4VP_SIGN_REQUEST, value: "false" }
+{{- /* Bearer auth on creating offers and presentation requests: the release's Keycloak when the Registry runs,
+otherwise the provider in oid4vc.auth, otherwise off */}}
+{{- $a := .Values.oid4vc.auth }}
+{{- if .Values.registry.enabled }}
+- { name: ENABLE_AUTH, value: "true" }
+- { name: JWKS_URI, value: "http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/certs" }
+- { name: AUTH_ISSUER, value: {{ printf "%s/auth/realms/sunbird-rc" (include "rc.publicUrl" .) | quote }} }
+{{- else if $a.jwksUri }}
+- { name: ENABLE_AUTH, value: "true" }
+- { name: JWKS_URI, value: {{ $a.jwksUri | quote }} }
+- { name: AUTH_ISSUER, value: {{ $a.issuer | quote }} }
+{{- else }}
 - { name: ENABLE_AUTH, value: "false" }
 - { name: JWKS_URI, value: "" }
+{{- end }}
 {{- end -}}

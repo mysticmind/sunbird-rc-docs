@@ -92,7 +92,7 @@ Chosen per credential type via `oid4vciConfig.oid4vciFormats`:
 :::: step
 #### Offer creation (issuer-side)
 
-`POST /oid4vc/offer` with `{credential_configuration_id, format, claims}`, returns `{offer_id, credential_offer_uri, credential_offer, qr_data}`.
+`POST /oid4vc/offer` with `{credential_configuration_id, format, claims}`, returns `{offer_id, credential_offer_uri, credential_offer, qr_data}`. Your issuer system calls it directly, not through the public gateway, which refuses it (as it does `POST /vp/request` and `GET /vp/status/:id`). With the Registry setups it needs a bearer token from the `sunbird-rc` realm (`ENABLE_AUTH=true`).
 ::::
 
 :::: step

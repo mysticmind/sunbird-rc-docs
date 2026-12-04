@@ -46,6 +46,7 @@ On Kubernetes, use the Helm chart's Credentials-only mode: see [Kubernetes (Helm
 Production runs from the same files as above, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/credentials-standalone/docker-compose.prod.yml) on top:
 
 * **Private ports.** The services have no authentication of their own, so their ports listen only on `BIND_ADDRESS` (`127.0.0.1` by default). Set it to a private address your own system can reach, never a public one.
+* **Issuer calls stay private.** nginx refuses creating offers and presentation requests, and reading their status, from outside: your systems call the OID4VC service on `BIND_ADDRESS:3400`.
 * **Wallets over HTTPS.** With the `oid4vc` profile, nginx (`sunbird-rc-core`'s image) serves the OID4VC service at `PUBLIC_HOST` over HTTPS, with your certificate in `certs/` (`fullchain.pem` and `privkey.pem`). Point the host's DNS at the server and open ports 80 and 443; behind a load balancer that terminates TLS, set `PROXY_TEMPLATE=http`.
 * **Vault as a server**, with its data on a volume, and **restarts** unless stopped.
 
@@ -137,7 +138,7 @@ Optional, v2.1.0 and later. Defaults below are the service defaults from `servic
 | `DRAFT13_COMPAT_MODE`            | `false`                  | Emit OpenID4VCI draft-13 shapes. Compose: `OID4VC_DRAFT13_COMPAT`                                                 |
 | `OID4VP_SIGN_REQUEST`            | `true`                   | Sign the OpenID4VP request object (JAR). The shipped Compose files default it to `false`                          |
 | `OID4VP_LEGACY_CLIENT_ID_SCHEME` | `false`                  | Pre-draft-22 unsigned request shape (forces unsigned)                                                             |
-| `ENABLE_AUTH`                    | `false`                  | Bearer auth on `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id`. Unlike the other services, unset means off |
+| `ENABLE_AUTH`                    | `false`                  | Bearer auth on `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id`. Unlike the other services, unset means off. This setup has no Keycloak: to turn it on, set `OID4VC_ENABLE_AUTH=true`, `OID4VC_JWKS_URI` and `OID4VC_AUTH_ISSUER` in `.env` for your own OpenID Connect provider |
 | `JWKS_URI`                       | empty                    | JWKS URI used to validate Bearer tokens when `ENABLE_AUTH=true`                                                   |
 | `AUTH_ISSUER`                    | empty                    | Accepted token `iss` values, comma-separated. Empty means derived from `JWKS_URI`                                 |
 | `OFFER_TTL`, `NONCE_TTL`, `ACCESS_TOKEN_TTL`, `DEFERRED_TTL`, `VP_TXN_TTL` | `600`, `300`, `300`, `86400`, `300` | Lifetimes in seconds                                                  |

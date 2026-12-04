@@ -110,6 +110,12 @@ oid4vc:
   enabled: false
   image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:v2.1.0.1
   redisUrl: ""
+  # Bearer auth on creating offers and presentation requests. With the Registry, it uses the release's Keycloak and
+  # needs nothing here. Credentials only: set your OpenID Connect provider's realm keys (JWKS) and token issuer to turn
+  # it on; empty leaves it off. Either way the gateway refuses those calls from outside: issuers call the service inside.
+  auth:
+    jwksUri: ""
+    issuer: ""
   resources:
     requests: { cpu: 250m, memory: 512Mi }
     limits: { memory: 1Gi }

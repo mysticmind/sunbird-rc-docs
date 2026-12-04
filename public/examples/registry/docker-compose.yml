@@ -256,6 +256,7 @@ services:
     ports: ['3400:3400']
     depends_on:
       credential: { condition: service_healthy }
+      keycloak: { condition: service_healthy }
     environment:
       PORT: '3400'
       PUBLIC_URL: ${OID4VC_PUBLIC_URL:-http://localhost:3400}
@@ -266,8 +267,11 @@ services:
       SESSION_STORE: memory
       OID4VP_ENABLED: 'true'
       OID4VP_SIGN_REQUEST: 'false'
-      ENABLE_AUTH: 'false'
-      JWKS_URI: ''
+      # Creating offers and presentation requests, and reading their status, need a token from the sunbird-rc realm
+      # (any of its tokens, e.g. the admin-api client's); the wallet-facing endpoints stay open
+      ENABLE_AUTH: 'true'
+      JWKS_URI: http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/certs
+      AUTH_ISSUER: http://keycloak:8080/auth/realms/sunbird-rc
     healthcheck:
       test: ['CMD-SHELL', 'curl -f http://localhost:3400/health || exit 1']
       interval: 5s

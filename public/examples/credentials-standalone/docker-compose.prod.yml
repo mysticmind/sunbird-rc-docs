@@ -52,7 +52,8 @@ services:
 
   oid4vc-service:
     restart: unless-stopped
-    ports: !reset []
+    # Wallets come in through nginx; your issuer and verifier systems call it here, privately
+    ports: !override ['${BIND_ADDRESS:-127.0.0.1}:3400:3400']
     environment:
       PUBLIC_URL: ${PUBLIC_SCHEME:-https}://${PUBLIC_HOST}
 
