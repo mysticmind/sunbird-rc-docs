@@ -32,8 +32,8 @@ ID=$(curl -sS --fail-with-body -X POST "$REGISTRY/api/v1/Learner/invite" \
   -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
   -d '{"name": "Asha Rao", "email": "'"$EMAIL"'", "phone": "9000000001", "course": "Data Literacy", "grade": "A"}' \
   | jq -r '.result.Learner.osid')
+echo "Invited: $ID"
 # endregion invite
-echo "$ID"
 
 step '3. The learner signs in and reads their own record'
 # region owner

@@ -10,7 +10,7 @@ Configure a schema so entities can set their own password, using a Student examp
 :::: step
 ### Configure the schema
 
-Save this as `schemas/Student.json` (in the [Docker Compose setup](/registry/install/docker-compose)) and restart the Registry with `docker compose restart registry`. To create it through the [Schema API](/registry/api-reference/schema#create-a-schema) instead, send it as a string in the `schema` field.
+Save this as `schemas/Student.json` (in the [Docker Compose setup](/registry/install/docker-compose)) and restart the Registry with `docker compose restart registry && docker compose up -d --wait registry`. To create it through the [Schema API](/registry/api-reference/schema#create-a-schema) instead, send it as a string in the `schema` field.
 
 ```json [Student.json]
 {

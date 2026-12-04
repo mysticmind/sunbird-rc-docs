@@ -55,8 +55,10 @@ Put your schema files in `schemas/`; the sample `Learner.json` shows the shape. 
 The Registry reads schema files when it starts, so restart it after changing one:
 
 ```bash
-docker compose restart registry
+docker compose restart registry && docker compose up -d --wait registry   # restart, then wait until it's healthy
 ```
+
+It takes about half a minute; requests before then get an empty reply.
 ::::
 
 :::: step
@@ -73,8 +75,10 @@ docker compose up -d --wait
 | `registry` | 8081 | The Registry APIs; Swagger at `http://localhost:8081/swagger-ui.html` |
 | `keycloak` | 8080 | Sign-in for administrators and record owners |
 | `claim-ms` | 8082 | Attestation claims |
-| `db` | 5432 | Postgres, for all of them (stop any local Postgres on 5432 first, or change the host port) |
+| `db` | 5432 | Postgres, for all of them |
 | `keycloak-init` | | Sets the `admin-api` secret from `.env`, then exits |
+
+If one of these ports is already in use on your machine (often 5432, by a local Postgres), change the host side of that service's `ports:` line in `docker-compose.yml`, for example `'5433:5432'`. The services reach each other inside Compose, so nothing else changes.
 ::::
 
 :::: step
