@@ -65,7 +65,7 @@ The Identity service accepts any method name when it creates a DID, but only `rc
 
 ## Schemas
 
-* **Registry** schemas are JSON Schema (validated as draft-07), with Sunbird RC's `_osConfig` extensions for privacy, ownership, attestation and more. See [Schemas](/registry/schemas/introduction-to-schemas).
+* **Registry** schemas are JSON Schema (validated as draft-07), with Sunbird RC's `_osConfig` extensions for privacy, ownership, attestation and more. See [Schemas](/registry/schemas/creating-your-own-schemas).
 * **Credential schemas** wrap a JSON Schema (2019-09) in the W3C Credentials Community Group [VC JSON Schema](https://w3c-ccg.github.io/vc-json-schemas/) 2.0 envelope, with versions and a status (draft, published, deprecated, revoked). The status is not checked when issuing, so a draft or revoked schema can still be used. See [Credential Schema](/credentials/architecture/technical-specification#credential-schema).
 
 ## Revocation and status

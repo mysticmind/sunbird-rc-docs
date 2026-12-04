@@ -5,7 +5,7 @@
       "product": "registry",
       "name": "Schema definition (JSON Schema), with field types and field-level privacy",
       "status": "released",
-      "page": "/registry/schemas/introduction-to-schemas"
+      "page": "/registry/schemas/creating-your-own-schemas"
     },
     {
       "id": "registry-entities",
@@ -177,7 +177,7 @@
       "name": "Wallet issuance via OpenID4VCI, pre-authorized code flow",
       "status": "opt-in",
       "since": "v2.1.0",
-      "page": "/credentials/wallets/openid4vci"
+      "page": "/credentials/wallets/wallet-integration#how-the-oid4vc-service-works"
     },
     {
       "id": "credentials-oid4vp",

@@ -56,6 +56,10 @@
         "link": "/use/getting-started"
       },
       {
+        "text": "Requirements",
+        "link": "/use/requirements"
+      },
+      {
         "text": "Kubernetes (Helm)",
         "link": "/use/kubernetes"
       },
@@ -74,6 +78,7 @@
     "items": [
       {
         "text": "Architecture",
+        "collapsed": true,
         "items": [
           {
             "text": "Registry architecture",
@@ -82,31 +87,35 @@
           {
             "text": "Technical specification",
             "link": "/registry/architecture/technical-specification"
-          },
-          {
-            "text": "Requirements",
-            "link": "/registry/architecture/infrastructure-requirements"
           }
-        ],
-        "collapsed": true
+        ]
       },
       {
-        "text": "Install",
+        "text": "Set up",
+        "collapsed": true,
         "items": [
           {
             "text": "Registry with Docker Compose",
             "link": "/registry/install/docker-compose"
+          },
+          {
+            "text": "Kubernetes (Helm)",
+            "link": "/use/kubernetes"
+          },
+          {
+            "text": "Work with the source code",
+            "link": "/registry/develop/source-code"
+          },
+          {
+            "text": "Run the registry UI",
+            "link": "/registry/develop/frontend"
           }
-        ],
-        "collapsed": true
+        ]
       },
       {
         "text": "Schemas and attestation",
+        "collapsed": true,
         "items": [
-          {
-            "text": "Introduction",
-            "link": "/registry/schemas/introduction-to-schemas"
-          },
           {
             "text": "Create your own schemas",
             "link": "/registry/schemas/creating-your-own-schemas"
@@ -127,11 +136,25 @@
             "text": "Use existing data stores",
             "link": "/registry/schemas/existing-data-stores"
           }
-        ],
-        "collapsed": true
+        ]
+      },
+      {
+        "text": "Identity and access",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "Identity providers and SSO",
+            "link": "/registry/identity/identity-providers"
+          },
+          {
+            "text": "DigiLocker MeriPehchaan SSO",
+            "link": "/registry/identity/digilocker-meripehchaan-sso"
+          }
+        ]
       },
       {
         "text": "Configure and operate",
+        "collapsed": true,
         "items": [
           {
             "text": "Environment variables",
@@ -147,61 +170,9 @@
           },
           {
             "text": "Backup and restore",
-            "link": "/registry/configure/backup-and-restore",
-            "items": [
-              {
-                "text": "PostgreSQL",
-                "link": "/registry/configure/backup-and-restore/postgresql"
-              },
-              {
-                "text": "Cassandra",
-                "link": "/registry/configure/backup-and-restore/cassandra"
-              }
-            ],
-            "collapsed": true
+            "link": "/registry/configure/backup-and-restore"
           }
-        ],
-        "collapsed": true
-      },
-      {
-        "text": "Identity and access",
-        "items": [
-          {
-            "text": "Identity providers (IAM)",
-            "link": "/registry/identity/identity-providers"
-          },
-          {
-            "text": "Custom Keycloak build",
-            "link": "/registry/identity/custom-keycloak-build"
-          },
-          {
-            "text": "SSO with existing systems",
-            "link": "/registry/identity/sso-with-existing-systems"
-          },
-          {
-            "text": "DigiLocker MeriPehchaan SSO",
-            "link": "/registry/identity/digilocker-meripehchaan-sso"
-          }
-        ],
-        "collapsed": true
-      },
-      {
-        "text": "Develop",
-        "items": [
-          {
-            "text": "Work with the source code",
-            "link": "/registry/develop/source-code"
-          },
-          {
-            "text": "Set up the backend",
-            "link": "/registry/develop/backend"
-          },
-          {
-            "text": "Run the registry UI",
-            "link": "/registry/develop/frontend"
-          }
-        ],
-        "collapsed": true
+        ]
       },
       {
         "text": "API reference",
@@ -419,6 +390,7 @@
     "items": [
       {
         "text": "Architecture",
+        "collapsed": true,
         "items": [
           {
             "text": "Credentials architecture",
@@ -427,16 +399,12 @@
           {
             "text": "Technical specification",
             "link": "/credentials/architecture/technical-specification"
-          },
-          {
-            "text": "Requirements",
-            "link": "/credentials/architecture/tech-stack-and-requirements"
           }
-        ],
-        "collapsed": true
+        ]
       },
       {
-        "text": "Install",
+        "text": "Set up",
+        "collapsed": true,
         "items": [
           {
             "text": "Credentials with Docker Compose",
@@ -445,17 +413,14 @@
           {
             "text": "Kubernetes (Helm)",
             "link": "/use/kubernetes"
-          }
-        ],
-        "collapsed": true
-      },
-      {
-        "text": "Guides",
-        "collapsed": true,
-        "items": [
+          },
           {
             "text": "Issue credentials from your own system",
             "link": "/credentials/guides/issue-from-your-system"
+          },
+          {
+            "text": "Work with the source code",
+            "link": "/credentials/develop/source-code"
           }
         ]
       },
@@ -467,10 +432,6 @@
             "link": "/credentials/wallets/wallet-integration"
           },
           {
-            "text": "OpenID4VCI connector",
-            "link": "/credentials/wallets/openid4vci"
-          },
-          {
             "text": "VC verification module",
             "link": "/credentials/wallets/vc-verification-module"
           },
@@ -480,16 +441,6 @@
           }
         ],
         "collapsed": true
-      },
-      {
-        "text": "Develop",
-        "collapsed": true,
-        "items": [
-          {
-            "text": "Work with the source code",
-            "link": "/credentials/develop/source-code"
-          }
-        ]
       },
       {
         "text": "API reference",

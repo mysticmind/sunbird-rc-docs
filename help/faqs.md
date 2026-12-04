@@ -179,7 +179,7 @@ Yes, Sunbird-RC supports “user login” and also ownership management for a sc
 
 ### Can we we use single sign on? or use any other authentication?
 
-Keycloak is the supported identity provider, and it can broker single sign-on with other identity providers (see [SSO with existing systems](/registry/identity/sso-with-existing-systems)). Other providers can be plugged in through the identity provider interface; the bundled generic and Auth0 providers are experimental. See [Identity providers](/registry/identity/identity-providers).
+Keycloak is the supported identity provider, and it can broker single sign-on with other identity providers (see [SSO with existing systems](/registry/identity/identity-providers#sso-with-existing-systems)). Other providers can be plugged in through the identity provider interface; the bundled generic and Auth0 providers are experimental. See [Identity providers](/registry/identity/identity-providers).
 
 ## Consent
 

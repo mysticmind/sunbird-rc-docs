@@ -23,7 +23,7 @@ The core issuance service. It takes a payload, validates it against its credenti
 
 ## OID4VC microservice (optional, v2.1.0+)
 
-A protocol facade that exposes issuance and verification over OpenID4VCI and OpenID4VP to standards-based wallets. It holds no credential keys or storage of its own and delegates to the three services above. See [OpenID for Verifiable Credentials](/credentials/wallets/openid4vci).
+A protocol facade that exposes issuance and verification over OpenID4VCI and OpenID4VP to standards-based wallets. It holds no credential keys or storage of its own and delegates to the three services above. See [How the OID4VC service works](/credentials/wallets/wallet-integration#how-the-oid4vc-service-works).
 
 ## High-level component diagram
 

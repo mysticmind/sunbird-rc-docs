@@ -239,7 +239,7 @@ Also plan for:
 
 * **Backups**: the `db-data` and `vault-data` volumes, and Vault's unseal keys kept apart from them. See [Backup and Restore](/registry/configure/backup-and-restore).
 * **Upgrades**: see [Upgrading](/use/upgrading).
-* **Size**: see [Infrastructure requirements](/registry/architecture/infrastructure-requirements).
+* **Size**: see [Infrastructure requirements](/use/requirements#registry).
 
 ## Stop and clean up
 

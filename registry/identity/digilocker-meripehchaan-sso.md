@@ -4,7 +4,9 @@ title: "DigiLocker MeriPehchaan SSO"
 
 # DigiLocker MeriPehchaan SSO
 
-To surface the Digilocker Meripehchaan SSO login button, use Keycloak's own login theme instead of the default custom theme.
+To surface the DigiLocker MeriPehchaan SSO login button, use Keycloak's own login theme instead of the default custom theme.
+
+This login needs NONCE validation turned off in Keycloak (`VALIDATE_NONCE=false`). Sunbird RC's published Keycloak image supports that setting; see [Custom Keycloak build](/registry/identity/identity-providers#custom-keycloak-build).
 
 ::: info
 **Prerequisites**

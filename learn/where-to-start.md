@@ -25,7 +25,7 @@ Evaluate how Sunbird RC fits your systems and standards.
 2. [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture): the services, and what each needs.
 3. [Standards and interoperability](/learn/standards-and-interoperability): the formats, proofs, DIDs and wallet protocols it implements, and what it doesn't.
 4. [What you get and what you build](/learn/what-you-get-and-what-you-build): where Sunbird RC stops and your work starts.
-5. [Requirements](/registry/architecture/infrastructure-requirements): software versions and sizing.
+5. [Requirements](/use/requirements#registry): software versions and sizing.
 
 ## Developer
 
@@ -52,7 +52,7 @@ Run Sunbird RC, locally and in production.
 1. [Get started](/use/getting-started): which setup you need.
 2. The Docker Compose setup for the [Registry](/registry/install/docker-compose) or [Credentials](/credentials/install/docker-compose).
 3. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/docker-compose#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/use/kubernetes).
-4. [Requirements](/registry/architecture/infrastructure-requirements): sizing.
+4. [Requirements](/use/requirements#registry): sizing.
 5. [Backup and restore](/registry/configure/backup-and-restore) and [Environment variables](/registry/configure/environment-variables).
 
 ## Wallet and verifier integrator
@@ -61,8 +61,8 @@ Issue credentials to wallets, and verify what they present.
 
 1. [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols): the OpenID4VCI and OpenID4VP profile Sunbird RC implements, and the wallets tested so far.
 2. Run the OID4VC service: the `oid4vc` profile of the [Credentials](/credentials/install/docker-compose) or [Registry](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp) setup.
-3. [Wallet integration](/credentials/wallets/wallet-integration): the issuer and verifier flows, and the compatibility flags.
-4. [OpenID for Verifiable Credentials](/credentials/wallets/openid4vci) and the [OID4VC service API](/credentials/api-reference/oid4vc-service-api).
+3. [Wallet integration](/credentials/wallets/wallet-integration): the issuer and verifier flows, how the OID4VC service works, and the compatibility flags.
+4. The [OID4VC service API](/credentials/api-reference/oid4vc-service-api): every request, step by step.
 
 ## Already running Sunbird RC
 

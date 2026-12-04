@@ -4,7 +4,25 @@ title: "Create your own schemas"
 
 # Create your own schemas
 
-An entity is defined by its schema.
+Each registry stores data as entities, and an entity is defined by its schema.
+
+## The example entities
+
+The examples in these guides use two entity types, `Teacher` and `Student`:
+
+| Entity      | Fields                                              | Required                                 |
+| ----------- | --------------------------------------------------- | ---------------------------------------- |
+| **Teacher** | `name`, `phoneNumber`, `email`, `subject`, `school` | `name`, `phoneNumber`, `email`, `school` |
+| **Student** | `name`, `phoneNumber`, `email`, `school`            | all four                                 |
+
+`subject` on a Teacher is one of Math, Hindi, English, History, Geography, Physics, Chemistry, Biology.
+
+::: info
+Setting `school` on a Student makes a claim (that the student attends that school) which can be attested by a teacher from the same school.
+:::
+
+## Write a schema
+
 
 ```json [student.json]
 {

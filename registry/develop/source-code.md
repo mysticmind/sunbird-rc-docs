@@ -17,6 +17,20 @@ This page is for building and running the **Registry** from source, for example 
 | Build and run the Registry from source            | This page                                                                                                                                                       |
 | Use Registry and Credentials together from source | This page, then enable **Credentials (Signature V2)** under [Feature services](#feature-services)                                                               |
 
+## Where things are
+
+| What | Where |
+| --- | --- |
+| Backend repositories | [github.com/Sunbird-RC](https://github.com/Sunbird-RC) |
+| Deployment | [Registry with Docker Compose](/registry/install/docker-compose), for development and production |
+| Schemas | Your own: in `schemas/` for the [Docker Compose setup](/registry/install/docker-compose); in `java/registry/src/main/resources/public/_schemas` when running from source (create the folder; see [Create your own schemas](/registry/schemas/creating-your-own-schemas)) |
+
+::: info
+sunbird-rc-core's own `docker-compose.yml` mounts `java/registry/src/main/resources/public/_schemas` by default (`SCHEMA_DIR`), but that folder isn't in the repository, so without `SCHEMA_DIR` it starts with no schemas.
+:::
+
+## Build and run from source
+
 ::: info
 **Already running Sunbird RC?** Read the release notes for the version you're moving to before rebuilding: [Registry v2.1.0](/registry/releases/v2.1.0) and [Credentials v2.1.0](/credentials/releases/v2.1.0). If your registry signs with the legacy signer, see **Signature V1 or V2** below before changing any signature settings.
 :::
@@ -29,7 +43,7 @@ This page is for building and running the **Registry** from source, for example 
 ::: step
 ### Add your schemas
 
-Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and place your schema files there. See [Creating Your Own Schemas](/registry/schemas/creating-your-own-schemas) to write your own. The files are copied into the build, so rebuild after changing them.
+Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and place your schema files there. See [Create your own schemas](/registry/schemas/creating-your-own-schemas) to write your own. The files are copied into the build, so rebuild after changing them.
 :::
 
 ::: step

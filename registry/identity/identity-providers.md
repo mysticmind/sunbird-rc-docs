@@ -1,8 +1,9 @@
 ---
-title: "Generic IAM"
+title: "Identity providers and SSO"
+description: "Use Keycloak or another OpenID Connect provider with the Registry, connect existing login systems, and build Sunbird RC's Keycloak yourself."
 ---
 
-# Generic IAM
+# Identity providers and SSO
 
 An IAM platform serves two purposes here: issuing the tokens the registry checks, and creating the user accounts for record owners. Any OpenID Connect provider can issue the tokens. For creating owner accounts, Keycloak is the supported provider; the Auth0 and generic-IAM providers are experimental.
 
@@ -85,3 +86,68 @@ sunbird_sso_url=http://<wrapper-host>:3990/fusionauth/api/v1/user   # your wrapp
 ```
 ::::::
 
+## SSO with existing systems
+
+Keycloak can broker single sign-on with an existing identity provider through standard OAuth:
+
+:::: steps
+::: step
+### Onboard a new API client
+:::
+
+::: step
+### Set up the redirect URL and valid origin
+:::
+
+::: step
+### Configure scope-field mapping, if required
+:::
+::::
+
+In Keycloak 14 (the `sunbird-rc-keycloak` image), in realm **sunbird-rc**: Clients → Create, set **Valid Redirect URIs** and **Web Origins**, then add any scope-field mappings under the client's **Mappers** tab.
+
+For DigiLocker's login, see [DigiLocker MeriPehchaan SSO](/registry/identity/digilocker-meripehchaan-sso).
+
+## Custom Keycloak build
+
+Sunbird RC's Keycloak (`ghcr.io/sunbird-rc/sunbird-rc-keycloak`) is Keycloak 14 with one change that stock Keycloak doesn't have: NONCE validation can be turned off, which [DigiLocker MeriPehchaan SSO](/registry/identity/digilocker-meripehchaan-sso) needs ([tracking issue](https://github.com/Sunbird-RC/community/issues/593)). NONCE validation is on by default; set `VALIDATE_NONCE=false` to disable it.
+
+The published image, `sunbird-rc-keycloak:{{version:registry:sunbird-rc-keycloak}}`, already includes this change, so you don't need to build anything to use `VALIDATE_NONCE=false`. Build Sunbird RC's Keycloak fork yourself only to change Keycloak further.
+
+[Sunbird RC/keycloak](https://github.com/Sunbird-RC/keycloak/tree/configurable-nonce-validation) · [Build docs](https://github.com/Sunbird-RC/keycloak/blob/configurable-nonce-validation/docs/building.md)
+
+**Prerequisites**: Java 11 (tested with 11.0.8), Maven.
+
+:::: steps
+::: step
+### Build the distribution jar
+
+```bash
+git clone --branch configurable-nonce-validation https://github.com/Sunbird-RC/keycloak.git
+cd keycloak
+mvn clean install -Pdistribution
+```
+
+Output lands in `distribution/server-dist/target`.
+:::
+
+::: step
+### Build the Docker image
+
+```bash
+git clone https://github.com/keycloak/keycloak-containers.git
+cd keycloak-containers
+git checkout 14.0.0
+cd server
+# serve the distribution built in the previous step
+(cd <path-to>/keycloak/distribution/server-dist/target && python3 -m http.server 8001) &
+docker build -t <your-registry>/sunbird-rc-keycloak:<tag> --build-arg KEYCLOAK_DIST=http://<YOUR_IP_ADDRESS>:8001/keycloak-14.0.0.tar.gz .
+```
+:::
+
+::: step
+### Push it
+
+Push it to your Docker registry, then use it in place of `ghcr.io/sunbird-rc/sunbird-rc-keycloak`: the `keycloak` service's `image` in the [Docker Compose setup](/registry/install/docker-compose), or `keycloak.image` in the [Helm chart](/use/kubernetes).
+:::
+::::
