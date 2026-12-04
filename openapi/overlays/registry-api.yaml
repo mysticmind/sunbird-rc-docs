@@ -848,8 +848,9 @@ paths:
       responses:
         '200':
           description: >-
-            The signature service's result: `true` if the credential verifies, `false` if it does not (for example, a
-            tampered credential, or with Signature V2 a credential revoked in the Credentials service)
+            The signature service's result: `true` if the credential verifies, `false` if it does not. Sent whole,
+            a credential is checked by its signature only, so a tampered one is `false` but a revoked one is still
+            `true`; sent by id (Signature V2), a revoked one is `false`
           content:
             application/json:
               example: true

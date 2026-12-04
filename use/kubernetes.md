@@ -45,7 +45,7 @@ cd public/examples/helm
 
 On any cluster, with no ingress or DNS: add [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) after the mode's file. It runs Postgres inside the release (and a dev-mode Vault, with Credentials), one replica of each service, turns the Ingress and the PodDisruptionBudgets off, and sets `publicHost` to the gateway's in-cluster name, `gateway.sunbird-rc.svc.cluster.local`: tokens are issued for that address and the Registry checks them there, so pods must reach it. Install in another namespace and you must change it to match (`--set publicHost=gateway.<namespace>.svc.cluster.local`).
 
-Install one release per namespace: the services keep their Docker Compose names (`registry`, `keycloak`, `identity`, ...), so the gateway uses the same routes. Then run the Docker Compose examples' scripts against it, through `kubectl port-forward`. The trial's secrets are in the values file: the `admin-api` client secret is `trial-client-secret`, the default user password `trial-owner`, and the Keycloak admin password `trial-admin`.
+Install one release per namespace: the services keep their Docker Compose names (`registry`, `keycloak`, `identity`, ...), so the gateway uses the same routes. Then run the Docker Compose examples' scripts against it, through `kubectl port-forward`. The trial's secrets are in the values file: the `admin-api` client secret is `trial-client-secret`, the default user password `trial-owner`, and the Keycloak admin user `admin` with password `trial-admin`.
 
 ::: code-group
 
@@ -109,7 +109,7 @@ issuer_token=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/ope
   -d grant_type=client_credentials -d client_id=admin-api -d client_secret=trial-client-secret | jq -r .access_token)
 ```
 
- Verify and revoke a signed credential with the [Registry API](/registry/api-reference/registry#revoke-a-credential) at `http://localhost:8080/registry`.
+ [Verify](/registry/api-reference/other-apis#verify) and [revoke](/registry/api-reference/registry#revoke-a-credential) a signed credential with the Registry API at `http://localhost:8080/registry`.
 
 A phone wallet can't use the trial: offers and metadata carry `publicHost`, the gateway's in-cluster name. For a real wallet, install with a `publicHost` it can reach (see [Production](#production)).
 
@@ -126,7 +126,7 @@ Not for production: Vault keeps keys in memory, and the trial secrets are in the
 
 Start from the mode's values file, and put your settings in your own values file (`my-values.yaml` below). Each step is one part of the setup; the optional ones say when you need them.
 
-To try an option on the trial first, add your values file after `values-trial.yaml` (`-f values-trial.yaml -f my-values.yaml`). The trial turns the Ingress and the PodDisruptionBudgets off: set `ingress.enabled: true` (and `podDisruptionBudget: true`) in yours to try those.
+To try an option on the trial first, add your values file after `values-trial.yaml` (`-f values-trial.yaml -f my-values.yaml`). To try your own secrets (the Secrets step), remove the trial and install fresh: its Postgres keeps the trial's password, and the Secrets step creates the namespace. The trial turns the Ingress and the PodDisruptionBudgets off: set `ingress.enabled: true` (and `podDisruptionBudget: true`) in yours to try those.
 
 ::::: steps
 :::: step
@@ -264,10 +264,10 @@ Google Cloud KMS (`gcpckms`) and Azure Key Vault (`azurekeyvault`) work the same
 :::: step
 ### Secrets
 
-Create the Secret yourself (or with your secret manager), and name it:
+Create the Secret yourself (or with your secret manager), in the namespace (created here if it isn't there yet), and name it:
 
 ```bash
-kubectl create namespace sunbird-rc
+kubectl get namespace sunbird-rc >/dev/null 2>&1 || kubectl create namespace sunbird-rc
 kubectl -n sunbird-rc create secret generic sunbird-rc-secrets \
   --from-literal=postgres-password=... \
   --from-literal=keycloak-admin-password=... --from-literal=keycloak-client-secret=... \
@@ -349,7 +349,7 @@ kubectl delete namespace cert-manager
 If `publicHost`'s certificate is from your organisation's or a national certificate authority rather than a public one, the Registry must trust it: it fetches Keycloak's keys from `https://<publicHost>`. Give it the CA certificate:
 
 ```bash
-kubectl create namespace sunbird-rc --dry-run=client -o yaml | kubectl apply -f -
+kubectl get namespace sunbird-rc >/dev/null 2>&1 || kubectl create namespace sunbird-rc
 kubectl -n sunbird-rc create configmap trusted-ca --from-file=ca.crt=ca.crt
 ```
 
@@ -421,6 +421,8 @@ KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<defaul
 
 The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas. Run these from the chart's folder, `public/examples/helm` in the checkout (after Try it, `cd ../helm`).
 
+Always upgrade with the same files you installed with, in the same order: another mode's file would remove that mode's services. On the trial, that's your mode's file then the trial's, for example `-f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml` for Registry and Credentials.
+
 ::: code-group
 ```bash [Chart folder]
 cp Student.json sunbird-rc/files/schemas/
@@ -432,7 +434,6 @@ helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f m
 ```
 :::
 
-Always upgrade with the same files you installed with, in the same order: another mode's file would remove that mode's services. On the trial, that's your mode's file then the trial's, for example `-f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml` for Registry and Credentials.
 
 ## Upgrade
 
