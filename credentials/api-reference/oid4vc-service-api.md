@@ -10,7 +10,7 @@ The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**O
 
 > **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)
 
-> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header, checked against the realm in `JWKS_URI` (any valid token from that realm; there is no role check). The wallet-facing endpoints stay open. The docs' setups with the Registry turn it on with their Keycloak: add `-H "Authorization: Bearer $ADMIN"` to those three calls, with the `admin-api` token from [Try it](/registry/install/docker-compose#try-it). The Credentials-only setup leaves it off unless you point it at your own provider. In production, the gateway refuses those three calls from outside: make them to the service directly, from inside.
+> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header, checked against the realm in `JWKS_URI` (any valid token from that realm; there is no role check). The wallet-facing endpoints stay open. The docs' setups with the Registry turn it on with their Keycloak: the examples send it as `{{issuer_token}}`: the `admin-api` token from [Try it](/registry/install/docker-compose#try-it). Leave the header out when authentication is off. The Credentials-only setup leaves it off unless you point it at your own provider. In production, the gateway refuses those three calls from outside: make them to the service directly, from inside.
 
 #### Base URLs
 
@@ -77,7 +77,7 @@ http GET '{{oid4vc_base}}/.well-known/jwks.json'
 ```
 :::
 
-Returns the issuer's public JSON Web Key Set, used by wallets/verifiers to validate signatures.
+Returns the issuer's public JSON Web Key Set, used by wallets/verifiers to validate signatures. It's empty (`{"keys": []}`) until the service issues its first credential through OpenID4VCI.
 
 ***
 
@@ -222,6 +222,7 @@ The core issuance flow (pre-authorized code grant), demonstrated here for `jwt_v
 ::: code-group
 ```shell [cURL]
 curl --location --request POST '{{oid4vc_base}}/oid4vc/offer' \
+--header 'Authorization: Bearer {{issuer_token}}' \
 --header 'Content-Type: application/json' \
 --data-raw '{
   "credential_configuration_id": "{{schema_id}}",
@@ -235,6 +236,7 @@ printf '{
   "format": "jwt_vc_json",
   "claims": { "name": "Postman Test Holder" }
 }'| http POST '{{oid4vc_base}}/oid4vc/offer' \
+ Authorization:'Bearer {{issuer_token}}' \
  Content-Type:'application/json'
 ```
 :::
@@ -312,21 +314,21 @@ curl --location --request POST '{{identity_base}}/utils/sign-jwt' \
 --header 'Content-Type: application/json' \
 --data-raw '{
   "DID": "{{holder_did}}",
-  "payload": { "aud": "{{oid4vc_base}}", "nonce": "{{c_nonce}}" },
+  "payload": { "aud": "{{credential_issuer}}", "nonce": "{{c_nonce}}" },
   "header": { "typ": "openid4vci-proof+jwt" }
 }'
 ```
 ```shell [HTTPie]
 printf '{
   "DID": "{{holder_did}}",
-  "payload": { "aud": "{{oid4vc_base}}", "nonce": "{{c_nonce}}" },
+  "payload": { "aud": "{{credential_issuer}}", "nonce": "{{c_nonce}}" },
   "header": { "typ": "openid4vci-proof+jwt" }
 }'| http POST '{{identity_base}}/utils/sign-jwt' \
  Content-Type:'application/json'
 ```
 :::
 
-This is a test/dev convenience: in production the wallet signs this proof itself with the holder's private key. Returns `{ "jwt": "..." }`.
+`aud` must be the `credential_issuer` from the [issuer metadata](#_0-discovery): the service's public address, `http://localhost:3400` with the Docker Compose setup, the `publicHost` URL on Kubernetes. Any other value is rejected with `400 invalid_proof`. This is a test/dev convenience: in production the wallet signs this proof itself with the holder's private key. Returns `{ "jwt": "..." }`.
 
 #### Request the credential
 
@@ -405,11 +407,13 @@ Example with an unsupported format:
 ::: code-group
 ```shell [cURL]
 curl --location --request POST '{{oid4vc_base}}/oid4vc/offer' \
+--header 'Authorization: Bearer {{issuer_token}}' \
 --header 'Content-Type: application/json' \
 --data-raw '{ "credential_configuration_id": "{{schema_id}}", "format": "vc+sd-jwt", "claims": {} }'
 ```
 ```shell [HTTPie]
 printf '{ "credential_configuration_id": "{{schema_id}}", "format": "vc+sd-jwt", "claims": {} }'| http POST '{{oid4vc_base}}/oid4vc/offer' \
+ Authorization:'Bearer {{issuer_token}}' \
  Content-Type:'application/json'
 ```
 :::
@@ -427,6 +431,7 @@ Verifier-initiated presentation flow using [DCQL](https://openid.net/specs/openi
 ::: code-group
 ```shell [cURL]
 curl --location --request POST '{{oid4vc_base}}/vp/request' \
+--header 'Authorization: Bearer {{issuer_token}}' \
 --header 'Content-Type: application/json' \
 --data-raw '{
   "dcql_query": {
@@ -452,6 +457,7 @@ printf '{
     ]
   }
 }'| http POST '{{oid4vc_base}}/vp/request' \
+ Authorization:'Bearer {{issuer_token}}' \
  Content-Type:'application/json'
 ```
 :::
@@ -553,10 +559,12 @@ printf '{
 
 ::: code-group
 ```shell [cURL]
-curl --location --request GET '{{oid4vc_base}}/vp/status/{transaction_id}'
+curl --location --request GET '{{oid4vc_base}}/vp/status/{transaction_id}' \
+--header 'Authorization: Bearer {{issuer_token}}'
 ```
 ```shell [HTTPie]
-http GET '{{oid4vc_base}}/vp/status/{transaction_id}'
+http GET '{{oid4vc_base}}/vp/status/{transaction_id}' \
+ Authorization:'Bearer {{issuer_token}}'
 ```
 :::
 
@@ -1071,6 +1079,8 @@ The Postman collection (`services/oid4vc-service/oid4vc-service.postman_collecti
 
 | Variable                                                                        | Set by                                               | Used by                                                          |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |
+| `issuer_token`                                                                  | Keycloak: the `admin-api` client's token (Registry setups) | `Authorization` on `POST /oid4vc/offer`, `POST /vp/request`, `GET /vp/status/{id}`; leave out when `ENABLE_AUTH` is off |
+| `credential_issuer`                                                             | `GET /.well-known/openid-credential-issuer`          | PoP JWT `aud` |
 | `issuer_did`, `holder_did`, `impostor_did`                                      | `POST /did/generate`                                 | Schema `author`, PoP/VP JWT signing                              |
 | `schema_id`, `mdoc_schema_id`, `render_schema_id`, `sdjwt_schema_id`            | `POST /credential-schema`                            | `credential_configuration_id` in `/oid4vc/offer`                 |
 | `offer_id`                                                                      | `POST /oid4vc/offer`                                 | `GET /oid4vc/offer/{offer_id}`                                   |

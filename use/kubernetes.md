@@ -87,6 +87,8 @@ KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner S
 
 `try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record and fetches its signed credential.
 
+To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough against the trial, port-forward the services it calls (`identity` 3332, `credential-schema` 3333, `credential` 3000, and `oid4vc-service` 3400, as in the Credentials only tab). With the Registry, creating offers needs the `admin-api` token. Verify and revoke a signed credential with the [Registry API](/registry/api-reference/registry#revoke-a-credential) at `http://localhost:8080/registry`.
+
 A phone wallet can't use the trial: offers and metadata carry `publicHost`, the gateway's in-cluster name. For a real wallet, install with a `publicHost` it can reach (see [Production](#production)).
 
 To remove the trial, stop the port-forwards, then the release:

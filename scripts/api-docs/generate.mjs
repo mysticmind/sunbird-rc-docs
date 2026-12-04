@@ -94,7 +94,7 @@ try {
   const registry = {
     openapi: '3.0.0',
     info: { title: 'Sunbird RC Registry API', version: release },
-    servers: [{ url: '{registry-url}', description: "the Registry's address: http://localhost:8081 with the docs' Docker Compose setup, or https://<publicHost>/registry behind the production gateway" }],
+    servers: [{ url: '{registry-url}', description: "the Registry's address: http://localhost:8081 with the docs' Docker Compose setup, http://localhost:8080/registry for the Helm trial (through kubectl port-forward to the gateway), or https://<publicHost>/registry behind the production gateway" }],
     paths: registryFromSource(core),
     components: runtime.components,
   }

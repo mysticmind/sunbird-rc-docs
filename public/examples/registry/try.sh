@@ -60,6 +60,7 @@ if [ "${SIGNATURE_ENABLED:-false}" = true ]; then
   curl -sS --fail-with-body "$REGISTRY/api/v1/Learner/$SIGNED" \
     -H "Authorization: Bearer $ADMIN" -H 'Accept: application/vc+ld+json' | jq .
   # endregion signed
+  echo "Signed record: $SIGNED (verify or revoke its credential with the Registry API)"
   curl -sS "$REGISTRY/api/v1/Learner/$SIGNED" -H "Authorization: Bearer $ADMIN" -H 'Accept: application/vc+ld+json' \
     | jq -e '.proof.type == "Ed25519Signature2020"' >/dev/null
 fi

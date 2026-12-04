@@ -9,8 +9,9 @@ info:
 servers:
   - url: '{registry-url}'
     description: >-
-      the Registry's address: http://localhost:8081 with the docs' Docker Compose setup, or
-      https://<publicHost>/registry behind the production gateway
+      the Registry's address: http://localhost:8081 with the docs' Docker Compose setup, http://localhost:8080/registry
+      for the Helm trial (through kubectl port-forward to the gateway), or https://<publicHost>/registry behind the
+      production gateway
 paths:
   /api/v1/{entity}/{entityId}/{property}/documents:
     post:
