@@ -23,7 +23,7 @@ Sample event:
 
 `event_providerName=dev.sunbirdrc.registry.service.impl.KafkaEventService`
 
-The registry publishes to the configured topic (default `events`); a consumer stores it in Clickhouse. Entity data is masked per the schema's `privateFields`/`internalFields` config.
+The registry publishes to the configured topic (default `events`); the metrics service consumes it and stores it in ClickHouse. The metrics service's own topic setting, `KAFKA_METRICS_TOPIC`, defaults to `metrics`, so set it to `events` (or set `event_topic` to match). Entity data is masked per the schema's `privateFields`/`internalFields` config.
 
 == File-based
 
@@ -34,20 +34,15 @@ Events are appended to `metrics_log/metrics.log`, with a 30 MB rolling policy.
 
 ## Metrics Service
 
-The Kafka consumer, using Clickhouse by default:
+The Kafka consumer, storing events in ClickHouse. It creates one table per schema type (the entity name, lower-cased) on first use:
 
 ```sql
-create table <table_name> (
+CREATE TABLE IF NOT EXISTS <table_name> (
   operationType String,
-  createdAt Date,
-  entityId String,
-  entity JSON
-)
+  entity        String,
+  createdAt     Date,
+  id            String
+) ENGINE = MergeTree() ORDER BY createdAt
 ```
 
-One table per distinct schema type. Exposes two APIs: an event-count API (across all tables) and an aggregates API. A cron job computes aggregates and caches them in Redis, served from there. Configure the cron with `CRON_ENABLE`, `SCHEDULE_INTERVAL` (days), `SCHEDULE_TIME` (GMT).
-
-::: info
-See the [full discussion](https://github.com/orgs/Sunbird-RC/discussions/) for the end-to-end interaction diagram.
-:::
-
+It exposes two APIs: an event-count API (across all tables) and an aggregates API. A cron job computes aggregates and caches them in Redis, served from there. Configure the cron with `CRON_ENABLE`, `SCHEDULE_INTERVAL` (days), `SCHEDULE_TIME` (GMT); see the [Metrics Service settings](/registry/configure/environment-variables#metrics-service).

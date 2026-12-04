@@ -6,6 +6,10 @@ title: "Setup Frontend"
 
 Get the latest code from the Sunbird RC UI repository, an **Angular 10** project. Install dependencies and run.
 
+::: warning
+sunbird-rc-ui is a sample: it was last updated in March 2024, runs on Angular 10 (out of support since 2021), and is not tested with Registry {{version:registry}}. Use it as a reference for your own portal, not as a supported product.
+:::
+
 [Sunbird RC/sunbird-rc-ui](https://github.com/Sunbird-RC/sunbird-rc-ui)
 
 ## Configuration

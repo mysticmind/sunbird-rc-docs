@@ -4,12 +4,12 @@ title: "Generic IAM"
 
 # Generic IAM
 
-SunbirdRC was originally tightly coupled to Keycloak. It now supports any OAuth2-compliant identity layer for both purposes an IAM platform serves here: authN/authZ between user and entity, and managing the user accounts created for entities.
+An IAM platform serves two purposes here: issuing the tokens the registry checks, and creating the user accounts for record owners. Any OpenID Connect provider can issue the tokens. For creating owner accounts, Keycloak is the supported provider; the Auth0 and generic-IAM providers are experimental.
 
 ## Configure the registry core
 
 ```bash
-oauth2_resource_uri=https://domain/auth/
+oauth2_resource_uri=https://<domain>/auth/realms/sunbird-rc
 oauth2_resource_email_path=email
 oauth2_resource_consent_path=consent
 oauth2_resource_roles_path=realm_access.roles
@@ -28,10 +28,11 @@ SunbirdRC ships **three** submodules under [`java/middleware/registry-middleware
 
 | Submodule      | Keycloak                                           | auth0                                       | generic-iam                                       |
 | -------------- | -------------------------------------------------- | ------------------------------------------- | ------------------------------------------------- |
+| Status         | Supported                                          | Experimental                                | Experimental                                      |
 | Path           | `java/middleware/registry-middleware/keycloak`     | `java/middleware/registry-middleware/auth0` | `java/middleware/registry-middleware/generic-iam` |
 | Provider class | `dev.sunbirdrc.auth.keycloak.KeycloakProviderImpl` | `dev.sunbirdrc.auth.auth0.Auth0ProviderImpl` | `dev.sunbirdrc.auth.genericiam.AuthProviderImpl`  |
 
-To support a different platform, take one of two paths.
+Identity providers are only loaded when `authentication_enabled=true`. To support a different platform, take one of two paths.
 
 :::::: tabs
 == Build a submodule
@@ -64,7 +65,7 @@ Under `META-INF/services`: file name is the fully-qualified SPI name, contents a
 ::: step
 #### Point the registry at it
 
-Set `identity_provider` to your new implementation's package name.
+Set `identity_provider` to your new implementation's fully qualified class name.
 :::
 ::::
 
@@ -76,11 +77,11 @@ Skip the submodule and build an external wrapper service exposing an API to crea
 Both links are pinned to a historical commit; the `services/` directory has since evolved, but the commit links still resolve.
 :::
 
-Then set:
+Then set these as OS environment variables (the generic-IAM provider reads `sunbird_sso_url` from the process environment; its default is `http://localhost:3990/fusionauth/api/v1/user`):
 
 ```bash
 identity_provider=dev.sunbirdrc.auth.genericiam.AuthProviderImpl
-sunbird_sso_url=http://localhost:8080/auth/   # replace with your service endpoint
+sunbird_sso_url=http://<wrapper-host>:3990/fusionauth/api/v1/user   # your wrapper's create-user endpoint
 ```
 ::::::
 

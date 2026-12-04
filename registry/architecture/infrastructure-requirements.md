@@ -16,16 +16,15 @@ Software versions and infrastructure needed to run the Sunbird RC registry.
 | Node.js (Credentials services) | 20.11.0 | 20.11.0 |
 | Linux | 24.04 LTS | 22.04 LTS |
 | Docker | 29.8.1 | 25.0.0 |
-| PostgreSQL | 18.6 | 14 |
-| Redis | 8.8.3 | 7.4.9 |
+| PostgreSQL | 16 | 14 |
+| Redis (distributed schema cache, metrics) | Any current release | Any current release |
 | Elasticsearch | 6.8.23 | 6.8.23 |
 | HashiCorp Vault (Signature V2) | 1.13.3 | 1.13.3 |
 | ClickHouse (metrics service) | 23.4.2.11 | 23.4.2.11 |
 | Keycloak | 14.0.0 | 14.0.0 |
-| MinIO | RELEASE.2025-10-15T17-29-55Z | RELEASE.2025-10-15T17-29-55Z |
-| Kafka (Zookeeper) | 7.9.6 | 7.9.6 |
-| nginx | 1.30.4 | 1.30.0 |
-| Angular | 10 | 10 |
+| MinIO (file storage) | Any current release | Any current release |
+| Kafka (Confluent Platform images, with Zookeeper) | 7.6.1 | 7.6.1 |
+| nginx | `sunbird-rc-nginx` image | `sunbird-rc-nginx` image |
 | Docker Compose | 5.5.1 | 2.0.0 |
 | Kubernetes (with Helm) | 1.33 | 1.30 |
 | Helm | 4.x | 3.14 |

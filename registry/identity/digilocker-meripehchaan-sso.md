@@ -12,14 +12,14 @@ To surface the Digilocker Meripehchaan SSO login button, use Keycloak's own logi
 * Keycloak
 * A [DigiLocker partner account](https://www.digilocker.gov.in/web/partners/)
 * Client secrets generated via [APISetu's DigiLocker resource center](https://apisetu.gov.in/digilocker)
-* Redirect URL set to `<domain>/auth/realms/master/broker/oidc/endpoint`
+* Redirect URL set to `<domain>/auth/realms/sunbird-rc/broker/<alias>/endpoint`, where `<alias>` is the identity provider's alias in Keycloak (`oidc` by default)
 :::
 
 :::: steps
 ::: step
 ### Add the identity provider in Keycloak
 
-Keycloak admin page (`<domain>/auth/`) → Identity Providers → Add provider → **OpenID Connect v1.0**.
+Keycloak admin console (`<domain>/auth/admin/`), realm **sunbird-rc** → Identity Providers → Add provider → **OpenID Connect v1.0**.
 :::
 
 ::: step

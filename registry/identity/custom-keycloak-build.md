@@ -35,15 +35,16 @@ git clone https://github.com/keycloak/keycloak-containers.git
 cd keycloak-containers
 git checkout 14.0.0
 cd server
-python -m http.server 8001
-docker build -t sunbirdrc/keycloak --build-arg KEYCLOAK_DIST=http://<YOUR_IP_ADDRESS>:8001/keycloak-14.0.0.tar.gz .
+# serve the distribution built in the previous step
+(cd <path-to>/keycloak/distribution/server-dist/target && python3 -m http.server 8001) &
+docker build -t <your-registry>/sunbird-rc-keycloak:<tag> --build-arg KEYCLOAK_DIST=http://<YOUR_IP_ADDRESS>:8001/keycloak-14.0.0.tar.gz .
 ```
 :::
 
 ::: step
 ### Push it
 
-Tag and push to your Docker registry.
+Push it to your Docker registry, then use it in place of `ghcr.io/sunbird-rc/sunbird-rc-keycloak`: the `keycloak` service's `image` in the [Docker Compose setup](/registry/install/docker-compose), or `keycloak.image` in the [Helm chart](/registry/install/helm).
 :::
 ::::
 

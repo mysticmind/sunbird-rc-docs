@@ -48,7 +48,7 @@ flowchart LR
 
 ## Schema
 
-All registries have attributes pertaining to the entity or fact in question, whether a person or a thing. A schema defines the structure and constraints of the entity. Sunbird RC uses standard JSON-LD based schemas.
+All registries have attributes pertaining to the entity or fact in question, whether a person or a thing. A schema defines the structure and constraints of the entity. Sunbird RC schemas are JSON Schema (draft-07) documents.
 
 In the example below, `Place` is the concept the registry stores, supporting `name`, `city`, `addressRegion` (state) and `country`.
 
@@ -107,15 +107,11 @@ In the example below, `Place` is the concept the registry stores, supporting `na
 
 ## Configuration
 
-In addition to JSON-LD specific data types, Sunbird RC supports various extension configurations under `_osConfig`. Access, indexing, primary keys, etc. are configurable using schema configuration.
+In addition to standard JSON Schema types, Sunbird RC supports various extension configurations under `_osConfig`. Access, indexing, primary keys, etc. are configurable using schema configuration.
 
 ### Property data types and restrictions
 
-Supported types:
-
-* **String**: Unicode text; additional regular-expression restrictions can be applied.
-* **Enum**: a restricted list of values.
-* **Number**: numeric data.
+Supported types are the JSON Schema types: String (with optional regular-expression restrictions), Enum, Number, Integer, Object, Array and Boolean. See [Schema configuration](/registry/schemas/schema-configuration).
 
 ### List of attributes
 
@@ -149,7 +145,7 @@ Indexes help with faster access to information. Index fields can be configured b
 
 ### Validation extensions
 
-JSON-LD schema allows defining basic type constraints such as numeric type, text or a list of items. It also allows a list of possible values for given attributes (enum), and regular-expression based constraints for the value.
+JSON Schema allows defining basic type constraints such as numeric type, text or a list of items. It also allows a list of possible values for given attributes (enum), and regular-expression based constraints for the value.
 
 ### Schema access API
 
@@ -237,9 +233,10 @@ POST /api/v1/{entityName}/invite
 ### Update information
 
 ```http
-PATCH /api/v1/{entityName}/{entityId}
+PUT /api/v1/{entityName}/{entityId}
 {
-  "fieldPaths":["/name"]
+  "name":"Suresh Kumar",
+  "email":"suresh@example.com"
 }
 ```
 
@@ -272,15 +269,18 @@ sequenceDiagram
     autonumber
     actor User
     participant App as Application
+    participant IdP as Keycloak (or another OIDC provider)
     participant Registry
 
     User->>App: Open the application
-    App-->>Registry: Redirect the user to the registry<br/>with the requested scopes
-    User->>Registry: Sign in and approve the<br/>attributes to share
-    Registry-->>App: Redirect back with a token<br/>carrying the consented scopes
+    App-->>IdP: Redirect the user to sign in<br/>with the requested scopes
+    User->>IdP: Sign in and approve the<br/>attributes to share
+    IdP-->>App: Redirect back with a token<br/>carrying the consented scopes
     App->>Registry: GET /partner/api/v1/{entityName}<br/>with the token
     Registry-->>App: Only the attributes<br/>the user consented to
 ```
+
+The registry returns the fields listed in the token's `consent` claim (the path is set by `oauth2_resource_consent_path`), from the caller's own record.
 
 ### Request scopes and sharing attributes
 

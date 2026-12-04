@@ -22,10 +22,16 @@ This page is for building and running the **Registry** from source, for example 
 :::
 
 ::: info
-**You need** JDK 11 ([Adoptium](https://adoptium.net/); the build uses the Maven wrapper, so no Maven install), `make`, `curl` and Docker with Compose v2.
+**You need** JDK 11 ([Adoptium](https://adoptium.net/); the build uses the Maven wrapper, so no Maven install), `curl` and Docker with Compose v2.
 :::
 
 ::::: steps
+::: step
+### Add your schemas
+
+Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and place your schema files there. See [Creating Your Own Schemas](/registry/schemas/creating-your-own-schemas) to write your own. The files are copied into the build, so rebuild after changing them.
+:::
+
 ::: step
 ### Compile the registry
 
@@ -36,23 +42,7 @@ $ ./mvnw clean install -DskipTests
 $ cd ..
 ```
 
-This produces a JAR in `java/registry/target`.
-:::
-
-::: step
-### Configure schemas
-
-Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and place your schema files there. See [Creating Your Own Schemas](/registry/schemas/creating-your-own-schemas) to write your own.
-:::
-
-::: step
-### Install dependencies and run
-
-1. `cd java`
-2. `./mvnw clean install`
-3. Set up the database and any feature-dependent services (see **Feature services** below)
-4. Set the minimum required env vars: `connectionInfo_uri`, `connectionInfo_username`, `connectionInfo_password`, `authentication_enabled`. Variables starting with `connectionInfo_` configure the database (see [Environment Variable Reference](/registry/configure/environment-variables)); see the `registry` service in the [Docker Compose setup's file]({{repo-url}}/public/examples/registry/docker-compose.yml) for examples.
-5. `cd` to the `registry` package, export the env vars, run `../mvnw spring-boot:run`
+This produces `java/registry/target/registry.jar`.
 :::
 
 ::: step
@@ -68,16 +58,22 @@ cp .env.example .env
 docker compose up -d --wait db keycloak keycloak-init
 ```
 
-Keycloak imports the `sunbird-rc` realm, and `keycloak-init` sets the `admin-api` client's secret to `KEYCLOAK_SECRET` from `.env`. Give the registry the same values:
+Keycloak imports the `sunbird-rc` realm, and `keycloak-init` sets the `admin-api` client's secret to `KEYCLOAK_SECRET` from `.env`. For other feature services, see **Feature services** below.
+:::
+
+::: step
+### Set the environment
+
+Give the registry the same values (see the [Environment Variable Reference](/registry/configure/environment-variables), and the `registry` service in the [Docker Compose setup's file]({{repo-url}}/public/examples/registry/docker-compose.yml) for more examples):
 
 ```bash
 source .env
 export connectionInfo_uri=jdbc:postgresql://localhost:5432/registry connectionInfo_username=postgres \
   connectionInfo_password=$POSTGRES_PASSWORD sunbird_sso_admin_client_secret=$KEYCLOAK_SECRET \
-  sunbird_keycloak_user_password=$KEYCLOAK_DEFAULT_USER_PASSWORD
+  sunbird_keycloak_user_set_password=true sunbird_keycloak_user_password=$KEYCLOAK_DEFAULT_USER_PASSWORD
 ```
 
-The registry's defaults already point at Keycloak on `http://localhost:8080`, so request tokens from that address too. To work on attestation, run the Claims service from source as well (`java/claim`); the Compose file's `claim-ms` waits for a registry inside Compose.
+The registry's defaults already point at Keycloak on `http://localhost:8080`, so request tokens from that address too. Claims are on by default (`claims_enabled=true`): to work on attestation, run the Claims service from source as well (`java/claim`; the Compose file's `claim-ms` waits for a registry inside Compose); otherwise also export `claims_enabled=false`.
 :::
 
 ::: step
@@ -86,6 +82,8 @@ The registry's defaults already point at Keycloak on `http://localhost:8080`, so
 ```bash
 $ java -jar java/registry/target/registry.jar
 ```
+
+Or, from `java/registry`, `../mvnw spring-boot:run`.
 :::
 :::::
 
@@ -99,11 +97,11 @@ Most can run via the project's `docker-compose.yml` for local dev. Enable or dis
 | ID Gen Service               | `idgen_enabled=true`                                                      |                                                                                                                                                                                                                                                                                     |
 | Credentials (Signature V2)   | `signature_enabled=true`, `did_enabled=true`, `certificate_enabled=true`  | Also set `signature_provider=dev.sunbirdrc.registry.service.impl.SignatureV2ServiceImpl`; the other `signature_v2_*`/`did_*` envs default correctly in `docker-compose.yml`. `certificate_enabled` is what generates PDFs. Use this when running Registry and Credentials together. |
 | Legacy signer (Signature V1) | `signature_enabled=true`                                                  | Uses `signature_provider=dev.sunbirdrc.registry.service.impl.SignatureV1ServiceImpl`, which is the registry's default. Configure with `sign_url`, `verify_url`, `keys_url` and `sign_health_check_url`.                                                                             |
-| Keycloak Service             | `authentication_enabled=true`                                             | Plus `enableLogin` in the schema; check envs starting with `sunbird_sso_`, `sunbird_keycloak`, `oauth2_resource_`                                                                                                                                                                   |
+| Keycloak Service             | `authentication_enabled=true`                                             | Owner accounts are created for schemas with `ownershipAttributes` (`enableLogin` defaults to `true`); check envs starting with `sunbird_sso_`, `sunbird_keycloak`, `oauth2_resource_`                                                                                                                                                                   |
 | ElasticSearch Service        | `search_providerName=dev.sunbirdrc.registry.service.ElasticSearchService` | Supports v6; configure with `elastic_search_*` envs                                                                                                                                                                                                                                 |
 | Claims Service               | `claims_enabled=true`                                                     |                                                                                                                                                                                                                                                                                     |
 | File Storage Service         | `filestorage_enabled=true`                                                | Configure with `filestorage_*` envs; backed by Minio (S3-compatible cloud storage or a local Minio instance)                                                                                                                                                                        |
-| Kafka & Zookeeper            |                                                                           | Needed for `async_enabled`, `event_enabled`, or `notification_enabled`/`notification_async_enabled`                                                                                                                                                                                 |
+| Kafka & Zookeeper            |                                                                           | Needed for `async_enabled`, `event_enabled` (with `KafkaEventService`), or `notification_async_enabled`                                                                                                                                                                                 |
 | Metrics Service              | `event_enabled=true`                                                      | Configure with `event_*` envs                                                                                                                                                                                                                                                       |
 | Notification Service         | `notification_enabled=true`                                               | Configure with `notification_*` envs                                                                                                                                                                                                                                                |
 | Redis Service                | `manager_type=DistributedDefinitionsManager`                              | Configure with `redis_*` envs                                                                                                                                                                                                                                                       |

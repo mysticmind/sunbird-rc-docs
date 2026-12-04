@@ -13,6 +13,17 @@ Three backup methods, each with different tradeoffs.
 | Continuous archiving (PITR) | No              | Point-in-time           | No                       |
 
 ::::: tabs
+== Docker Compose
+
+In the [Docker Compose setup](/registry/install/docker-compose), Postgres runs in the `db` service (database `registry`, user `postgres`, data in the `db-data` volume at `/var/lib/postgresql/data`). A custom-format dump and restore:
+
+```bash
+docker compose exec -T db pg_dump -U postgres -Fc registry > registry.dump
+docker compose exec -T db pg_restore -U postgres -d registry --clean --if-exists < registry.dump
+```
+
+With a managed PostgreSQL (the Helm setup in production), use your provider's backups and point-in-time recovery.
+
 == SQL Dump
 
 ```bash
@@ -20,7 +31,7 @@ pg_dump dbname > dumpfile      # backup
 psql dbname < dumpfile         # restore
 ```
 
-`pg_dump` produces an internally-consistent snapshot and is portable across PostgreSQL versions and architectures; it can run against a remote host with read access to the tables being backed up.
+`pg_dump` produces an internally-consistent snapshot and can be restored into the same or a newer PostgreSQL version, on any architecture; it can run against a remote host with read access to the tables being backed up.
 
 For restore, create the target database and ensure the relevant users exist first. `psql` continues past SQL errors by default; set `ON_ERROR_STOP` to change that:
 

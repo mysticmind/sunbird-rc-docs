@@ -97,7 +97,7 @@ Sends SMS or emails to users. The registry uses it to send invite notifications,
 
 ### Metrics service
 
-Handles all the events emitted by the registry through Kafka and stores them in ClickHouse, though the service can also connect to other databases. It exposes an API that returns all the emitted events.
+Handles all the events emitted by the registry through Kafka and stores them in ClickHouse. It exposes an API that returns all the emitted events.
 
 ### Encryption
 
@@ -111,7 +111,7 @@ Generates IDs in a given format for any fields in the schema. Provide the format
 
 ### DB
 
-The registry requires a main database to store all data. Any of the database providers listed under [Registry (core)](#registry-core) can be used.
+The registry requires PostgreSQL to store all data. Other providers exist in the code but are experimental; see [Registry (core)](#registry-core).
 
 ### ClickHouse
 
@@ -123,7 +123,7 @@ Stores all public data and enables its discovery.
 
 ### Keycloak
 
-Enables authentication and authorization of users on the APIs. It can be replaced by any OpenID Connect identity provider and OAuth2-compliant resource server.
+Enables authentication and authorization of users on the APIs. Any OpenID Connect provider can issue the tokens the registry checks. Creating record owners' accounts is supported with Keycloak; the other identity providers are experimental (see [Generic IAM](/registry/identity/identity-providers)).
 
 ### Kafka
 
@@ -131,7 +131,7 @@ Required to create entities asynchronously. If the system needs to handle high l
 
 ## Clients and user interface
 
-Applications reach the Registry through its REST APIs: a mobile app, or a web portal built from the Sunbird RC Core UI (Angular), with your own overrides, a Keycloak sign-in theme and custom pages.
+Applications reach the Registry through its REST APIs: a mobile app, or your own web portal with a Keycloak sign-in theme and custom pages. The Angular sample UI, [sunbird-rc-ui](/registry/develop/frontend), is not maintained but can serve as a reference.
 
 ```mermaid
 block-beta
@@ -140,7 +140,7 @@ block-beta
     block:Web:4
         columns 4
         WebTitle["Web portal"]:4
-        CoreUI["Sunbird RC Core UI"] Overrides["UI overrides"] Keycloak["Keycloak theme"] CustomUI["Custom UI"]
+        CoreUI["Sample UI (reference)"] Overrides["UI overrides"] Keycloak["Keycloak theme"] CustomUI["Custom UI"]
     end
     API["REST APIs"]:5
     RC["Sunbird RC"]:5

@@ -15,7 +15,7 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | Property                                                                                                                                 | Description                                                                                                                   |
 | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | `notification_enabled`                                                                                                                   | boolean: whether notifications are sent                                                                                      |
-| `notification_url`                                                                                                                       | URL used to send notifications                                                                                                |
+| `notification_url` | URL used to send notifications (also used for the health check) |
 | `notification_async_enabled`                                                                                                             | send notifications asynchronously                                                                                             |
 | `notification_topic`                                                                                                                     | if async, the Kafka topic notification events are sent to                                                                     |
 | `registry_perRequest_indexCreation_enabled`                                                                                              | boolean: whether an index needs to be created at the database level                                                          |
@@ -53,7 +53,7 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `auditTaskExecutor_maxPoolSize`                                                                                                          | max pool size                                                                                                                 |
 | `auditTaskExecutor_queueCapacity`                                                                                                        | `BlockingQueue` capacity                                                                                                      |
 | `elastic_search_connection_url`                                                                                                          | ElasticSearch connection URL (used when `search_providerName` enables it)                                                     |
-| `search_providerName`                                                                                                                    | `NativeSearchService` (writes DB doubles as search) or `ElasticSearchService` (default if unset is Native)                    |
+| `search_providerName` | `dev.sunbirdrc.registry.service.NativeSearchService` (default: search runs on the main database) or `dev.sunbirdrc.registry.service.ElasticSearchService` |
 | `sunbird_sso_realm`                                                                                                                      | identity-provider realm name                                                                                                  |
 | `sunbird_sso_url`                                                                                                                        | identity-provider connection URL                                                                                              |
 | `sunbird_sso_admin_client_id`                                                                                                            | admin client ID                                                                                                               |
@@ -62,7 +62,7 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `sunbird_keycloak_user_password`                                                                                                         | the default password, if the above is true                                                                                    |
 | `identity_user_actions`                                                                                                                  | identity-provider actions to trigger, e.g. `VERIFY_EMAIL`, `UPDATE_PROFILE`, `UPDATE_PASSWORD`, `TERMS_AND_CONDITIONS`        |
 | `identity_provider`                                                                                                                      | implementation class: `dev.sunbirdrc.auth.keycloak.KeycloakProviderImpl` (default), `dev.sunbirdrc.auth.genericiam.AuthProviderImpl` or `dev.sunbirdrc.auth.auth0.Auth0ProviderImpl` |
-| `oauth2_resource_uri`                                                                                                                    | identity-provider resource URL, e.g. `http://keycloak:8080/auth/realms/sunbird-rc`                                            |
+| `oauth2_resource_uri` | issuer URL of the first trusted token issuer, e.g. `http://keycloak:8080/auth/realms/sunbird-rc`. `OAUTH2_RESOURCES_0_URI` sets the same value (the Docker Compose and Helm setups use it); `OAUTH2_RESOURCES_1_URI` and so on (with `OAUTH2_RESOURCES_1_PROPERTIES_ROLES_PATH` etc.) add more issuers |
 | `oauth2_resource_email_path`                                                                                                             | JWT path to email, e.g. `email`                                                                                               |
 | `oauth2_resource_consent_path`                                                                                                           | JWT path to consent, e.g. `consent`                                                                                           |
 | `oauth2_resource_roles_path`                                                                                                             | JWT path to roles, e.g. `realm_access.roles`                                                                                  |
@@ -78,8 +78,8 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `signature_v2_issuer_did_method`                                                                                                         | DID method for the issuer DID                                                                                                 |
 | `signature_v2_schema_author`                                                                                                             | credential schema author name                                                                                                 |
 | `signature_v2_schema_author_did_method`                                                                                                  | DID method for the schema author                                                                                              |
-| `signature_v2_health_check_url` / `_issue_url` / `_get_url` / `_delete_url` / `_verify_url` / `_verify_any_url` / `_revocation_list_url` | SignatureV2 service endpoints                                                                                                 |
-| `signature_v2_schema_health_check_url` / `_create_url` / `_update_url` / `_get_by_id_and_version_url` / `_search_by_tags_url`            | SignatureV2 credential-schema endpoints                                                                                       |
+| `signature_v2_health_check_url` / `_issue_url` / `_get_url` / `_delete_url` / `_verify_url` / `_verify_any_url` | SignatureV2 service endpoints (`_revocation_list_url` is also read, but unused in v2.1.0) |
+| `signature_v2_schema_health_check_url` / `_create_url` / `_update_url` / `_search_by_tags_url` | SignatureV2 credential-schema endpoints (`_get_by_id_and_version_url` is also read, but unused in v2.1.0) |
 | `sign_url` / `sign_health_check_url`                                                                                                     | certificate signer endpoints                                                                                                  |
 | `certificate_enabled`                                                                                                                    | whether certificates are generated; the registry defaults to `true`, the project's `docker-compose.yml` sets `false` unless `CERTIFICATE_ENABLED` is set |
 | `pdf_url`                                                                                                                                | URL to fetch the certificate from the certificate API service                                                                 |
@@ -92,7 +92,7 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `authentication_enabled` | enable authentication system-wide; the registry defaults to `true`, the project's `docker-compose.yml` sets `false` unless `AUTHENTICATION_ENABLED` is set. With it off, every role and ownership check is skipped: anyone who can reach the registry can read and change any record, including schemas |
 | `kafka_bootstrap_address`                                                                                                                | Kafka connection URL                                                                                                          |
 | `webhook_enabled`                                                                                                                        | enable webhooks (requires `async_enabled`)                                                                                    |
-| `webhook_url`                                                                                                                            | URL the caller can retrieve created-entity info from once generated                                                           |
+| `webhook_url` | URL the registry POSTs the result of an asynchronous create to, when the request has no `callback` parameter |
 | `redis_host` / `redis_port`                                                                                                              | Redis connection                                                                                                              |
 | `manager_type`                                                                                                                           | `DefinitionsManager` (single instance) or `DistributedDefinitionsManager`                                                     |
 | `service_retry_maxAttempts` / `service_retry_backoff_delay`                                                                              | retry attempts and backoff interval (ms) when reaching a dependent service                                                    |
@@ -147,8 +147,6 @@ The registry also reads these settings (from `application.yml`). Defaults are th
 | `database_uuidPropertyName` | `osid` | Name of the record id property. Don't change it once records exist |
 | `database_shardProperty` | `none` | Property used to pick a shard; `none` for no sharding |
 | `cassandra_host` / `cassandra_keyspace` | `localhost` / `registry_db` | Cassandra connection, when `database_provider=CASSANDRA` (experimental) |
-| `cassandra_db_cache_size` / `cassandra_db_cache_clean_wait` | `0.25` / `60` | JanusGraph cache size, and cache clean wait in milliseconds |
-| `cassandr_index_storage` / `cassandra_index_hostname` | `elasticsearch` / `localhost` | JanusGraph index backend and host (the first name is spelled `cassandr_` in the code) |
 
 #### Elasticsearch
 
@@ -158,14 +156,6 @@ The registry also reads these settings (from `application.yml`). Defaults are th
 | `elastic_search_scheme` | `http` | Scheme for the Elasticsearch connection |
 | `elastic_search_auth_enabled` / `elastic_search_username` / `elastic_search_password` | `false` / `elastic` / no default | Elasticsearch authentication |
 | `elastic_search_add_shard_prefix` | `true` | Prefixes record ids in Elasticsearch with the shard label |
-
-#### Authentication
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `sunbird_sso_client_id` | `client` | Keycloak client the registry uses |
-| `keycloack_user_email_actions` | empty | Keycloak email actions for new users, such as `VERIFY_EMAIL` (the name is spelled `keycloack` in the code) |
-| `authentication_url` / `authentication_realm` / `authentication_publickey` | `localhost:8443/auth` / `sunbird-rc` / empty | Keycloak server, realm and public key used to check tokens |
 
 #### File storage
 
@@ -183,19 +173,27 @@ The registry also reads these settings (from `application.yml`). Defaults are th
 | `signature_v2_schema_create_url` / `signature_v2_schema_update_url` / `signature_v2_schema_get_by_id_and_version_url` / `signature_v2_schema_search_by_tags_url` | `http://localhost:3333/credential-schema...` | Credential schema service endpoints used by Signature V2 |
 
 ::: info
-Four settings in `application.yml` have no effect in v2.1.0:
+These settings are in `application.yml` but have no effect in v2.1.0:
 
 * `registry_rootentity_type`: nothing in the registry code reads it.
 * `elastic_search_enabled`: nothing reads it; `search_providerName` selects Elasticsearch.
 * `search_attestation_db`: it is mapped to `registry.attestationPolicy.search_enabled`, but the code reads `attestationPolicy.search_enabled`.
 * `view_template_decrypt_private_fields`: it is mapped to a top-level key of that name, but the code reads `view_template.decrypt_private_fields`.
+* `sunbird_sso_client_id` and `keycloack_user_email_actions` (spelled `keycloack`): they feed a `keycloak.*` block that nothing reads. Use `identity_user_actions` for email actions.
+* `authentication_url`, `authentication_realm`, `authentication_publickey`: only commented-out code uses them. Tokens are checked against `oauth2_resource_uri`.
+* `cassandra_db_cache_size`, `cassandra_db_cache_clean_wait`, `cassandr_index_storage`, `cassandra_index_hostname`: the Cassandra provider doesn't read them.
+* `signature_v2_revocation_list_url`, `signature_v2_schema_get_by_id_and_version_url`: read, but the code that uses them is never called.
 :::
 
 ## Claims Service
 
-| Property        | Description                                                     |
-| --------------- | --------------------------------------------------------------- |
+Listens on port 8082 and has no authentication of its own.
+
+| Property | Description |
+| --- | --- |
 | `sunbirdrc_url` | URL (host + port) the claims service uses to reach the registry |
+| `connectionInfo_uri` / `connectionInfo_username` / `connectionInfo_password` | PostgreSQL connection for the claims tables (same names as the registry's) |
+| `uuid_property_name` | record id property, default `osid`; must match the registry's `database_uuidPropertyName` |
 
 ## Certificate Api Service
 
@@ -216,23 +214,29 @@ Four settings in `application.yml` have no effect in v2.1.0:
 | Property                  | Description                                  |
 | ------------------------- | -------------------------------------------- |
 | `KAFKA_BOOTSTRAP_SERVERS` | Kafka bootstrap servers (`host:port`)        |
+| `KAFKA_ENABLED`           | default `true`: consume the `notify` topic   |
+| `SMS_URL`                 | SMS API URL, default `https://api.msg91.com/api/v2/sendsms` |
 | `SMS_AUTH_KEY`            | authorization key for the SMS API            |
 | `ENABLE_SMS`              | enable sending SMS                           |
+| `ENABLE_EMAIL`            | enable sending email                         |
+| `SENDER_EMAIL` / `SENDER_PASSWORD` | the account email is sent from      |
 | `TRACK_NOTIFICATIONS`     | track sent notifications for later retrieval |
+
+Email is sent through Gmail's SMTP server (`smtp.gmail.com:587`), which can't be changed by configuration. The SMS request body is the notification template's output, sent as JSON to `SMS_URL`, so write the template in your SMS provider's format.
 
 ## Metrics Service
 
-| Property | Description |
-| --- | --- |
-| `CLICK_HOUSE_URL` | Clickhouse URL + port |
-| `CLICKHOUSE_DATABASE` | database name events are stored in |
-| `KAFKA_BOOTSTRAP_SERVERS` | Kafka URL + port |
-| `KAFKA_METRICS_TOPIC` | topic the registry publishes events to |
-| `DATABASE_PROVIDER_NAME` | e.g. `clickhouse` |
-| `REDIS_URL` | Redis host |
-| `CRON_ENABLE` | run the aggregation cron job |
-| `SCHEDULE_INTERVAL` | days between cron runs |
-| `SCHEDULE_TIME` | time (GMT) to run the cron job |
+| Property | Default | Description |
+| --- | --- | --- |
+| `CLICK_HOUSE_URL` | `clickhouse:9000` | ClickHouse host + port |
+| `CLICKHOUSE_DATABASE` | `default` | database name events are stored in |
+| `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9094` | Kafka host + port |
+| `KAFKA_METRICS_TOPIC` | `metrics` | topic to consume. The registry's `event_topic` defaults to `events`, so set one to match the other |
+| `DATABASE_PROVIDER_NAME` | `clickhouse` | the only supported value |
+| `REDIS_URL` | `redis:6379` | Redis host |
+| `CRON_ENABLE` | `true` | run the aggregation cron job |
+| `SCHEDULE_INTERVAL` | `7` | days between cron runs |
+| `SCHEDULE_TIME` | `00:00` | time (GMT) to run the cron job |
 
 ## Bulk Issuance Service
 
@@ -256,7 +260,7 @@ Four settings in `application.yml` have no effect in v2.1.0:
 
 ## Encryption Service
 
-Enable via `.env`: `ENCRYPTION_ENABLED=true`
+Enable on the registry with `encryption_enabled=true` (in sunbird-rc-core's `docker-compose.yml`, `ENCRYPTION_ENABLED=true` in `.env`). The docs' Docker Compose setup doesn't include this service.
 
 | Property                                      | Description                                                     |
 | --------------------------------------------- | --------------------------------------------------------------- |
@@ -264,15 +268,16 @@ Enable via `.env`: `ENCRYPTION_ENABLED=true`
 | `server.servlet.context-path`                 | context path                                                    |
 | `spring.datasource.url` / `spring.flyway.url` | DB connection, e.g. `jdbc:postgresql://localhost:5432/yourdb`   |
 | `spring.flyway.baseline-on-migrate`           | boolean: handle migration versioning                           |
-| masterDataProvider                            | `org.egov.enc.masterdata.provider.WebServiceMasterDataProvider` |
+| `egov.mdms.provider`                          | default `org.egov.enc.masterdata.provider.DBMasterDataProvider` |
 
 ## ID Gen Service
 
-Enable via `.env`: `IDGEN_ENABLED=true`. Also see `uniqueIdentifierFields` in [Schema Configuration](/registry/schemas/schema-configuration).
+Enable on the registry with `idgen_enabled=true` (in sunbird-rc-core's `docker-compose.yml`, `IDGEN_ENABLED=true` in `.env`); the docs' Docker Compose setup doesn't include this service. Also see `uniqueIdentifierFields` in [Schema Configuration](/registry/schemas/schema-configuration).
 
 | Property                            | Description                                                    |
 | ----------------------------------- | -------------------------------------------------------------- |
 | `spring.datasource.url`             | DB connection                                                  |
 | `spring.flyway.baseline-on-migrate` | boolean: migration versioning                                 |
-| `idformat.from.mdms`                | boolean: fetch id format from MDMS                            |
-| masterDataProvider                  | `org.egov.id.masterdata.provider.WebServiceMasterDataProvider` |
+| `idformat.from.mdms`                | boolean, default `true`: fetch id formats from eGov MDMS. Set `false` to keep formats in the database |
+| `autocreate.new.seq`                | boolean: create a database sequence for a new format          |
+| `egov.mdms.provider`                | default `org.egov.id.masterdata.provider.WebServiceMasterDataProvider`; sunbird-rc-core's Compose file sets `org.egov.id.masterdata.provider.DBMasterDataProvider` with `idformat.from.mdms=false` and `autocreate.new.seq=true` |

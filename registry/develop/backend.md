@@ -10,9 +10,9 @@ title: "Setup Backend"
 | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Backend repos               | [github.com/Sunbird-RC](https://github.com/Sunbird-RC)                                                                                                                                             |
 | Deployment | [Docker Compose Setup](/registry/install/docker-compose), for development and production |
-| Schemas | Your own, in `java/registry/src/main/resources/public/_schemas` (the repository doesn't include the folder; see [Create your own schemas](/registry/schemas/creating-your-own-schemas)) |
+| Schemas | Your own: in `schemas/` for the [Docker Compose setup](/registry/install/docker-compose); in `java/registry/src/main/resources/public/_schemas` when running from source (create the folder; see [Create your own schemas](/registry/schemas/creating-your-own-schemas)) |
 
 ::: info
-The `_schemas` directory doesn't show up in a GitHub file browse (git doesn't track empty directories) but it's the live default `SCHEMA_DIR` mount point in `docker-compose.yml`. You're expected to populate it yourself.
+sunbird-rc-core's own `docker-compose.yml` mounts `java/registry/src/main/resources/public/_schemas` by default (`SCHEMA_DIR`), but that folder isn't in the repository, so without `SCHEMA_DIR` it starts with no schemas.
 :::
 

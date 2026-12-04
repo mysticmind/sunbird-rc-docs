@@ -19,8 +19,8 @@ Via `nodetool snapshot`, which flushes memtables and hard-links SSTables.
 
 ```bash
 nodetool snapshot                                  # all keyspaces
-nodetool snapshot -t 2023.06.27 organization       # one keyspace, named
-nodetool snapshot --table employee organization    # one table
+nodetool snapshot -t 2026.12.04 registry_db        # one keyspace, named
+nodetool snapshot --table <table> registry_db       # one table
 ```
 
 Transfer snapshots off-box (S3, GCS, Azure) afterward. `nodetool clearsnapshot` removes them locally.

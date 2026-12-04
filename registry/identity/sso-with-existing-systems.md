@@ -20,11 +20,7 @@ Standard OAuth-based integration.
 :::
 ::::
 
-## Using OAuth based authentication from registry
-
-* Onboard new api client
-* Setup redirect url and Valid origin
-* Configure the mapping for scope fields if any required.
+In Keycloak 14 (the `sunbird-rc-keycloak` image), in realm **sunbird-rc**: Clients → Create, set **Valid Redirect URIs** and **Web Origins**, then add any scope-field mappings under the client's **Mappers** tab.
 
 ::: card
 [Digilocker Meripehchaan SSO](/registry/identity/digilocker-meripehchaan-sso)

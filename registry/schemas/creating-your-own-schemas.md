@@ -10,11 +10,12 @@ An entity is defined by its schema.
 {
   "$schema": "http://json-schema.org/draft-07/schema",
   "type": "object",
+  "title": "Student",
+  "required": ["Student"],
   "definitions": {
     "Student": {
       "$id": "#/properties/Student",
       "type": "object",
-      "uniqueIndexFields": ["phoneNumber"],
       "properties": {
         "name": { "type": "string" },
         "phoneNumber": { "type": "string" },
@@ -27,6 +28,7 @@ An entity is defined by its schema.
   },
   "properties": { "Student": { "$ref": "#/definitions/Student" } },
   "_osConfig": {
+    "uniqueIndexFields": ["phoneNumber"],
     "privateFields": ["$.phoneNumber"],
     "internalFields": ["$.school"],
     "systemFields": ["osCreatedAt", "osUpdatedAt", "osCreatedBy", "osUpdatedBy"],
@@ -45,35 +47,30 @@ An entity is defined by its schema.
         "conditions": "(ATTESTOR#$.school#.contains(REQUESTER#$.school#))"
       }
     ],
-    "credentialTemplate": "",
     "certificateTemplates": {
-      "svg": "https://raw.githubusercontent.com/dileepbapat/ref-sunbirdrc-certificate/main/schemas/templates/TrainingCertificate.svg"
+      "svg": "https://<your-host>/templates/StudentCertificate.svg"
     }
   }
 }
 ```
 
-::: info
-The example above is annotated for clarity in prose; schema files themselves cannot contain comments.
-:::
+The top-level `title` must match the entity's name under `definitions`: the Registry rejects a schema without it. To have records signed, add a `credentialTemplate` (see [Signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2)).
 
 ## Adding a new entity
 
 Place the schema JSON in the schemas folder:
 
-| Setup               | Schema folder                                                |
-| ------------------- | ------------------------------------------------------------ |
-| Running from source | `java/registry/src/main/resources/public/_schemas`           |
-| Docker Compose      | Wherever your `docker-compose.yaml` mounts the schema volume |
+| Setup | Schema folder |
+| --- | --- |
+| [Docker Compose setup](/registry/install/docker-compose) | `schemas/`, next to `docker-compose.yml` |
+| [Kubernetes (Helm)](/registry/install/helm) | `files/schemas/` in the chart, or your own ConfigMap (`schemas.existingConfigMap`) |
+| Running from source | `java/registry/src/main/resources/public/_schemas` (create it; rebuild after changes, since the files are copied at build time) |
 
-Then restart:
+The Registry reads schema files when it starts, so restart it:
 
 ```bash
-$ docker compose up --force-recreate -d
+docker compose restart registry                 # Docker Compose
+kubectl -n sunbird-rc rollout restart deploy/registry   # Helm
 ```
-
-::: info
-`--force-recreate` is only needed after a config/schema change; for a plain process restart, `docker compose restart` is enough. After restarting manually, wait \~40 seconds and check status with `docker compose ps`.
-:::
 
 **Next:** [Schema configuration](/registry/schemas/schema-configuration) for privacy, ownership and attestation, then [Using the APIs](/registry/api-reference/registry/using-the-apis). Other reading paths: [Where to start](/learn/where-to-start).
