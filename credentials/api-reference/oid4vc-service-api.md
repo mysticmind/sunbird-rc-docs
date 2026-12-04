@@ -35,7 +35,7 @@ credential_issuer=$(curl -s $oid4vc_base/.well-known/openid-credential-issuer | 
 
 | Step | Sets | From its response |
 | --- | --- | --- |
-| `POST /did/generate` | `issuer_did`, `holder_did` | `jq -r '.[0].id'` |
+| `POST /did/generate`, once per DID | `issuer_did`, `holder_did` (and `impostor_did` for the negative tests) | `jq -r '.[0].id'` |
 | `POST /credential-schema` | `schema_id` | `jq -r '.schema.id'` |
 | `POST /oid4vc/offer` | `offer_id`, `pre_auth_code` | `jq -r .offer_id`; `jq -r '.credential_offer.grants["urn:ietf:params:oauth:grant-type:pre-authorized_code"]["pre-authorized_code"]'` |
 | `POST /oid4vc/token` | `access_token`, `c_nonce` | `jq -r .access_token`, `jq -r .c_nonce` |
@@ -943,10 +943,10 @@ Standard offer → token → PoP → `/oid4vc/credential` flow (Section 2). The 
 
 ::: code-group
 ```shell [cURL]
-curl --location --request GET '{render_template_url}'
+curl --location --request GET '{{render_template_url}}'
 ```
 ```shell [HTTPie]
-http GET '{render_template_url}'
+http GET '{{render_template_url}}'
 ```
 :::
 

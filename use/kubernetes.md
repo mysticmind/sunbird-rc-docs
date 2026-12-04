@@ -183,7 +183,7 @@ kubectl -n vault exec vault-0 -- vault operator init
 kubectl -n vault exec -it vault-0 -- vault operator unseal
 ```
 
-`vault operator init` prints 5 unseal keys and a root token: keep them safe, and apart. Run the unseal command three times, with three different keys (it asks for each); then the same for `vault-1` and `vault-2`, which join `vault-0` as followers.
+`vault operator init` prints 5 unseal keys and a root token: keep them safe, and apart. Run the unseal command three times, with three different keys (it asks for each); then the same for `vault-1` and `vault-2`, which join `vault-0` as followers. On those two, the third key can still print `Sealed true`: they unseal a few seconds later, once they've joined.
 
 Then, with the root token, enable the key store and create a token for the Identity service that can only use it:
 
@@ -203,11 +203,13 @@ vault:
 
 The `server.affinity` default puts each server on a different node; keep it. (On a one-node test cluster the second and third servers can't schedule: add `--set server.affinity=""` to the install.)
 
-On the trial, `values-trial.yaml` runs its own dev-mode Vault: to try this Vault instead, also set `vault.dev: false` and the new token (`secrets.vaultToken`) in your values file.
+On the trial, `values-trial.yaml` runs its own dev-mode Vault: to try this Vault instead, also set `vault.dev: false` and the new token (`secrets.vaultToken`) in your values file. The upgrade replaces the pods, so start the Try it port-forwards again afterwards.
+
+If the active server goes down, another takes over within seconds, but issuing can fail for up to half a minute while the Identity service reconnects; it then recovers by itself.
 
 To remove it: `helm uninstall vault -n vault`, then delete its volumes (`kubectl -n vault delete pvc -l app.kubernetes.io/instance=vault`) and the namespace. The volumes hold the keys: delete them only when you mean to.
 
-**Auto-unseal (recommended).** Without it, every server that restarts stays sealed until someone enters three unseal keys. With auto-unseal, Vault unseals itself through a key held elsewhere: add a `seal` stanza to the `config` above, then initialise with recovery keys instead of unseal keys:
+**Auto-unseal (recommended).** Without it, every server that restarts stays sealed until someone enters three unseal keys. With auto-unseal, Vault unseals itself through a key held elsewhere: add a `seal` stanza to the `config` above, then initialise with recovery keys instead of unseal keys. This is for a new Vault: one already initialised with unseal keys needs Vault's [seal migration](https://developer.hashicorp.com/vault/docs/concepts/seal#seal-migration) instead:
 
 ```bash
 kubectl -n vault exec vault-0 -- vault operator init -recovery-shares=5 -recovery-threshold=3
@@ -240,6 +242,21 @@ seal "transit" {
 }
 ```
 :::
+
+**To try Transit locally**, run the unsealer as a dev-mode release of the same chart (its root token is `root`), and set it up:
+
+```bash
+helm install unsealer hashicorp/vault -n vault-unsealer --create-namespace \
+  --set server.dev.enabled=true --set injector.enabled=false --set server.image.tag=1.13.3
+kubectl -n vault-unsealer exec -i unsealer-vault-0 -- sh -c '
+  export VAULT_TOKEN=root
+  vault secrets enable transit
+  vault write -f transit/keys/autounseal
+  printf "path \"transit/encrypt/autounseal\" { capabilities = [\"update\"] }\npath \"transit/decrypt/autounseal\" { capabilities = [\"update\"] }\n" | vault policy write autounseal -
+  vault token create -policy=autounseal -period=24h -field=token'
+```
+
+Its address is `http://unsealer-vault.vault-unsealer:8200`. Put the printed token in the `vault-transit` Secret, use that address in the `seal "transit"` stanza, and install `vault` as above. Remove the unsealer afterwards with `helm uninstall unsealer -n vault-unsealer` and `kubectl delete namespace vault-unsealer`.
 
 Google Cloud KMS (`gcpckms`) and Azure Key Vault (`azurekeyvault`) work the same way; see [Vault's seal configuration](https://developer.hashicorp.com/vault/docs/configuration/seal). Auto-unseal through an HSM (PKCS#11) needs Vault Enterprise.
 ::::
