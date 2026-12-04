@@ -21,6 +21,8 @@ Tested with **Registry {{version:registry}}** and **Credentials {{version:creden
 | High availability | n/a | Tested: Keycloak with two replicas; Vault with three servers and Transit auto-unseal |
 | Adding or changing a schema | Tested | Tested |
 
+**Trial** means the Helm chart's [trial settings](/use/kubernetes#try-it) on a single-node cluster: Postgres and a dev-mode Vault inside the release, one replica of each service, no Ingress (the services reached with `kubectl port-forward`), and the trial's known secrets. The production settings and high availability rows were tested on top of it, each changing what it describes: your own Secret, your own certificate authority, more replicas, Vault as a separate cluster.
+
 ## What each test checked
 
 **Registry**
