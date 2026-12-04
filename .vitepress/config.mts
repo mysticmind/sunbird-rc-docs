@@ -1,11 +1,10 @@
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { writeFileSync, readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
 import { defineConfig } from 'vitepress'
 import container from 'markdown-it-container'
 import { tabsMarkdownPlugin } from 'vitepress-plugin-tabs'
 import llmstxt, { copyOrDownloadAsMarkdownButtons } from 'vitepress-plugin-llms'
 import sidebar from './sidebar.json'
-import redirects from './redirects.json'
 import versions from './versions.json'
 import { applyVersions } from './versions.js'
 import capabilities from './capabilities.json'
@@ -167,20 +166,22 @@ export default defineConfig({
     if (i === order.length - 1 || order[i + 1].section !== order[i].section) pageData.frontmatter.next ??= false
   },
 
-  // Old GitBook URLs -> new pages (list written by scripts/migrate-from-gitbook.py). GitHub Pages has no
-  // server-side redirects, so write a small page for each old URL that forwards to the new one.
   buildEnd({ outDir }) {
-    for (const [from, to] of Object.entries(redirects as Record<string, string>)) {
-      const target = `${BASE}${to}`
-      const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Sunbird RC</title>`
-        + `<meta http-equiv="refresh" content="0; url=${target}"><link rel="canonical" href="${SITE}/${to}">`
-        + `</head><body><p>This page moved to <a href="${target}">${target}</a>.</p></body></html>\n`
-      // /old is served from old.html; old/index.html also covers /old/ (with a trailing slash)
-      for (const file of [join(outDir, `${from}.html`), join(outDir, from, 'index.html')]) {
-        if (existsSync(file)) continue // never overwrite a real page
-        mkdirSync(dirname(file), { recursive: true })
-        writeFileSync(file, html)
+    // vitepress-plugin-llms adds the base path to some links that already carry it in SITE (served under a
+    // sub-path, such as a fork's GitHub Pages): turn the doubled path back into one in llms.txt and the .md copies
+    const doubled = SITE.replace(/\/$/, '') + BASE
+    if (BASE !== '/' && SITE.endsWith(BASE.replace(/\/$/, ''))) {
+      const fix = (dir: string) => {
+        for (const e of readdirSync(dir, { withFileTypes: true })) {
+          const p = join(dir, e.name)
+          if (e.isDirectory()) fix(p)
+          else if (/\.(md|txt)$/.test(e.name)) {
+            const text = readFileSync(p, 'utf8')
+            if (text.includes(doubled)) writeFileSync(p, text.split(doubled).join(SITE.replace(/\/$/, '') + '/'))
+          }
+        }
       }
+      fix(outDir)
     }
   },
 
