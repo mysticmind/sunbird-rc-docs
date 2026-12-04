@@ -1,3 +1,4 @@
+{{- if or .Values.registry.enabled (and .Values.credentials.enabled .Values.oid4vc.enabled) }}
 {{- /* nginx with sunbird-rc-core's routes. Routes are written for the services this release runs, so nginx needs
 no DNS resolver of its own (sunbird-rc-core's nginx.conf uses Docker's, which Kubernetes doesn't have). */ -}}
 apiVersion: v1
@@ -20,15 +21,18 @@ data:
             return 200 "ok\n";
         }
 
+        {{- if .Values.registry.enabled }}
         location /registry/ {
             proxy_pass http://registry:8081/;
         }
-        {{- if and .Values.registry.claims .Values.gateway.exposeClaims }}
+        {{- end }}
+        {{- if and .Values.registry.enabled .Values.registry.claims .Values.gateway.exposeClaims }}
         # The Claims service has no authentication of its own
         location /claim-ms/ {
             proxy_pass http://claim-ms:8082/;
         }
         {{- end }}
+        {{- if .Values.registry.enabled }}
         location /auth/ {
             proxy_pass          http://keycloak:8080/auth/;
             proxy_set_header    Host               $host;
@@ -37,7 +41,8 @@ data:
             proxy_set_header    X-Forwarded-Host   $host;
             proxy_set_header    X-Forwarded-Proto  {{ .Values.publicScheme }};
         }
-        {{- if .Values.oid4vc.enabled }}
+        {{- end }}
+        {{- if and .Values.credentials.enabled .Values.oid4vc.enabled }}
         location /oid4vc/ {
             proxy_pass http://oid4vc-service:3400;
         }
@@ -65,3 +70,4 @@ data:
 - name: config
   mountPath: /etc/nginx/conf.d` }}
 {{ include "rc.service" (dict "ctx" . "name" "gateway" "image" .Values.gateway.image "replicas" .Values.gateway.replicas "port" 8080 "servicePort" 80 "serviceType" .Values.gateway.service.type "probePath" "/healthz" "volumes" $gwVolumes "volumeMounts" $gwMounts "resources" (dict "requests" (dict "cpu" "100m" "memory" "64Mi") "limits" (dict "memory" "256Mi"))) }}
+{{- end }}

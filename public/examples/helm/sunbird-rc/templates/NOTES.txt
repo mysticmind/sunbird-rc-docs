@@ -1,13 +1,30 @@
-Sunbird RC is installed in namespace {{ .Release.Namespace }}, at {{ include "rc.publicUrl" . }}:
+Sunbird RC is installed in namespace {{ .Release.Namespace }}.
+{{- if .Values.registry.enabled }}
 
-  {{ include "rc.publicUrl" . }}/registry/     the Registry APIs
-  {{ include "rc.publicUrl" . }}/auth/         Keycloak (realm sunbird-rc)
-{{- if .Values.oid4vc.enabled }}
-  {{ include "rc.publicUrl" . }}/oid4vc/       OpenID4VCI and OpenID4VP for wallets
+At {{ include "rc.publicUrl" . }}:
+  /registry/     the Registry APIs
+  /auth/         Keycloak (realm sunbird-rc)
+{{- if and .Values.registry.claims .Values.gateway.exposeClaims }}
+  /claim-ms/     the Claims service
+{{- end }}
+{{- end }}
+{{- if and .Values.credentials.enabled .Values.oid4vc.enabled }}
+  {{- if not .Values.registry.enabled }}
+
+At {{ include "rc.publicUrl" . }}:
+  {{- end }}
+  /oid4vc/       OpenID4VCI and OpenID4VP for wallets
+{{- end }}
+{{- if .Values.credentials.enabled }}
+
+The Credentials APIs have no authentication of their own, so they are reachable only inside the cluster:
+  http://identity.{{ .Release.Namespace }}.svc:3332            DIDs and keys
+  http://credential-schema.{{ .Release.Namespace }}.svc:3333   credential schemas
+  http://credential.{{ .Release.Namespace }}.svc:3000          issue, verify, revoke
 {{- end }}
 
 The services take a few minutes to become ready:  kubectl -n {{ .Release.Namespace }} get pods
-{{- if .Values.vault.dev }}
+{{- if and .Values.vault.dev .Values.credentials.enabled }}
 
 Vault runs in dev mode: keys are kept in memory and lost when it restarts. Not for production.
 {{- end }}

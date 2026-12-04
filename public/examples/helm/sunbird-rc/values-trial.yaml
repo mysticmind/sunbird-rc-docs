@@ -1,7 +1,8 @@
-# A trial on one cluster: Postgres and a dev-mode Vault run inside the release, one replica each, signing and OID4VC
-# on. Not for production: Vault keeps keys in memory, and the secrets below are known to everyone.
+# A trial, on top of a mode file: Postgres and a dev-mode Vault inside the release, one replica each. Not for
+# production: Vault keeps keys in memory, and the secrets below are known to everyone.
 #
-#   helm install rc ./sunbird-rc -n sunbird-rc --create-namespace -f values-trial.yaml --set publicHost=<host>
+#   helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
+#     -f values-registry-credentials.yaml -f values-trial.yaml --set publicHost=<host>
 
 publicScheme: http
 
@@ -21,16 +22,12 @@ vault:
 
 registry:
   replicas: 1
-  signing: true
 claimMs:
   replicas: 1
 credentials:
-  enabled: true
   identity: { replicas: 1 }
   credentialSchema: { replicas: 1 }
   credential: { replicas: 1 }
-oid4vc:
-  enabled: true
 gateway:
   replicas: 1
 

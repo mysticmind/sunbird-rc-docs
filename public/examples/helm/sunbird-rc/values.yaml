@@ -1,4 +1,5 @@
-# Sunbird RC on Kubernetes. The defaults are for production: Postgres and Vault are yours (external), every service
+# Sunbird RC on Kubernetes. Pick a mode with values-registry.yaml, values-credentials.yaml or
+# values-registry-credentials.yaml, and add values-trial.yaml for a trial. The defaults are for production: Postgres and Vault are yours (external), every service
 # runs with resource limits and probes, and secrets come from Kubernetes Secrets. For a trial on one cluster, see
 # values-trial.yaml, which runs Postgres and a dev-mode Vault inside the release.
 #
@@ -12,8 +13,8 @@ publicHost: rc.example.org
 publicScheme: https
 
 # Secrets. Either name an existing Secret with these keys, or leave existingSecret empty and set the values here
-# (the chart then creates the Secret). Keys: postgres-password, keycloak-admin-password, keycloak-client-secret,
-# keycloak-user-password, vault-token.
+# (the chart then creates the Secret). Keys: postgres-password, vault-token (Credentials), and with the Registry
+# keycloak-admin-password, keycloak-client-secret, keycloak-user-password.
 secrets:
   existingSecret: ""
   postgresPassword: ""
@@ -56,6 +57,8 @@ keycloak:
     limits: { memory: 2Gi }
 
 registry:
+  # The Registry, with Keycloak and (registry.claims) the Claims service. false for Credentials only
+  enabled: true
   image: ghcr.io/sunbird-rc/sunbird-rc-core:v2.1.0
   replicas: 2
   claims: true

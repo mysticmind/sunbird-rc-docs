@@ -1,3 +1,4 @@
+{{- if .Values.registry.enabled }}
 {{- if not .Values.schemas.existingConfigMap }}
 apiVersion: v1
 kind: ConfigMap
@@ -26,4 +27,5 @@ data:
 ---
 {{- $cenv := include "rc.claimEnv" . }}
 {{ include "rc.service" (dict "ctx" . "name" "claim-ms" "waitForDb" true "waitFor" (list "http://registry:8081/health") "image" .Values.claimMs.image "replicas" .Values.claimMs.replicas "port" 8082 "probePath" "/health" "env" $cenv "resources" .Values.claimMs.resources) }}
+{{- end }}
 {{- end }}

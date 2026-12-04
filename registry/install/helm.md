@@ -5,13 +5,21 @@ description: "Run Sunbird RC on Kubernetes with Helm, for production at scale: R
 
 # Kubernetes (Helm)
 
-For production across several nodes, and at national scale. The `sunbird-rc` chart runs the Registry, Keycloak, the Claims service, the Credentials services and the optional OID4VC service, at **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, behind a gateway with `sunbird-rc-core`'s routes. For one server, [Docker Compose](/registry/install/docker-compose) is simpler.
+For production across several nodes, and at national scale. The `sunbird-rc` chart runs **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, behind a gateway with `sunbird-rc-core`'s routes. For one server, [Docker Compose](/registry/install/docker-compose) is simpler.
+
+Choose the mode with its values file:
+
+| Mode | Values file | Runs |
+| --- | --- | --- |
+| **Registry only** | `values-registry.yaml` | The Registry, Keycloak and the Claims service, behind the gateway |
+| **Credentials only** | `values-credentials.yaml` | Identity, Credential Schema and Credential Issuance, for issuing from your own system, and the OID4VC service for wallets behind the gateway |
+| **Registry and Credentials** | `values-registry-credentials.yaml` | All of them: the Registry signs a credential for each record, and creates a wallet offer for it |
 
 The chart is in [`public/examples/helm/sunbird-rc`]({{repo-url}}/public/examples/helm/sunbird-rc) in this documentation's repository: [`values.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values.yaml) has every setting, with production defaults, and [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) the settings for a trial.
 
 | Service | Replicas by default | Notes |
 | --- | --- | --- |
-| `gateway` | 2 | nginx with `sunbird-rc-core`'s routes: `/registry/`, `/auth/`, `/claim-ms/`, and the OID4VC paths. The one Service behind the Ingress |
+| `gateway` | 2 | nginx with `sunbird-rc-core`'s routes for the mode: `/registry/`, `/auth/`, `/claim-ms/`, and the OID4VC paths. The one Service behind the Ingress |
 | `registry` | 2 | Waits for Keycloak, and for the Credentials services when signing is on |
 | `claim-ms` | 2 | |
 | `keycloak` | 1 | Imports the `sunbird-rc` realm; a job sets the `admin-api` client secret from the Secret |
@@ -34,17 +42,19 @@ cd sunbird-rc-docs && git sparse-checkout set public/examples/helm && cd public/
 
 ## Try it
 
-`values-trial.yaml` runs Postgres and a dev-mode Vault inside the release, one replica each, with signed credentials and OID4VC on:
+Add `values-trial.yaml` after the mode's file: it runs Postgres and a dev-mode Vault inside the release, one replica each.
 
 ```bash
 helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
-  -f sunbird-rc/values-trial.yaml --set publicHost=rc.example.org --wait --timeout 20m
+  -f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml \
+  --set publicHost=rc.example.org --wait --timeout 20m
 ```
 
-Install one release per namespace: the services keep the names they have in the Docker Compose setup (`registry`, `keycloak`, `identity`, ...), so the gateway can use the same routes. Then run the [Docker Compose setup's `try.sh`]({{repo-url}}/public/examples/registry/try.sh) against it:
+Install one release per namespace: the services keep the names they have in the Docker Compose setup (`registry`, `keycloak`, `identity`, ...), so the gateway can use the same routes. Then run the Docker Compose examples' scripts against it: the [Registry's `try.sh`]({{repo-url}}/public/examples/registry/try.sh) through the gateway, or for Credentials only the [Credentials `try.sh`]({{repo-url}}/public/examples/credentials-standalone/try.sh) against the in-cluster APIs (with `kubectl port-forward`):
 
 ```bash
-REGISTRY=http://rc.example.org/registry AUTH=http://rc.example.org bash try.sh
+REGISTRY=http://rc.example.org/registry AUTH=http://rc.example.org bash try.sh   # Registry
+IDENTITY=http://localhost:3332 SCHEMA=http://localhost:3333 CREDENTIAL=http://localhost:3000 bash try.sh   # Credentials
 ```
 
 Not for production: Vault keeps keys in memory, and the trial secrets are in the file.
@@ -123,14 +133,17 @@ Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks 
 ::::
 
 :::: step
-### Components and scale
+### Scale and exposure
+
+Keep the mode's values file, and adjust in yours:
 
 ```yaml
-registry: { replicas: 3, signing: true }
-credentials: { enabled: true }
-oid4vc: { enabled: true, redisUrl: redis://redis.internal:6379 }   # Redis lets it run more than one replica
-gateway: { exposeClaims: false }                                    # the Claims service has no authentication
+registry: { replicas: 3 }
+oid4vc: { redisUrl: redis://redis.internal:6379 }   # Redis lets it run more than one replica
+gateway: { exposeClaims: false }                    # the Claims service has no authentication
 ```
+
+The Credentials APIs have no authentication of their own, so the chart doesn't route them through the gateway: your systems call them inside the cluster (`http://credential.<namespace>.svc:3000` and so on). To reach them from outside, put them behind your own authenticated API gateway.
 
 Every service has resource requests and limits (`resources`), and a PodDisruptionBudget when it runs more than one replica.
 ::::
@@ -139,7 +152,8 @@ Every service has resource requests and limits (`resources`), and a PodDisruptio
 ### Install and check
 
 ```bash
-helm install rc ./sunbird-rc -n sunbird-rc -f my-values.yaml --wait --timeout 20m
+helm install rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-registry-credentials.yaml -f my-values.yaml \
+  --wait --timeout 20m
 kubectl -n sunbird-rc get pods
 REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 ```
@@ -148,7 +162,6 @@ REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 
 ### What it doesn't do for you
 
-* **Credentials without the Registry.** The chart always runs the Registry and Keycloak; for the Credentials services on their own, use [Docker Compose](/credentials/install/services-setup).
 * **Keycloak high availability.** The chart runs Keycloak 14 as one replica. For HA, run Keycloak as its own cluster and give the Registry its address.
 * **Elasticsearch, Kafka, notifications, ID generation, encryption, metrics, file storage, DigiLocker.** Not in the chart; set their Registry settings with `registry.extraEnv` (see the [Environment Variable Reference](/registry/configure/environment-variables)).
 * **Backups**: of your Postgres, and of Vault (and its unseal keys, kept apart).
@@ -158,7 +171,7 @@ REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 The chart's `values.yaml` has the image of every service at the current releases. Get the new chart, compare your values with its `values.yaml`, and upgrade:
 
 ```bash
-helm upgrade rc ./sunbird-rc -n sunbird-rc -f my-values.yaml --wait --timeout 20m
+helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait --timeout 20m
 ```
 
 See [Upgrading](/use/for-existing-adopters) for what changed between releases.
@@ -169,7 +182,8 @@ The `Sunbird-RC/devops` charts (`deploy-as-code/helm`) were for older releases. 
 
 | `devops` charts | `sunbird-rc` chart |
 | --- | --- |
-| An umbrella chart with a subchart per service | One chart; components switched on in `values.yaml` |
+| Three charts: `v1` (Registry), `v2/credentialling`, `v2/registryAndCredentialling` | One chart, with a values file per mode: `values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml` |
+| An umbrella chart with a subchart per service | Components switched on in the values |
 | `global.host` | `publicHost` |
 | `global.database.*` | `database.external.*` |
 | Base64 values in `global.secrets` | A Kubernetes Secret: `secrets.existingSecret` |

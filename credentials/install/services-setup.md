@@ -30,7 +30,7 @@ As downloaded, Vault runs in dev mode (in memory, so keys are lost when it stops
 
 Swagger UI: `<service-url>/api` on each service (for example `http://localhost:3332/api`).
 
-To change the services themselves, see [Work with the source code](/credentials/develop/source-code).
+On Kubernetes, use the Helm chart's Credentials-only mode: see [Kubernetes (Helm)](/registry/install/helm). To change the services themselves, see [Work with the source code](/credentials/develop/source-code).
 
 ## Production
 

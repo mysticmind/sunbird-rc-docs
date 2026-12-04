@@ -1,3 +1,4 @@
+{{- if .Values.registry.enabled }}
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -48,3 +49,4 @@ spec:
               id=$($kc get clients -r sunbird-rc -q clientId=admin-api --fields id --format csv --noquotes)
               $kc update clients/$id -r sunbird-rc -s secret="$KEYCLOAK_SECRET"
               echo "admin-api secret set"
+{{- end }}
