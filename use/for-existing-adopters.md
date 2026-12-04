@@ -1,9 +1,9 @@
 ---
-title: "For existing adopters"
+title: "Upgrading"
 description: "What's new, what changed, and how to upgrade an existing Sunbird RC deployment."
 ---
 
-# For existing adopters
+# Upgrading
 
 What's new, what changed, and how to upgrade an existing Sunbird RC deployment.
 

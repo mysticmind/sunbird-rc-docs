@@ -1,8 +1,8 @@
 ---
-title: "Registry"
+title: "Registry releases"
 ---
 
-# Registry
+# Registry releases
 
 Release history for the Sunbird RC core registry.
 

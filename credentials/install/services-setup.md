@@ -1,9 +1,9 @@
 ---
-title: "Docker Compose Setup"
+title: "Credentials with Docker Compose"
 description: "Run the Sunbird RC Credentials services with Docker Compose, on your machine or in production."
 ---
 
-# Docker Compose Setup
+# Credentials with Docker Compose
 
 Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`public/examples/credentials-standalone`]({{repo-url}}/public/examples/credentials-standalone) in this documentation's repository, and [Issue Credentials from Your Own System](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
 
@@ -59,7 +59,7 @@ After every restart of Vault, unseal it again. Back up the `db-data` and `vault-
 
 ## Service configuration
 
-Environment variables passed to each credentialling service.
+Environment variables passed to each Credentials service.
 
 :::: tabs
 == Identity Service

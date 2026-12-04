@@ -1,9 +1,9 @@
 ---
-title: "Docker Compose Setup"
+title: "Registry with Docker Compose"
 description: "Run the Sunbird RC Registry with Docker Compose: Keycloak, the Registry and the Claims service, with optional signed credentials and wallet support."
 ---
 
-# Docker Compose Setup
+# Registry with Docker Compose
 
 Runs the Registry with Postgres, Keycloak (sign-in) and the Claims service (attestation), with authentication on. Two optional profiles add signed credentials from records (the Credentials services) and wallet support (OpenID4VCI / OpenID4VP).
 

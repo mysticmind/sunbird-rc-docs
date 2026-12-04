@@ -1,9 +1,9 @@
 ---
-title: "Core Capabilities"
+title: "Core capabilities"
 description: "What Sunbird RC can do out of the box, with Registry and Credentials, used on their own or together."
 ---
 
-# Core Capabilities
+# Core capabilities
 
 What Sunbird RC can do out of the box, with Registry and Credentials, used on their own or together.
 

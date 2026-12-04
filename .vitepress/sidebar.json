@@ -68,7 +68,7 @@
         "text": "Architecture",
         "items": [
           {
-            "text": "Architecture",
+            "text": "Registry architecture",
             "link": "/registry/architecture/high-level-architecture"
           },
           {
@@ -86,7 +86,7 @@
         "text": "Install",
         "items": [
           {
-            "text": "Docker Compose",
+            "text": "Registry with Docker Compose",
             "link": "/registry/install/docker-compose"
           },
           {
@@ -104,11 +104,11 @@
             "link": "/registry/schemas/introduction-to-schemas"
           },
           {
-            "text": "Create your own",
+            "text": "Create your own schemas",
             "link": "/registry/schemas/creating-your-own-schemas"
           },
           {
-            "text": "Configuration",
+            "text": "Schema configuration",
             "link": "/registry/schemas/schema-configuration"
           },
           {
@@ -185,7 +185,7 @@
             "link": "/registry/develop/backend"
           },
           {
-            "text": "Set up the frontend",
+            "text": "Run the registry UI",
             "link": "/registry/develop/frontend"
           }
         ],
@@ -386,7 +386,7 @@
         ]
       },
       {
-        "text": "Releases",
+        "text": "Registry releases",
         "link": "/registry/releases",
         "items": [
           {
@@ -413,7 +413,7 @@
         "text": "Architecture",
         "items": [
           {
-            "text": "Architecture",
+            "text": "Credentials architecture",
             "link": "/credentials/architecture/high-level-architecture"
           },
           {
@@ -431,7 +431,7 @@
         "text": "Install",
         "items": [
           {
-            "text": "Docker Compose",
+            "text": "Credentials with Docker Compose",
             "link": "/credentials/install/services-setup"
           }
         ],
@@ -442,7 +442,7 @@
         "collapsed": true,
         "items": [
           {
-            "text": "Issue from your own system",
+            "text": "Issue credentials from your own system",
             "link": "/credentials/guides/issue-from-your-system"
           }
         ]
@@ -463,7 +463,7 @@
             "link": "/credentials/wallets/vc-verification-module"
           },
           {
-            "text": "DigiLocker wallet",
+            "text": "DigiLocker",
             "link": "/credentials/wallets/digilocker"
           }
         ],
@@ -498,34 +498,11 @@
           {
             "text": "Credential issuance APIs",
             "link": "/credentials/api-reference/credential-issuance-apis"
-          },
-          {
-            "text": "Other APIs",
-            "link": "/credentials/api-reference/other-apis",
-            "items": [
-              {
-                "text": "Sign API",
-                "link": "/credentials/api-reference/other-apis/sign-api"
-              },
-              {
-                "text": "Verify API",
-                "link": "/credentials/api-reference/other-apis/verify-api"
-              },
-              {
-                "text": "Swagger JSON API",
-                "link": "/credentials/api-reference/other-apis/swagger-json-api"
-              },
-              {
-                "text": "Health API",
-                "link": "/credentials/api-reference/other-apis/health-api"
-              }
-            ],
-            "collapsed": true
           }
         ]
       },
       {
-        "text": "Releases",
+        "text": "Credentials releases",
         "link": "/credentials/releases",
         "items": [
           {

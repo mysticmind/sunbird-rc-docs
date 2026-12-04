@@ -1,9 +1,9 @@
 ---
-title: "High-Level architecture"
+title: "Registry architecture"
 description: "The microservices that make up the Sunbird RC registry, and what each one does."
 ---
 
-# High-Level architecture
+# Registry architecture
 
 The microservices that make up the Sunbird RC registry, and what each one does.
 

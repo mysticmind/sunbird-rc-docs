@@ -1,9 +1,9 @@
 ---
-title: "Issue Credentials from Your Own System"
+title: "Issue credentials from your own system"
 description: "Use Sunbird RC Credentials on its own, without the Registry, to issue, verify and revoke verifiable credentials from records held in an existing system."
 ---
 
-# Issue Credentials from Your Own System
+# Issue credentials from your own system
 
 Sunbird RC Credentials doesn't need the Sunbird RC Registry. If your records already live in a system of record (a student information system, an HR system, a health or land registry), that system can call the Credentials APIs to turn a record into a signed W3C verifiable credential, and revoke it when the record changes.
 

@@ -1,11 +1,11 @@
 ---
-title: "Technical Specification"
-description: "Data models, schemas, issuance, verification, revocation, DIDs and wallet protocols for Sunbird RC credentialling."
+title: "Technical specification"
+description: "Data models, schemas, issuance, verification, revocation, DIDs and wallet protocols for Sunbird RC Credentials."
 ---
 
-# Technical Specification
+# Technical specification
 
-Data models, schemas, issuance, verification, revocation, DIDs and wallet protocols for Sunbird RC credentialling.
+Data models, schemas, issuance, verification, revocation, DIDs and wallet protocols for Sunbird RC Credentials.
 
 Feedback on the specification is welcome in the [Sunbird RC Technical Specification Feedback](https://github.com/Sunbird-RC/community/discussions/categories/sunbird-rc-technical-specification-feedback) category of GitHub Discussions.
 
@@ -13,7 +13,7 @@ Feedback on the specification is welcome in the [Sunbird RC Technical Specificat
 
 A **Verifiable Credential (VC)** is a digitally signed, tamper-evident statement issued by one party (the Issuer) about a subject, held by another (the Holder), and checked by a third (the Verifier), without the verifier needing to call back the issuer online.
 
-Sunbird RC's credentialing subsystem builds, signs, stores and verifies these credentials on top of registry data, and exposes standards-based protocols (OpenID4VCI and OpenID4VP) so wallets that support them can fetch and present them.
+Sunbird RC Credentials builds, signs, stores and verifies these credentials on top of registry data, and exposes standards-based protocols (OpenID4VCI and OpenID4VP) so wallets that support them can fetch and present them.
 
 ## Core principles
 

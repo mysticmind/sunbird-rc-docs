@@ -1,8 +1,8 @@
 ---
-title: "Backup and Restore"
+title: "Backup and restore"
 ---
 
-# Backup and Restore
+# Backup and restore
 
 The registry stores everything in PostgreSQL. In the [Docker Compose](/registry/install/docker-compose) and [Helm](/registry/install/helm) setups, that one database also holds Keycloak, the Claims service and the Credentials services' schemas (`identity`, `credential_schema`, `credentials`), so back it up as a whole.
 

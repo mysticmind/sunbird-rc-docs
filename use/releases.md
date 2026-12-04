@@ -1,8 +1,8 @@
 ---
-title: "Releases"
+title: "What's new"
 ---
 
-# Releases
+# What's new
 
 Registry and Credentials each have their own release line, both released from `sunbird-rc-core`. A full release
 covers both products; a patch release covers only the one it changes, so the latest versions can differ.

@@ -1,8 +1,8 @@
 ---
-title: "Create Schemas With Custom Password"
+title: "Custom passwords"
 ---
 
-# Create Schemas With Custom Password
+# Custom passwords
 
 Configure a schema so entities can set their own password, using a Student example.
 

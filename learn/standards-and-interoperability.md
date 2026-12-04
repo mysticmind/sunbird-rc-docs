@@ -1,9 +1,9 @@
 ---
-title: "Standards and Interoperability"
+title: "Standards and interoperability"
 description: "The open standards Sunbird RC implements, how far, and what it doesn't implement: credential formats, proofs, DIDs, revocation, wallet protocols and identity."
 ---
 
-# Standards and Interoperability
+# Standards and interoperability
 
 The open standards Sunbird RC implements, how far, and what it doesn't implement. Use it to check Sunbird RC against your requirements before you build on it.
 

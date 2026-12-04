@@ -4,7 +4,7 @@ title: "FAQs"
 
 # FAQs
 
-## General Section
+## General
 
 ### Who is responsible for developing and maintaining Sunbird RC?
 
@@ -12,7 +12,7 @@ Sunbird RC is available under the MIT open-source license. All components includ
 
 ### Can an entity self-host it? What support is available to facilitate the process?
 
-Yes. Entities can host Sunbird RC themselves and keep full control of their data. Consulting and system integrator organizations can be engaged to help with installation, configuration, operation, monitoring and management. See [Get started](/use/getting-started) and the [Developer Guide](/use/developer-guide).
+Yes. Entities can host Sunbird RC themselves and keep full control of their data. Consulting and system integrator organizations can be engaged to help with installation, configuration, operation, monitoring and management. See [Get started](/use/getting-started).
 
 ### How can countries/organizations benefit from this?
 
@@ -105,7 +105,7 @@ Sunbird RC welcomes contributions from the community. There are several ways in 
 
 The main change is how the Registry signs credentials: from v2 it can use the legacy signer (Signature V1) or the Credentials services (Signature V2), chosen with `signature_provider`. v2 also paginates the list-entity and search APIs, with a different response structure. See [What changed from v1 to v2](/use/for-existing-adopters#what-changed-from-v1-to-v2) for the full comparison, and the release notes for details.
 
-## Registry Section
+## Registry
 
 ### Can an existing database, which gets routinely updated tho’ Business processes of department, be used as a source to create and dynamically update a sunbird powered registry?
 
@@ -171,7 +171,7 @@ Attach a Handlebars template to the credential schema (the Credential Schema ser
 
 With the legacy signer (Signature V1), certificates are rendered by the separate certificate API service instead, from templates that use the `qrCode` Handlebars parameter.
 
-## Ownership Section
+## Ownership
 
 ### Can citizens be allowed to login into the registry to view and suggest updation to his registry entry?
 
@@ -181,7 +181,7 @@ Yes, Sunbird-RC supports “user login” and also ownership management for a sc
 
 Keycloak is the supported identity provider, and it can broker single sign-on with other identity providers (see [SSO with existing systems](/registry/identity/sso-with-existing-systems)). Other providers can be plugged in through the identity provider interface; the bundled generic and Auth0 providers are experimental. See [Identity providers](/registry/identity/identity-providers).
 
-## Consent Section
+## Consent
 
 ### Is consent given individually or can be given to a group of individuals or entities?
 
@@ -191,13 +191,13 @@ Currently, consent is given by an individual to the entities that he/she has own
 
 Currently, consent can only be revoked manually. For time/count-based revocation of consent, we need to build a custom service to handle it.
 
-## Attestation Section
+## Attestation
 
 ### Can we have automatic verification and attestation through existing databases?
 
 Yes, attestation can be done with an external system. We need to write the functionality to enable data exchange between these two systems.
 
-## **Postgres Section**
+## Postgres
 
 ### For what all purpose Postgres is used?
 
@@ -210,7 +210,7 @@ These services use Postgres:
 
 The registry itself supports only PostgreSQL; other databases are experimental. See [What databases can be used for Registry?](#what-databases-can-be-used-for-registry)
 
-## Keycloak Section
+## Keycloak
 
 ### How to setup keycloak with sunbird RC and what are the prerequisites needed?
 
@@ -263,13 +263,13 @@ In the registry, while creating/inviting an entity it throws/returns an error me
 7. If not select `manage-realm` from `Available Roles` section and click on `Add selected`
 8. Restart the registry service
 
-## Identity Service Section
+## Identity service
 
 ### How to fix 'The database schema is not empty. Read more about how to baseline an existing production database' error?
 
 Follow the steps [here](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining) in prisma documentation to initialise the migration with empty migration. Then restart the identity service. Or start from an empty database; Docker Compose starts the services in the right order.
 
-## Frontend Section
+## Frontend
 
 ### How to resolve CORS errors on local development environment?
 

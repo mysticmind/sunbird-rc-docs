@@ -1,9 +1,9 @@
 ---
-title: "DigiLocker Integration"
+title: "DigiLocker"
 description: "Legacy Registry add-on that serves Registry certificates to DigiLocker as a pull URI issuer. Not part of the current Credentials release."
 ---
 
-# DigiLocker Integration
+# DigiLocker
 
 Covers pulling Sunbird RC-issued certificates into the DigiLocker wallet.
 

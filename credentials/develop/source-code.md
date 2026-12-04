@@ -1,9 +1,9 @@
 ---
-title: "Work with the Source Code"
+title: "Work with the source code"
 description: "Run the Sunbird RC Credentials services from source, to change or debug them."
 ---
 
-# Work with the Source Code
+# Work with the source code
 
 For changing or debugging the Credentials services themselves. To run them, use the [Docker Compose setup](/credentials/install/services-setup) instead.
 

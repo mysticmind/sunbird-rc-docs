@@ -1,8 +1,8 @@
 ---
-title: "Schema Configuration"
+title: "Schema configuration"
 ---
 
-# Schema Configuration
+# Schema configuration
 
 Sunbird RC schemas are JSON Schema (draft-07) documents, extended with `_osConfig`. Example: a `Place` concept with `name`, `city`, `addressRegion`, `country`:
 

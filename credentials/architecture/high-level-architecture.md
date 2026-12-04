@@ -1,13 +1,13 @@
 ---
-title: "High-Level Architecture"
-description: "The microservices behind Sunbird RC credentialling, and how identity, schema, issuance and verification flows work."
+title: "Credentials architecture"
+description: "The microservices behind Sunbird RC Credentials, and how identity, schema, issuance and verification flows work."
 ---
 
-# High-Level Architecture
+# Credentials architecture
 
-The microservices behind Sunbird RC credentialling, and how identity, schema, issuance and verification flows work.
+The microservices behind Sunbird RC Credentials, and how identity, schema, issuance and verification flows work.
 
-Sunbird RC's credentialling service is made up of three core microservices, plus the optional OID4VC service added in v2.1.0.
+Sunbird RC Credentials is made up of three core microservices, plus the optional OID4VC service added in v2.1.0.
 
 ## Identity microservice
 
@@ -30,7 +30,7 @@ A protocol facade that exposes issuance and verification over OpenID4VCI and Ope
 ```mermaid
 flowchart TB
     Ingress[Ingress]
-    subgraph Core["Core credentialling services"]
+    subgraph Core["Core Credentials services"]
         OID4VC[oid4vc-service]
         Creds[Credentials service]
         Identity[Identity service]
@@ -70,7 +70,7 @@ flowchart TB
     class IssuanceDB,IdentityDB,SchemaDB db
 ```
 
-<DiagramKey keys="ingress: Entry point, core: Core credentialling services, aux: Auxiliary services, db: Databases" />
+<DiagramKey keys="ingress: Entry point, core: Core Credentials services, aux: Auxiliary services, db: Databases" />
 
 ## How it works
 

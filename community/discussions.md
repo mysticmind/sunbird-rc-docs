@@ -1,9 +1,9 @@
 ---
-title: "Discussion Forum"
+title: "Discussion forum"
 description: "We have multiple channels available for the community to discuss use cases, ask for support from fellow community members, discuss existing features and brainstorm new ones."
 ---
 
-# Discussion Forum
+# Discussion forum
 
 We have multiple channels available for the community to discuss use cases, ask for support from fellow community members, discuss existing features and brainstorm new ones.
 

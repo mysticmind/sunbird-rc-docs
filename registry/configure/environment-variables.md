@@ -1,8 +1,8 @@
 ---
-title: "Environment Variable Reference"
+title: "Environment variables"
 ---
 
-# Environment Variable Reference
+# Environment variables
 
 The Registry exposes its behavior almost entirely through environment variables. This is the full property reference, kept separate from the [Configuration Reference](/registry/configure/configuration-files), which covers the frontend/proxy/audit/notification/view-template config *files* rather than registry-core env vars.
 
@@ -246,7 +246,7 @@ Email is sent through Gmail's SMTP server (`smtp.gmail.com:587`), which can't be
 | `DATABASE_HOST` / `DATABASE_PORT` / `DATABASE_USER` / `DATABASE_PASSWORD` / `DATABASE_NAME` | database connection |
 | `KEYCLOAK_PUBLIC_KEY` / `KEYCLOAK_URL` / `KEYCLOAK_REALM`                                   | Keycloak connection |
 
-## Digilocker Certificate API
+## DigiLocker Certificate API
 
 | Property | Description |
 | --- | --- |

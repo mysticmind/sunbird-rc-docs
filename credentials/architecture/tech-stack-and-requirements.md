@@ -1,11 +1,11 @@
 ---
 title: "Requirements"
-description: "Software versions needed to run Sunbird RC credentialling services."
+description: "Software versions needed to run the Sunbird RC Credentials services."
 ---
 
 # Requirements
 
-Software versions needed to run Sunbird RC credentialling services.
+Software versions needed to run the Sunbird RC Credentials services.
 
 ## Tech stack
 

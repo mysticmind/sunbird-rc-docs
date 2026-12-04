@@ -1,8 +1,8 @@
 ---
-title: "Identity Service APIs"
+title: "Identity service APIs"
 ---
 
-# Identity Service APIs
+# Identity service APIs
 
 <ApiVersion spec="identity-api" />
 

@@ -1,8 +1,8 @@
 ---
-title: "Credential Issuance APIs"
+title: "Credential issuance APIs"
 ---
 
-# Credential Issuance APIs
+# Credential issuance APIs
 
 <ApiVersion spec="issue-api" />
 

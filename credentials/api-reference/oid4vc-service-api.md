@@ -1,8 +1,8 @@
 ---
-title: "OID4VC Service API"
+title: "OID4VC service API"
 ---
 
-# OID4VC Service API
+# OID4VC service API
 
 <ApiVersion spec="oid4vc-api" />
 

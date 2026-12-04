@@ -1,8 +1,8 @@
 ---
-title: "Digilocker Meripehchaan SSO"
+title: "DigiLocker MeriPehchaan SSO"
 ---
 
-# Digilocker Meripehchaan SSO
+# DigiLocker MeriPehchaan SSO
 
 To surface the Digilocker Meripehchaan SSO login button, use Keycloak's own login theme instead of the default custom theme.
 

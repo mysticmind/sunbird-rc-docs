@@ -1,9 +1,9 @@
 ---
-title: "External Open Source Software Attributions"
+title: "Open source attributions"
 description: "The open-source software Sunbird RC is built with and runs on, and their licences."
 ---
 
-# External Open Source Software Attributions
+# Open source attributions
 
 Sunbird RC is an independently usable digital building block, and part of the [Sunbird](https://sunbird.org/) open-source initiative. It is built with, and runs on, the open-source software below. The list covers **Registry {{version:registry}}** and **Credentials {{version:credentials}}**: the services in [`sunbird-rc-core`](https://github.com/Sunbird-RC/sunbird-rc-core), the components their Docker Compose setups run, and the other Sunbird RC images they use. It names the main components and direct dependencies, not every transitive one.
 

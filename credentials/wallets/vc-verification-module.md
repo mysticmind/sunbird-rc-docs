@@ -1,9 +1,9 @@
 ---
-title: "VC Verification Module"
+title: "VC verification module"
 description: "Legacy Angular library for scanning and verifying credential QR codes. Not part of the current Credentials release."
 ---
 
-# VC Verification Module
+# VC verification module
 
 An Angular library that scans a credential's QR code and verifies it, for Sunbird RC frontends.
 
@@ -12,7 +12,7 @@ An Angular library that scans a credential's QR code and verifies it, for Sunbir
 ::: warning Legacy: not part of the current Credentials release
 * **Code:** its own repository, [`Sunbird-RC/vc-verification`](https://github.com/Sunbird-RC/vc-verification), published on npm as `vc-verification`. It is not in `sunbird-rc-core` and is not versioned with Sunbird RC releases.
 * **Last release:** `0.0.15`, October 2023, built for Angular 16 (`@angular/core` 16.2.8, `@zxing/ngx-scanner` ^16.1.0). It hasn't changed since.
-* **Built for the Registry, not for Credentials.** It unzips a `certificate.json` from the QR code and posts `{"signedCredentials": ...}` to `<baseUrl>/verify`, expecting `{verified, results}`: the shape of the Registry's [Verify API](/credentials/api-reference/other-apis/verify-api). Credentials v2 QR codes are encoded with MOSIP PixelPass, and `POST /credentials/verify` takes `{"verifiableCredential": ...}`, so the library can't verify credentials issued by the Credentials services.
+* **Built for the Registry, not for Credentials.** It unzips a `certificate.json` from the QR code and posts `{"signedCredentials": ...}` to `<baseUrl>/verify`, expecting `{verified, results}`: the shape of the Registry's [Verify API](/registry/api-reference/other-apis/verify-api). Credentials v2 QR codes are encoded with MOSIP PixelPass, and `POST /credentials/verify` takes `{"verifiableCredential": ...}`, so the library can't verify credentials issued by the Credentials services.
 
 To verify a credential with Credentials {{version:credentials}}, call `POST /credentials/verify` on the Credential Issuance service (see the [Credential Issuance APIs](/credentials/api-reference/credential-issuance-apis)), or request a presentation over [OpenID4VP](/credentials/wallets/wallet-integration).
 :::

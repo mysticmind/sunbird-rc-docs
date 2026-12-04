@@ -1,9 +1,9 @@
 ---
-title: "Technical Specification"
+title: "Technical specification"
 description: "Terminology, schemas, configuration, attestation, enrolment, discovery and consent for the Sunbird RC registry."
 ---
 
-# Technical Specification
+# Technical specification
 
 Terminology, schemas, configuration, attestation, enrolment, discovery and consent for the Sunbird RC registry.
 

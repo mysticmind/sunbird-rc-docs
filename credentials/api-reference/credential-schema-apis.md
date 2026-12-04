@@ -1,8 +1,8 @@
 ---
-title: "Credential Schema APIs"
+title: "Credential schema APIs"
 ---
 
-# Credential Schema APIs
+# Credential schema APIs
 
 <ApiVersion spec="schema-api" />
 

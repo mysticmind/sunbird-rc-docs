@@ -1,8 +1,8 @@
 ---
-title: "Working with Source Code"
+title: "Work with the source code"
 ---
 
-# Working with Source Code
+# Work with the source code
 
 Use the `sunbird-rc-core` project: the `java` folder contains all the registry modules plus the claims service.
 

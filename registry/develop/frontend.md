@@ -1,8 +1,8 @@
 ---
-title: "Setup Frontend"
+title: "Run the registry UI"
 ---
 
-# Setup Frontend
+# Run the registry UI
 
 Get the latest code from the Sunbird RC UI repository, an **Angular 10** project. Install dependencies and run.
 

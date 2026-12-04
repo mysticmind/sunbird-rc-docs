@@ -1,8 +1,8 @@
 ---
-title: "Configuration Reference"
+title: "Configuration files"
 ---
 
-# Configuration Reference
+# Configuration files
 
 The config files behind the frontend, proxy, audit, notification and view-template behavior. For registry-core environment variables, see the [Environment Variable Reference](/registry/configure/environment-variables).
 

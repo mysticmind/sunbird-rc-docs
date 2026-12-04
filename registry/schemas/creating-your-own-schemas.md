@@ -1,8 +1,8 @@
 ---
-title: "Creating Your Own Schemas"
+title: "Create your own schemas"
 ---
 
-# Creating Your Own Schemas
+# Create your own schemas
 
 An entity is defined by its schema.
 
