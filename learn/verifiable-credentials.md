@@ -5,7 +5,7 @@ description: "What verifiable credentials are, the problems they solve, the role
 
 # Verifiable credentials explained
 
-What verifiable credentials are, the problems they solve, and how they work. For where they are used, see
+What [verifiable credentials](/help/terminology#verifiable-credential) are, the problems they solve, and how they work. For where they are used, see
 [Use cases](/learn/use-cases#verifiable-credentials).
 
 Verifiable Credentials are the future of identity documents, academic achievements, licenses, employment, associations and more. They are digital and cryptographically secured versions of both paper based and digital credentials that can be presented across the ecosystem as a proof.
@@ -18,7 +18,7 @@ One widely used example is the COVID-19 vaccination certificate, issued with DIV
 
 ## The problem
 
-There are multiple issues with our traditional verification process. The traditional verification process is becoming increasingly difficult to manage due to its complexity and time-consuming nature. It requires the holder to show the entire credential resulting in exposing the personal information which is not even required to be shared. It can be a lengthy process to manually verify the authenticity of the document, especially in cases where multiple documents are needed for authentication.
+There are multiple issues with our traditional verification process. The traditional verification process is becoming increasingly difficult to manage due to its complexity and time-consuming nature. It requires the [holder](/help/terminology#holder) to show the entire credential resulting in exposing the personal information which is not even required to be shared. It can be a lengthy process to manually verify the authenticity of the document, especially in cases where multiple documents are needed for authentication.
 
 With the advancement of technology, it is now easier than ever to create fake documents that appear authentic. This makes it difficult for individuals and organizations to trust the authenticity of any physical certificate or document they receive.
 
@@ -61,13 +61,13 @@ The Key roles involved in the Verifiable Credentials ecosystem are:
 
 **Holder:** Someone who owns the credentials as a proof and is responsible for generating presentations from them. Examples include students, employees, citizens, customers, parents of a children etc.
 
-**Issuer:** A legal entity responsible for asserting claims about the holder or the subject about a verifiable event by issuing a verifiable credential to a holder. Few examples of issuers include government issuing national ID to the citizens, Universities issuing degrees to the students and employers issuing experience certificate to the employees.
+**[Issuer](/help/terminology#issuer):** A legal entity responsible for asserting claims about the holder or the subject about a verifiable event by issuing a verifiable credential to a holder. Few examples of issuers include government issuing national ID to the citizens, Universities issuing degrees to the students and employers issuing experience certificate to the employees.
 
 **Subject:** An entity about which the verifiable claim is being made. For example: children, student, a pet etc.
 
-**Verifier:** An entity who is responsible for verifying an issued credentials. Few examples include employers, event organizers, universities etc.
+**[Verifier](/help/terminology#verifier):** An entity who is responsible for verifying an issued credentials. Few examples include employers, event organizers, universities etc.
 
-**Verifiable Data Registry:** This refers to a role that a system may perform by mediating the creation and verification of identifiers, keys, and other relevant data, such as verifiable credential schemas, revocation registries, issuer public keys, and so on, which may be required to use verifiable credentials.
+**Verifiable Data Registry:** This refers to a role that a system may perform by mediating the creation and verification of identifiers, keys, and other relevant data, such as verifiable [credential schemas](/help/terminology#credential-schema), [revocation](/help/terminology#revocation) registries, issuer public keys, and so on, which may be required to use verifiable credentials.
 
 ## Components
 

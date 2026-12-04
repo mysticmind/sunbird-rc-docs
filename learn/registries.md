@@ -10,7 +10,7 @@ Registry is built on. For where registries are used, see [Use cases](/learn/use-
 
 An electronic registry is a structured & live identification system that gathers, saves, and maintains uniformed updated data or information on an entity, such as a patient, person, employee, student, or facility, and is constantly updated to serve as the entity's "Single Source of Truth'' which is also verifiable.
 
-Registries function as a shared digital infrastructure foundational layer for national digital initiatives by facilitating a common source of verifiable data that can be utilized by any Govt or private entity or system with consent for execution of a digital initiative. Such registries enable consented subjects (people, entities, things) to enroll, manage their record with the necessary degrees of verification, and use third-party services that are built on it by using its authentication and verification services.
+Registries function as a shared digital infrastructure foundational layer for national digital initiatives by facilitating a common source of verifiable data that can be utilized by any Govt or private entity or system with [consent](/help/terminology#consent) for execution of a digital initiative. Such registries enable consented subjects (people, entities, things) to enroll, manage their record with the necessary degrees of verification, and use third-party services that are built on it by using its authentication and verification services.
 
 Electronic registries are commonly used to increase transparency, reduce fraud, and improve efficiency in various industries. For example, a government might use an electronic land registry to manage property ownership and ensure that property transfers are properly recorded and tracked. A financial institution might use an electronic securities registry to track ownership and facilitate trading of securities.
 
@@ -34,7 +34,7 @@ By creating 4th generation electronic registries that allow data to be kept up t
 
 With the technological advancements “Digital Registries” are becoming the need of the day in every sector. These registries do not just provide data about entities they are designed for, but enable verification and authentication of the entities, thus making the information stored “reliable “ & “trustworthy”. One of example of the digital registry is AADHAAR- National Identity Registry for India, which enables storing, authentication & online verification of Indian citizens and is widely used for all Government program enrollments, beneficiary verification, and citizen’s identity data validation.
 
-In addition, if these registries are augmented with the capability to issue digitally verifiable credentials (VC) enabling verification of the entity/holder in question can turn out to be the solution to “augment trust” & reduce frauds in any sector.
+In addition, if these registries are augmented with the capability to issue digitally [verifiable credentials](/help/terminology#verifiable-credential) (VC) enabling verification of the entity/holder in question can turn out to be the solution to “augment trust” & reduce frauds in any sector.
 
 By having verified data within various registries, stakeholders and partners can easily enroll and access these services and benefits, while eliminating the need for repeated data collection and validation. Additionally, the use of open APIs allows other systems to easily onboard users and share data, further streamlining the process.
 
@@ -64,7 +64,7 @@ Electronic Registries can help organizations save time and money, reduce errors,
 3. **Empowerment & Self-maintainability**\
    Empowering data owners, by giving them the ability to view, initiate correction and control how their information is accessed or used, by giving them the ability to give and withdraw consent at the attribute level (consent-based architecture).
 4. **Security & Consented Access**\
-   Ensuring that data is exchanged in a secured manner with well defined privacy rules and in alignment with access allowed by data owner and issuer.
+   Ensuring that data is exchanged in a secured manner with well defined privacy rules and in alignment with access allowed by data owner and [issuer](/help/terminology#issuer).
 5. **Universal Access & Open APIs**\
    Enable secure digital access and interoperable communication across systems using APIs to ensure seamless integration across diverse systems.
 

@@ -5,7 +5,7 @@ description: "Use Sunbird RC Credentials on its own, without the Registry, to is
 
 # Issue credentials from your own system
 
-Sunbird RC Credentials doesn't need the Sunbird RC Registry. If your records already live in a system of record (a student information system, an HR system, a health or land registry), that system can call the Credentials APIs to turn a record into a signed W3C verifiable credential, and revoke it when the record changes.
+Sunbird RC Credentials doesn't need the Sunbird RC Registry. If your records already live in a [system of record](/help/terminology#system-of-record) (a student information system, an HR system, a health or land registry), that system can call the Credentials APIs to turn a record into a signed W3C [verifiable credential](/help/terminology#verifiable-credential), and revoke it when the record changes.
 
 This guide runs the Credentials services on your machine and walks through the whole flow. The files are in this documentation's repository on GitHub: a Compose file, its settings, and `try.sh`, which runs every request on this page end to end. They are tested against **Credentials {{version:credentials}}**.
 
@@ -29,8 +29,8 @@ flowchart LR
 
 | Service | Does | Port in the example |
 | --- | --- | --- |
-| Identity | Creates DIDs for issuers, holds their private keys in HashiCorp Vault, signs | 3332 |
-| Credential Schema | Stores credential schemas (and templates for rendering) | 3333 |
+| Identity | Creates [DIDs](/help/terminology#did) for [issuers](/help/terminology#issuer), holds their private keys in HashiCorp [Vault](/help/terminology#vault), signs | 3332 |
+| [Credential Schema](/help/terminology#credential-schema) | Stores credential schemas (and templates for rendering) | 3333 |
 | Credential Issuance | Issues, verifies, revokes and finds credentials | 3000 |
 
 You create the issuer DID and the schema once; after that, issuing is one call per credential.
@@ -76,7 +76,7 @@ The issuer is the organisation that signs the credentials, identified by a DID. 
 
 <<< @/public/examples/credentials-standalone/try.sh#issuer{bash}
 
-Create it once and keep the DID: every credential you issue names it. `rcw` DIDs are resolved by this deployment only; if verifiers outside it must resolve your DID, use `"method": "web"` and serve the DID document at `WEB_DID_BASE_URL` (see [DID and key generation](/credentials/architecture/technical-specification#did-and-key-generation)).
+Create it once and keep the DID: every credential you issue names it. `rcw` DIDs are resolved by this deployment only; if [verifiers](/help/terminology#verifier) outside it must resolve your DID, use `"method": "web"` and serve the DID document at `WEB_DID_BASE_URL` (see [DID and key generation](/credentials/architecture/technical-specification#did-and-key-generation)).
 :::
 
 ::: step
@@ -101,7 +101,7 @@ When a record in your system is ready to be certified, issue a credential from i
 
 <<< @/public/examples/credentials-standalone/try.sh#issue{bash}
 
-The response holds the signed credential, an `ldp_vc` with an `Ed25519Signature2020` proof. Store its `id` with your record, so you can revoke it later. Give the holder the credential however suits you: a download, an email, or a wallet (see [Deliver to wallets](#deliver-to-wallets)).
+The response holds the signed credential, an `ldp_vc` with an `Ed25519Signature2020` proof. Store its `id` with your record, so you can revoke it later. Give the [holder](/help/terminology#holder) the credential however suits you: a download, an email, or a [wallet](/help/terminology#wallet) (see [Deliver to wallets](#deliver-to-wallets)).
 
 The `@vocab` entry in `@context` maps your own claim names (`name`, `course`, `grade`) to IRIs; for production, publish a proper JSON-LD context for your credential type.
 :::
@@ -124,7 +124,7 @@ Verifying the credential itself has no `revoked` check; see step 7.
 ::: step
 ### 5. Choose a format
 
-The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+sd-jwt` for selective disclosure. The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time.
+The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+sd-jwt` for [selective disclosure](/help/terminology#selective-disclosure). The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time.
 
 <<< @/public/examples/credentials-standalone/try.sh#sd-jwt{bash}
 
@@ -150,14 +150,14 @@ When the record behind a credential changes or is withdrawn, revoke the credenti
 {"status":"REVOKED","checks":[{"revoked":"NOK","expired":"OK","proof":"OK"}]}
 ```
 
-Verifying by id now reports it revoked. Verifying the credential document doesn't, because revocation is only recorded in this deployment's database. `STATUS_LIST_ENABLED=true` is meant to add a RevocationList2020 status entry to each credential for verifiers who only hold the credential, but in v2.1.0.1 allocating the entry fails and credentials are issued without one (see [Revocation](/credentials/architecture/technical-specification#revocation)). Until that is fixed, verifiers must verify by id through your deployment to see revocations. See also [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
+Verifying by id now reports it revoked. Verifying the credential document doesn't, because [revocation](/help/terminology#revocation) is only recorded in this deployment's database. `STATUS_LIST_ENABLED=true` is meant to add a RevocationList2020 status entry to each credential for verifiers who only hold the credential, but in v2.1.0.1 allocating the entry fails and credentials are issued without one (see [Revocation](/credentials/architecture/technical-specification#revocation)). Until that is fixed, verifiers must verify by id through your deployment to see revocations. See also [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
 :::
 
 :::::
 
 ## Deliver to wallets
 
-To let holders receive credentials straight into a wallet, add the optional OID4VC service and enable OpenID4VCI on the schema. See [Wallet integration](/credentials/wallets/wallet-integration).
+To let holders receive credentials straight into a wallet, add the optional [OID4VC service](/help/terminology#oid4vc-service) and enable [OpenID4VCI](/help/terminology#openid4vci) on the schema. See [Wallet integration](/credentials/wallets/wallet-integration).
 
 ## Before production
 
@@ -167,7 +167,7 @@ The example is for local use. Before issuing real credentials:
 * **Vault.** The example runs Vault in dev mode: in memory, so the issuer's keys are lost when it stops. The [production setup](/credentials/install/docker-compose#production) runs it as a server, with storage and unsealing.
 * **Secrets.** Change `POSTGRES_PASSWORD` and `VAULT_TOKEN`, and keep them out of version control.
 * **DIDs.** Use `did:web` for issuers whose credentials are verified outside your deployment.
-* **Revocation.** Decide whether verifiers need to see revocations. In v2.1.0.1 they can only by verifying by id through your deployment (`GET /credentials/{id}/verify`), because the status list doesn't work yet.
+* **Revocation.** Decide whether verifiers need to see revocations. In v2.1.0.1 they can only by verifying by id through your deployment (`GET /credentials/{id}/verify`), because the [status list](/help/terminology#status-list) doesn't work yet.
 
 ## Reference
 

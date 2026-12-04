@@ -6,10 +6,10 @@ description: "How standards-based wallets receive and present Sunbird RC credent
 # Wallet integration (OpenID4VC) {{status:credentials-oid4vp}}
 
 ::: info
-**Applies to** Sunbird RC v2.1.0 and later · **Service** `oid4vc-service` · **Protocols** OpenID4VCI (pre-authorized code flow), OpenID4VP (DCQL); see [Wallet compatibility flags](/credentials/wallets/wallet-integration#wallet-compatibility-flags) for draft levels
+**Applies to** Sunbird RC v2.1.0 and later · **Service** `oid4vc-service` · **Protocols** [OpenID4VCI](/help/terminology#openid4vci) (pre-authorized code flow), [OpenID4VP](/help/terminology#openid4vp) ([DCQL](/help/terminology#dcql)); see [Wallet compatibility flags](/credentials/wallets/wallet-integration#wallet-compatibility-flags) for draft levels
 :::
 
-From v2.1.0, Sunbird RC speaks wallet protocols directly: a wallet that supports the profile below (OpenID4VCI pre-authorized code flow, OpenID4VP with DCQL) can receive a credential from a Sunbird RC issuer and present it back to a Sunbird RC verifier without a Sunbird-specific SDK or proprietary API. The protocols are implemented at mixed draft levels and only some wallets have been tried: see [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols).
+From v2.1.0, Sunbird RC speaks [wallet](/help/terminology#wallet) protocols directly: a wallet that supports the profile below (OpenID4VCI pre-authorized code flow, OpenID4VP with DCQL) can receive a credential from a Sunbird RC [issuer](/help/terminology#issuer) and present it back to a Sunbird RC [verifier](/help/terminology#verifier) without a Sunbird-specific SDK or proprietary API. The protocols are implemented at mixed draft levels and only some wallets have been tried: see [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols).
 
 :::: steps
 ::: step
@@ -21,7 +21,7 @@ No demo issuer or verifier app ships with the release. To try both halves of the
 ::: step
 ### Issuer flow
 
-A schema must be PUBLISHED and opt in with an `oid4vciConfig` block (`oid4vciEnabled: true`, plus `oid4vciFormats`) before it's visible to wallets. Discovery is a live lookup, so newly-opted-in schemas show up immediately: no cache to bust. Then call `POST /oid4vc/offer` and show the returned `qr_data` to the holder as a QR code.
+A schema must be PUBLISHED and opt in with an `oid4vciConfig` block (`oid4vciEnabled: true`, plus `oid4vciFormats`) before it's visible to wallets. Discovery is a live lookup, so newly-opted-in schemas show up immediately: no cache to bust. Then call `POST /oid4vc/offer` and show the returned `qr_data` to the [holder](/help/terminology#holder) as a QR code.
 
 ::: warning
 Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0.1, so it stops being offered. Create a new schema with the config instead.
@@ -33,10 +33,10 @@ Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version wi
 
 Create a presentation request with a DCQL query (`POST /vp/request`), show the returned `qr_data` as a QR code, and the holder scans it with the same wallet and consents to disclosure. Poll `GET /vp/status/:id` for the result.
 
-The status reports six core checks: `holderSignature`, `nonce`, `credentialSignatures`, `holderBinding`, `revocation`, `dcql` (plus `audience` for non-mdoc presentations). All passing means the presenter controls the holder key, the credential's signature is valid, it's bound to that holder, and the disclosed claims satisfy the query; see the limits below for revocation and `ldp_vc`. Any failure shows which stage failed.
+The status reports six core checks: `holderSignature`, `nonce`, `credentialSignatures`, `holderBinding`, `revocation`, `dcql` (plus `audience` for non-mdoc presentations). All passing means the presenter controls the holder key, the credential's signature is valid, it's bound to that holder, and the disclosed claims satisfy the query; see the limits below for [revocation](/help/terminology#revocation) and `ldp_vc`. Any failure shows which stage failed.
 
 ::: warning What the checks cover in v2.1.0.1
-* `revocation` can only see revocations recorded in a status list, and in v2.1.0.1 no credential gets a status list entry (allocation fails even with `STATUS_LIST_ENABLED=true`; see [Revocation](/credentials/architecture/technical-specification#revocation)). So a revoked credential still passes. The check is attempted only for `jwt_vc_json` and `vc+sd-jwt` presentations (and `vc+sd-jwt` credentials can't carry a status entry); for `ldp_vc` and `mso_mdoc` it is reported as passed without a check.
+* `revocation` can only see revocations recorded in a [status list](/help/terminology#status-list), and in v2.1.0.1 no credential gets a status list entry (allocation fails even with `STATUS_LIST_ENABLED=true`; see [Revocation](/credentials/architecture/technical-specification#revocation)). So a revoked credential still passes. The check is attempted only for `jwt_vc_json` and `vc+sd-jwt` presentations (and `vc+sd-jwt` credentials can't carry a status entry); for `ldp_vc` and `mso_mdoc` it is reported as passed without a check.
 * For `ldp_vc`, there is no separate holder signature: `holderSignature` reflects the credential's own proof, and holder binding only requires the credential subject to have an id.
 :::
 :::
@@ -60,7 +60,7 @@ flowchart LR
 
 | Service               | Endpoints used                              | Role                                                   |
 | --------------------- | ------------------------------------------- | ------------------------------------------------------ |
-| `credentials-service` | `/credentials/issue`, `/credentials/verify` | Builds and signs the VC, stores it; keys stay in Vault |
+| `credentials-service` | `/credentials/issue`, `/credentials/verify` | Builds and signs the VC, stores it; keys stay in [Vault](/help/terminology#vault) |
 | `credential-schema`   | `/credential-schema/oid4vci-configs`        | Drives the published issuer metadata                   |
 
 ::: info
@@ -71,7 +71,7 @@ flowchart LR
 
 Chosen per credential type via `oid4vciConfig.oid4vciFormats`:
 
-| Format        | Selective disclosure | Notes                                                    |
+| Format        | [Selective disclosure](/help/terminology#selective-disclosure) | Notes                                                    |
 | ------------- | -------------------- | -------------------------------------------------------- |
 | `ldp_vc`      | No                   | Linked Data Proof (Ed25519Signature2020)                 |
 | `jwt_vc_json` | No                   | ES256, signed by identity-service                        |
@@ -199,7 +199,7 @@ Issuer/verifier-side calls like `POST /oid4vc/offer` and `POST /vp/request` are 
 | `POST /vp/response` (`direct_post`) | Submit the `vp_token`                        |
 ::::
 
-Deep links: `openid-credential-offer://...` (offers), `openid4vp://...` (presentation requests), both delivered as `qr_data`. Holder binding accepts a `did:key`, `did:jwk` or inline JWK, or a DID this deployment's Identity service resolves (its own DIDs, or `did:web`) as `kid` in the PoP JWT, so wallets that don't publish DIDs still work.
+Deep links: `openid-credential-offer://...` (offers), `openid4vp://...` (presentation requests), both delivered as `qr_data`. Holder binding accepts a `did:key`, `did:jwk` or inline JWK, or a [DID](/help/terminology#did) this deployment's Identity service resolves (its own DIDs, or `did:web`) as `kid` in the PoP JWT, so wallets that don't publish DIDs still work.
 
 For the environment variables (TTL settings, auth, issuer DID), see [Service configuration](/credentials/install/docker-compose#service-configuration). Each credential is signed by its schema's `author` DID, falling back to `ISSUER_DID`.
 

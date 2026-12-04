@@ -12,16 +12,16 @@ How Sunbird RC protects registry data and signing keys, and what stays your resp
 
 | Area | Registry | Credentials |
 | --- | --- | --- |
-| Authentication | OpenID Connect tokens from Keycloak (or another provider) | None of their own: keep the services on a private network |
+| Authentication | OpenID Connect tokens from [Keycloak](/help/terminology#keycloak) (or another provider) | None of their own: keep the services on a private network |
 | Authorization | Roles and record ownership, set per schema | None: whoever can reach a service can call it |
-| Data protection | Private and internal fields; optional encryption of private fields | Credentials are signed; private keys stay in Vault |
-| Consent | Field-level consent carried in the token | The holder chooses what to disclose from their wallet (OpenID4VP) |
+| Data protection | Private and internal fields; optional encryption of private fields | Credentials are signed; private keys stay in [Vault](/help/terminology#vault) |
+| [Consent](/help/terminology#consent) | Field-level consent carried in the token | The [holder](/help/terminology#holder) chooses what to disclose from their [wallet](/help/terminology#wallet) ([OpenID4VP](/help/terminology#openid4vp)) |
 | Audit | Optional audit records per entity type | Not provided |
-| Revocation | The Registry keeps a list of revoked credentials | Recorded in the database; see [Revocation](#revocation) for its limits |
+| [Revocation](/help/terminology#revocation) | The Registry keeps a list of revoked credentials | Recorded in the database; see [Revocation](#revocation) for its limits |
 
 ## Registry
 
-**Authentication.** The Registry accepts OpenID Connect bearer tokens and checks them against the issuer it is
+**Authentication.** The Registry accepts OpenID Connect bearer tokens and checks them against the [issuer](/help/terminology#issuer) it is
 configured with (`OAUTH2_RESOURCES_0_URI`). Keycloak is the supported provider and ships in the Docker Compose and
 Helm setups; it can broker sign-in from other identity providers. See
 [Identity providers and SSO](/registry/identity/identity-providers).
@@ -51,7 +51,7 @@ records too. See [Configuration files](/registry/configure/configuration-files).
 
 ## Credentials
 
-**No authentication of their own.** As set up on this site (Docker Compose and Helm), the Identity, Credential Schema
+**No authentication of their own.** As set up on this site (Docker Compose and Helm), the Identity, [Credential Schema](/help/terminology#credential-schema)
 and Credential Issuance services accept every request: the Credential Issuance service has no authentication at all,
 and the others run with it turned off. Anyone who can reach them can issue, revoke and sign. Keep them on a private
 network that only your own systems reach: in production their ports listen only on `BIND_ADDRESS`, and only the OID4VC
@@ -59,7 +59,7 @@ service's wallet-facing routes are public. See [Credentials with Docker Compose]
 The same goes for the Registry's Claims service.
 
 **Keys in Vault.** Each issuer's private key is created by the Identity service and stored in HashiCorp Vault (KV
-version 2); it is never returned by an API. Verifiers check signatures with the public key in the issuer's DID
+version 2); it is never returned by an API. [Verifiers](/help/terminology#verifier) check signatures with the public key in the issuer's [DID](/help/terminology#did)
 document. Credentials are signed with Ed25519, RSA or ES256 (P-256). The Identity service talks to Vault over plain
 HTTP, so keep Vault on the same private network. In production, give the Identity service a token that can only use
 the key store, not the root token, and plan for unsealing: after a restart Vault stays sealed until it is unsealed,
@@ -72,7 +72,7 @@ discloses only what the verifier's query asks for, with their consent. See
 ## Revocation
 
 * **Credentials:** revoking a credential marks it revoked in the Credential Issuance service's database. In
-  {{version:credentials}} only verifying it by id (`GET /credentials/{id}/verify`) reports that. The status list
+  {{version:credentials}} only verifying it by id (`GET /credentials/{id}/verify`) reports that. The [status list](/help/terminology#status-list)
   {{status:credentials-status-list}} doesn't work, so a verifier that checks a credential it was handed, including
   through OpenID4VP, does not see the revocation. See [Revocation](/credentials/architecture/technical-specification#revocation).
 * **Registry:** revoking, updating or deleting a record revokes its credential, and the Registry's Verify API rejects

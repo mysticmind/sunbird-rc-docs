@@ -1,28 +1,142 @@
 ---
 title: "Glossary"
+description: "The terms used in the Sunbird RC docs: registries, verifiable credentials, identifiers, standards and the services that implement them."
 ---
 
 # Glossary
 
-| **Data**                          | Electronic data of any type. It could be simple data or composite data. |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Database**                      | A software system that stores and manages data. |
-| **Schema**                        | Machine readable definition of data. |
-| **Actor (Subject)**               | A person, entity, or a thing who/which has been identified. |
-| **Transaction/ Interaction Data** | Data representing details of an interaction/transaction that was done among one or more actors within a system. |
-| **SoR (System of Record)**        | A software system that is the primary system to enable a specific set of transactions/interactions through a set of workflows and user interfaces. Identities of actors participating in these transactions/interactions maybe linked to a registry. |
-| **Registration**                  | Act of registering/enrolling the actor into a system |
-| **Claim**                         | A statement that is made by an actor which can be verified. |
-| **Attestation**                   | An act of verifying and authorizing specific data in a digitally signed fashion by an authorized individual/entity (whose identities are typically linked to some other registries). |
-| **Discovery**                     | An act of finding specific entries in a registry through a search/find mechanism. |
-| **Assertion**                     | An act of verifying a claim. |
-| **Consent**                       | Approval of an actor given to another person/system to access the data of that actor for purposes of transaction/interaction. |
-| **Credential**                    | Digitally represented verifiable artifacts containing a qualification, achievement, milestone, fact, etc issued to an actor for them to be able to make claims. |
-| **Registry**                      | An Electronic Registry is a system, acting as a single source of truth that houses a set of common attributes of the actor in a trustable (attested) and non-repudiable (audited) fashion, made available in the control of the actor enabling actors to authenticate themselves and make claims about them with their consent which can be electronically verified by 3rd party systems. |
-| **Holder**                        | Someone who owns the credentials as a proof and is responsible for generating presentations from them. Examples include students, employees, citizens, customers, parents of a children etc. |
-| **Issuer**                        | A legal entity responsible for asserting claims about the holder or the subject about a verifiable event by issuing a verifiable credential to a holder. Few examples of issuers include the government issuing national ID to the citizens, Universities issuing degrees to the students and employers issuing experience certificates to the employees. |
-| **Subject**                       | An entity about which the verifiable claim is being made. For example: children, student, citizen etc. |
-| **Proof**                         | A proof provides the information about the issuer of verifiable credentials,proving the authenticity of the issued credentials, such as issuer details, date of issue, time stamp, signature, etc |
-| **Verifier**                      | An entity who is responsible for verifying an issued credential. Few examples include employers, event organizers, universities etc. |
-| **Revocation**                    | The process of revoking or invalidating a verifiable credential |
-| **Credential Metadata**           | A credential metadata consists of credential identifier and information to describe the properties of the credentials, such as certificate ID. It is cryptographically signed by an issuer |
+The terms used across these docs, A to Z. Pages link the first mention of a term here; each entry links on to the page that covers it in depth.
+
+## A
+
+### Actor {#actor}
+A person, organisation or thing that has been identified and takes part in transactions: a student, a teacher, a school. Also called the subject when a record or credential is about it.
+
+### Assertion {#assertion}
+The act of verifying a claim.
+
+### Attestation {#attestation}
+Checking and approving data in a record, signed digitally by an authorised person or organisation (whose own identity is typically held in another registry). In the Registry, attestation policies define who attests what, and the Claims service tracks each request. See [Attestation policies](/registry/schemas/attestation-policies).
+
+### Audit {#audit}
+A record of who read or changed what, and when. The Registry can keep one per entity.
+
+## C
+
+### Claim {#claim}
+A statement made by or about an actor that can be verified. In the Registry, a claim is a request to have part of a record attested.
+
+### Consent {#consent}
+An actor's approval for another person or system to see their data for a purpose. In the Registry, fields can be shared only with consent.
+
+### Credential {#credential}
+A digital record of a qualification, achievement, fact or right, issued to an actor so they can prove it. When it is signed so that anyone can check it, it is a [verifiable credential](#verifiable-credential).
+
+### Credential format {#credential-format}
+How a verifiable credential is encoded and signed. Sunbird RC issues `ldp_vc` (JSON-LD with an embedded proof), `jwt_vc_json` (a signed JWT) and `vc+sd-jwt` (an SD-JWT, for [selective disclosure](#selective-disclosure)); `mso_mdoc` is experimental. See [Standards and interoperability](/learn/standards-and-interoperability#formats-and-proofs).
+
+### Credential schema {#credential-schema}
+The definition of what a kind of credential contains: a JSON Schema for its subject, with a version and a status. Kept by the Credential Schema service.
+
+## D
+
+### Data model {#data-model}
+The shape of a verifiable credential set by the W3C Verifiable Credentials Data Model. Sunbird RC accepts versions 1.1 and 2.0.
+
+### DCQL {#dcql}
+Digital Credentials Query Language: how a verifier says, in an [OpenID4VP](#openid4vp) request, which credentials and claims it needs.
+
+### DID {#did}
+Decentralized identifier: an identifier such as `did:web:example.org:...` that resolves to a DID document holding public keys. Sunbird RC creates DIDs for issuers (`did:rcw`, resolved by the deployment itself, and `did:web`, resolvable by anyone). See [DID and key generation](/credentials/architecture/technical-specification#did-and-key-generation).
+
+### Discovery {#discovery}
+Finding entries in a registry through search, subject to each field's visibility.
+
+## E
+
+### Entity {#entity}
+A kind of record a registry holds, such as Student or School, defined by a [schema](#schema). Each entity record has an id (`osid`) and, if it has an owner, an `osOwner`.
+
+## H
+
+### Holder {#holder}
+The person or organisation that holds a credential and presents it: a student, an employee, a citizen. Usually also its subject.
+
+## I
+
+### Issuer {#issuer}
+The organisation that signs and issues a credential, vouching for what it says: a government issuing an ID, a university issuing a degree. Identified by its [DID](#did).
+
+## K
+
+### Keycloak {#keycloak}
+The open-source identity and access manager that signs users in and issues access tokens for the Registry. Other OpenID Connect providers can be plugged in. See [Identity providers](/registry/identity/identity-providers).
+
+## O
+
+### OID4VC service {#oid4vc-service}
+The optional Sunbird RC service that implements [OpenID4VCI](#openid4vci) and [OpenID4VP](#openid4vp), so standard wallets can receive and present credentials. See [Wallet integration](/credentials/wallets/wallet-integration).
+
+### OpenID4VCI {#openid4vci}
+OpenID for Verifiable Credential Issuance: the protocol a wallet uses to receive a credential from an issuer. Sunbird RC supports its pre-authorized code flow.
+
+### OpenID4VP {#openid4vp}
+OpenID for Verifiable Presentations: the protocol a verifier uses to ask a wallet for credentials, and the wallet to present them.
+
+### Owner {#owner}
+The actor a registry record belongs to, who can sign in and read or update it. Set by the schema's ownership attributes.
+
+## P
+
+### Presentation {#presentation}
+What a holder sends a verifier: one or more credentials, or parts of them, usually signed by the holder to prove they hold them.
+
+### Proof {#proof}
+The signature and its details (who signed, when, with which key) that make a credential verifiable.
+
+## R
+
+### Registration {#registration}
+Enrolling an actor into a registry, by an administrator, by invitation, or by the actor themselves.
+
+### Registry {#registry}
+A system that acts as a single source of truth for a set of actors: it holds their attributes in a trusted (attested) and auditable way, under their control, so they can prove facts about themselves with their consent. Sunbird RC's Registry component builds one from a [schema](#schema). See [Registries explained](/learn/registries).
+
+### Revocation {#revocation}
+Withdrawing a credential so that it no longer verifies. In Sunbird RC {{version:credentials}}, a revoked credential is reported as revoked when verified by id through the issuing deployment. See [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
+
+## S
+
+### Schema {#schema}
+A machine-readable definition of data. In the Registry, a JSON Schema per entity, with Sunbird RC's `_osConfig` settings for privacy, ownership and attestation. See [Create your own schemas](/registry/schemas/creating-your-own-schemas).
+
+### Selective disclosure {#selective-disclosure}
+Presenting only some of a credential's claims, for example a date of birth but not an address. The `vc+sd-jwt` format supports it.
+
+### Signature V1 and V2 {#signature-v1-and-v2}
+The two ways the Registry signs credentials from its records. V2 uses the Credentials services and DIDs; V1, the older certificate signer, is legacy.
+
+### Status list {#status-list}
+A published list, one bit per credential, that lets anyone check whether a credential was revoked. Sunbird RC's RevocationList2020 status list doesn't work in {{version:credentials}}.
+
+### Subject {#subject}
+The actor a record or credential is about: a student, a child, a citizen.
+
+### System of record {#system-of-record}
+The primary system for a set of transactions, with its workflows and user interfaces. The identities of the actors in it may be linked to a registry.
+
+## V
+
+### Vault {#vault}
+HashiCorp Vault, which keeps issuers' private keys for the Credentials services. Keys never leave it.
+
+### Verifiable credential {#verifiable-credential}
+A [credential](#credential) signed by its [issuer](#issuer) so that anyone can check who issued it and that it hasn't been changed, without asking the issuer. See [Verifiable credentials explained](/learn/verifiable-credentials).
+
+### Verifier {#verifier}
+The person or organisation that checks a credential: an employer, an exam board, a service.
+
+## W
+
+### Wallet {#wallet}
+An app that holds a person's credentials and presents them. Standards-based wallets receive credentials through [OpenID4VCI](#openid4vci) and present them through [OpenID4VP](#openid4vp).

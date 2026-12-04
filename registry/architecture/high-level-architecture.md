@@ -59,18 +59,18 @@ The microservices built as part of Sunbird RC, and their purpose, are explained 
 | Service | When you need it |
 | --- | --- |
 | **Registry (core)** | Always (the core service) |
-| **Claim ms** | If attestation or workflows are required |
+| **Claim ms** | If [attestation](/help/terminology#attestation) or workflows are required |
 | **Notification ms** | To send SMS or email (invites, OTPs) |
 | **Metrics service + ClickHouse** | To capture and query registry events |
 | **DB** | Always (the main data store) |
 | **Elasticsearch** | To enable discovery of public data |
-| **Keycloak** | For authentication and authorization (replaceable) |
+| **[Keycloak](/help/terminology#keycloak)** | For authentication and authorization (replaceable) |
 | **Kafka** | For asynchronous entity creation under high load |
 | **Encryption** | To store private fields encrypted |
 | **ID Gen** | To generate formatted IDs for schema fields |
 
 ::: info
-When the registry signs credentials with Signature V2, it also relies on the Credentials services (identity, credential schema and credentials, backed by Vault). From v2.1.0 it can optionally call `oid4vc-service` to create wallet offers (`oid4vc_enabled`). See the [Credentials high-level architecture](/credentials/architecture/high-level-architecture).
+When the registry signs credentials with [Signature V2](/help/terminology#signature-v1-and-v2), it also relies on the Credentials services (identity, [credential schema](/help/terminology#credential-schema) and credentials, backed by [Vault](/help/terminology#vault)). From v2.1.0 it can optionally call `oid4vc-service` to create [wallet](/help/terminology#wallet) offers (`oid4vc_enabled`). See the [Credentials high-level architecture](/credentials/architecture/high-level-architecture).
 :::
 
 ## Core service

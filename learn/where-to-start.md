@@ -7,6 +7,8 @@ description: "A short reading path for each role: programme managers, architects
 
 A short path through the docs for each role, in the order to read it. Each one goes from understanding Sunbird RC to running it; follow yours, or start with [Get started](/use/getting-started) if you want it running first.
 
+New to the terms (issuer, holder, DID, attestation, OpenID4VCI)? The [Glossary](/help/terminology) explains each, and pages link a term there the first time they use it.
+
 ## Programme manager
 
 Decide whether Sunbird RC fits your programme.

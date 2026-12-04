@@ -5,15 +5,15 @@ description: "Data models, schemas, issuance, verification, revocation, DIDs and
 
 # Technical specification
 
-Data models, schemas, issuance, verification, revocation, DIDs and wallet protocols for Sunbird RC Credentials.
+Data models, schemas, issuance, verification, [revocation](/help/terminology#revocation), [DIDs](/help/terminology#did) and [wallet](/help/terminology#wallet) protocols for Sunbird RC Credentials.
 
 Feedback on the specification is welcome in the [Sunbird RC Technical Specification Feedback](https://github.com/Sunbird-RC/community/discussions/categories/sunbird-rc-technical-specification-feedback) category of GitHub Discussions.
 
 ## Introduction
 
-A **Verifiable Credential (VC)** is a digitally signed, tamper-evident statement issued by one party (the Issuer) about a subject, held by another (the Holder), and checked by a third (the Verifier), without the verifier needing to call back the issuer online.
+A **[Verifiable Credential](/help/terminology#verifiable-credential) (VC)** is a digitally signed, tamper-evident statement issued by one party (the [Issuer](/help/terminology#issuer)) about a subject, held by another (the [Holder](/help/terminology#holder)), and checked by a third (the [Verifier](/help/terminology#verifier)), without the verifier needing to call back the issuer online.
 
-Sunbird RC Credentials builds, signs, stores and verifies these credentials on top of registry data, and exposes standards-based protocols (OpenID4VCI and OpenID4VP) so wallets that support them can fetch and present them.
+Sunbird RC Credentials builds, signs, stores and verifies these credentials on top of registry data, and exposes standards-based protocols ([OpenID4VCI](/help/terminology#openid4vci) and [OpenID4VP](/help/terminology#openid4vp)) so wallets that support them can fetch and present them.
 
 ## Core principles
 
@@ -24,6 +24,8 @@ Sunbird RC Credentials builds, signs, stores and verifies these credentials on t
 | **Interoperable** | Issuance and verification run over open protocols (W3C VC Data Model, OpenID4VCI, OpenID4VP), so credentials from one deployment can be verified by other parties that can resolve the issuer's DID (use `did:web` for that), not just other Sunbird RC instances. See [Standards and interoperability](/learn/standards-and-interoperability) for the profile supported. |
 
 ## Terminology
+
+The terms as this specification uses them; the [Glossary](/help/terminology) covers the rest of the docs.
 
 | Term | Definition |
 | --- | --- |
@@ -104,7 +106,7 @@ A schema can opt into OpenID4VCI issuance by setting an `oid4vciConfig` block:
 ```
 
 ::: info
-Only PUBLISHED schemas with `oid4vciEnabled: true` are surfaced by the OID4VC service's credential-offer flow. `mso_mdoc` is experimental, and `renderMethod` applies only to `ldp_vc` and `jwt_vc_json`.
+Only PUBLISHED schemas with `oid4vciEnabled: true` are surfaced by the [OID4VC service](/help/terminology#oid4vc-service)'s credential-offer flow. `mso_mdoc` is experimental, and `renderMethod` applies only to `ldp_vc` and `jwt_vc_json`.
 
 Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0.1, so the new version is no longer offered. Create a new schema with the config instead.
 :::
@@ -202,7 +204,7 @@ Any other `method` value is accepted but only names the DID: `method: "key"` giv
 **Supported key types:** Ed25519VerificationKey2020/2018, RsaVerificationKey2018 and JsonWebKey2020 (EC P-256). A JsonWebKey2020 DID signs the ES256 formats only, not `ldp_vc`. For `jwt_vc_json` and `vc+sd-jwt`, the Identity service adds a P-256 key (`#jwt-key-1`) to the issuer DID the first time it signs. Pass `"withKey": false` to create a DID with no keys (from v2.1.0.1).
 
 ::: tip
-Keys are generated on request and held in Vault, never returned in plaintext.
+Keys are generated on request and held in [Vault](/help/terminology#vault), never returned in plaintext.
 :::
 
 Resolution:
@@ -246,5 +248,5 @@ Wallets that support this profile (OpenID4VCI pre-authorized code flow, OpenID4V
 * Issuing and verifying academic transcripts and marksheets
 * Employment verification (offer letters, experience certificates)
 * Health credentials (vaccination, licenses)
-* Government-issued certificates (birth, caste, income) with attestation workflows
+* Government-issued certificates (birth, caste, income) with [attestation](/help/terminology#attestation) workflows
 * Cross-registry attested credentials (e.g. an education registry attesting a claim raised against a student registry)

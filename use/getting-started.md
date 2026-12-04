@@ -13,12 +13,12 @@ Sunbird RC has two components, **Registry** and **Credentials**, which you can u
 
 | You want to | Set up | Then |
 | --- | --- | --- |
-| **Keep a registry** of people, organisations or things, with sign-in, attestation and consent | [Registry](/registry/install/docker-compose) | [Create your own schemas](/registry/schemas/creating-your-own-schemas), [Registry APIs](/registry/api-reference/registry/using-the-apis) |
-| **Issue verifiable credentials** from data you already hold in another system | [Credentials](/credentials/install/docker-compose) | [Issue credentials from your own system](/credentials/guides/issue-from-your-system), [Credentials APIs](/credentials/api-reference/credential-issuance-apis) |
+| **Keep a registry** of people, organisations or things, with sign-in, [attestation](/help/terminology#attestation) and [consent](/help/terminology#consent) | [Registry](/registry/install/docker-compose) | [Create your own schemas](/registry/schemas/creating-your-own-schemas), [Registry APIs](/registry/api-reference/registry/using-the-apis) |
+| **Issue [verifiable credentials](/help/terminology#verifiable-credential)** from data you already hold in another system | [Credentials](/credentials/install/docker-compose) | [Issue credentials from your own system](/credentials/guides/issue-from-your-system), [Credentials APIs](/credentials/api-reference/credential-issuance-apis) |
 | **Both**: a registry that issues credentials from its records | [Registry](/registry/install/docker-compose), then [signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2) | [Create your own schemas](/registry/schemas/creating-your-own-schemas), [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2) |
 
-To issue to and verify from wallets (OpenID4VCI and OpenID4VP), add the optional OID4VC service: see [Wallet integration](/credentials/wallets/wallet-integration).
+To issue to and verify from [wallets](/help/terminology#wallet) ([OpenID4VCI](/help/terminology#openid4vci) and [OpenID4VP](/help/terminology#openid4vp)), add the optional [OID4VC service](/help/terminology#oid4vc-service): see [Wallet integration](/credentials/wallets/wallet-integration).
 
-Each setup page ends with its **production** section: HTTPS, Vault as a server, and nothing else exposed. For production across several nodes, or at national scale, use [Kubernetes (Helm)](/use/kubernetes). For sizing, see [Requirements](/use/requirements); if something doesn't start, see [Troubleshooting](/use/troubleshooting).
+Each setup page ends with its **production** section: HTTPS, [Vault](/help/terminology#vault) as a server, and nothing else exposed. For production across several nodes, or at national scale, use [Kubernetes (Helm)](/use/kubernetes). For sizing, see [Requirements](/use/requirements); if something doesn't start, see [Troubleshooting](/use/troubleshooting).
 
 **Already running Sunbird RC?** See [Upgrading](/use/upgrading).

@@ -5,7 +5,7 @@ description: "Where registries and verifiable credentials are used, ideas for wh
 
 # Use cases
 
-Where registries and verifiable credentials are used, ideas for what you can build with Sunbird RC, and short demo walkthroughs.
+Where registries and [verifiable credentials](/help/terminology#verifiable-credential) are used, ideas for what you can build with Sunbird RC, and short demo walkthroughs.
 For implementations in use today, see [Adopters](/learn/adopters).
 
 ## Registries
@@ -83,7 +83,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 
 **Where the student’s journey begins**
 
-* A brand new wallet on the student’s phone, with nothing in it yet
+* A brand new [wallet](/help/terminology#wallet) on the student’s phone, with nothing in it yet
 * A PIN binds the wallet to this device, so it can’t be copied elsewhere
 * Fingerprint unlock can be added for faster, everyday access
 * Three registries are ready to issue: School, College, and University
@@ -167,9 +167,9 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 ::: tabs key:language
 == English
 
-**Verified in seconds, with the student’s consent**
+**Verified in seconds, with the student’s [consent](/help/terminology#consent)**
 
-* The verifier displays a QR code requesting the three credentials
+* The [verifier](/help/terminology#verifier) displays a QR code requesting the three credentials
 * The student sees exactly what’s being asked for before sharing
 * One approval sends all three at once
 * The credentials are verified instantly and the result appears on screen
@@ -344,7 +344,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Generate a QR code requesting the credentials you need
 * The student scans it and approves what to share
 * Credentials arrive directly from the student’s wallet
-* Each one is checked instantly: the issuer's signature, and revocation through the issuer's deployment
+* Each one is checked instantly: the [issuer](/help/terminology#issuer)'s signature, and [revocation](/help/terminology#revocation) through the issuer's deployment
 * The result appears on your screen, with nothing to chase and nothing to re-check manually
 
 == Português (Brasil)

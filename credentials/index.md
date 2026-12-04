@@ -5,16 +5,16 @@ description: "The Credentials component of Sunbird RC: issue, verify and revoke 
 
 # Credentials
 
-Credentials issues, verifies and revokes W3C verifiable credentials from a trusted data source. It is made up of the
-Identity service (DIDs and keys, held in HashiCorp Vault), the Credential Schema service and the Credential Issuance
-service, plus the optional OID4VC service for standards-based wallets. The current release is
+Credentials issues, verifies and revokes W3C [verifiable credentials](/help/terminology#verifiable-credential) from a trusted data source. It is made up of the
+Identity service ([DIDs](/help/terminology#did) and keys, held in HashiCorp [Vault](/help/terminology#vault)), the [Credential Schema](/help/terminology#credential-schema) service and the Credential Issuance
+service, plus the optional [OID4VC service](/help/terminology#oid4vc-service) for standards-based [wallets](/help/terminology#wallet). The current release is
 **{{version:credentials}}**.
 
 ## Alone or with the Registry
 
 * **On its own**, it issues credentials from data you already hold, in any system: your system calls its APIs. See
   [Issue credentials from your own system](/credentials/guides/issue-from-your-system).
-* **With the [Registry](/registry/)**, the Registry calls it to sign each record as a credential (Signature V2).
+* **With the [Registry](/registry/)**, the Registry calls it to sign each record as a credential ([Signature V2](/help/terminology#signature-v1-and-v2)).
 
 The services have no authentication of their own: keep them on a private network that only your systems reach (see
 [Security and privacy](/learn/security-and-privacy#credentials)).
@@ -34,7 +34,7 @@ Capabilities that need both components are on [Core capabilities](/learn/core-ca
 ## Integrate
 
 * [Issue credentials from your own system](/credentials/guides/issue-from-your-system): issue, verify and revoke, step by step.
-* [Wallet integration (OpenID4VC)](/credentials/wallets/wallet-integration), for wallets and verifiers.
+* [Wallet integration (OpenID4VC)](/credentials/wallets/wallet-integration), for wallets and [verifiers](/help/terminology#verifier).
 * The API reference: [Identity](/credentials/api-reference/identity-service-apis),
   [Credential schema](/credentials/api-reference/credential-schema-apis),
   [Credential issuance](/credentials/api-reference/credential-issuance-apis) and
