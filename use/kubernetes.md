@@ -402,19 +402,6 @@ helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f m
 
 See [Upgrading](/use/upgrading) for what changed between releases.
 
-## Coming from the `devops` charts
+## The older `devops` charts
 
-The `Sunbird-RC/devops` charts (`deploy-as-code/helm`) were for older releases. This chart replaces them:
-
-| `devops` charts | `sunbird-rc` chart |
-| --- | --- |
-| Three charts: `v1` (Registry), `v2/credentialling`, `v2/registryAndCredentialling` | One chart, with a values file per mode: `values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml` |
-| An umbrella chart with a subchart per service | Components switched on in the values |
-| `global.host` | `publicHost` |
-| `global.database.*` | `database.external.*` |
-| Base64 values in `global.secrets` | A Kubernetes Secret: `secrets.existingSecret` |
-| `global.vault.*` | `vault.address`, and the token in the Secret |
-| `global.registry.signature_enabled`, `claims_enabled` | `registry.signing`, `registry.claims` |
-| An Ingress per service, with nginx-ingress rewrites | One Ingress to the gateway, for any ingress controller |
-| Image tags per subchart (`v2.0.0`) | The current releases in `values.yaml`, checked by the docs build |
-| Certificate signer and certificate API (Signature V1) | Not included: Signature V2 through the Credentials services |
+The Helm charts in the `Sunbird-RC/devops` repository (`deploy-as-code/helm`) are deprecated: they were written for older releases and aren't maintained. Use this chart instead, with a fresh set of values. To keep an existing deployment's data, back up its database first ([Backup and restore](/registry/configure/backup-and-restore)) and point this chart at it ([Postgres](#postgres)); [Upgrading](/use/upgrading) lists what changes between releases.
