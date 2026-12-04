@@ -36,9 +36,9 @@ Create a presentation request with a DCQL query (`POST /vp/request`), show the r
 The status reports six core checks: `holderSignature`, `nonce`, `credentialSignatures`, `holderBinding`, `revocation`, `dcql` (plus `audience` for non-mdoc presentations). All passing means the presenter controls the holder key, the credential's signature is valid, it's bound to that holder, and the disclosed claims satisfy the query; see the limits below for [revocation](/help/terminology#revocation) and `ldp_vc`. Any failure shows which stage failed.
 
 ::: warning What the checks cover in v2.1.0.1
-* `revocation` can only see revocations recorded in a [status list](/help/terminology#status-list), and in v2.1.0.1 no credential gets a status list entry (allocation fails even with `STATUS_LIST_ENABLED=true`; see [Revocation](/credentials/architecture/technical-specification#revocation)). So a revoked credential still passes. The check is attempted only for `jwt_vc_json` and `vc+sd-jwt` presentations (and `vc+sd-jwt` credentials can't carry a status entry); for `ldp_vc` and `mso_mdoc` it is reported as passed without a check.
+* `revocation` can only see revocations recorded in a [status list](/help/terminology#status-list), and in v2.1.0.1 no credential gets a status list entry (allocation fails even with `STATUS_LIST_ENABLED=true`; see [Revocation](/credentials/architecture/technical-specification#revocation)). So a revoked credential still passes. The check is attempted for credentials presented in a JWT VP or as an SD-JWT; for `mso_mdoc` it is reported as passed without a check.
 * Credentials issued through OpenID4VCI list the service's internal address (`INTERNAL_URL`, for example `http://oid4vc-service:3400/contexts/...`) in their `@context`. A verifier outside your network can't fetch it, so `ldp_vc` credentials from this flow can't be verified elsewhere unless that address is reachable.
-* For `ldp_vc`, there is no separate holder signature: `holderSignature` reflects the credential's own proof, and holder binding only requires the credential subject to have an id.
+* An `ldp_vc` credential verifies only inside a JWT presentation (the `vp_token` entry is a JWT VP). Presented as a plain JSON-LD object, it always fails in v2.1.0.1: the service asks for the verifier's nonce in the issuer's own proof, which it never carries.
 :::
 ::::
 :::::
@@ -74,7 +74,7 @@ Chosen per credential type via `oid4vciConfig.oid4vciFormats`:
 
 | Format        | [Selective disclosure](/help/terminology#selective-disclosure) | Notes                                                    |
 | ------------- | -------------------- | -------------------------------------------------------- |
-| `ldp_vc`      | No                   | Linked Data Proof (Ed25519Signature2020)                 |
+| `ldp_vc`      | No                   | Linked Data Proof (Ed25519Signature2020 with the default key type; it follows the issuer DID's key) |
 | `jwt_vc_json` | No                   | ES256, signed by identity-service                        |
 | `vc+sd-jwt`   | Yes                  | ES256, via `_sd` digests of top-level claims              |
 | `mso_mdoc`    | Per-element          | Experimental: ES256 COSE\_Sign1, ISO/IEC 18013-5, self-signed issuer certificate |
@@ -121,7 +121,7 @@ The wallet presents a proof-of-possession (bound via `kid`, or an inline JWK/`di
 :::: step
 #### Request
 
-Requests are signed (JAR, with a `did:` `client_id`) when `OID4VP_SIGN_REQUEST` is `true` (the service default) and `VERIFIER_DID` is a `did:web`. The shipped Docker Compose files send them unsigned, with a `redirect_uri:` `client_id`. A legacy pre-draft-22 mode is also available (see [Wallet compatibility flags](#wallet-compatibility-flags)).
+Requests are signed (JAR, with a `did:` `client_id`) when `OID4VP_SIGN_REQUEST` is `true` (the service default) and there is a `VERIFIER_DID` (or, failing that, a `did:web` `ISSUER_DID`). The shipped Docker Compose files send them unsigned, with a `redirect_uri:` `client_id`. A legacy pre-draft-22 mode is also available (see [Wallet compatibility flags](#wallet-compatibility-flags)).
 ::::
 
 :::: step

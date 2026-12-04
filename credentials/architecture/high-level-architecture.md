@@ -55,7 +55,7 @@ flowchart TB
     Creds --> Identity
     Creds --> Schema
     Creds --> IssuanceDB
-    Schema -.->|only with RESOLVABLE_SCHEMA_IDS| Identity
+    Schema -.->|health check; DID documents only with RESOLVABLE_SCHEMA_IDS| Identity
     Identity --> Vault
     Identity --> IdentityDB
     Schema --> SchemaDB
@@ -212,7 +212,7 @@ sequenceDiagram
     Note over Caller,Database: OID4VP: Credential Presentation
     loop Verify a Sunbird-RC issued Verifiable Credential
         Caller->>+OID4VC: POST /vp/request<br/>(dcql_query)
-        opt OID4VP_SIGN_REQUEST=true and a did:web VERIFIER_DID (off in the shipped Compose files)
+        opt OID4VP_SIGN_REQUEST=true and a VERIFIER_DID or did:web ISSUER_DID (off in the shipped setups)
             OID4VC->>Identity: Sign request object (JAR)<br/>with verifier DID
         end
         OID4VC->>OID4VC: Create VP transaction<br/>(nonce, state)

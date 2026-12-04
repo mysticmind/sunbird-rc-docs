@@ -125,7 +125,7 @@ Verifying the credential itself has no `revoked` check; see step 7.
 ::: step
 ### 5. Choose a format
 
-The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+sd-jwt` for [selective disclosure](/help/terminology#selective-disclosure). The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time.
+The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+sd-jwt` for [selective disclosure](/help/terminology#selective-disclosure). The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time (unless the DID already has a P-256 key).
 
 <<< @/public/examples/credentials-standalone/try.sh#sd-jwt{bash}
 

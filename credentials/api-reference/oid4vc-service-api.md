@@ -26,7 +26,7 @@ The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**O
 | `credential_base` | `http://localhost:3000` | credentials-service       |
 | `oid4vc_base`     | `http://localhost:3400` | oid4vc-service            |
 
-The requests below use the Postman collection's variables, in double braces. To run them in a shell, set each one as a shell variable and use `$name` in its place. The request bodies are in single quotes, where `$name` doesn't expand: close the quotes around it, as in `'{"credential_configuration_id": "'"$schema_id"'"}'`, or build the body with `jq -n --arg`. The values each step returns, saved to a file with `> out.json`:
+The requests below use the Postman collection's variables, in double braces, plus three of this page's own (`issuer_token`, `credential_issuer`, `vp_client_id`). To run them in a shell, set each one as a shell variable and use `$name` in its place. The request bodies are in single quotes, where `$name` doesn't expand: close the quotes around it, as in `'{"credential_configuration_id": "'"$schema_id"'"}'`, or build the body with `jq -n --arg`. The values each step returns, saved to a file with `> out.json`:
 
 ```bash
 oid4vc_base=http://localhost:3400 identity_base=http://localhost:3332 schema_base=http://localhost:3333 credential_base=http://localhost:3000
@@ -98,7 +98,7 @@ http GET '{{oid4vc_base}}/.well-known/jwks.json'
 ```
 :::
 
-Returns the JWT-signing keys of the Identity service's DIDs, used by wallets and verifiers to check signatures. A DID gets that key the first time it signs a JWT (a `jwt_vc_json` or `vc+sd-jwt` credential, or an OpenID4VCI exchange), so the set is empty until then.
+Returns the JWT-signing keys of the Identity service's DIDs, used by wallets and verifiers to check signatures. A DID gets that key the first time it signs a JWT (a `jwt_vc_json` or `vc+sd-jwt` credential, or an OpenID4VCI exchange), so the set is empty until then. A JsonWebKey2020 DID signs with its own P-256 key instead, which isn't listed.
 
 ***
 
@@ -508,7 +508,7 @@ http GET '{{vp_request_uri}}'
 ```
 :::
 
-By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request object (JAR, `application/oauth-authz-req+jwt`) with a `did:`-prefixed `client_id`. It returns plain JSON instead when the request was created with `"signed": false`, when `OID4VP_SIGN_REQUEST=false` (the setting in the docs' Docker Compose files and Helm chart), or when `OID4VP_LEGACY_CLIENT_ID_SCHEME=true`. See [Wallet integration](/credentials/wallets/wallet-integration) for the modes. Either way the payload includes:
+By default (`OID4VP_SIGN_REQUEST` unset or `true`) this returns a signed request object (JAR, `application/oauth-authz-req+jwt`) with a `did:`-prefixed `client_id`. It returns plain JSON instead when the request was created with `"signed": false`, when `OID4VP_SIGN_REQUEST=false` (the setting in the docs' Docker Compose files and Helm chart), or when `OID4VP_LEGACY_CLIENT_ID_SCHEME=true`. See [Wallet integration](/credentials/wallets/wallet-integration) for the modes. The example below is the unsigned request object. A signed one is a JWS (decode its payload to read `nonce`, `state` and `client_id`), with a `did:` `client_id`; the legacy mode uses the bare `response_uri` as `client_id`. The unsigned payload:
 
 ```json
 {
@@ -1098,7 +1098,7 @@ printf '{ "verifiableCredential": "{{sdjwt_credential}}" }'| http POST '{{creden
 
 ### Appendix: Collection Variables
 
-The Postman collection (`services/oid4vc-service/oid4vc-service.postman_collection.json` in `sunbird-rc-core`) uses these variables to pass state between requests; its presentation requests still send `vp_token` as a bare JWT addressed to the service URL, which v2.1.0.1 rejects, so follow Section 4 instead. When implementing your own client, model equivalent state:
+The Postman collection (`services/oid4vc-service/oid4vc-service.postman_collection.json` in `sunbird-rc-core`) uses these variables to pass state between requests (`issuer_token`, `credential_issuer` and `vp_client_id` are this page's own: the collection has no token and uses `oid4vc_base` as the proofs' audience); its presentation requests still send `vp_token` as a bare JWT addressed to the service URL, which v2.1.0.1 rejects, so follow Section 4 instead. When implementing your own client, model equivalent state:
 
 | Variable                                                                        | Set by                                               | Used by                                                          |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------- |

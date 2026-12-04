@@ -47,7 +47,7 @@ On Kubernetes, use the Helm chart's Credentials-only mode: see [Kubernetes (Helm
 
 Production runs from the same files as above, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/credentials-standalone/docker-compose.prod.yml) on top:
 
-* **Private ports.** The services have no authentication of their own, so their ports listen only on `BIND_ADDRESS` (`127.0.0.1` by default). Set it to a private address your own system can reach, never a public one.
+* **Private ports.** The services run without authentication (Credential Issuance has none; the setups turn it off on the others), so their ports listen only on `BIND_ADDRESS` (`127.0.0.1` by default). Set it to a private address your own system can reach, never a public one.
 * **Issuer calls stay private.** nginx refuses creating offers and presentation requests, and reading their status, from outside: your systems call the OID4VC service on `BIND_ADDRESS:3400`.
 * **Wallets over HTTPS.** With the `oid4vc` profile, nginx (`sunbird-rc-core`'s image) serves the OID4VC service at `PUBLIC_HOST` over HTTPS, with your certificate in `certs/` (`fullchain.pem` and `privkey.pem`). Point the host's DNS at the server and open ports 80 and 443; behind a load balancer that terminates TLS, set `PROXY_TEMPLATE=http`.
 * **Vault as a server**, with its data on a volume, and **restarts** unless stopped.
@@ -90,7 +90,7 @@ Environment variables passed to each Credentials service.
 | `WEB_DID_BASE_URL` | Base URL to generate a web-based DID                                              |
 | `PORT`             | Listen port (default `3332`)                                                      |
 
-The Compose file also passes `VAULT_ADDR`, which the Vault container uses; identity-service itself reads `VAULT_BASE_URL`.
+The Compose file also passes `VAULT_ADDR` to identity-service, which doesn't read it: it uses `VAULT_BASE_URL`.
 
 Supported signature suites: `Ed25519Signature2020`, `Ed25519Signature2018`, `RsaSignature2018`. From v2.1.0, `/did/generate` also accepts `keyPairType: "JsonWebKey2020"` (EC P-256). `mso_mdoc` (experimental) needs a P-256 key on the issuer DID: create it with `keyPairType: "JsonWebKey2020"`. Such a DID can't sign `ldp_vc`.
 

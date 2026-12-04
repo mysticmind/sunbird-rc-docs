@@ -16,7 +16,7 @@ service, plus the optional [OID4VC service](/help/terminology#oid4vc-service) fo
   [Issue credentials from your own system](/credentials/guides/issue-from-your-system).
 * **With the [Registry](/registry/)**, the Registry calls it to sign each record as a credential ([Signature V2](/help/terminology#signature-v1-and-v2)).
 
-The services have no authentication of their own: keep them on a private network that only your systems reach (see
+The Credential Issuance service has no authentication, and the docs' setups turn it off on the others: keep them on a private network that only your systems reach (see
 [Security and privacy](/learn/security-and-privacy#credentials)).
 
 ## Capabilities

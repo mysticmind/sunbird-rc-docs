@@ -160,7 +160,7 @@ Response:
 }
 ```
 
-Each check is `OK` or `NOK`. `replay` is added when `options.challenge` or `options.domain` is passed. Failures come back as `{"errors": [...]}`.
+Each check is `OK` or `NOK`; a bad signature is `proof: NOK`. `replay` is added for `ldp_vc` when `options.challenge` or `options.domain` is passed. Errors that stop verification (an issuer DID that can't be resolved, an unsupported proof type) come back as `{"errors": [...]}`.
 
 Verifying by id (`GET /credentials/{id}/verify`) reports the database revocation status. Verifying a credential in the body (`POST /credentials/verify`) doesn't, so `revoked` appears there only when `STATUS_LIST_ENABLED=true` and the credential carries a status list entry, which v2.1.0.1 doesn't add (see [Revocation](#revocation)).
 
@@ -201,7 +201,7 @@ By default, DIDs are minted as `did:rcw:<uuid>`. Passing `method: "web"` produce
 
 Any other `method` value is accepted but only names the DID: `method: "key"` gives `did:key:<uuid>`, which is not a real `did:key` (whose identifier encodes the public key), and other parties can't resolve it. Use `rcw` for DIDs that only this deployment resolves, and `web` for DIDs others must resolve.
 
-**Supported key types:** Ed25519VerificationKey2020/2018, RsaVerificationKey2018 and JsonWebKey2020 (EC P-256). A JsonWebKey2020 DID signs the ES256 formats only, not `ldp_vc`. For `jwt_vc_json` and `vc+sd-jwt`, the Identity service adds a P-256 key (`#jwt-key-1`) to the issuer DID the first time it signs. Pass `"withKey": false` to create a DID with no keys (from v2.1.0.1).
+**Supported key types:** Ed25519VerificationKey2020/2018, RsaVerificationKey2018 and JsonWebKey2020 (EC P-256). A JsonWebKey2020 DID signs the ES256 formats only, not `ldp_vc`. For `jwt_vc_json` and `vc+sd-jwt`, the Identity service adds a P-256 key (`#jwt-key-1`) to the issuer DID the first time it signs. A DID that already has a P-256 key (a JsonWebKey2020 DID) signs with that key, `#key-0`, instead, and it isn't listed in the OID4VC service's key set. Pass `"withKey": false` to create a DID with no keys (from v2.1.0.1).
 
 ::: tip
 Keys are generated on request and held in [Vault](/help/terminology#vault), never returned in plaintext.
@@ -218,7 +218,7 @@ The Identity service resolves DIDs from its own database, and `did:web` DIDs hos
 
 ## Wallet interoperability (OpenID4VCI / OpenID4VP)
 
-Beyond the direct issue/verify APIs above, the OID4VC service exposes the same issuance and verification capability over open wallet protocols. It ships with every release (`ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service`), alongside Identity, Credential Schema and Credential Issuance, and is started separately (the `oid4vc` Docker Compose profile).
+Beyond the direct issue/verify APIs above, the OID4VC service exposes the same issuance and verification capability over open wallet protocols. It ships with every release from v2.1.0 (`ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service`), alongside Identity, Credential Schema and Credential Issuance, and is started separately (the `oid4vc` Docker Compose profile).
 
 :::: tabs
 == Issuance (OpenID4VCI)
