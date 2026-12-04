@@ -40,7 +40,7 @@ Important fields in the response body:
 ::: info How an invite differs from create
 * **No required-field validation.** Invite skips the schema's `required` checks, so a record can start with minimal information. To validate required fields, use the [create an entity API](/registry/api-reference/registry#create-an-entity).
 * **Not signed.** Invited records get no verifiable credential (the registry setting `invite_signature_enabled`, default `true`, means "skip signing"). To issue a credential, create the record with the create API, or update it after the invite.
-* **Creates the owner's sign-in.** When the schema has `ownershipAttributes`, the invite also creates the owner's Keycloak user, with the default user password (`KEYCLOAK_DEFAULT_USER_PASSWORD`).
+* **Creates the owner's sign-in.** When the schema has `ownershipAttributes`, the invite also creates the owner's Keycloak user, with the password from the field `ownershipAttributes.password` points to, or else the default user password (`KEYCLOAK_DEFAULT_USER_PASSWORD`).
 :::
 
 ## Get an entity
@@ -51,7 +51,7 @@ Returns the records of an entity type that the caller owns (the records whose `o
 
 ## Get an entity by ID
 
-Reads one record by its `osid`. The caller must own the record, have one of the schema's `roles`, or be an attestor for the entity type, unless the schema's `roles` include `anonymous`.
+Reads one record by its `osid`. The caller must own the record, have one of the schema's `roles`, or be an attestor for the entity type, unless the schema's `roles` include `anonymous`. In {{version:registry}}, a schema that has `roles` but no `ownershipAttributes` doesn't enforce the roles here: a failed role check is only logged, so any valid token is accepted.
 
 <ApiOperation spec="registry-api" path="/api/v1/{entityName}/{entityId}" method="get" />
 
@@ -80,17 +80,17 @@ Changes a record. The Registry merges the body into the stored record: fields yo
 
 <ApiOperation spec="registry-api" path="/api/v1/{entityName}/{entityId}" method="put" />
 
-If the record has a signed credential, the update revokes it and issues a new one. Attestations of the fields that changed are invalidated, and policies of type `AUTOMATED` raise their claims again.
+If the record has a signed credential, the update revokes it and issues a new one. Every published attestation of the record is invalidated (and its credential revoked), whatever changed; pending ones whose data changed go back to draft and their claims are closed. Policies of type `AUTOMATED` raise their claims again.
 
 ## Create a property
 
-Adds a value to a property of an existing record, for example a new item to an array property such as `education`. The path after the record's ID names the property.
+Adds a value to a property of an existing record, for example a new item to an array property such as `education`. The path after the record's ID names the property. If the record has a signed credential, the Registry issues a new one and revokes the old one in the signature service (it isn't added to the `RevokedCredential` list).
 
 <ApiOperation spec="registry-api" path="/api/v1/{entityName}/{entityId}/{property}" method="post" />
 
 ## Update a property
 
-Changes one item of a property of an existing record, identified by the item's `osid`. If the record has a signed credential, the change revokes it, and attestations of the changed property are invalidated.
+Changes one item of a property of an existing record, identified by the item's `osid`. If the record has a signed credential, the change revokes it and issues a new one. Published attestations of the record are invalidated, except one whose policy name is the property's name.
 
 <ApiOperation spec="registry-api" path="/api/v1/{entityName}/{entityId}/{property}/{propertyId}" method="put" />
 

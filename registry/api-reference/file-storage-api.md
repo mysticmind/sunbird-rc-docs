@@ -13,7 +13,7 @@ File Storage APIs upload files for a record, such as documents or HTML templates
 Set `filestorage_enabled=true` and the `filestorage_*` variables (see [Environment Variable Reference](/registry/configure/environment-variables#file-storage)). The Docker Compose example does not include MinIO.
 :::
 
-Unless the schema's `roles` include `anonymous`, the caller must own the record or have one of the schema's `roles`; attestors of the entity type can also read files.
+Unless the schema's `roles` include `anonymous`, the caller must own the record or have one of the schema's `roles`; attestors of the entity type can also read files. In {{version:registry}}, a schema that has `roles` but no `ownershipAttributes` doesn't enforce the roles here: a failed role check is only logged, so any valid token is accepted.
 
 ## Upload a file
 

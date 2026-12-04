@@ -293,7 +293,7 @@ and asks for the example to be run again.
 | `helm/sunbird-rc/` | A Helm chart, with a values file per mode (`values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml`); `values-trial.yaml` adds Postgres and a dev-mode Vault | Kubernetes (Helm), at `use/kubernetes.md` |
 
 **Production.** The two Compose examples each have a `docker-compose.prod.yml`, used on top of the same file
-(`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes, at one
+(`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes (plus a few of its own), at one
 address, with HTTPS from your certificate (`nginx/`, `certs/`); Vault as a server that you initialise and unseal; the
 Credentials and OID4VC services on a private address only (`BIND_ADDRESS`); restart policies. The Helm chart's
 `values.yaml` defaults are production ones, with options for Keycloak high availability, cert-manager, your own
@@ -369,6 +369,8 @@ generated paths, and `.vitepress/theme/openapi-merge.js` merges them in for both
 
 * Objects merge key by key, and the overlay wins.
 * `parameters` merge by name and location; `x-remove: true` drops a parameter the code declares but ignores.
+* An object with `x-remove: true` drops that key, for example a response code the code doesn't return
+  (`'200': { x-remove: true }` with a `'201'` beside it).
 * `x-variants` holds other requests to the same endpoint, shown with `<ApiOperation ... variant="name" />`.
 * `x-instance-of: "PUT /api/v1/{entityName}/{entityId}/**"` shows a generated operation under a concrete path.
 * `x-undocumented: <reason>` leaves a generated operation off the pages on purpose.

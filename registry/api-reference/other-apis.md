@@ -29,7 +29,7 @@ With Signature V2, **only the id shows a revocation**: verifying by id asks the 
 
 ## Swagger JSON
 
-Returns a Swagger 2.0 document of the entity APIs, generated from the loaded schemas. `host` and `schemes` are taken from the request. The same document is shown at `/swagger-ui.html`. Both need `swagger_enabled` (default `true`).
+Returns a Swagger 2.0 document of the entity APIs, generated from the loaded schemas. `host` and `schemes` are taken from the request. `/swagger-ui.html` displays it. The document needs `swagger_enabled` (default `true`); with it off, the page still loads but shows no API.
 
 <ApiOperation spec="registry-api" path="/api/docs/swagger.json" method="get" />
 

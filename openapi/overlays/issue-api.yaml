@@ -121,7 +121,7 @@ paths:
                     id: { type: string, example: 'did:rcw:subject-id' }
       responses:
         '201':
-          description: The matching signed credentials, newest first, each with its id
+          description: The matching signed credentials, newest first, each with its id. No match returns 500 (Error fetching credentials), not an empty list
   /credentials/{id}:
     get:
       summary: Get a credential
@@ -134,7 +134,7 @@ paths:
           in: header
           required: false
           schema: { type: string }
-          description: 'application/json (default), application/pdf, text/html, text/plain, or image/svg+xml for a QR code'
+          description: 'application/json (default), application/pdf, text/html, text/plain, or image/svg+xml for a QR code (returned as a PNG data URL, from PixelPass)'
         - { name: templateid, in: header, required: false, description: Id of a rendering template in credential-schema, schema: { type: string } }
         - { name: template, in: header, required: false, description: The rendering template itself, schema: { type: string } }
     delete:
@@ -198,7 +198,7 @@ paths:
       summary: List revoked credentials
       description: An issuer's revoked credentials, from the database (not a status list).
       parameters:
-        - { name: issuerId, in: query, required: true, description: Issuer DID, schema: { type: string } }
+        - { name: issuerId, in: query, required: true, description: 'Issuer DID. Not enforced: without it, every issuer''s revoked credentials are returned; empty, it fails with 500', schema: { type: string } }
         - { name: page, in: query, required: false, description: Page number. Defaults to 1., schema: { type: string } }
         - { name: limit, in: query, required: false, description: Results per page. Defaults to 1000., schema: { type: string } }
   /health:

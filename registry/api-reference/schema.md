@@ -7,7 +7,7 @@ description: "Create, read, update, publish and delete entity schemas at runtime
 
 <ApiVersion spec="registry-api" />
 
-The Schema APIs create, read, update, publish and delete entity schemas at runtime. They need a token with the `admin` role: see [Generate an admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token).
+The Schema APIs create, read, update, publish and delete entity schemas at runtime. Creating a schema needs a token with the `admin` role: see [Generate an admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token). In {{version:registry}}, reading, updating, publishing and deleting a schema by its id need a valid token but don't check the role (a failed check is only logged), so any authenticated user can change schemas: keep the Registry's APIs away from untrusted users.
 
 ## Create a schema
 

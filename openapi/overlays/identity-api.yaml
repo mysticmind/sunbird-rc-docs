@@ -2,6 +2,35 @@
 # Checked against services/identity-service at v2.1.0.1. The mdoc routes take untyped bodies, so the generated
 # spec has none for them.
 paths:
+  # POST routes answer 201 (NestJS default; the code declares 200 in its Swagger decorators)
+  /did/generate:
+    post:
+      responses:
+        '200':
+          x-remove: true
+        '201':
+          description: DID Generated
+  /utils/sign:
+    post:
+      responses:
+        '200':
+          x-remove: true
+        '201':
+          description: VC Signed
+  /utils/sign-jwt:
+    post:
+      responses:
+        '200':
+          x-remove: true
+        '201':
+          description: Signed JWT returned
+  /utils/sign-sd-jwt:
+    post:
+      responses:
+        '200':
+          x-remove: true
+        '201':
+          description: SD-JWT returned
   /utils/sign-mdoc:
     post:
       description: mso_mdoc is experimental. The issuer certificate is a self-signed X.509 certificate, with no trust chain.
@@ -21,7 +50,8 @@ paths:
                   example: { org.iso.18013.5.1: { family_name: Doe, given_name: Jane } }
                 deviceKeyJwk: { type: object, description: The holder's device public key, to bind the mdoc to it }
       responses:
-        '200':
+        '200': { x-remove: true }
+        '201':
           description: The signed mdoc, base64url-encoded CBOR
           content:
             application/json:

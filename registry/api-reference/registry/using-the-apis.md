@@ -159,7 +159,7 @@ Once we have the access token, we can start retrieving and modifying entity data
 
 ## Generate a token
 
-A record's owner signs in to Keycloak to read, update and attest their own record. The Registry creates the owner's Keycloak user when the record is created or invited, if the schema has `ownershipAttributes` (and `enableLogin` is not `false`); the password is the default user password, `KEYCLOAK_DEFAULT_USER_PASSWORD` in `.env`.
+A record's owner signs in to Keycloak to read, update and attest their own record. The Registry creates the owner's Keycloak user when the record is created or invited, if the schema has `ownershipAttributes` (and `enableLogin` is not `false`); the password comes from the record field that `ownershipAttributes.password` points to, or else is the default user password, `KEYCLOAK_DEFAULT_USER_PASSWORD` in `.env`.
 
 Sign in with the password grant of the `registry-frontend` client:
 

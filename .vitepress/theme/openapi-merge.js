@@ -7,6 +7,7 @@
 //   overrides them; an overlay parameter with `x-remove: true` drops a generated one (one that the code declares
 //   but ignores).
 // - Any other array in the overlay replaces the spec's.
+// - An overlay object with `x-remove: true` drops that key from the spec (a response code the code doesn't return).
 //
 // Overlay-only extensions, read by the check:
 // - x-instance-of: "<METHOD> <generated path>"  an operation the pages show with a concrete path (the Schema API is
@@ -34,6 +35,10 @@ export function merge(base, over) {
   if (!isObj(over) || !isObj(base)) return over
   const out = { ...base }
   for (const [k, v] of Object.entries(over)) {
+    if (isObj(v) && v['x-remove'] === true) {
+      delete out[k]
+      continue
+    }
     out[k] = k === 'parameters' && Array.isArray(v) ? mergeParameters(base[k], v) : merge(base[k], v)
   }
   return out

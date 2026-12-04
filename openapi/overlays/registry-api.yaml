@@ -96,7 +96,8 @@ paths:
           required: true
           description: >-
             One of `application/pdf`, `application/json`, `text/html`, `image/svg+xml`. Rendering needs
-            `certificate_enabled=true` and the Signature V1 certificate-api service (legacy)
+            `certificate_enabled=true` (the default); with Signature V2 the Credentials service renders it, and PDF
+            and HTML need `template-id` or `template`
           schema:
             type: string
         - name: template
@@ -114,13 +115,13 @@ paths:
         - name: template-id
           in: header
           required: false
-          description: Optional template ID passed to the certificate service
+          description: Template id for the rendering (with Signature V2, a template from the credential schema); needed for PDF and HTML unless `template` is sent
           schema:
             type: string
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
+          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`. Any valid token works (no owner or role check); without one, the response is 400
           schema:
             type: string
       responses:
@@ -336,13 +337,15 @@ paths:
           content:
             application/json:
               example:
-                id: '{claimId}'
-                entity: '{entityName}'
-                entityId: '{entityId}'
-                status: OPEN
-                attestationId: '{attestationID}'
-                attestationName: '{attestationName}'
-                closed: false
+                claim:
+                  id: '{claimId}'
+                  entity: '{entityName}'
+                  entityId: '{entityId}'
+                  status: OPEN
+                  attestationId: '{attestationID}'
+                  attestationName: '{attestationName}'
+                  closed: false
+                notes: []
         '500':
           description: The claim could not be fetched (errors from the claim service are passed through with their status code)
   /api/v1/{entityName}/search:
@@ -1189,8 +1192,8 @@ paths:
           description: >-
             Selects the response format. Defaults to `application/json`. `application/vc+ld+json` returns the record's
             signed credential (when signing is on). Also accepted: `application/ld+json`, and `application/pdf`,
-            `image/svg+xml`, `text/html`, which need `certificate_enabled=true` and the Signature V1 certificate-api
-            service (legacy)
+            `image/svg+xml`, `text/html`, which need `certificate_enabled=true` (the default); with Signature V2 the
+            Credentials service renders them, and PDF and HTML need `template-id` or `template`
           schema:
             type: string
         - name: template-key
@@ -1211,7 +1214,7 @@ paths:
         - name: template-id
           in: header
           required: false
-          description: Optional template ID passed to the certificate service for `pdf/html/svg` responses
+          description: Template id for `pdf/html/svg` responses (with Signature V2, a template from the credential schema); needed for PDF and HTML unless `template` is sent
           schema:
             type: string
         - name: viewTemplateId
@@ -1239,7 +1242,7 @@ paths:
         '404':
           description: The entity type is not part of the system
         '500':
-          description: The record could not be read, for example because the ID does not exist (details in `params.errmsg`)
+          description: The record could not be read, for example because the ID does not exist (details in `params.errmsg`). When the schema needs authorization and the caller isn't an attestor, a missing ID gives 403 instead
     put:
       summary: Update An Entity
       parameters:
@@ -1482,8 +1485,9 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
+            Set to `Bearer {access-token}`. Meant for the `admin` role (see [Generate admin
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
+            is accepted: the role isn't checked
           schema:
             type: string
       responses:
@@ -1518,8 +1522,9 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
+            Set to `Bearer {access-token}`. Meant for the `admin` role (see [Generate admin
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
+            is accepted: the role isn't checked
           schema:
             type: string
       responses:
@@ -1551,8 +1556,9 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
+            Set to `Bearer {access-token}`. Meant for the `admin` role (see [Generate admin
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
+            is accepted: the role isn't checked
           schema:
             type: string
       responses:
@@ -1599,8 +1605,9 @@ paths:
               in: header
               required: true
               description: >-
-                Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-                token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
+                Set to `Bearer {access-token}`. Meant for the `admin` role (see [Generate admin
+                token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
+                is accepted: the role isn't checked
               schema:
                 type: string
           responses:
