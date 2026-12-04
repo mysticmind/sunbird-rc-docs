@@ -120,8 +120,9 @@ A token's issuer must match the address the Registry knows Keycloak by, `http://
 
 To have the Registry issue a signed verifiable credential for each record, set both of these to `true` in `.env` and start the `credentials` profile, which adds Vault and the Credentials services:
 
+In `.env`, set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true`, then:
+
 ```bash
-# in .env: DID_ENABLED=true and SIGNATURE_ENABLED=true
 docker compose --profile credentials up -d --wait
 ```
 
@@ -227,9 +228,11 @@ Skip this step if you don't use signed credentials. Otherwise start Vault on its
 ```bash
 docker compose --profile credentials up -d vault
 alias vault='docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 vault vault'
-vault operator init            # prints 5 unseal keys and a root token: keep them safe, apart
-vault operator unseal          # three times, with three different unseal keys
+vault operator init
+vault operator unseal
 ```
+
+`vault operator init` prints 5 unseal keys and a root token: keep them safe, and apart. Run `vault operator unseal` three times, with three different unseal keys.
 
 Then, as root, enable the key store and create a token for the Identity service that can only use it:
 
@@ -255,8 +258,10 @@ After every restart of Vault, unseal it again with `vault operator unseal` (thre
 :::: step
 ### Start and check
 
+Add `--profile credentials` (and `--profile oid4vc`) to the first command if you use them:
+
 ```bash
-docker compose up -d --wait        # add --profile credentials (and --profile oid4vc) if you use them
+docker compose up -d --wait
 REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 ```
 
@@ -275,9 +280,16 @@ Also plan for:
 
 Run one of these:
 
+To stop and keep the data:
+
 ```bash
-docker compose --profile credentials --profile oid4vc down      # stop, keep the data
-docker compose --profile credentials --profile oid4vc down -v   # or: stop and delete the data
+docker compose --profile credentials --profile oid4vc down
+```
+
+Or to stop and delete the data:
+
+```bash
+docker compose --profile credentials --profile oid4vc down -v
 ```
 
 To delete the data later, run `down -v` while the stack is up: after a plain `down`, Vault's unnamed volumes are left behind.

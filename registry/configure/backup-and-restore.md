@@ -38,9 +38,14 @@ With a managed PostgreSQL (the Helm setup in production), use your provider's ba
 
 == SQL Dump
 
+To back up, then to restore:
+
 ```bash
-pg_dump dbname > dumpfile      # backup
-psql dbname < dumpfile         # restore
+pg_dump dbname > dumpfile
+```
+
+```bash
+psql dbname < dumpfile
 ```
 
 `pg_dump` produces an internally-consistent snapshot and can be restored into the same or a newer PostgreSQL version, on any architecture; it can run against a remote host with read access to the tables being backed up.
@@ -97,10 +102,18 @@ SSTables live under the keyspace directory (default `/var/lib/cassandra/data/`),
 
 Via `nodetool snapshot`, which flushes memtables and hard-links SSTables.
 
+All keyspaces, one keyspace (with a name for the snapshot), or one table:
+
 ```bash
-nodetool snapshot                                  # all keyspaces
-nodetool snapshot -t 2026.12.04 registry_db        # one keyspace, named
-nodetool snapshot --table <table> registry_db       # one table
+nodetool snapshot
+```
+
+```bash
+nodetool snapshot -t 2026.12.04 registry_db
+```
+
+```bash
+nodetool snapshot --table <table> registry_db
 ```
 
 Transfer snapshots off-box (S3, GCS, Azure) afterward. `nodetool clearsnapshot` removes them locally.

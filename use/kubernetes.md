@@ -68,7 +68,6 @@ kubectl -n sunbird-rc port-forward svc/credential-schema 3333:3333 &
 kubectl -n sunbird-rc port-forward svc/credential 3000:3000 &
 cd ../credentials-standalone && bash try.sh
 
-# The OID4VC service, through the gateway as wallets reach it
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 curl -fsS http://localhost:8080/.well-known/openid-credential-issuer
 ```
@@ -93,8 +92,10 @@ To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api
 for s in identity:3332 credential-schema:3333 credential:3000 oid4vc-service:3400; do
   kubectl -n sunbird-rc port-forward svc/${s%:*} ${s#*:}:${s#*:} &
 done
-kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &   # skip if Try it already forwards 8080
+kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 ```
+
+Skip the last line if Try it already forwards port 8080.
 
 The offer and request URIs it returns use `publicHost` (`http://gateway.sunbird-rc.svc.cluster.local/...`); from your machine, fetch them at `http://localhost:8080/...` instead. With the Registry, creating offers needs the `admin-api` token, as the walkthrough's `issuer_token`:
 
@@ -107,10 +108,10 @@ issuer_token=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/ope
 
 A phone wallet can't use the trial: offers and metadata carry `publicHost`, the gateway's in-cluster name. For a real wallet, install with a `publicHost` it can reach (see [Production](#production)).
 
-To remove the trial, stop the port-forwards, then the release:
+To remove the trial, stop the port-forwards (in the shell that started them), then the release:
 
 ```bash
-kill $(jobs -p)   # in the shell that started them
+kill $(jobs -p)
 helm uninstall rc -n sunbird-rc && kubectl delete namespace sunbird-rc
 ```
 
@@ -173,11 +174,11 @@ server:
 ```bash
 helm repo add hashicorp https://helm.releases.hashicorp.com
 helm install vault hashicorp/vault -n vault --create-namespace -f vault-values.yaml
-kubectl -n vault exec vault-0 -- vault operator init          # 5 unseal keys and a root token: keep them safe, apart
-kubectl -n vault exec -it vault-0 -- vault operator unseal    # three times, with three different keys (it asks
-                                                               # for each); then the same for vault-1 and vault-2,
-                                                               # which join vault-0 as followers
+kubectl -n vault exec vault-0 -- vault operator init
+kubectl -n vault exec -it vault-0 -- vault operator unseal
 ```
+
+`vault operator init` prints 5 unseal keys and a root token: keep them safe, and apart. Run the unseal command three times, with three different keys (it asks for each); then the same for `vault-1` and `vault-2`, which join `vault-0` as followers.
 
 Then, with the root token, enable the key store and create a token for the Identity service that can only use it:
 
@@ -360,8 +361,11 @@ Every service has resource requests and limits (`resources`), and a PodDisruptio
 helm install rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-registry-credentials.yaml -f my-values.yaml \
   --wait --timeout 20m
 kubectl -n sunbird-rc get pods
+```
 
-# The Registry's example script, through the Ingress, with your client secret and default user password
+Then the Registry's example script, through the Ingress, with your client secret and default user password:
+
+```bash
 cd ../registry
 KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<default user password> \
   REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
@@ -376,15 +380,14 @@ KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<defaul
 
 ## Schemas
 
-The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas).
+The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas.
 
 ::: code-group
 ```bash [Chart folder]
-cp Student.json sunbird-rc/files/schemas/   # a schema you wrote, e.g. the Student example in Create your own schemas
+cp Student.json sunbird-rc/files/schemas/
 helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait
 ```
 ```bash [Your ConfigMap]
-# my-values.yaml: schemas: { existingConfigMap: my-schemas }
 kubectl -n sunbird-rc create configmap my-schemas --from-file=schemas/ --dry-run=client -o yaml | kubectl apply -f -
 helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait
 ```

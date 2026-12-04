@@ -149,12 +149,21 @@ For the configuration reference, see [Service configuration](/credentials/instal
 
 With the [Credentials Docker Compose setup](/credentials/install/docker-compose) (or the [Registry's](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp), with `--profile credentials` added):
 
-```bash
-# Credentials setup
-docker compose --profile oid4vc up -d --wait
-# Registry setup: the OID4VC service needs the Credentials services too
-docker compose --profile credentials --profile oid4vc up -d --wait
+In the Credentials setup:
 
+```bash
+docker compose --profile oid4vc up -d --wait
+```
+
+In the Registry setup, where the OID4VC service needs the Credentials services too:
+
+```bash
+docker compose --profile credentials --profile oid4vc up -d --wait
+```
+
+Then check it:
+
+```bash
 curl -fsS http://localhost:3400/health
 ```
 

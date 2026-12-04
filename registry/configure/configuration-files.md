@@ -52,7 +52,11 @@ Create a `proxy.conf.json` in the project root if it doesn't exist.
 
 ```bash
 npm start
-# or
+```
+
+or
+
+```bash
 ng serve --proxy-config proxy.conf.json
 ```
 :::

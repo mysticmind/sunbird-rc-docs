@@ -12,15 +12,17 @@ on Kubernetes, use the `kubectl` equivalents. If your problem isn't here, ask on
 
 ## Check the services
 
+Every service should be `healthy`; then a service's recent logs:
+
 ```bash
-docker compose ps                       # every service should be "healthy"
-docker compose logs --tail 100 registry # a service's recent logs
+docker compose ps
+docker compose logs --tail 100 registry
 ```
 
-On Kubernetes:
+On Kubernetes, every pod should be Running and ready:
 
 ```bash
-kubectl -n sunbird-rc get pods          # every pod should be Running and ready
+kubectl -n sunbird-rc get pods
 kubectl -n sunbird-rc logs deploy/registry --tail 100
 ```
 
@@ -102,8 +104,10 @@ Vault starts **sealed** after every restart, and the Identity service (and the s
 start until it is unsealed. Check with `vault status` (`Sealed: true`), then unseal it with three of its unseal keys:
 
 ```bash
-docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 vault vault operator unseal   # three times
+docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 vault vault operator unseal
 ```
+
+Run it three times, with three different unseal keys.
 
 On Kubernetes, unseal each Vault server, or set up auto-unseal so they unseal themselves: see
 [Kubernetes (Helm)](/use/kubernetes#vault-credentials). The Docker Compose setups as downloaded run Vault in dev mode,

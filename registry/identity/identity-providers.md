@@ -82,8 +82,10 @@ Then set these as OS environment variables (the generic-IAM provider reads `sunb
 
 ```bash
 identity_provider=dev.sunbirdrc.auth.genericiam.AuthProviderImpl
-sunbird_sso_url=http://<wrapper-host>:3990/fusionauth/api/v1/user   # your wrapper's create-user endpoint
+sunbird_sso_url=http://<wrapper-host>:3990/fusionauth/api/v1/user
 ```
+
+`sunbird_sso_url` is your wrapper's create-user endpoint.
 ::::::
 
 ## SSO with existing systems
@@ -134,12 +136,13 @@ Output lands in `distribution/server-dist/target`.
 ::: step
 ### Build the Docker image
 
+The build fetches the distribution from the previous step over HTTP, so serve it first (the line in parentheses):
+
 ```bash
 git clone https://github.com/keycloak/keycloak-containers.git
 cd keycloak-containers
 git checkout 14.0.0
 cd server
-# serve the distribution built in the previous step
 (cd <path-to>/keycloak/distribution/server-dist/target && python3 -m http.server 8001) &
 docker build -t <your-registry>/sunbird-rc-keycloak:<tag> --build-arg KEYCLOAK_DIST=http://<YOUR_IP_ADDRESS>:8001/keycloak-14.0.0.tar.gz .
 ```

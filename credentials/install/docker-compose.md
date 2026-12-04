@@ -16,8 +16,10 @@ for f in docker-compose.yml .env.example try.sh; do
 done
 cp .env.example .env
 docker compose up -d --wait
-bash try.sh                  # issues, verifies and revokes a credential
+bash try.sh
 ```
+
+`try.sh` issues, verifies and revokes a credential.
 
 To add the optional OID4VC service, start the stack with its Compose profile. Set `OID4VC_PUBLIC_URL` in `.env` to a URL a wallet can reach, including the port (for example `http://<host>:3400`).
 
@@ -34,9 +36,16 @@ Swagger UI: `<service-url>/api` on each service (for example `http://localhost:3
 
 To stop the services, run one of these:
 
+To stop them and keep the data:
+
 ```bash
-docker compose --profile oid4vc down      # stop, keep the data
-docker compose --profile oid4vc down -v   # or: stop and delete the data
+docker compose --profile oid4vc down
+```
+
+Or to stop them and delete the data:
+
+```bash
+docker compose --profile oid4vc down -v
 ```
 
 To delete the data later, run `down -v` while the stack is up: after a plain `down`, it can't find Vault's unnamed volumes, which are left behind.
@@ -58,14 +67,18 @@ for f in docker-compose.prod.yml nginx/routes.conf nginx/tls.conf.template nginx
   curl -fsS -o $f {{repo-raw}}/public/examples/credentials-standalone/$f
 done
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
-docker compose up -d vault         # Vault first: the services can't start until it is unsealed
+docker compose up -d vault
 ```
+
+Vault starts first: the services can't start until it is unsealed.
 
 Change `POSTGRES_PASSWORD`, set `BIND_ADDRESS` (and `PUBLIC_HOST`), then set up Vault the first time: initialise and unseal it, enable the `kv/` store, and give the Identity service a token that can only use it. The commands are the same as for the Registry, in [Start, and set up Vault the first time](/registry/install/docker-compose#start-and-set-up-vault-the-first-time). Set `VAULT_TOKEN` in `.env` to that token, then:
 
 ```bash
-docker compose up -d --wait        # add --profile oid4vc for wallets
+docker compose up -d --wait
 ```
+
+Add `--profile oid4vc` for wallets.
 
 After every restart of Vault, unseal it again. Back up the `db-data` and `vault-data` volumes, and keep Vault's unseal keys apart from them.
 

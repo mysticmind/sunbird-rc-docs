@@ -47,7 +47,11 @@ To avoid CORS locally:
 
 ```bash
 npm start
-# or
+```
+
+or
+
+```bash
 ng serve --proxy-config proxy.conf.json
 ```
 

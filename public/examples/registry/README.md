@@ -30,8 +30,10 @@ Signed credentials: set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true` in `.env
 
 ```bash
 docker compose --profile credentials up -d --wait
-bash try.sh          # also creates a record and fetches its signed credential
+bash try.sh
 ```
+
+With signing on, `try.sh` also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
 
 Add `--profile oid4vc` for wallets. Stop with `docker compose --profile credentials --profile oid4vc down` (add `-v`
 to delete the data).

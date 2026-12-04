@@ -31,16 +31,19 @@ The requests below use the Postman collection's variables, in double braces, plu
 ```bash
 oid4vc_base=http://localhost:3400 identity_base=http://localhost:3332 schema_base=http://localhost:3333 credential_base=http://localhost:3000
 credential_issuer=$(curl -s $oid4vc_base/.well-known/openid-credential-issuer | jq -r .credential_issuer)
-# POST /did/generate                 -> issuer_did, holder_did:  jq -r '.[0].id'
-# POST /credential-schema            -> schema_id:               jq -r '.schema.id'
-# POST /oid4vc/offer                 -> offer_id:                jq -r .offer_id
-#                                       pre_auth_code:           jq -r '.credential_offer.grants["urn:ietf:params:oauth:grant-type:pre-authorized_code"]["pre-authorized_code"]'
-# POST /oid4vc/token                 -> access_token, c_nonce:   jq -r .access_token / jq -r .c_nonce
-# POST /utils/sign-jwt               -> pop_jwt, vp_jwt:         jq -r .jwt
-# POST /oid4vc/credential            -> issued_credential:       jq -r .credential
-# POST /vp/request                   -> vp_transaction_id, vp_request_uri: jq -r .transaction_id / jq -r .request_uri
-# GET  the request object            -> vp_nonce, vp_state, vp_client_id: jq -r .nonce / .state / .client_id
 ```
+
+| Step | Sets | From its response |
+| --- | --- | --- |
+| `POST /did/generate` | `issuer_did`, `holder_did` | `jq -r '.[0].id'` |
+| `POST /credential-schema` | `schema_id` | `jq -r '.schema.id'` |
+| `POST /oid4vc/offer` | `offer_id`, `pre_auth_code` | `jq -r .offer_id`; `jq -r '.credential_offer.grants["urn:ietf:params:oauth:grant-type:pre-authorized_code"]["pre-authorized_code"]'` |
+| `POST /oid4vc/token` | `access_token`, `c_nonce` | `jq -r .access_token`, `jq -r .c_nonce` |
+| `POST /utils/sign-jwt` | `pop_jwt`, `vp_jwt` | `jq -r .jwt` |
+| `POST /oid4vc/credential` | `issued_credential` | `jq -r .credential` |
+| `POST /vp/request` | `vp_transaction_id`, `vp_request_uri` | `jq -r .transaction_id`, `jq -r .request_uri` |
+| `GET` the request object | `vp_nonce`, `vp_state`, `vp_client_id` | `jq -r .nonce`, `.state`, `.client_id` |
+
 
 ***
 
@@ -289,10 +292,10 @@ printf '{
 
 ::: code-group
 ```shell [cURL]
-curl --location --request GET '{{oid4vc_base}}/oid4vc/offer/{offer_id}'
+curl --location --request GET '{{oid4vc_base}}/oid4vc/offer/{{offer_id}}'
 ```
 ```shell [HTTPie]
-http GET '{{oid4vc_base}}/oid4vc/offer/{offer_id}'
+http GET '{{oid4vc_base}}/oid4vc/offer/{{offer_id}}'
 ```
 :::
 
@@ -351,7 +354,7 @@ printf '{
 ```
 :::
 
-`aud` must be the `credential_issuer` from the [issuer metadata](#_0-discovery): the service's public address, `http://localhost:3400` with the Docker Compose setup, the `publicHost` URL on Kubernetes. Any other value is rejected with `400 invalid_proof`. This is a test/dev convenience: in production the wallet signs this proof itself with the holder's private key. Returns `{ "jwt": "..." }`.
+`aud` must be the `credential_issuer` from the [issuer metadata](#_0-discovery): the service's public address, `http://localhost:3400` with the Docker Compose setup, the `publicHost` URL on Kubernetes. Any other value is rejected with `400 invalid_proof`. Each `c_nonce` works once, and a rejected proof uses it up too: take the fresh `c_nonce` from the error response (or ask for a new token) before trying again. This is a test/dev convenience: in production the wallet signs this proof itself with the holder's private key. Returns `{ "jwt": "..." }`.
 
 #### Request the credential
 
@@ -582,11 +585,11 @@ printf '{
 
 ::: code-group
 ```shell [cURL]
-curl --location --request GET '{{oid4vc_base}}/vp/status/{transaction_id}' \
+curl --location --request GET '{{oid4vc_base}}/vp/status/{{vp_transaction_id}}' \
 --header 'Authorization: Bearer {{issuer_token}}'
 ```
 ```shell [HTTPie]
-http GET '{{oid4vc_base}}/vp/status/{transaction_id}' \
+http GET '{{oid4vc_base}}/vp/status/{{vp_transaction_id}}' \
  Authorization:'Bearer {{issuer_token}}'
 ```
 :::
