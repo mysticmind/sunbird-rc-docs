@@ -142,9 +142,9 @@ These services are in the full `sunbird-rc-core` Compose file but not in this se
 
 ## Production
 
-Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and a [`Caddyfile`]({{repo-url}}/public/examples/registry/Caddyfile) on top. They change four things:
+Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-url}}/public/examples/registry/nginx) folder on top. They change four things:
 
-* **One way in.** Caddy serves the Registry API, Keycloak and (with the `oid4vc` profile) the OID4VC service over HTTPS on ports 80 and 443, with certificates from Let's Encrypt. No other service publishes a port.
+* **One way in.** nginx, with `sunbird-rc-core`'s image and routes, serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. No other service publishes a port.
 * **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry checks them against it.
 * **Vault as a server.** Its data is kept on a volume; you initialise it once and unseal it after every restart.
 * **Restarts.** Every service restarts unless you stop it.
@@ -156,7 +156,8 @@ Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url
 On the server, next to the files from [Get the files](#get-the-files):
 
 ```bash
-for f in docker-compose.prod.yml Caddyfile; do
+mkdir -p nginx certs
+for f in docker-compose.prod.yml nginx/routes.conf nginx/tls.conf.template nginx/http.conf.template; do
   curl -fsS -o $f {{repo-raw}}/public/examples/registry/$f
 done
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
@@ -166,15 +167,28 @@ With `COMPOSE_FILE` in `.env`, every `docker compose` command uses both files.
 ::::
 
 :::: step
-### Set the host names and secrets
+### Set the host name and secrets
 
-Point DNS for three host names at the server, open ports 80 and 443, and set them in `.env` with new values for every password and secret ([Set the passwords and secrets](#set-the-passwords-and-secrets)):
+Point DNS for a host name at the server, open ports 80 and 443, and set `PUBLIC_HOST` in `.env` (for example `rc.example.org`), with new values for every password and secret ([Set the passwords and secrets](#set-the-passwords-and-secrets)).
 
-| Variable | Example |
+| Path | Service |
 | --- | --- |
-| `REGISTRY_HOST` | `registry.example.org` |
-| `AUTH_HOST` | `auth.example.org` |
-| `WALLET_HOST` | `wallet.example.org` (only with the `oid4vc` profile) |
+| `/registry/` | The Registry APIs, e.g. `/registry/api/v1/Learner` |
+| `/auth/` | Keycloak |
+| `/claim-ms/` | Claims |
+| `/oid4vc/`, `/vp/`, `/.well-known/openid-credential-issuer`, `/.well-known/openid-configuration`, `/oid4vc-jwks.json` | OID4VC, with the `oid4vc` profile |
+
+::: warning
+The Claims service has no authentication of its own. Remove its route from `nginx/routes.conf` unless clients outside the server need it.
+:::
+::::
+
+:::: step
+### Add the certificate
+
+Put the certificate for `PUBLIC_HOST` in `certs/`: the certificate with its chain as `fullchain.pem`, and its private key as `privkey.pem`. Use your organisation's certificate authority, or a free one such as Let's Encrypt (with [certbot](https://certbot.eff.org/)); renew it before it expires, then run `docker compose exec proxy nginx -s reload`. The Registry checks tokens by fetching Keycloak's keys from `https://<PUBLIC_HOST>`, so the certificate must be one it trusts: from a public certificate authority, or yours added to the Registry's Java truststore.
+
+**Behind a load balancer that terminates TLS?** Set `PROXY_TEMPLATE=http` in `.env`: nginx then serves plain HTTP on port 80 for the load balancer, with no certificate. Keep `PUBLIC_SCHEME=https`, and make sure services inside the server reach `https://<PUBLIC_HOST>` through the load balancer.
 ::::
 
 :::: step
@@ -214,10 +228,10 @@ After every restart of Vault, unseal it again with `vault operator unseal` (thre
 
 ```bash
 docker compose up -d --wait        # add --profile credentials (and --profile oid4vc) if you use them
-REGISTRY=https://registry.example.org AUTH=https://auth.example.org bash try.sh
+REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 ```
 
-Your applications get tokens from `https://<AUTH_HOST>/auth/realms/sunbird-rc/protocol/openid-connect/token`.
+Your applications get tokens from `https://<PUBLIC_HOST>/auth/realms/sunbird-rc/protocol/openid-connect/token`.
 ::::
 :::::
 

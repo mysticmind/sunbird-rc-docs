@@ -5,8 +5,8 @@
 #
 # - The services have no authentication of their own, so their ports listen only on BIND_ADDRESS (127.0.0.1 by
 #   default): set it to a private address your own system can reach, never a public one
-# - With the oid4vc profile, Caddy serves the OID4VC service to wallets over HTTPS at WALLET_HOST (certificates
-#   from Let's Encrypt)
+# - With the oid4vc profile, nginx serves the OID4VC service to wallets over HTTPS at PUBLIC_HOST, with your
+#   certificate in certs/ (PROXY_TEMPLATE=http behind a load balancer that terminates TLS)
 # - Vault runs as a server with its data on a volume; you initialise and unseal it yourself (see the docs page)
 # - Every service restarts unless stopped
 # See "Production" on credentials/install/services-setup.md.
@@ -54,17 +54,23 @@ services:
     restart: unless-stopped
     ports: !reset []
     environment:
-      PUBLIC_URL: ${PUBLIC_SCHEME:-https}://${WALLET_HOST}
+      PUBLIC_URL: ${PUBLIC_SCHEME:-https}://${PUBLIC_HOST}
 
+  # nginx for wallets, as in sunbird-rc-core: the same image and the OID4VC routes (nginx/routes.conf), plus HTTPS
   proxy:
-    image: caddy:2.10
+    image: ghcr.io/sunbird-rc/sunbird-rc-nginx:v1.0.1
+    platform: linux/amd64
     profiles: ['oid4vc']
     restart: unless-stopped
     ports: ['80:80', '443:443']
-    command: ['caddy', 'reverse-proxy', '--from', '${PUBLIC_SCHEME:-https}://${WALLET_HOST}', '--to', 'oid4vc-service:3400']
+    depends_on:
+      oid4vc-service: { condition: service_healthy }
     volumes:
-      - caddy-data:/data
+      - ./nginx/routes.conf:/etc/nginx/sunbird-rc/routes.conf:ro
+      - ./nginx/${PROXY_TEMPLATE:-tls}.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${TLS_CERT_DIR:-./certs}:/etc/nginx/certs:ro
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST}
 
 volumes:
-  caddy-data:
   vault-data:

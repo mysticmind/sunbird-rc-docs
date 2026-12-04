@@ -280,14 +280,15 @@ and asks for the example to be run again.
 | `registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc` | Registry Docker Compose Setup, Upgrading, Work with the source code |
 | `credentials-standalone/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials Docker Compose Setup, Issue Credentials from Your Own System |
 
-Each has a `docker-compose.prod.yml` for production, used on top of the same file (`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): HTTPS through Caddy (the Registry's `Caddyfile`), Vault as a server that you initialise and unseal, no published internal ports, and restart policies. The setup pages' Production sections walk through it.
+Each has a `docker-compose.prod.yml` for production, used on top of the same file (`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes and HTTPS with your certificate (`nginx/`, `certs/`), at one address, Vault as a server that you initialise and unseal, no published internal ports, and restart policies. The setup pages' Production sections walk through it.
 
 To test an example after changing it, or for a new release: `cp .env.example .env`, `docker compose up -d --wait`,
 then `./try.sh`, which fails if any step fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED`
 to `true` and add `--profile credentials`. The images are `linux/amd64` only: on Apple silicon they run under
-emulation and a first start takes several minutes. The production files can be tried locally with `PUBLIC_SCHEME=http`
-and `*.localhost` host names (`REGISTRY=http://registry.localhost AUTH=http://auth.localhost ./try.sh`); Let's Encrypt
-needs real DNS.
+emulation and a first start takes several minutes. The production files can be tried locally with `PUBLIC_HOST=rc.localhost` and a certificate from a
+test certificate authority, added to the Registry's Java truststore (`JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=...`)
+in an extra Compose file; then `REGISTRY=https://rc.localhost/registry AUTH=https://rc.localhost ./try.sh` (force IPv4
+if port 443 resets on `::1`).
 
 The examples are written so they can be offered to `sunbird-rc-core` as they are; each README lists how it differs
 from upstream and what testing found. Sending them upstream is deferred until they have settled.

@@ -1,0 +1,9 @@
+# Plain HTTP at PUBLIC_HOST, for running behind a load balancer that terminates TLS (PROXY_TEMPLATE=http).
+# nginx fills in ${PUBLIC_HOST} from the environment when it starts.
+
+server {
+    listen 80;
+    server_name ${PUBLIC_HOST};
+    client_max_body_size 20m;
+    include /etc/nginx/sunbird-rc/routes.conf;
+}

@@ -3,30 +3,32 @@
 #   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --wait
 #   (or set COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml in .env)
 #
-# - Caddy is the only service reachable from outside: HTTPS on 443 (certificates from Let's Encrypt), for the
-#   Registry API (REGISTRY_HOST), Keycloak (AUTH_HOST) and, with the oid4vc profile, wallets (WALLET_HOST)
+# - nginx is the only service reachable from outside: HTTPS on 443 at PUBLIC_HOST with your certificate (in certs/),
+#   HTTP redirected to it, and the services under the same paths as sunbird-rc-core: /registry/, /claim-ms/, /auth/,
+#   and /oid4vc/, /vp/ and /.well-known/ for wallets (nginx/routes.conf). Behind a load balancer that terminates TLS,
+#   set PROXY_TEMPLATE=http
 # - Keycloak issues tokens for its public address, and the Registry checks them against it
 # - Vault runs as a server with its data on a volume; you initialise and unseal it yourself (see the docs page)
 # - Nothing else publishes a port, and every service restarts unless stopped
 # See "Production" on registry/install/docker-compose.md.
 
 services:
+  # nginx, as in sunbird-rc-core: the same image and routes (nginx/routes.conf), plus HTTPS
   proxy:
-    image: caddy:2.10
+    image: ghcr.io/sunbird-rc/sunbird-rc-nginx:v1.0.1
+    platform: linux/amd64
     restart: unless-stopped
     ports: ['80:80', '443:443']
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy-data:/data
+      - ./nginx/routes.conf:/etc/nginx/sunbird-rc/routes.conf:ro
+      - ./nginx/${PROXY_TEMPLATE:-tls}.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ${TLS_CERT_DIR:-./certs}:/etc/nginx/certs:ro
     environment:
-      PUBLIC_SCHEME: ${PUBLIC_SCHEME:-https}
-      REGISTRY_HOST: ${REGISTRY_HOST}
-      AUTH_HOST: ${AUTH_HOST}
-      WALLET_HOST: ${WALLET_HOST:-wallet.invalid}
+      PUBLIC_HOST: ${PUBLIC_HOST}
     networks:
       default:
-        # Services inside Docker reach Keycloak at its public address too, through the proxy
-        aliases: ['${AUTH_HOST}']
+        # Services inside Docker reach Keycloak at its public address too, through nginx
+        aliases: ['${PUBLIC_HOST}']
 
   db:
     restart: unless-stopped
@@ -37,13 +39,13 @@ services:
     ports: !reset []
     environment:
       # Every token's issuer is the public address, whichever address it was asked for at
-      KEYCLOAK_FRONTEND_URL: ${PUBLIC_SCHEME:-https}://${AUTH_HOST}/auth
+      KEYCLOAK_FRONTEND_URL: ${PUBLIC_SCHEME:-https}://${PUBLIC_HOST}/auth
 
   registry:
     restart: unless-stopped
     ports: !reset []
     environment:
-      OAUTH2_RESOURCES_0_URI: ${PUBLIC_SCHEME:-https}://${AUTH_HOST}/auth/realms/sunbird-rc
+      OAUTH2_RESOURCES_0_URI: ${PUBLIC_SCHEME:-https}://${PUBLIC_HOST}/auth/realms/sunbird-rc
 
   claim-ms:
     restart: unless-stopped
@@ -86,8 +88,7 @@ services:
     restart: unless-stopped
     ports: !reset []
     environment:
-      PUBLIC_URL: ${PUBLIC_SCHEME:-https}://${WALLET_HOST}
+      PUBLIC_URL: ${PUBLIC_SCHEME:-https}://${PUBLIC_HOST}
 
 volumes:
-  caddy-data:
   vault-data:

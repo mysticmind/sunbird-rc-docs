@@ -1,0 +1,25 @@
+# HTTPS at PUBLIC_HOST with your certificate (certs/fullchain.pem and certs/privkey.pem), and HTTP redirected to it.
+# nginx fills in ${PUBLIC_HOST} from the environment when it starts.
+
+server {
+    listen 80;
+    server_name ${PUBLIC_HOST};
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${PUBLIC_HOST};
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    client_max_body_size 20m;
+    include /etc/nginx/sunbird-rc/routes.conf;
+}

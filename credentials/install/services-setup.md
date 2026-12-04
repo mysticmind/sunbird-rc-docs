@@ -37,16 +37,19 @@ To change the services themselves, see [Work with the source code](/credentials/
 Production runs from the same files as the Docker Compose tab, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/credentials-standalone/docker-compose.prod.yml) on top:
 
 * **Private ports.** The services have no authentication of their own, so their ports listen only on `BIND_ADDRESS` (`127.0.0.1` by default). Set it to a private address your own system can reach, never a public one.
-* **Wallets over HTTPS.** With the `oid4vc` profile, Caddy serves the OID4VC service at `WALLET_HOST` over HTTPS, with certificates from Let's Encrypt (point the host's DNS at the server, and open ports 80 and 443).
+* **Wallets over HTTPS.** With the `oid4vc` profile, nginx (`sunbird-rc-core`'s image) serves the OID4VC service at `PUBLIC_HOST` over HTTPS, with your certificate in `certs/` (`fullchain.pem` and `privkey.pem`). Point the host's DNS at the server and open ports 80 and 443; behind a load balancer that terminates TLS, set `PROXY_TEMPLATE=http`.
 * **Vault as a server**, with its data on a volume, and **restarts** unless stopped.
 
 ```bash
-curl -fsS -O {{repo-raw}}/public/examples/credentials-standalone/docker-compose.prod.yml
+mkdir -p nginx certs
+for f in docker-compose.prod.yml nginx/routes.conf nginx/tls.conf.template nginx/http.conf.template; do
+  curl -fsS -o $f {{repo-raw}}/public/examples/credentials-standalone/$f
+done
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
 docker compose up -d vault         # Vault first: the services can't start until it is unsealed
 ```
 
-Change `POSTGRES_PASSWORD`, set `BIND_ADDRESS` (and `WALLET_HOST`), then set up Vault the first time: initialise and unseal it, enable the `kv/` store, and give the Identity service a token that can only use it. The commands are the same as for the Registry, in [Start, and set up Vault the first time](/registry/install/docker-compose#start-and-set-up-vault-the-first-time). Set `VAULT_TOKEN` in `.env` to that token, then:
+Change `POSTGRES_PASSWORD`, set `BIND_ADDRESS` (and `PUBLIC_HOST`), then set up Vault the first time: initialise and unseal it, enable the `kv/` store, and give the Identity service a token that can only use it. The commands are the same as for the Registry, in [Start, and set up Vault the first time](/registry/install/docker-compose#start-and-set-up-vault-the-first-time). Set `VAULT_TOKEN` in `.env` to that token, then:
 
 ```bash
 docker compose up -d --wait        # add --profile oid4vc for wallets
