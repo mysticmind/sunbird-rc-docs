@@ -73,6 +73,9 @@ nginx, public key and context proxy services, DigiLocker, bulk issuance.
 
 ## Found while testing
 
+* `nginx/nginx.conf`: the `/oid4vc-jwks.json` route always answers 500. Its `rewrite ... break` comes before the
+  `set $oid4vc_upstream ...` that names the target, and `break` skips the rewrite-module directives after it, so
+  `proxy_pass` gets an empty variable ("invalid URL prefix"). Putting `set` first fixes it (done in `nginx/routes.conf`).
 * Records created by invitation aren't signed: `invite_signature_enabled` defaults to `true`, which skips signing.
 * A `credentialTemplate`'s `credentialSubject` needs an `id`, or the Credential Issuance service fails with
   "Argument subjectId ... is missing". `{{osid}}` can't be used for it: it's empty when the template is filled.
