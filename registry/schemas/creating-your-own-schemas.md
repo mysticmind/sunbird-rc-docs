@@ -62,7 +62,7 @@ Setting `school` on a Student makes a claim (that the student attends that schoo
         "attestationProperties": { "name": "$.name", "educationDetails": "$.school" },
         "type": "MANUAL",
         "attestorPlugin": "did:internal:ClaimPluginActor?entity=Teacher",
-        "conditions": "(ATTESTOR#$.school#.contains(REQUESTER#$.school#))"
+        "conditions": "(ATTESTOR#$.school#.contains(REQUESTER#$.educationDetails#))"
       }
     ],
     "certificateTemplates": {
@@ -71,6 +71,8 @@ Setting `school` on a Student makes a claim (that the student attends that schoo
   }
 }
 ```
+
+In `conditions`, `ATTESTOR#...#` paths point into the attestor's record, but `REQUESTER#...#` paths point into the attested data, named as in `attestationProperties` (here `educationDetails`, which holds the student's `school`), not into the student's record.
 
 The top-level `title` must match the entity's name under `definitions`: the Registry rejects a schema without it. To have records signed, add a `credentialTemplate` (see [Signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2)).
 

@@ -70,7 +70,7 @@ Each entry in `attestationPolicies` describes one attestation:
 | `attestationProperties` | Map of names to JSON paths of the fields to attest |
 | `type` | `MANUAL` (raised as a claim for an attestor) or `AUTOMATED` (raised automatically on create, update or invite) |
 | `attestorPlugin` | Who attests: `did:internal:ClaimPluginActor?entity=<Entity>` for people of another entity |
-| `conditions` | Expression that decides which attestors may act, e.g. `(ATTESTOR#$.school#.contains(REQUESTER#$.school#))` |
+| `conditions` | Expression that decides which attestors may act, e.g. `(ATTESTOR#$.school#.contains(REQUESTER#$.educationDetails#))`: `ATTESTOR` paths point into the attestor's record, `REQUESTER` paths into the attested data, by the names in `attestationProperties` |
 | `credentialTemplate` | Optional: sign the attested data (needs `signature_enabled=true`) |
 | `onComplete` | Optional: `attestation:<policy>` to chain the next policy, or `function:<name>(...)` to run a `functionDefinitions` entry |
 | `additionalInput` | Extra fields the requester supplies with the claim |

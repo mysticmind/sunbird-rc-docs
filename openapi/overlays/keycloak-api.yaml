@@ -105,17 +105,15 @@ paths:
           summary: Admin token for the admin-api client
           responses:
             '200':
-              description: OK
+              description: OK (a client's token comes with no refresh token or session)
               content:
                 application/json:
                   example:
                     access_token: eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...2cSSaBKuB58I2OYDGw
                     expires_in: 300
                     not-before-policy: 0
-                    refresh_expires_in: 1800
-                    refresh_token: eyJhbGciOiJIUzI1NiIsInR5cCIgOiAiSldUIiwia2lk...9HulwVv12bBDUdU_nidZXo
+                    refresh_expires_in: 0
                     scope: email profile
-                    session_state: 300f8a46-e430-4fd6-92aa-a2d337d7343e
                     token_type: Bearer
           requestBody:
             required: true

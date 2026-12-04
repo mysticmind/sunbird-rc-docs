@@ -372,6 +372,7 @@ paths:
           description: >-
             Success Response of Search. `nextPage` and `prevPage` are only present when there is a next or previous
             page.
+          x-contract-optional: [nextPage, prevPage]
           content:
             application/json:
               example:
@@ -807,7 +808,7 @@ paths:
       summary: Swagger JSON API
       responses:
         '200':
-          description: Success Response
+          description: Success Response (abridged here; `paths` and `definitions` list every entity type's routes and fields)
           content:
             application/json:
               example: |-
@@ -830,10 +831,8 @@ paths:
                     "host": "localhost:8081",
                     "basePath": "/",
                     "paths": {
-                        ...
                     },
                     "definitions": {
-                        ...
                     }
                 }
   /api/v1/verify:
@@ -1104,6 +1103,7 @@ paths:
           description: >-
             Response when content-type is application/json. `nextPage` and `prevPage` are only present when there is a
             next or previous page.
+          x-contract-optional: [nextPage, prevPage]
           content:
             application/json:
               example:

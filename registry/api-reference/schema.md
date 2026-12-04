@@ -19,7 +19,7 @@ Important fields in the response body:
 | ---------------------- | -------- | ----------------------------------------------------------------------------------------------- |
 | `result.Schema.osid`   | `string` | The ID of the created schema, used to get, update, publish and delete it                        |
 
-A new schema is in `DRAFT` status unless the body sets `status` to `PUBLISHED`: [publish it](/registry/api-reference/schema#publish-a-schema) before creating records of its entity type.
+A new schema is a draft unless the body sets `status` to `PUBLISHED`: [publish it](/registry/api-reference/schema#publish-a-schema) before creating records of its entity type. Set `"status": "DRAFT"` explicitly when creating a draft: in {{version:registry}}, a schema created without a `status` has none stored, and can't be deleted (the delete fails with "The property does not exist").
 
 ## Get a schema
 
@@ -41,6 +41,6 @@ Publishing is one-way: a `PUBLISHED` schema cannot be set back to `DRAFT`, and c
 
 ## Delete a schema
 
-Only a schema in `DRAFT` status can be deleted. Deleting a `PUBLISHED` schema fails.
+Only a schema in `DRAFT` status can be deleted, and only if that status was set (see [Create a schema](#create-a-schema)). Deleting a `PUBLISHED` schema fails.
 
 <ApiOperation spec="registry-api" path="/api/v1/Schema/{entityId}" method="delete" />
