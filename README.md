@@ -15,8 +15,8 @@ npm run build      # production build into .vitepress/dist
 npm run preview    # serve the production build at http://localhost:4173
 ```
 
-`npm run build` first runs the API docs check and the version check (see "API reference" and "Releases"), then
-fails on broken internal links, so run it before opening a pull request.
+`npm run build` first runs three checks: the API docs, the versions and the capabilities (see "API reference",
+"Releases" and "Capabilities"); then it fails on broken internal links. Run it before opening a pull request.
 
 ## Fix or add a page
 
@@ -40,10 +40,10 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 
 | Path | Contents |
 | --- | --- |
-| `index.md` | The home page: one card per role ("Choose your path") with where to start, then the intro and "Why Sunbird RC" |
-| `learn/`, `use/`, `community/`, `help/` | Learn, Use, Community and Reference pages |
-| `registry/` | Everything for the Registry: `architecture/`, `install/`, `schemas/`, `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
-| `credentials/` | Everything for Credentials: `architecture/`, `install/`, `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
+| `index.md` | The home page: one card per role ("Choose your path"), each linking to its reading path on `learn/where-to-start.md`, then the intro and "Why Sunbird RC" |
+| `learn/`, `use/`, `community/`, `help/` | Learn (with "Where to start"), Use (Get started, What's new, Upgrading), Community and Reference pages |
+| `registry/` | Everything for the Registry: `architecture/`, `install/` (Docker Compose, and Kubernetes with Helm), `schemas/`, `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
+| `credentials/` | Everything for Credentials: `architecture/`, `install/` (Docker Compose), `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
 | `public/` | Images, video and the logo, and the runnable examples (`public/examples/`, see "Examples"), served as-is |
 | `.vitepress/config.mts` | Site settings (see "Site settings"), navigation and plugins |
@@ -78,6 +78,14 @@ no form for something (a video, a redrawn diagram), use a component. On top of s
 | A redrawn slide | `<CoreCapabilities />`, `<WorkflowDiagram />`, `<PossibilitiesDiagram />`, `<CoreVerbs />`, `<RegistryEvolution />`, `<VcBenefits />`, `<VcUseCases />`. Each is used on one page; edit its text in the component |
 | Required API parameter | Comes from the code through the generated spec; correct it in the overlay |
 
+Pages can also use placeholders that the build fills in, code blocks included:
+
+| Placeholder | Becomes | See |
+| --- | --- | --- |
+| `{{version:registry}}`, `{{version:credentials}}`, `{{version:registry:<image>}}`, `{{version-compatibility}}` | The current releases, an image's version, the compatibility table | "Versions" |
+| `{{capabilities}}`, `{{capability-statuses}}`, `{{status:<id>}}` | The capability matrix, the status labels, a status badge | "Capabilities" |
+| `{{repo-url}}`, `{{repo-raw}}` | This repository's files on GitHub, to browse or to download | "Examples" |
+
 When blocks are nested, the outer block needs more colons than the inner one.
 Components are used as tags in Markdown; Vue components need no import, as `.vitepress/theme/index.ts` registers them.
 To show `{{ }}` (even in inline code), put the paragraph, list or table in a `::: v-pre` block, because
@@ -87,8 +95,8 @@ VitePress pages are Vue templates. Fenced code blocks need nothing.
 
 These need nothing in the page:
 
-- Announcements below the header on the home page, the current version beside "Releases" in the nav bar, and the
-  Digital Public Good badge in the bottom-right corner of every page. Each is set in "Site settings" below.
+- Announcements below the header on the home page, and the Digital Public Good badge in the bottom-right corner of
+  every page. Each is set in "Site settings" below.
 - Click an image or a Mermaid diagram to see it full size.
 - For visitors who ask for reduced motion, demo recordings start paused, with controls.
 - The sidebar scrolls to the current page.
@@ -281,17 +289,38 @@ and asks for the example to be run again.
 | `credentials-standalone/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials Docker Compose Setup, Issue Credentials from Your Own System |
 | `helm/sunbird-rc/` | A Helm chart, with a values file per mode (`values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml`); `values-trial.yaml` adds Postgres and a dev-mode Vault | Kubernetes (Helm) |
 
-Each has a `docker-compose.prod.yml` for production, used on top of the same file (`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes and HTTPS with your certificate (`nginx/`, `certs/`), at one address, Vault as a server that you initialise and unseal, no published internal ports, and restart policies. The setup pages' Production sections walk through it.
+**Production.** The two Compose examples each have a `docker-compose.prod.yml`, used on top of the same file
+(`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes, at one
+address, with HTTPS from your certificate (`nginx/`, `certs/`); Vault as a server that you initialise and unseal; no
+published internal ports; restart policies. The Helm chart's `values.yaml` defaults are production ones, with options
+for Keycloak high availability, cert-manager, your own certificate authority, and TLS to Postgres. The setup pages'
+Production sections walk through each.
 
-To test an example after changing it, or for a new release: `cp .env.example .env`, `docker compose up -d --wait`,
-then `./try.sh`, which fails if any step fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED`
-to `true` and add `--profile credentials`. The images are `linux/amd64` only: on Apple silicon they run under
-emulation and a first start takes several minutes. The production files can be tried locally with `PUBLIC_HOST=rc.localhost` and a certificate from a
-test certificate authority, added to the Registry's Java truststore (`JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=...`)
-in an extra Compose file; then `REGISTRY=https://rc.localhost/registry AUTH=https://rc.localhost ./try.sh` (force IPv4
-if port 443 resets on `::1`).
+### Testing the examples
 
-To test the Helm chart: `helm install rc ./sunbird-rc -n rc-test --create-namespace -f values-<mode>.yaml -f values-trial.yaml --set publicHost=gateway.rc-test.svc.cluster.local --set ingress.enabled=false --wait --timeout 25m`, then `kubectl -n rc-test port-forward svc/gateway 18080:80` and run the Registry example's `try.sh` with `REGISTRY=http://localhost:18080/registry AUTH=http://localhost:18080` (a `.env` beside it with the trial secrets and `SIGNATURE_ENABLED=true`). The version check also covers the chart's image tags and `appVersion`. The production options (external Postgres with `sslMode`, HashiCorp's Vault chart in HA Raft mode, cert-manager with an Ingress, `trustedCA`, and `keycloak.replicas: 2`) were tested together the same way, with Traefik as the ingress controller and a test certificate authority behind a cert-manager CA issuer; HashiCorp's Vault chart needs `server.affinity=""` on a one-node test cluster. The Let's Encrypt ClusterIssuer was tested against Pebble, Let's Encrypt's test ACME server (a real HTTP-01 challenge through the Ingress; only `server` differs, plus `skipTLSVerify` for Pebble's test certificate). Vault auto-unseal was tested with the Transit seal (a second Vault) and with `awskms` against LocalStack (`endpoint` set to it): initialised with recovery keys, all three servers came back unsealed after a restart.
+Run them after changing them, and for every release. The images are `linux/amd64` only: on Apple silicon they run
+under emulation, and a first start takes several minutes.
+
+- **Compose:** `cp .env.example .env`, `docker compose up -d --wait`, then `./try.sh`, which fails if any step
+  fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED` to `true` and add
+  `--profile credentials`.
+- **Compose production:** `PUBLIC_HOST=rc.localhost` with a certificate from a test certificate authority, which the
+  Registry trusts through `JAVA_TOOL_OPTIONS=-Djavax.net.ssl.trustStore=...` in an extra Compose file; then
+  `REGISTRY=https://rc.localhost/registry AUTH=https://rc.localhost ./try.sh` (force IPv4 if port 443 resets on `::1`).
+- **Helm:** `helm install rc ./sunbird-rc -n rc-test --create-namespace -f values-<mode>.yaml -f values-trial.yaml
+  --set publicHost=gateway.rc-test.svc.cluster.local --set ingress.enabled=false --wait --timeout 25m`, then
+  `kubectl -n rc-test port-forward svc/gateway 18080:80` and run the Registry example's `try.sh` with
+  `REGISTRY=http://localhost:18080/registry AUTH=http://localhost:18080` (a `.env` beside it with the trial secrets and
+  `SIGNATURE_ENABLED=true`). For Credentials only, port-forward `identity`, `credential-schema` and `credential` and run
+  the Credentials example's `try.sh` with `IDENTITY`, `SCHEMA` and `CREDENTIAL` set.
+- **Helm production options**, tested together: external Postgres with `sslMode`, HashiCorp's Vault chart in HA Raft
+  mode (it needs `server.affinity=""` on a one-node test cluster), Traefik as the ingress controller with a
+  cert-manager certificate from a test CA issuer, `trustedCA`, and `keycloak.replicas: 2` (with one pod deleted,
+  tokens still work).
+- **Let's Encrypt:** the ClusterIssuer was tested against Pebble, Let's Encrypt's test ACME server: a real HTTP-01
+  challenge through the Ingress; only `server` differs, plus `skipTLSVerify` for Pebble's own certificate.
+- **Vault auto-unseal:** the Transit seal (a second Vault) and `awskms` against LocalStack (`endpoint` set to it).
+  Initialised with recovery keys, all three servers came back unsealed after a restart.
 
 The examples are written so they can be offered to `sunbird-rc-core` as they are; each README lists how it differs
 from upstream and what testing found. Sending them upstream is deferred until they have settled.
