@@ -17,6 +17,8 @@ At {{ include "rc.publicUrl" . }}:
                  OpenID4VCI discovery and keys
   /oid4vc/...    OpenID4VCI for wallets (offers, token, credential)
   /vp/...        OpenID4VP for wallets (request objects, responses)
+  /render-templates/, /contexts/, /vct/
+                 documents issued credentials link to
   Creating offers and presentation requests is refused here: call
   http://oid4vc-service.{{ .Release.Namespace }}.svc:3400 inside the cluster{{ if .Values.registry.enabled }}, with a token from the sunbird-rc realm{{ end }}.
 {{- end }}

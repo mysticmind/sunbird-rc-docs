@@ -19,7 +19,7 @@ The chart is in [`public/examples/helm/sunbird-rc`]({{repo-tree}}/public/example
 
 | Service | Replicas by default | Notes |
 | --- | --- | --- |
-| `gateway` | 2 | nginx with `sunbird-rc-core`'s routes for the mode: `/registry/`, `/auth/`, `/claim-ms/`, and the OID4VC paths. The one Service behind the Ingress |
+| `gateway` | 2 | nginx with `sunbird-rc-core`'s routes for the mode: `/registry/`, `/auth/`, `/claim-ms/`, and the OID4VC paths (including the render templates, contexts and type metadata credentials link to). The one Service behind the Ingress |
 | `registry` | 2 | Waits for Keycloak, and for the Credentials services when signing is on |
 | `claim-ms` | 2 | |
 | `keycloak` | 1 | Imports the `sunbird-rc` realm; a job sets the `admin-api` client secret from the Secret |
@@ -85,7 +85,7 @@ KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner S
 
 :::
 
-`try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record and fetches its signed credential.
+`try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
 
 To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough against the trial, port-forward the services it calls, at the ports it uses:
 
@@ -93,10 +93,17 @@ To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api
 for s in identity:3332 credential-schema:3333 credential:3000 oid4vc-service:3400; do
   kubectl -n sunbird-rc port-forward svc/${s%:*} ${s#*:}:${s#*:} &
 done
-kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &   # skip if Try it already forwards 8080
 ```
 
-The offer and request URIs it returns use `publicHost` (`http://gateway.sunbird-rc.svc.cluster.local/...`); from your machine, fetch them at `http://localhost:8080/...` instead. With the Registry, creating offers needs the `admin-api` token. Verify and revoke a signed credential with the [Registry API](/registry/api-reference/registry#revoke-a-credential) at `http://localhost:8080/registry`.
+The offer and request URIs it returns use `publicHost` (`http://gateway.sunbird-rc.svc.cluster.local/...`); from your machine, fetch them at `http://localhost:8080/...` instead. With the Registry, creating offers needs the `admin-api` token, as the walkthrough's `issuer_token`:
+
+```bash
+issuer_token=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
+  -d grant_type=client_credentials -d client_id=admin-api -d client_secret=trial-client-secret | jq -r .access_token)
+```
+
+ Verify and revoke a signed credential with the [Registry API](/registry/api-reference/registry#revoke-a-credential) at `http://localhost:8080/registry`.
 
 A phone wallet can't use the trial: offers and metadata carry `publicHost`, the gateway's in-cluster name. For a real wallet, install with a `publicHost` it can reach (see [Production](#production)).
 
@@ -242,7 +249,7 @@ kubectl -n sunbird-rc create secret generic sunbird-rc-secrets \
   --from-literal=postgres-password=... \
   --from-literal=keycloak-admin-password=... --from-literal=keycloak-client-secret=... \
   --from-literal=keycloak-user-password=... \
-  --from-literal=vault-token=<the token from the Vault step>
+  --from-literal=vault-token=<the token from the Vault step; on the trial's dev-mode Vault, any value>
 ```
 
 ```yaml
@@ -373,7 +380,7 @@ The Registry's schemas come from the chart's `files/schemas/` folder (the sample
 
 ::: code-group
 ```bash [Chart folder]
-cp Student.json sunbird-rc/files/schemas/
+cp Student.json sunbird-rc/files/schemas/   # a schema you wrote, e.g. the Student example in Create your own schemas
 helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait
 ```
 ```bash [Your ConfigMap]
@@ -383,7 +390,7 @@ helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f m
 ```
 :::
 
-On the trial, use the trial's files: `-f sunbird-rc/values-registry.yaml -f sunbird-rc/values-trial.yaml`.
+Always upgrade with the same files you installed with, in the same order: another mode's file would remove that mode's services. On the trial, that's your mode's file then the trial's, for example `-f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml` for Registry and Credentials.
 
 ## Upgrade
 
