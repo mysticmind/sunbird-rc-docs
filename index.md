@@ -40,7 +40,7 @@ features:
     linkText: Your path
   - icon: ⚙️
     title: DevOps engineer
-    details: Run Sunbird RC with Docker Compose, locally and in production
+    details: Run Sunbird RC with Docker Compose or Kubernetes (Helm), locally and in production
     link: /learn/where-to-start#devops-engineer
     linkText: Your path
   - icon: 🪪
@@ -55,15 +55,15 @@ features:
     linkText: Your path
 ---
 
-Sunbird RC is a best-in-class open-source framework for building electronic registries and issuing verifiable credentials. It enables governments and organisations to build trusted registries of people, institutions and assets, from teachers and health workers to schools, and keep that data accurate, verified and ready to use. Sunbird RC is part of Sunbird, a Digital Public Good, and gives every adopter a proven foundation for digital trust, so no one has to build it from scratch.
+Sunbird RC is an open-source framework for building electronic registries and issuing verifiable credentials. It enables governments and organisations to build trusted registries of people, institutions and assets, from teachers and health workers to schools, and keep that data accurate, verified and ready to use. Sunbird RC is part of Sunbird, a Digital Public Good, and gives every adopter a foundation for digital trust, so no one has to build it from scratch.
 
 ## Why Sunbird RC
 
-- **Secure by Design:** Every credential is cryptographically signed, sensitive data is encrypted, and keys are managed in Vault.
+- **Secure by Design:** Credentials are cryptographically signed with issuer keys held in HashiCorp Vault, and private fields can be encrypted at rest.
 - **Designed to Scale:** Independent microservices, each run and scaled on its own as a registry grows.
 - **Resilient Under Load:** Entity creation can be processed asynchronously through Kafka to absorb spikes in demand.
-- **Open by Default:** Built on W3C Verifiable Credentials and DIDs, with no vendor lock-in, so credentials can be verified anywhere.
+- **Open by Default:** Built on W3C Verifiable Credentials, DIDs and OpenID4VC, with no vendor lock-in.
 - **Registries Without Code:** Define a schema, and Sunbird RC automatically generates the APIs, attestation workflows and credentials.
-- **Instant Verification:** Anyone can verify a credential in seconds by scanning a QR code, even offline.
+- **Instant Verification:** Verify a credential in seconds by scanning its QR code.
 
 <NewsletterBox />

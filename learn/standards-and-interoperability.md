@@ -18,11 +18,11 @@ This page describes **Registry {{version:registry}}** and **Credentials {{versio
 | Proofs and signatures | Ed25519Signature2020, Ed25519Signature2018, RsaSignature2018 (JSON-LD); ES256 (JWT, SD-JWT, mdoc) | JsonWebSignature2020, BBS+, Data Integrity cryptosuites such as `eddsa-rdfc-2022` |
 | Identifiers | `did:web`, `did:rcw` (Sunbird RC's own method); holders may use `did:key`, `did:jwk` or a plain JWK | Universal DID resolution; issuing real `did:key` DIDs |
 | Key storage | HashiCorp Vault | Other key managers or HSMs |
-| Revocation | Database status; RevocationList2020 status list (opt-in) | StatusList2021, W3C Bitstring Status List, suspension |
+| Revocation | Database status, seen by verifying by id; a RevocationList2020 status list (experimental: doesn't work in v2.1.0.1) | Revocation visible to verifiers holding only the credential, StatusList2021, W3C Bitstring Status List, suspension |
 | Wallet issuance | OpenID4VCI, pre-authorized code flow (opt-in) | Authorization code flow, transaction codes (PIN), working deferred issuance |
 | Wallet presentation | OpenID4VP with DCQL (opt-in) | DIF Presentation Exchange |
 | Schemas | JSON Schema draft-07 (Registry); W3C CCG VC JSON Schema 2.0 with JSON Schema 2019-09 (Credentials) | |
-| Identity and access | OAuth 2.0 and OpenID Connect bearer tokens; Keycloak by default, other providers through a plug-in | |
+| Identity and access | OAuth 2.0 and OpenID Connect bearer tokens; Keycloak by default, other providers through a plug-in (experimental) | |
 | Ledgers and messaging | | Blockchain anchoring, DIDComm |
 
 ## Verifiable credentials
@@ -34,7 +34,7 @@ Credentials follow the **W3C Verifiable Credentials Data Model**. Both versions 
 * **1.1**: `https://www.w3.org/2018/credentials/v1`, with `issuanceDate` and `expirationDate`
 * **2.0**: `https://www.w3.org/ns/credentials/v2`, with `validFrom` and `validUntil` (from Credentials v2.1.0)
 
-Both contexts are bundled with the services, so signing and verifying work offline. See [Data model versions](/credentials/architecture/technical-specification#data-model-versions).
+Both contexts are bundled with the services, so signing and verifying need no external context fetch (except the RevocationList2020 context, if the status list is turned on). See [Data model versions](/credentials/architecture/technical-specification#data-model-versions).
 
 ### Formats and proofs
 
@@ -73,9 +73,9 @@ The Identity service accepts any method name when it creates a DID, but only `rc
 | | How it works | Status |
 | --- | --- | --- |
 | **Database status** | Revoking marks the credential revoked in the Credential Issuance service. Verifying by id reports it; verifying a presented credential doesn't, so verifiers outside the deployment can't see it. | {{status:credentials-issuance}} |
-| **Status list** | With `STATUS_LIST_ENABLED=true`, each credential carries a **RevocationList2020** entry (the W3C Credentials Community Group draft; each issuer gets lists of 100,000 entries, with a new list started when one fills), and revoking flips its bit. | {{status:credentials-status-list}} |
+| **Status list** | Designed so that, with `STATUS_LIST_ENABLED=true`, each credential carries a **RevocationList2020** entry (the W3C Credentials Community Group draft; lists of 100,000 entries per issuer) and revoking flips its bit. **In v2.1.0.1 it doesn't work:** allocating an entry fails (`base64url.encode is not a function`, from the `@techsavvyash/bitstring` library), so no credential of any format gets one, and `vc+sd-jwt` credentials couldn't carry one anyway (the SD-JWT is built from the credential subject only). | {{status:credentials-status-list}} |
 
-Sunbird RC doesn't implement StatusList2021 or the W3C Bitstring Status List, and has no suspension. The status list credential's id is a DID rather than an HTTPS URL, so a verifier outside the deployment needs the deployment's API to fetch it. See [Revocation](/credentials/architecture/technical-specification#revocation).
+So in v2.1.0.1, the only way to see that a credential was revoked is to verify it by id through the issuing deployment (`GET /credentials/{id}/verify`). Sunbird RC doesn't implement StatusList2021 or the W3C Bitstring Status List, and has no suspension. The status list credential's id is a DID rather than an HTTPS URL, so a verifier outside the deployment needs the deployment's API to fetch it. See [Revocation](/credentials/architecture/technical-specification#revocation).
 
 ## Wallet protocols
 
@@ -93,12 +93,12 @@ Wallet protocols are provided by the OID4VC service, which is optional and enabl
 * **Query language**: DCQL. DIF Presentation Exchange (`presentation_definition`) is not supported.
 * **Request**: by reference (`request_uri`), answered with `direct_post`. The request object is signed (JAR) with the verifier's DID as `client_id` when `VERIFIER_DID` is set, or sent unsigned with a `redirect_uri:` client id; the Docker Compose setup sends it unsigned. A legacy `client_id_scheme` mode serves older wallets.
 * **Formats verified**: `vc+sd-jwt` (with key binding), `jwt_vc_json`, `ldp_vc`, and `mso_mdoc` (not the full ISO/IEC 18013-7 profile).
-* **Limits**: revocation is checked only for `vc+sd-jwt` and `jwt_vc_json` presentations, and only through a status list; for `ldp_vc` there is no separate holder signature check.
+* **Limits**: revocation is checked only through a status list, so in v2.1.0.1 a revoked credential presented to a verifier passes; for `ldp_vc` there is no separate holder signature check.
 
 ## Identity and access
 
-* APIs are protected with **OAuth 2.0 bearer tokens** (JWTs checked against the provider's JWKS), issued by an **OpenID Connect** provider. Keycloak is the default; other providers plug in through an identity provider interface. See [Identity providers](/registry/identity/identity-providers).
-* The Registry's Docker Compose setup turns authentication off for local use, and the Credential Issuance service has no authentication of its own: put both behind authentication before going to production.
+* APIs are protected with **OAuth 2.0 bearer tokens** (JWTs checked against the provider's JWKS), issued by an **OpenID Connect** provider. Keycloak is the default; other providers plug in through an identity provider interface (the bundled generic IAM and Auth0 providers are experimental). See [Identity providers](/registry/identity/identity-providers).
+* The Registry's Docker Compose setup runs with Keycloak sign-in on. The Credential Issuance service and the Claims service have no authentication of their own: keep them off the public network in production.
 
 ## QR codes and rendering
 

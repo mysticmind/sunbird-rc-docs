@@ -22,19 +22,19 @@ One open-source package with two components. You can use either one on its own, 
 
 When both are used together, Registry's signing and DID features (Signature V2) are provided by the Credentials services.
 
-For the full picture, see [Sunbird RC Overview](/learn/overview), Why do we need Sunbird RC? and Core Capabilities.
+For the full picture, see [Sunbird RC Overview](/learn/overview), [Why do we need Sunbird RC?](/learn/why-do-we-need-sunbird-rc) and [Core Capabilities](/learn/core-capabilities).
 
 ::: tip
-**Works with standards-based wallets.** Through the OID4VC microservice, Sunbird RC speaks OpenID4VCI (issuance, pre-authorized code flow) and OpenID4VP (presentation, DCQL queries), so wallets that support these, not just a Sunbird-built one, can fetch, hold and present credentials issued by the platform.
+**Works with standards-based wallets.** Through the OID4VC microservice, Sunbird RC speaks OpenID4VCI (issuance, pre-authorized code flow) and OpenID4VP (presentation, DCQL queries), so third-party wallets that support this profile can fetch, hold and present credentials issued by the platform. See [Standards and Interoperability](/learn/standards-and-interoperability#wallets-tested) for the wallets tested so far.
 :::
 
 ## What you build or bring
 
 | Sunbird RC is not… | What that means for you |
 | --- | --- |
-| **A wallet app** | Sunbird RC does not ship a holder-facing wallet with its own credential storage or UI; earlier wallet and verifier-app prototypes were removed from the codebase in favor of standards compliance. Citizens use any OpenID4VCI/VP-compliant wallet of their choice. |
-| **An identity provider** | Authentication and authorization run through Keycloak by default, but Sunbird RC can sit behind any OpenID Connect-compliant IDP and OAuth2 resource server; it doesn't replace one. |
-| **A consent management platform** | By design, the consent decision and disclosure happen inside the holder's own wallet: the verifier states what it needs via DCQL, and the wallet decides what to share. This keeps consent under the holder's control rather than logged on a central server. |
-| **A blockchain or DID network** | DIDs are generated and resolved as part of identity management, but Sunbird RC doesn't operate a distributed ledger or implement DIDComm; it's a centrally operated registry with DID-compliant, web-resolvable identifiers. |
+| **A wallet app** | Sunbird RC does not ship a holder-facing wallet with its own credential storage or UI; earlier wallet and verifier-app prototypes were removed from the codebase in favor of standards compliance. Holders use a third-party wallet that supports the OpenID4VCI and OpenID4VP profile Sunbird RC implements. |
+| **An identity provider** | Authentication and authorization run through Keycloak by default. Other OpenID Connect providers can be plugged in through the identity provider interface (the bundled generic and Auth0 providers are experimental). Sunbird RC doesn't replace an identity provider. |
+| **A general consent management platform** | The Registry has built-in consent for access to registry records (grant, revoke, audit). For credentials, the disclosure decision happens in the holder's own wallet: the verifier states what it needs via DCQL, and the wallet decides what to share. Sunbird RC is not a consent manager for other systems. |
+| **A blockchain or DID network** | DIDs are generated and resolved as part of identity management, but Sunbird RC doesn't operate a distributed ledger or implement DIDComm; it's a centrally operated registry whose DIDs are `did:rcw` (resolved by the deployment that made them) or `did:web` (resolvable by anyone over HTTPS). |
 | **A turnkey vertical solution** | There's no built-in student registry, national ID system or health registry out of the box; every deployment defines its own schemas, workflows and attestation policy to fit its use case. |
 

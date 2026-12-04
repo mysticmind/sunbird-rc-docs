@@ -19,7 +19,7 @@
       "product": "registry",
       "name": "Ownership, login and authorization",
       "status": "released",
-      "note": "On by default in the registry; off in the Docker Compose quick start",
+      "note": "On by default, including in the Docker Compose setup",
       "page": "/registry/identity/identity-providers"
     },
     {
@@ -41,7 +41,7 @@
       "product": "registry",
       "name": "Attestation and claim workflows",
       "status": "released",
-      "note": "On by default in the registry; off in the Docker Compose quick start",
+      "note": "On by default, including in the Docker Compose setup",
       "page": "/registry/api-reference/attestation-api/attestation-policies"
     },
     {
@@ -158,9 +158,10 @@
       "id": "credentials-status-list",
       "product": "credentials",
       "name": "Revocation status list (RevocationList2020)",
-      "status": "opt-in",
+      "status": "experimental",
       "since": "v2.1.0",
-      "page": "/credentials/architecture/technical-specification#revocation"
+      "page": "/credentials/architecture/technical-specification#revocation",
+      "note": "Doesn't work in v2.1.0.1: allocating an entry fails, so no credential gets one"
     },
     {
       "id": "credentials-keyless-ids",

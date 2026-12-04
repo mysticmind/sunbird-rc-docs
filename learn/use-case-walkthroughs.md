@@ -16,7 +16,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 ::: tabs key:language
 == English
 
-**Where the student’s journey begins ?**
+**Where the student’s journey begins**
 
 * A brand new wallet on the student’s phone, with nothing in it yet
 * A PIN binds the wallet to this device, so it can’t be copied elsewhere
@@ -104,7 +104,6 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 
 **Verified in seconds, with the student’s consent**
 
-* Verified in seconds, with the student’s consent
 * The verifier displays a QR code requesting the three credentials
 * The student sees exactly what’s being asked for before sharing
 * One approval sends all three at once
@@ -280,7 +279,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Generate a QR code requesting the credentials you need
 * The student scans it and approves what to share
 * Credentials arrive directly from the student’s wallet
-* Each one is checked instantly: issuer signature, credential status, and revocation
+* Each one is checked instantly: the issuer's signature, and revocation through the issuer's deployment
 * The result appears on your screen, with nothing to chase and nothing to re-check manually
 
 == Português (Brasil)
@@ -290,7 +289,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Gere um QR code solicitando as credenciais de que você precisa
 * O estudante escaneia e aprova o que será compartilhado
 * As credenciais chegam diretamente da carteira digital do estudante
-* Cada uma é verificada na hora: assinatura do emissor, status da credencial e revogação
+* Cada uma é verificada na hora: assinatura do emissor e, quando o emissor publica uma lista de status, revogação
 * O resultado aparece na sua tela, sem correr atrás de documentos e sem conferência manual
 
 == Español
@@ -300,7 +299,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * Genera un código QR que solicite las credenciales que necesitas
 * El estudiante lo escanea y aprueba lo que se va a compartir
 * Las credenciales llegan directamente desde la billetera digital del estudiante
-* Cada una se verifica al instante: firma del emisor, estado de la credencial y revocación
+* Cada una se verifica al instante: firma del emisor y, cuando el emisor publica una lista de estado, revocación
 * El resultado aparece en tu pantalla, sin perseguir documentos y sin revisiones manuales
 ::::
 
@@ -309,7 +308,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 To get the demo credentials into your wallet, you'll need the sandbox and the demo wallet app.
 
 * **Presentation Sandbox:** [sandbox-rc.sunbird.org/presentation](https://sandbox-rc.sunbird.org/presentation/)
-* **Sunbird Demo Wallet:** [Download the Android APK](https://drive.google.com/file/d/1BeEciu6uTfZCkVzqRx09FJvarUSBYhRT/view?usp=sharing)
+* **Sunbird Demo Wallet** (a demo app for these walkthroughs, not part of Sunbird RC): [Download the Android APK](https://drive.google.com/file/d/1BeEciu6uTfZCkVzqRx09FJvarUSBYhRT/view?usp=sharing)
 
 Use one of these test accounts to get the credentials in the wallet:
 

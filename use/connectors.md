@@ -1,13 +1,13 @@
 ---
 title: "Connectors"
-description: "Checkout the connectors here:"
+description: "Standards-based connectors for wallets."
 ---
 
 # Connectors
 
-Checkout the connectors here:
+Standards-based connectors for wallets:
 
 ::: card
-[OpenID for Verifiable Credentials (OID4VCI)](/credentials/wallets/openid4vci)
+[OpenID for Verifiable Credentials (OpenID4VCI and OpenID4VP)](/credentials/wallets/openid4vci)
 :::
 

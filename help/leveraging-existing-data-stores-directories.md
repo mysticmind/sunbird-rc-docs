@@ -1,11 +1,11 @@
 ---
 title: "Leveraging Existing data stores"
-description: "leverage existing trustworthy sources of data to accelerate registry implementation"
+description: "Leverage existing trustworthy sources of data to accelerate registry implementation."
 ---
 
 # Leveraging Existing data stores
 
-leverage existing trustworthy sources of data to accelerate registry implementation
+Leverage existing trustworthy sources of data to accelerate registry implementation.
 
 ### Why
 
@@ -15,7 +15,7 @@ Benefits include faster implementation as well as alignment & utilisation of wor
 
 ### How
 
-If an existing database or directory where data exists which needs to be leveraged, following are the scenarios in which it can be done without compromising the core registry principles.
+If an existing database or directory where data exists which needs to be leveraged, following are the scenarios in which it can be done without compromising the core registry principles. These are patterns to build with the Registry APIs, not built-in features.
 
 **Invitation for Registration Scenario**
 
@@ -26,7 +26,7 @@ Existing databases can be used to trigger invitations for registration to the re
 1. User logs in using existing SSO system
 2. Select Data from connected database is pre filled in registration form based on primary key (email/phone/GST/ UDISE ID)
 3. User ensures the pre filled information is correct & registers
-4. Data Fields (apart from those that are self claimed) that need verification will need to be verified via prevalent systems - eg : Phone number & email via OTP or Date of Birth via Aadhar.
+4. Data Fields (apart from those that are self claimed) that need verification will need to be verified via prevalent systems - eg : Phone number & email via OTP or Date of Birth via Aadhaar.
 
 **Leverage existing data for pre-filling Registration form**
 
@@ -34,4 +34,4 @@ Existing databases can be used to trigger invitations for registration to the re
 2. On the page where they need to fill detailed information a button is provided to allow the user to import data fields from an existing system
 3. Select Data from connected database is pre filled in registration form based on primary key (email/phone/GST/ UDISE ID)
 4. User ensures the pre filled information is correct & registers
-5. Data Fields (apart from those that are self claimed) that need verification will need to be verified via prevalent systems - eg : Phone number & email via OTP or Date of Birth via Aadhar.
+5. Data Fields (apart from those that are self claimed) that need verification will need to be verified via prevalent systems - eg : Phone number & email via OTP or Date of Birth via Aadhaar.

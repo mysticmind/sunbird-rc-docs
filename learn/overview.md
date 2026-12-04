@@ -53,13 +53,13 @@ A verifiable credential carries trusted data from where it is held to wherever i
 1. **Data source**: the authoritative record. This can be a Sunbird RC Registry, or any existing system of record you already run.
 2. **Credential**: the Credentials component issues and signs a verifiable credential from that record.
 3. **Holder**: the person or organisation the credential is about keeps it in a wallet or other digital storage they control.
-4. **Verifier**: an employer, agency or service checks the credential's signature and status, without calling the issuer.
+4. **Verifier**: an employer, agency or service checks the credential's signature and, through the issuer's deployment, whether it has been revoked.
 
 Because the Credentials component does not depend on where the data lives, you can issue credentials from an existing database or registry without moving it into Sunbird RC. If you also use the Registry component, the two connect directly. See [Workflows](/learn/workflows) for each step in detail.
 
 ## Watch: What is Sunbird RC?
 
-Hear Dr Pramod Varma, CTO of EkStep Foundation, explain the thinking behind Sunbird RC.
+Hear Dr Pramod Varma (then CTO of EkStep Foundation) explain the thinking behind Sunbird RC.
 
 <YouTube id="HsQK5uSUnDk" title="What is Sunbird RC? by Dr Pramod Varma" />
 
@@ -72,10 +72,10 @@ Hear Dr Pramod Varma, CTO of EkStep Foundation, explain the thinking behind Sunb
 | **Master data store** | Model entities with flexible schemas (JSON/JSON-LD); attach validation, lifecycle and relationship rules |
 | **Data operations** | Secure, API-driven CRUD; open APIs for publishing, access, and key-value or attribute search |
 | **Data protection** | Encryption, masking, pluggable custom encryption services, audit trails and logging |
-| **Single source of truth** | Digital signatures for trust and non-repudiation across every registry record |
+| **Single source of truth** | Optional digital signatures: records whose schema defines a credential template can be issued as signed verifiable credentials |
 | **Database** | Runs on PostgreSQL; adapters for other databases exist in the code but are [experimental](/help/faqs#what-databases-can-be-used-for-registry) |
-| **Modular and configurable** | Tailor the platform to your needs; supports multiple languages and multi-cloud deployment |
-| **Observability** | Telemetry and analytics for monitoring system health, with audit logs to catch issues early |
+| **Modular and configurable** | Tailor the platform to your needs; runs anywhere Docker or Kubernetes runs |
+| **Observability** | Audit logs, plus optional events and a Metrics service for basic analytics |
 
 ## Explore further
 

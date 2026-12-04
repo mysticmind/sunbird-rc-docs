@@ -36,7 +36,7 @@ Users can join a registry in three ways:
 
 The issuer creates the credential from a trusted record (a Sunbird RC Registry entry or a record from another system) and digitally signs it using a cryptographic key that only the issuer can use. The format is chosen per credential: JSON-LD (`ldp_vc`), JWT (`jwt_vc_json`) or SD-JWT (`vc+sd-jwt`); mdoc (`mso_mdoc`) is experimental.
 
-The signature is generated with the issuer's private key and attached to the credential, so verifiers can confirm the credential hasn't been altered since it was issued. The public key associated with the issuer's private key can also be included in the credential, letting verifiers check the signature.
+The signature is generated with the issuer's private key and attached to the credential, so verifiers can confirm the credential hasn't been altered since it was issued. Verifiers get the issuer's public key from its DID document, which the credential's proof refers to, and use it to check the signature.
 :::
 
 ::: step
@@ -48,7 +48,7 @@ Once issued, the credential is stored in an eLocker, digital wallet or other dig
 ::: step
 ### Verifiable credential verification (Verifier)
 
-When the holder presents a credential to an accepting party or verifier (such as a potential employer) the verifier checks its authenticity using cryptographic techniques. Verifying the issuer's digital signature confirms that the credential hasn't been tampered with since it was issued, and checking its status confirms it hasn't been revoked.
+When the holder presents a credential to an accepting party or verifier (such as a potential employer) the verifier checks its authenticity using cryptographic techniques. Verifying the issuer's digital signature confirms that the credential hasn't been tampered with since it was issued, and checking its status confirms it hasn't been revoked (when the issuer has enabled the status list; otherwise status can only be checked by asking the issuer by credential id).
 :::
 ::::
 
@@ -63,7 +63,7 @@ The issuer publishes a credential offer; the wallet resolves it, exchanges a pre
 
 == Verification (OpenID4VP)
 
-The verifier describes the claims it needs using DCQL; the wallet returns a signed presentation containing only those claims, which the verifier checks against the issuer's public key.
+The verifier describes the claims it needs using DCQL; the wallet returns a presentation (with `vc+sd-jwt`, disclosing only the requested claims), which the verifier checks against the issuer's public key.
 ::::
 
 **Next:** the [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture), then [Standards and interoperability](/learn/standards-and-interoperability). Other reading paths: [Where to start](/learn/where-to-start).

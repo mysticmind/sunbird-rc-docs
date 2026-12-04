@@ -23,7 +23,7 @@ For code and documentation contributions to `sunbird-rc-core`, the [contributing
 
 1. **Engage with the community**
 
-   You can engage using [Discussions](https://github.com/Sunbird-RC/community/discussions) for general questions, Ideas & Enhancement suggestions, Show & tell, etc.
+   You can engage using [Discussions](https://github.com/orgs/Sunbird-RC/discussions) for general questions, Ideas & Enhancement suggestions, Show & tell, etc.
 
    
 
@@ -31,13 +31,12 @@ For code and documentation contributions to `sunbird-rc-core`, the [contributing
 
 2. **Create an issue (or a ticket)**
    1. Provide sufficient details i.e. Title, Description, Screenshots, Videos, Environment, etc
-   2. Create it in the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) by selecting the issue type (template) - Bug or Feature
+   2. Create it in the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) by selecting the issue template: Bug report, Feature request or Documentation
    3. Never report a security vulnerability in a public issue; use the **Security → Report a vulnerability** tab on the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/security) instead
 3. **Find issues to contribute**
-   1. Look for issues/items tagged as “[good first issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)”. If there are no good first issues, check out [the roadmap](https://github.com/orgs/Sunbird-RC/projects/16/views/1).
-   2. From the Roadmap, look for [Priority items](https://github.com/orgs/Sunbird-RC/projects/16/views/6) that are not already in a Sprint
-   3. Navigate using the components (labels) to find items relevant to your skillset/area of interest
-   4. Comment on the ticket by tagging at least the current assignee and the reporter to get more clarity if needed or validate your approach to solving the issue. If you are clear on what needs to be done, you can go ahead & create a Pull Request to contribute code.
+   1. Look for issues/items tagged as “[good first issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)”. If there are no good first issues, see the [Roadmap](/help/roadmap).
+   2. Navigate using the components (labels) to find items relevant to your skillset/area of interest
+   3. Comment on the ticket by tagging at least the current assignee and the reporter to get more clarity if needed or validate your approach to solving the issue. If you are clear on what needs to be done, you can go ahead & create a Pull Request to contribute code.
 4. **Processes and Rituals**
    1. Assume you have identified a ticket you wish to contribute
    2. Self-assign the ticket
@@ -51,9 +50,5 @@ For code and documentation contributions to `sunbird-rc-core`, the [contributing
    7. Tagged to a Sprint
    8. Tag the Component owner/maintainer to review the implementation approach, code contribution
 5. **Governance**
-   1. Working Group
-   2. Triage team
-   3. Product council
-   4. Architecture council
-   5. Marking the issue as a duplicate
-      1. Adding \[Duplicate] in the heading and closing the issue with the original issue link as a comment
+   1. Review and merge rules are in the [contributing guide](https://github.com/Sunbird-RC/sunbird-rc-core?tab=contributing-ov-file#sunbird-rc-contributing-guide).
+   2. To mark an issue as a duplicate, add \[Duplicate] to its title and close it with a link to the original issue in a comment.

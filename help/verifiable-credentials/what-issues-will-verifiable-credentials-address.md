@@ -15,7 +15,7 @@ To resolve the aforementioned challenges, Verifiable Credentials play a crucial 
 * Verifiable Credentials help in automation, reducing time, effort, and cost. The information that a physical credential contains can also be represented by a verifiable credential.
 * Verifiable credentials are more tamper-evident and reliable than physical credentials.
 * They can be issued quickly and can be instantly presented to the organizations for the verification.
-* Verifiable Credentials are private, and users can always choose what attributes of their identity they want to disclose.
-* These can be verified everywhere, anytime instantly.
+* Verifiable Credentials support privacy: with selective-disclosure formats such as SD-JWT, users can choose which attributes to disclose.
+* They can be verified instantly by anyone who supports the same standards.
 
 These benefits contribute to a more efficient and secure verification process, alleviating the issues associated with traditional methods.

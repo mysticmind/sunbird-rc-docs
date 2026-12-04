@@ -10,7 +10,7 @@ Thank you for your interest in contributing to Sunbird Registry and Credentials 
 
 ## Ask a question
 
-Start with this documentation site, then search the [community discussions](https://github.com/Sunbird-RC/community/discussions). If you still need help, open a new discussion. See [Discussion Forum](/community/discussions) for all the ways to reach the community.
+Start with this documentation site, then search the [community discussions](https://github.com/orgs/Sunbird-RC/discussions). If you still need help, open a new discussion. See [Discussion Forum](/community/discussions) for all the ways to reach the community.
 
 ## Report bugs or request features
 

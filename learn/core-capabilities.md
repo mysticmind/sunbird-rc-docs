@@ -53,13 +53,13 @@ A governing body or authority can build a registry that acts as a **single sourc
    * W3C verifiable credentials, using the VC Data Model 1.1 or 2.0 context
    * Formats: `ldp_vc` (JSON-LD with an Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018 proof, the default), `jwt_vc_json` and `vc+sd-jwt`, chosen per credential at issuance; `mso_mdoc` is experimental
    * Revoke credentials (there is no update or suspend)
-   * Unique ID generation
+   * Credential ids generated as DIDs (`did:rcw:<uuid>` by default)
 2. **Verification**
-   * Anyone can verify a credential's signature and status.
+   * Anyone can verify a credential's signature. Whether it was revoked can be checked only through the issuing deployment, by verifying it by id (see Revocation status below).
    * Holders share credentials with a verifier by consent, from their own wallet.
-3. **Revocation status (opt-in)**
+3. **Revocation status**
    * By default, revoking marks the credential revoked in the service's database. Verifying by id (`GET /credentials/{id}/verify`) reports it; verifying a presented credential (`POST /credentials/verify`) does not, so a verifier holding only the credential can't tell it was revoked.
-   * With `STATUS_LIST_ENABLED=true`, credentials also carry a RevocationList2020 status entry. This is the older W3C Credentials Community Group draft, not StatusList2021 or the W3C Bitstring Status List.
+   * A RevocationList2020 status list (`STATUS_LIST_ENABLED=true`) is meant to let verifiers holding only the credential check it, but it doesn't work in v2.1.0.1: no credential gets a status entry. See [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
 4. **Digital wallet interoperability (opt-in)**
    * Credentials implements OpenID4VCI and OpenID4VP through the OID4VC service, so holders can use standards-compliant wallets to hold and present their credentials. The OID4VC service is optional and is enabled separately.
 
@@ -95,7 +95,7 @@ When both components are deployed, a registry can issue verifiable credentials f
 
 **What it is.** The Authority Service is a small, reusable, **domain-neutral** administrative layer that sits in front of Sunbird RC. It provides multi-tenant access control, configuration, and a lightweight record-review workflow for any registry entity, without encoding business logic specific to a particular sector (agriculture, education, etc.).
 
-**Why it exists.** Sunbird RC already supports per-record ownership, login, field-level privacy, consent and attestation workflows. What it doesn't provide is **multi-tenancy**: a way for each organisation's administrators able to manage only their own registries and records. The Authority Service adds that layer, so multiple organisations can share one instance safely, with a basic review step before a record is treated as trustworthy.
+**Why it exists.** Sunbird RC already supports per-record ownership, login, field-level privacy, consent and attestation workflows. What it doesn't provide is **multi-tenancy**: a way for each organisation's administrators to manage only their own registries and records. The Authority Service adds that layer, so multiple organisations can share one instance safely, with a basic review step before a record is treated as trustworthy.
 
 **Core model.**
 

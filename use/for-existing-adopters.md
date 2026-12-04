@@ -10,7 +10,7 @@ What's new, what changed, and how to upgrade an existing Sunbird RC deployment.
 Already running Sunbird RC? This page brings together what you need before moving to a newer release: what's new, what changed, what stays compatible, and how to upgrade.
 
 ::: info
-**This page is being completed.** Some compatibility details are still being confirmed with the RC team. Rows marked **Being confirmed** are incomplete; check the release notes and ask on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions) before relying on them.
+**One detail is still being confirmed:** whether credentials issued under Signature V1 can still be verified after switching to V2 (marked **Being confirmed** below). Check the release notes and ask on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions) before relying on it.
 :::
 
 ## What's new
@@ -25,8 +25,8 @@ default. If anything resolves those ids, set `RESOLVABLE_CREDENTIAL_IDS` and `RE
 The release also:
 
 * adds support for the W3C Verifiable Credentials Data Model 2.0
-* adds status list support in the credentials service, turned off by default (`STATUS_LIST_ENABLED=false`)
-* adds EC P-256 (`JsonWebKey2020`) keys in the identity service, used to sign `mso_mdoc` credentials
+* adds status list support in the credentials service, turned off by default (`STATUS_LIST_ENABLED=false`); in v2.1.0.1 it doesn't work, as no credential gets a status entry
+* adds EC P-256 (`JsonWebKey2020`) keys in the identity service, used for ES256 signatures on `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` credentials
 * fixes known CVEs and updates the runtime and dependencies of every service in the repository
 
 * [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0)
@@ -37,7 +37,7 @@ The release also:
 
 The biggest change between major versions is how the Registry signs credentials. From v2, the Registry can use either the legacy signer (Signature V1) or the Credentials services (Signature V2). You choose with the `signature_provider` setting.
 
-|                      | Signature V1 (v1 and older)                                                     | Signature V2                                                                                                                    |
+|                      | Signature V1 (legacy; registry default)                                         | Signature V2                                                                                                                    |
 | -------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | **Signing keys**     | Created manually and placed in a config file before deploying                   | Created by the identity service when an issuer is created; the private key is held in HashiCorp Vault                           |
 | **Adding a key**     | Add it to the file manually and redeploy                                        | Keys are created as needed                                                                                                      |

@@ -15,6 +15,6 @@ We encourage you to participate in the discussion forum, ask questions, and shar
 
 General questions, ideas and enhancement suggestions, show-and-tell: anything worth keeping searchable. Discussions here often become issues, so it's the right place to float something before it's a formal request.
 
-[Join GitHub Discussions](https://github.com/Sunbird-RC/community/discussions)
+[Join GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions)
 
 Real-time chat: quick questions, debugging help, and informal conversation. [Discord Invite](https://discord.gg/Q5mvw2mGC8)

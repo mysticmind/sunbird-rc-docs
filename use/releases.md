@@ -36,7 +36,7 @@ v2.1.0 is the first feature-bearing release of Sunbird RC in roughly two years (
 
 The headline is **OpenID Connect for Verifiable Credentials**. A new `oid4vc-service` makes the platform speak OpenID4VCI for issuance (pre-authorized code flow) and OpenID4VP for presentation (DCQL queries), so a wallet that supports them can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier, with no Sunbird-specific integration on the wallet side.
 
-The release also adds support for the W3C Verifiable Credentials Data Model 2.0, status list support in the credentials service (off by default), EC P-256 keys for signing `mso_mdoc` credentials, and fixes for known CVEs.
+The release also adds support for the W3C Verifiable Credentials Data Model 2.0, status list support in the credentials service (off by default; it doesn't work in v2.1.0.1), EC P-256 keys for ES256 signatures on `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` credentials, and fixes for known CVEs.
 
 ::: card
 [Credentials v2.1.0](/credentials/releases/v2.1.0)

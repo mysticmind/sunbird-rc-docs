@@ -37,7 +37,7 @@ What a deployment runs alongside the Sunbird RC services.
 | [NestJS](https://nestjs.com/), [Fastify](https://fastify.dev/) and [Express](https://expressjs.com/) | The Node.js services | [MIT](https://spdx.org/licenses/MIT.html) |
 | [Prisma](https://www.prisma.io/) | Database access in the Node.js services | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Go](https://go.dev/) | Notification and Metrics services | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) |
-| [Angular](https://angular.dev/) | The Sunbird RC UI ([`sunbird-rc-ui`](https://github.com/Sunbird-RC/sunbird-rc-ui)) | [MIT](https://spdx.org/licenses/MIT.html) |
+| [Angular](https://angular.dev/) | The Sunbird RC UI ([`sunbird-rc-ui`](https://github.com/Sunbird-RC/sunbird-rc-ui)), a separate, older reference UI not part of the current releases | [MIT](https://spdx.org/licenses/MIT.html) |
 
 ## Registry libraries (Java)
 

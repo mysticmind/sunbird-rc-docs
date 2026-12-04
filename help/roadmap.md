@@ -21,14 +21,8 @@ The status of each capability is on [Core Capabilities](/learn/core-capabilities
 
 * **Authority Service** (Registry + Credentials) {{status:authority-service}} A domain-neutral administrative layer for multi-tenant access control, configuration and record review. Target release to be confirmed. See [Authority Service](/learn/core-capabilities#authority-service).
 
-::: info
-**Coming soon.** Full scope for the next release of each component will be published here.
-:::
+The full scope of the next release of each component will be published here.
 
 ## Later
 
-::: info
-**Coming soon.** Longer-term roadmap items will be published here.
-:::
-
-In the meantime, you can follow progress and share ideas on [GitHub](https://github.com/orgs/Sunbird-RC/discussions).
+Longer-term items will be published here. Follow progress and propose items on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).

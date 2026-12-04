@@ -15,7 +15,7 @@ Sunbird RC is used in the following implementations.
 
 |  |  | Status |
 | --- | --- | --- |
-| ![](/images/image-25-78c23a5f.png) | **COVID Vaccination Credentials** Sunbird RC is the core engine within [DIVOC](https://divoc.dev/), a DPG for vaccination and health credentialing. DIVOC uses Sunbird RC to generate vaccination certificates, available electronically and as printable copies. Governments including India, Sri Lanka and the Philippines have implemented DIVOC for their digital vaccination programmes. | Production |
+| ![](/images/image-25-78c23a5f.png) | **COVID Vaccination Credentials** Sunbird RC is the core engine within DIVOC, a DPG for vaccination and health credentialing. DIVOC uses Sunbird RC to generate vaccination certificates, available electronically and as printable copies. Governments including India, Sri Lanka and the Philippines have implemented DIVOC for their digital vaccination programmes. | Production |
 | ![](/images/image-25-78c23a5f.png) | **COVID Test Certificates** | Being confirmed |
 | ![](/images/image-27-3a111179.png) | **DIKSHA** [DIKSHA](https://diksha.gov.in/) (Digital Infrastructure for Knowledge Sharing) is India's national school education platform. Student, teacher and school registries are core building blocks of the platform, and these registries can be built with Sunbird RC. | Being confirmed |
 | ![](/images/image-28-c1123901.png) | **iGOT Karmayogi** An online platform for the capacity building of civil service officials. iGOT uses Sunbird RC to issue and verify digital certificates as proof of training, for a reported 2 crore officials. | Production |
