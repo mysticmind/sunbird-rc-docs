@@ -66,3 +66,4 @@ The issuer publishes a credential offer; the wallet resolves it, exchanges a pre
 The verifier describes the claims it needs using DCQL; the wallet returns a signed presentation containing only those claims, which the verifier checks against the issuer's public key.
 ::::
 
+**Next:** the [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture), then [Standards and interoperability](/learn/standards-and-interoperability). Other reading paths: [Where to start](/learn/where-to-start).

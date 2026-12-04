@@ -76,3 +76,4 @@ $ docker compose up --force-recreate -d
 `--force-recreate` is only needed after a config/schema change; for a plain process restart, `docker compose restart` is enough. After restarting manually, wait \~40 seconds and check status with `docker compose ps`.
 :::
 
+**Next:** [Schema configuration](/registry/schemas/schema-configuration) for privacy, ownership and attestation, then [Using the APIs](/registry/api-reference/registry/using-the-apis). Other reading paths: [Where to start](/learn/where-to-start).

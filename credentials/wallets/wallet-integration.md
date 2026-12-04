@@ -91,3 +91,4 @@ For the complete env-var reference (TTL settings, Keycloak auth setup, per-schem
 **Wallets tested so far.** Beyond the project's own test harness (all four credential formats issue and verify end-to-end), the `oid4vc-service` README reports these third-party wallets working: walt.id for `jwt_vc_json` and `vc+sd-jwt` issuance and `vc+sd-jwt` presentation, and Paradym for `jwt_vc_json` and `vc+sd-jwt` presentation. Other wallets may work but haven't been reported.
 :::
 
+**Next:** [OpenID for Verifiable Credentials](/credentials/wallets/openid4vci) and the [OID4VC service API](/credentials/api-reference/oid4vc-service-api). Other reading paths: [Where to start](/learn/where-to-start).

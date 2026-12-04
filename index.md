@@ -21,38 +21,38 @@ hero:
       text: View on GitHub →
       link: https://github.com/Sunbird-RC
 
-# Choose your path: one card per role, with where to start (as on the Sunbird Spark home page)
+# Choose your path: one card per role, each linking to its reading path on learn/where-to-start.md
 features:
   - icon: 👩‍💼
     title: Product / programme manager
     details: See what Sunbird RC does and why it fits your programme
-    link: /learn/why-do-we-need-sunbird-rc
-    linkText: Why Sunbird RC
+    link: /learn/where-to-start#programme-manager
+    linkText: Your path
   - icon: 🏗️
     title: Technical architect
-    details: Understand how Registry and Credentials work together
-    link: /learn/workflows
-    linkText: How it works
+    details: How Registry and Credentials work, and the standards they implement
+    link: /learn/where-to-start#technical-architect
+    linkText: Your path
   - icon: 👨‍💻
     title: Developer
-    details: Define a schema and get a registry with its APIs
-    link: /registry/schemas/creating-your-own-schemas
-    linkText: Create your own schemas
+    details: Build a registry from a schema, or issue credentials from your own system
+    link: /learn/where-to-start#developer
+    linkText: Your path
   - icon: ⚙️
     title: DevOps engineer
-    details: Install and run Sunbird RC on your infrastructure
-    link: /use/getting-started
-    linkText: Get started
+    details: Run Sunbird RC with Docker Compose, locally and in production
+    link: /learn/where-to-start#devops-engineer
+    linkText: Your path
   - icon: 🪪
     title: Wallet and verifier integrator
-    details: Issue credentials to, and verify them from, any OpenID4VC wallet
-    link: /credentials/wallets/wallet-integration
-    linkText: Wallet integration
+    details: Issue credentials to wallets and verify them, with OpenID4VCI and OpenID4VP
+    link: /learn/where-to-start#wallet-and-verifier-integrator
+    linkText: Your path
   - icon: ⬆️
     title: Already running Sunbird RC
-    details: What changed in v2.1.0, and how to upgrade
-    link: /use/for-existing-adopters
-    linkText: Upgrading
+    details: What's new in Registry {{version:registry}} and Credentials {{version:credentials}}, and how to upgrade
+    link: /learn/where-to-start#already-running-sunbird-rc
+    linkText: Your path
 ---
 
 Sunbird RC is a best-in-class open-source framework for building electronic registries and issuing verifiable credentials. It enables governments and organisations to build trusted registries of people, institutions and assets, from teachers and health workers to schools, and keep that data accurate, verified and ready to use. Sunbird RC is part of Sunbird, a Digital Public Good, and gives every adopter a proven foundation for digital trust, so no one has to build it from scratch.

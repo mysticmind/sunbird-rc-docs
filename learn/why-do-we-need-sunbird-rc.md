@@ -41,3 +41,4 @@ Along the way, Sunbird RC handles enrolment, authentication, data ownership, sea
 **In short:** Sunbird RC gives organizations a secure, scalable way to manage and verify digital identities and credentials, making access and permissions easier to manage, and giving individuals greater control over their own data.
 :::
 
+**Next:** [Core capabilities](/learn/core-capabilities), what Registry and Credentials do. Other reading paths: [Where to start](/learn/where-to-start).

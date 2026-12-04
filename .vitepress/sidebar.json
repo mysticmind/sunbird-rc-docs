@@ -3,6 +3,10 @@
     "text": "Learn",
     "items": [
       {
+        "text": "Where to start",
+        "link": "/learn/where-to-start"
+      },
+      {
         "text": "Overview",
         "link": "/learn/overview"
       },
