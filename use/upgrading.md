@@ -53,19 +53,19 @@ For more on each option, see [Signature V1 or V2](/registry/develop/source-code#
 ## Upgrade steps (Docker Compose)
 
 ::::: steps
-::: step
+:::: step
 ### Read the release notes
 
 Check the release notes for every version between yours and the one you're moving to. See [Previous versions](#previous-versions) below.
-:::
+::::
 
-::: step
+:::: step
 ### Back up your data
 
 Back up your databases before upgrading. See [Backup and Restore](/registry/configure/backup-and-restore).
-:::
+::::
 
-::: step
+:::: step
 ### Get the new release's compose file
 
 The [Docker Compose setup](/registry/install/docker-compose)'s `docker-compose.yml` has the image of every service at the version that goes with Registry {{version:registry}} and Credentials {{version:credentials}}, so there is nothing to pin. Download it next to yours and compare:
@@ -87,17 +87,17 @@ docker compose up -d --wait
 ::: info
 Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable.
 :::
-:::
+::::
 
-::: step
+:::: step
 ### Optional: enable the OID4VC service
 
 ```bash
 docker compose --profile credentials --profile oid4vc up -d --wait
 ```
 
-See [Wallet integration](/credentials/wallets/wallet-integration) for the settings it needs. For the Registry to create a wallet offer when it issues a credential, set `OID4VC_ENABLED=true` in `.env`.
-:::
+See [Wallet integration](/credentials/wallets/wallet-integration) for the settings it needs. The Registry's own wallet-offer hook (`OID4VC_ENABLED=true`) doesn't give holders a usable offer in v2.1.0: see [Wallets](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp).
+::::
 
 :::: step
 ### Optional: switch from Signature V1 to V2

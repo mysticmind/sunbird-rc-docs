@@ -129,7 +129,7 @@ services:
       signature_v2_schema_update_url: http://credential-schema:3333/credential-schema/{id}/{version}
       signature_v2_schema_get_by_id_and_version_url: http://credential-schema:3333/credential-schema/{id}/{version}
       signature_v2_schema_search_by_tags_url: http://credential-schema:3333/credential-schema?tags={tags}
-      # After issuing a credential, create a wallet offer for it (needs the oid4vc profile): OID4VC_ENABLED=true in .env
+      # Wallet-offer hook (needs the oid4vc profile); in v2.1.0 the offer isn't usable, see the docs page
       oid4vc_enabled: ${OID4VC_ENABLED:-false}
       oid4vc_offer_url: http://oid4vc-service:3400/oid4vc/offer
       registry_base_apis_enable: 'false'

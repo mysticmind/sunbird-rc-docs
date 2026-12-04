@@ -23,7 +23,9 @@ Checks a signed credential. The endpoint is public: it needs no token. It needs 
 
 <ApiOperation spec="registry-api" path="/api/v1/verify" method="post" />
 
-The Registry first checks its list of revoked credentials. A revoked credential returns **400** with `{"verified": false, "results": "Credential is revoked"}`. Otherwise the credential goes to the signature service, and the response is **200** with that service's result: `true` if the credential verifies, `false` if it does not. If verification cannot run, the response is 400 with an empty body.
+Send either the credential's id or the whole credential. The response is **200** with the signature service's result: `true` if the credential verifies, `false` if it does not. If verification cannot run, the response is 400 with an empty body.
+
+With Signature V2, **only the id shows a revocation**: verifying by id asks the Credentials service, which returns `false` for a revoked credential. Verifying the whole credential checks its signature only, so a revoked credential still returns `true`. (The Registry also checks its own `RevokedCredential` list first, and returns **400** with `{"verified": false, "results": "Credential is revoked"}` on a match, but with Signature V2 that check doesn't match.)
 
 ## Swagger JSON
 

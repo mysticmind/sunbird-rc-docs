@@ -11,14 +11,14 @@ description: "How standards-based wallets receive and present Sunbird RC credent
 
 From v2.1.0, Sunbird RC speaks [wallet](/help/terminology#wallet) protocols directly: a wallet that supports the profile below (OpenID4VCI pre-authorized code flow, OpenID4VP with DCQL) can receive a credential from a Sunbird RC [issuer](/help/terminology#issuer) and present it back to a Sunbird RC [verifier](/help/terminology#verifier) without a Sunbird-specific SDK or proprietary API. The protocols are implemented at mixed draft levels and only some wallets have been tried: see [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols).
 
-:::: steps
-::: step
+::::: steps
+:::: step
 ### Try it
 
 No demo issuer or verifier app ships with the release. To try both halves of the flow, follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough, or import the Postman collection [`oid4vc-service.postman_collection.json`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:credentials}}/services/oid4vc-service/oid4vc-service.postman_collection.json) from `sunbird-rc-core` (its presentation requests use an older `vp_token` shape; see the walkthrough).
-:::
+::::
 
-::: step
+:::: step
 ### Issuer flow
 
 A schema must be PUBLISHED and opt in with an `oid4vciConfig` block (`oid4vciEnabled: true`, plus `oid4vciFormats`) before it's visible to wallets. Discovery is a live lookup, so newly-opted-in schemas show up immediately: no cache to bust. Then call `POST /oid4vc/offer` and show the returned `qr_data` to the [holder](/help/terminology#holder) as a QR code.
@@ -26,9 +26,9 @@ A schema must be PUBLISHED and opt in with an `oid4vciConfig` block (`oid4vciEna
 ::: warning
 Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0.1, so it stops being offered. Create a new schema with the config instead.
 :::
-:::
+::::
 
-::: step
+:::: step
 ### Verifier flow
 
 Create a presentation request with a DCQL query (`POST /vp/request`), show the returned `qr_data` as a QR code, and the holder scans it with the same wallet and consents to disclosure. Poll `GET /vp/status/:id` for the result.
@@ -39,8 +39,8 @@ The status reports six core checks: `holderSignature`, `nonce`, `credentialSigna
 * `revocation` can only see revocations recorded in a [status list](/help/terminology#status-list), and in v2.1.0.1 no credential gets a status list entry (allocation fails even with `STATUS_LIST_ENABLED=true`; see [Revocation](/credentials/architecture/technical-specification#revocation)). So a revoked credential still passes. The check is attempted only for `jwt_vc_json` and `vc+sd-jwt` presentations (and `vc+sd-jwt` credentials can't carry a status entry); for `ldp_vc` and `mso_mdoc` it is reported as passed without a check.
 * For `ldp_vc`, there is no separate holder signature: `holderSignature` reflects the credential's own proof, and holder binding only requires the credential subject to have an id.
 :::
-:::
 ::::
+:::::
 
 For setup, see the [Docker Compose setup](/credentials/install/docker-compose); for a request-by-request walkthrough, the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api).
 
@@ -82,65 +82,65 @@ Chosen per credential type via `oid4vciConfig.oid4vciFormats`:
 
 ### Issuance flow
 
-:::: steps
-::: step
+::::: steps
+:::: step
 #### Discovery
 
 `GET /.well-known/openid-credential-issuer`: `oid4vc-service` looks up opted-in, PUBLISHED schemas live from `credential-schema` and returns one `credential_configurations_supported` entry per schema and format. The entry ID is the bare `<schemaId>` for a single-format schema, and `<schemaId>_<format>` when the schema enables several formats.
-:::
+::::
 
-::: step
+:::: step
 #### Offer creation (issuer-side)
 
 `POST /oid4vc/offer` with `{credential_configuration_id, format, claims}`, returns `{offer_id, credential_offer_uri, credential_offer, qr_data}`.
-:::
+::::
 
-::: step
+:::: step
 #### Wallet dereferences the offer
 
 `GET /oid4vc/offer/:id` returns the `credential_offer`, including a `pre-authorized_code` grant.
-:::
+::::
 
-::: step
+:::: step
 #### Token exchange
 
 `POST /oid4vc/token` with the single-use pre-authorized code (a replay returns `400 invalid_grant`), returns a short-lived access token plus a single-use `c_nonce`.
-:::
+::::
 
-::: step
+:::: step
 #### Credential issuance
 
 The wallet presents a proof-of-possession (bound via `kid`, or an inline JWK/`did:jwk`); `oid4vc-service` verifies it, delegates to `credentials-service` (which delegates signing to `identity-service`), and returns the signed credential.
-:::
 ::::
+:::::
 
 ### Presentation flow
 
-:::: steps
-::: step
+::::: steps
+:::: step
 #### Request
 
 Requests are signed (JAR, with a `did:` `client_id`) when `OID4VP_SIGN_REQUEST` is `true` (the service default) and `VERIFIER_DID` is a `did:web`. The shipped Docker Compose files send them unsigned, with a `redirect_uri:` `client_id`. A legacy pre-draft-22 mode is also available (see [Wallet compatibility flags](#wallet-compatibility-flags)).
-:::
+::::
 
-::: step
+:::: step
 #### Response
 
 The wallet posts to `/vp/response` (`direct_post`) with its `vp_token`: a JSON object keyed by the DCQL credential query id, each value an array of presentations.
-:::
+::::
 
-::: step
+:::: step
 #### Verification chain
 
 `oid4vc-service` checks, in order: holder/device signature, nonce/session-transcript freshness, each embedded credential's signature and revocation status, holder binding, and finally DCQL satisfaction against the disclosed claims. Some checks are limited in v2.1.0.1: see What the checks cover under [Verifier flow](#verifier-flow).
-:::
+::::
 
-::: step
+:::: step
 #### Status
 
 `GET /vp/status/:id` reports whether the presentation verified.
-:::
 ::::
+:::::
 
 For the configuration reference, see [Service configuration](/credentials/install/docker-compose#service-configuration). The `services/oid4vc-service/README.md` in `sunbird-rc-core` has background on the design; its setup steps differ from this site's.
 
@@ -149,8 +149,12 @@ For the configuration reference, see [Service configuration](/credentials/instal
 With the [Credentials Docker Compose setup](/credentials/install/docker-compose) (or the [Registry's](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp), with `--profile credentials` added):
 
 ```bash
+# Credentials setup
 docker compose --profile oid4vc up -d --wait
-curl -s http://localhost:3400/health
+# Registry setup: the OID4VC service needs the Credentials services too
+docker compose --profile credentials --profile oid4vc up -d --wait
+
+curl -fsS http://localhost:3400/health
 ```
 
 For a request-by-request walkthrough, see the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api); for production, see [Production](/credentials/install/docker-compose#production).
@@ -181,7 +185,7 @@ Per spec, the `redirect_uri` client-id scheme must never be signed, which is why
 
 Issuer/verifier-side calls like `POST /oid4vc/offer` and `POST /vp/request` are never wallet-facing.
 
-:::: tabs
+::: tabs
 == Issuance (OpenID4VCI)
 
 | Endpoint                                    | Purpose                                                     |
@@ -197,7 +201,7 @@ Issuer/verifier-side calls like `POST /oid4vc/offer` and `POST /vp/request` are 
 | ----------------------------------- | -------------------------------------------- |
 | `GET /vp/request-object/:id`        | Fetch the request object (JWS or plain JSON) |
 | `POST /vp/response` (`direct_post`) | Submit the `vp_token`                        |
-::::
+:::
 
 Deep links: `openid-credential-offer://...` (offers), `openid4vp://...` (presentation requests), both delivered as `qr_data`. Holder binding accepts a `did:key`, `did:jwk` or inline JWK, or a [DID](/help/terminology#did) this deployment's Identity service resolves (its own DIDs, or `did:web`) as `kid` in the PoP JWT, so wallets that don't publish DIDs still work.
 

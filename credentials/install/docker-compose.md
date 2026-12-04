@@ -5,7 +5,7 @@ description: "Run the Sunbird RC Credentials services with Docker Compose, on yo
 
 # Credentials with Docker Compose
 
-Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`public/examples/credentials-standalone`]({{repo-url}}/public/examples/credentials-standalone) in this documentation's repository, and [Issue credentials from your own system](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
+Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`public/examples/credentials-standalone`]({{repo-tree}}/public/examples/credentials-standalone) in this documentation's repository, and [Issue credentials from your own system](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
 
 **You need** Docker with Compose v2, plus `curl` and `jq`, and about 2 GB of free memory. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes a few minutes.
 
@@ -23,7 +23,7 @@ To add the optional OID4VC service, start the stack with its Compose profile. Se
 
 ```bash
 docker compose --profile oid4vc up -d --wait
-curl -f http://localhost:3400/health
+curl -fsS http://localhost:3400/health
 ```
 
 ::: warning Local use only

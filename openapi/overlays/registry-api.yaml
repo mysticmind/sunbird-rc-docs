@@ -853,7 +853,7 @@ paths:
               example: true
         '400':
           description: >-
-            The credential is on the Registry's revoked list (body shown), or verification could not run (empty body)
+            The credential is on the Registry's revoked list (body shown; with Signature V2 this doesn't match, so a revoked credential sent by id returns 200 false), or verification could not run (empty body)
           content:
             application/json:
               example:

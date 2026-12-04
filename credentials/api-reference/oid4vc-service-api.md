@@ -378,7 +378,7 @@ printf '{
 ```
 :::
 
-**Response**: `200 OK`, with per-check results, e.g.:
+**Response**: `201 Created`, with per-check results, e.g.:
 
 ```json
 {
