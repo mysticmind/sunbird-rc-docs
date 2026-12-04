@@ -154,7 +154,7 @@ Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and 
 
 ### The registry is throwing unauthorized issues (401) on retrieving entity. The registry throws "getaddrinfo ENOTFOUND keycloak" error.
 
-A token's issuer must match the address the Registry knows Keycloak by (`OAUTH2_RESOURCES_0_URI`; `http://keycloak:8080` in the Docker Compose setup). From your machine, request tokens at that address while pointing the name at your machine, for example with `curl --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token ...`. See [Registry with Docker Compose](/registry/install/docker-compose) and [Generate admin token](/registry/api-reference/registry/generate-admin-token).
+A token's issuer must match the address the Registry knows Keycloak by (`OAUTH2_RESOURCES_0_URI`; `http://keycloak:8080` in the Docker Compose setup). From your machine, request tokens at that address while pointing the name at your machine, for example with `curl --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token ...`. See [Registry with Docker Compose](/registry/install/docker-compose) and [Generate an admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token).
 
 If that doesn't resolve the problem, follow these steps.
 

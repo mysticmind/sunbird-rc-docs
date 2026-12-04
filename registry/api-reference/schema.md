@@ -1,13 +1,46 @@
 ---
-title: "Schema"
+title: "Schema APIs"
+description: "Create, read, update, publish and delete entity schemas at runtime."
 ---
 
-# Schema
+# Schema APIs
 
-The Schema APIs create, read, update, publish and delete entity schemas at runtime. They need a token with the `admin` role: see [Generate admin token](/registry/api-reference/registry/generate-admin-token).
+<ApiVersion spec="registry-api" />
 
-- [Create schema](/registry/api-reference/schema/create-schema)
-- [Get schema](/registry/api-reference/schema/get-schema)
-- [Update schema](/registry/api-reference/schema/update-schema)
-- [Delete schema](/registry/api-reference/schema/delete-schema)
-- [Publish a schema](/registry/api-reference/schema/publish-a-schema)
+The Schema APIs create, read, update, publish and delete entity schemas at runtime. They need a token with the `admin` role: see [Generate an admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token).
+
+## Create a schema
+
+<ApiOperation spec="registry-api" path="/api/v1/Schema" method="post" />
+
+Important fields in the response body:
+
+| Field                  | Type     | Description                                                                                     |
+| ---------------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `result.Schema.osid`   | `string` | The ID of the created schema, used to get, update, publish and delete it                        |
+
+A new schema is in `DRAFT` status unless the body sets `status` to `PUBLISHED`: [publish it](/registry/api-reference/schema#publish-a-schema) before creating records of its entity type.
+
+## Get a schema
+
+<ApiOperation spec="registry-api" path="/api/v1/Schema/{entityId}" method="get" />
+
+## Update a schema
+
+<ApiOperation spec="registry-api" path="/api/v1/Schema/{entityId}" method="put" variant="update-schema" />
+
+The body is merged into the stored schema: send only the fields you change. Once a schema is `PUBLISHED`, its status cannot be set back to `DRAFT`, and changes inside its `definitions` are rejected. Other parts of the JSON schema, such as `_osConfig`, can still be updated and take effect.
+
+## Publish a schema
+
+<ApiOperation spec="registry-api" path="/api/v1/Schema/{entityId}" method="put" />
+
+Publishing makes the entity type available: records can be created only once its schema is `PUBLISHED`. The body is merged into the stored schema, so `{"status": "PUBLISHED"}` is enough.
+
+Publishing is one-way: a `PUBLISHED` schema cannot be set back to `DRAFT`, and changes inside its `definitions` are rejected. Other parts, such as `_osConfig`, can still be updated.
+
+## Delete a schema
+
+Only a schema in `DRAFT` status can be deleted. Deleting a `PUBLISHED` schema fails.
+
+<ApiOperation spec="registry-api" path="/api/v1/Schema/{entityId}" method="delete" />

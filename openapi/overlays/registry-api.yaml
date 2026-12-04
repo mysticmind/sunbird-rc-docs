@@ -1407,7 +1407,7 @@ paths:
           required: true
           description: >-
             Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/generate-admin-token))
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
           schema:
             type: string
       responses:
@@ -1483,7 +1483,7 @@ paths:
           required: true
           description: >-
             Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/generate-admin-token))
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
           schema:
             type: string
       responses:
@@ -1519,7 +1519,7 @@ paths:
           required: true
           description: >-
             Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/generate-admin-token))
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
           schema:
             type: string
       responses:
@@ -1552,7 +1552,7 @@ paths:
           required: true
           description: >-
             Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/generate-admin-token))
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
           schema:
             type: string
       responses:
@@ -1600,7 +1600,7 @@ paths:
               required: true
               description: >-
                 Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
-                token](/registry/api-reference/registry/generate-admin-token))
+                token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
               schema:
                 type: string
           responses:

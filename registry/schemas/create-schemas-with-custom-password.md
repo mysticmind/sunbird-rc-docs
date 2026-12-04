@@ -10,7 +10,7 @@ Configure a schema so entities can set their own password, using a Student examp
 :::: step
 ### Configure the schema
 
-Save this as `schemas/Student.json` (in the [Docker Compose setup](/registry/install/docker-compose)) and restart the Registry with `docker compose restart registry`. To create it through the [Schema API](/registry/api-reference/schema/create-schema) instead, send it as a string in the `schema` field.
+Save this as `schemas/Student.json` (in the [Docker Compose setup](/registry/install/docker-compose)) and restart the Registry with `docker compose restart registry`. To create it through the [Schema API](/registry/api-reference/schema#create-a-schema) instead, send it as a string in the `schema` field.
 
 ```json [Student.json]
 {
@@ -51,7 +51,7 @@ If `password` isn't set as an ownership attribute, Sunbird RC falls back to the 
 :::: step
 ### Invite the entity
 
-Via the [Invite Entity API Endpoint](/registry/api-reference/registry/invite-an-entity):
+Via the [Invite Entity API Endpoint](/registry/api-reference/registry#invite-an-entity):
 
 ::: code-group
 ```shell [cURL]
@@ -85,7 +85,7 @@ curl --resolve keycloak:8080:127.0.0.1 'http://keycloak:8080/auth/realms/sunbird
 :::: step
 ### Retrieve the entity
 
-Via the [Retrieve Entity API Endpoint](/registry/api-reference/registry/get-an-entity):
+Via the [Retrieve Entity API Endpoint](/registry/api-reference/registry#get-an-entity):
 
 ::: code-group
 ```shell [cURL]

@@ -189,188 +189,36 @@
         "collapsed": true,
         "items": [
           {
-            "text": "Schema APIs",
-            "link": "/registry/api-reference/schema",
-            "items": [
-              {
-                "text": "Create schema",
-                "link": "/registry/api-reference/schema/create-schema"
-              },
-              {
-                "text": "Get schema",
-                "link": "/registry/api-reference/schema/get-schema"
-              },
-              {
-                "text": "Update schema",
-                "link": "/registry/api-reference/schema/update-schema"
-              },
-              {
-                "text": "Delete schema",
-                "link": "/registry/api-reference/schema/delete-schema"
-              },
-              {
-                "text": "Publish A schema",
-                "link": "/registry/api-reference/schema/publish-a-schema"
-              }
-            ],
-            "collapsed": true
+            "text": "Using the APIs",
+            "link": "/registry/api-reference/registry/using-the-apis"
           },
           {
             "text": "Entity APIs",
-            "link": "/registry/api-reference/registry",
-            "items": [
-              {
-                "text": "Using the APIs",
-                "link": "/registry/api-reference/registry/using-the-apis"
-              },
-              {
-                "text": "Create an entity",
-                "link": "/registry/api-reference/registry/create-an-entity"
-              },
-              {
-                "text": "Invite an entity",
-                "link": "/registry/api-reference/registry/invite-an-entity"
-              },
-              {
-                "text": "Generate token",
-                "link": "/registry/api-reference/registry/authenticating-as-an-entity"
-              },
-              {
-                "text": "Generate admin token",
-                "link": "/registry/api-reference/registry/generate-admin-token"
-              },
-              {
-                "text": "Get an entity",
-                "link": "/registry/api-reference/registry/get-an-entity"
-              },
-              {
-                "text": "Get an entity by ID",
-                "link": "/registry/api-reference/registry/get-an-entity-by-id"
-              },
-              {
-                "text": "Update an entity",
-                "link": "/registry/api-reference/registry/update-an-entity"
-              },
-              {
-                "text": "Create A property of an entity",
-                "link": "/registry/api-reference/registry/create-a-property-of-an-entity"
-              },
-              {
-                "text": "Update A property of an entity",
-                "link": "/registry/api-reference/registry/update-a-property-of-an-entity"
-              },
-              {
-                "text": "Revoke a credential",
-                "link": "/registry/api-reference/registry/create-a-property-of-an-entity-1"
-              },
-              {
-                "text": "Delete an entity",
-                "link": "/registry/api-reference/registry/delete-an-entity"
-              }
-            ],
-            "collapsed": true
+            "link": "/registry/api-reference/registry"
           },
           {
-            "text": "Attestation APIs",
-            "link": "/registry/api-reference/attestation-api",
-            "items": [
-              {
-                "text": "Raise an attestation",
-                "link": "/registry/api-reference/attestation-api/raise-an-attestation"
-              },
-              {
-                "text": "Get attestation certificate",
-                "link": "/registry/api-reference/attestation-api/get-attestation-certificate"
-              }
-            ],
-            "collapsed": true
+            "text": "Schema APIs",
+            "link": "/registry/api-reference/schema"
           },
           {
-            "text": "Claims APIs",
-            "link": "/registry/api-reference/claims-api",
-            "items": [
-              {
-                "text": "Get all claims",
-                "link": "/registry/api-reference/claims-api/get-all-claims"
-              },
-              {
-                "text": "Get claim by ID",
-                "link": "/registry/api-reference/claims-api/get-claim-by-id"
-              },
-              {
-                "text": "Attest A claim",
-                "link": "/registry/api-reference/claims-api/attest-a-claim"
-              }
-            ],
-            "collapsed": true
+            "text": "Attestation and claims APIs",
+            "link": "/registry/api-reference/claims-api"
           },
           {
-            "text": "Discovery APIs",
-            "link": "/registry/api-reference/discovery-api",
-            "items": [
-              {
-                "text": "Search an entity",
-                "link": "/registry/api-reference/discovery-api/search-an-entity"
-              }
-            ],
-            "collapsed": true
+            "text": "Discovery API",
+            "link": "/registry/api-reference/discovery-api"
           },
           {
             "text": "File storage APIs",
-            "link": "/registry/api-reference/file-storage-api",
-            "items": [
-              {
-                "text": "Upload A file",
-                "link": "/registry/api-reference/file-storage-api/upload-a-file"
-              },
-              {
-                "text": "Get uploaded file",
-                "link": "/registry/api-reference/file-storage-api/get-uploaded-file"
-              },
-              {
-                "text": "Delete A fileor multiple files",
-                "link": "/registry/api-reference/file-storage-api/delete-a-file-multiple-files"
-              }
-            ],
-            "collapsed": true
+            "link": "/registry/api-reference/file-storage-api"
           },
           {
             "text": "Metrics APIs",
-            "link": "/registry/api-reference/metrics-apis",
-            "items": [
-              {
-                "text": "Get count",
-                "link": "/registry/api-reference/metrics-apis/get-count"
-              },
-              {
-                "text": "Get aggregates",
-                "link": "/registry/api-reference/metrics-apis/get-aggregates"
-              }
-            ],
-            "collapsed": true
+            "link": "/registry/api-reference/metrics-apis"
           },
           {
-            "text": "Other APIs",
-            "link": "/registry/api-reference/other-apis",
-            "items": [
-              {
-                "text": "Sign API",
-                "link": "/registry/api-reference/other-apis/sign-api"
-              },
-              {
-                "text": "Verify API",
-                "link": "/registry/api-reference/other-apis/verify-api"
-              },
-              {
-                "text": "Swagger JSON API",
-                "link": "/registry/api-reference/other-apis/swagger-json-api"
-              },
-              {
-                "text": "Health API",
-                "link": "/registry/api-reference/other-apis/health-api"
-              }
-            ],
-            "collapsed": true
+            "text": "Utility APIs",
+            "link": "/registry/api-reference/other-apis"
           }
         ]
       },
