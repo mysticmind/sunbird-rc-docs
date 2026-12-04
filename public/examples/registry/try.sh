@@ -60,9 +60,20 @@ if [ "${SIGNATURE_ENABLED:-false}" = true ]; then
   curl -sS --fail-with-body "$REGISTRY/api/v1/Learner/$SIGNED" \
     -H "Authorization: Bearer $ADMIN" -H 'Accept: application/vc+ld+json' | jq .
   # endregion signed
-  echo "Signed record: $SIGNED (verify or revoke its credential with the Registry API)"
   curl -sS "$REGISTRY/api/v1/Learner/$SIGNED" -H "Authorization: Bearer $ADMIN" -H 'Accept: application/vc+ld+json' \
     | jq -e '.proof.type == "Ed25519Signature2020"' >/dev/null
+
+  step '6. Verify the credential, revoke it, and verify again'
+  # region verify-revoke
+  CREDENTIAL_ID=$(curl -sS --fail-with-body "$REGISTRY/api/v1/Learner/$SIGNED" -H "Authorization: Bearer $ADMIN" \
+    | jq -r '._osCredentialId')
+  verify() { curl -sS -X POST "$REGISTRY/api/v1/verify" -H 'Content-Type: application/json' \
+    -d '{"signedCredentials": "'"$CREDENTIAL_ID"'"}'; echo; }
+  verify                                                       # true
+  curl -sS --fail-with-body -X POST "$REGISTRY/api/v1/Learner/$SIGNED/revoke" \
+    -H "Authorization: Bearer $ADMIN" | jq -r '.params.status'   # SUCCESSFUL
+  verify                                                       # false: verify by id to see a revocation
+  # endregion verify-revoke
 fi
 
 printf '\nDone: invited, signed in and found learner %s\n' "$ID"

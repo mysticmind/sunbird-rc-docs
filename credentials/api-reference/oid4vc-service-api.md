@@ -10,7 +10,12 @@ The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**O
 
 > **Prerequisite:** the full Sunbird RC stack must be running (db, vault, `identity-service`, `credential-schema`, `credentials-service`, `oid4vc-service`, plus redis when `SESSION_STORE=redis`)
 
-> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header, checked against the realm in `JWKS_URI` (any valid token from that realm; there is no role check). The wallet-facing endpoints stay open. The docs' setups with the Registry turn it on with their Keycloak: the examples send it from the `issuer_token` variable: the `admin-api` token from [Try it](/registry/install/docker-compose#try-it). The Credentials-only setup has authentication off by default: leave the `Authorization` line out there. The Credentials-only setup leaves it off unless you point it at your own provider. In production, the gateway refuses those three calls from outside: make them to the service directly, from inside.
+> **Authentication:** with `ENABLE_AUTH=true`, the issuer/verifier-side endpoints `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/:id` require an `Authorization: Bearer <token>` header, checked against the realm in `JWKS_URI` (any valid token from that realm; there is no role check). The wallet-facing endpoints stay open.
+>
+> * **With the Registry** (Docker Compose or Helm), authentication is on, using the setup's Keycloak. The examples send the token from the `issuer_token` variable; get it, in the Registry's folder, as [Try it](/registry/install/docker-compose#try-it) does:
+>   `source .env; issuer_token=$(curl -s --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token -d grant_type=client_credentials -d client_id=admin-api -d client_secret="$KEYCLOAK_SECRET" | jq -r .access_token)`
+> * **Credentials only**, authentication is off unless you point it at your own provider: leave the `Authorization` line out.
+> * **In production**, the gateway refuses those three calls from outside: make them to the service directly, from inside.
 
 #### Base URLs
 
@@ -21,7 +26,7 @@ The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**O
 | `credential_base` | `http://localhost:3000` | credentials-service       |
 | `oid4vc_base`     | `http://localhost:3400` | oid4vc-service            |
 
-The requests below use the Postman collection's variables, in double braces. To run them in a shell, set each one as a shell variable and use `$name` in its place. The values each step returns, saved to a file with `> out.json`:
+The requests below use the Postman collection's variables, in double braces. To run them in a shell, set each one as a shell variable and use `$name` in its place. The request bodies are in single quotes, where `$name` doesn't expand: close the quotes around it, as in `'{"credential_configuration_id": "'"$schema_id"'"}'`, or build the body with `jq -n --arg`. The values each step returns, saved to a file with `> out.json`:
 
 ```bash
 oid4vc_base=http://localhost:3400 identity_base=http://localhost:3332 schema_base=http://localhost:3333 credential_base=http://localhost:3000
@@ -93,7 +98,7 @@ http GET '{{oid4vc_base}}/.well-known/jwks.json'
 ```
 :::
 
-Returns the public keys of the DIDs the Identity service holds (issuers' and any others it generated), used by wallets/verifiers to validate signatures. It's empty only until the first DID is generated.
+Returns the JWT-signing keys of the Identity service's DIDs, used by wallets and verifiers to check signatures. A DID gets that key the first time it signs a JWT (a `jwt_vc_json` or `vc+sd-jwt` credential, or an OpenID4VCI exchange), so the set is empty until then.
 
 ***
 

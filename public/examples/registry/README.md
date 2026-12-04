@@ -11,7 +11,9 @@ it shows the requests straight from `try.sh`.
 ## Production
 
 `docker-compose.prod.yml` (with `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml` in `.env`) adds nginx with
-HTTPS (`nginx/`, your certificate in `certs/`), Vault as a server that you initialise and unseal, no published internal ports, and restart policies. See
+HTTPS (`nginx/`, your certificate in `certs/`), Vault as a server that you initialise and unseal, the Credentials and
+OID4VC services on a private address only (`BIND_ADDRESS`), and restart policies. `docker-compose.ca.yml` adds a
+certificate authority the Registry must trust (`certs/ca.pem`), for a certificate that isn't from a public one. See
 "Production" on `registry/install/docker-compose.md`.
 
 ## Run it

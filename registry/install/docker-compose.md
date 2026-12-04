@@ -126,7 +126,11 @@ Records you create are signed; records created by invitation are not. Despite it
 
 The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates for the schema (an `issuer` in the template is replaced by it).
 
-To check a credential, send its id to the [Verify API](/registry/api-reference/other-apis#verify); to withdraw it, use [Revoke a credential](/registry/api-reference/registry#revoke-a-credential). Verify by id after revoking: verifying the whole credential document doesn't check revocation. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
+To check a credential, send its id to the [Verify API](/registry/api-reference/other-apis#verify); to withdraw it, [revoke](/registry/api-reference/registry#revoke-a-credential) it. `try.sh` does both:
+
+<<< @/public/examples/registry/try.sh#verify-revoke{bash}
+
+Verify by id after revoking: verifying the whole credential document doesn't check revocation. Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) returns 500. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
 
 ::: info
 Vault runs in dev mode in this setup: in memory, so the issuer's keys are lost when it stops. [Production](#production) runs it as a server.
@@ -151,11 +155,11 @@ These services are in the full `sunbird-rc-core` Compose file but not in this se
 
 ## Production
 
-Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-tree}}/public/examples/registry/nginx) folder on top. They change four things:
+Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-tree}}/public/examples/registry/nginx) folder on top. If you tried the setup on this machine first, remove it (`down -v`, see [Stop and clean up](#stop-and-clean-up)): production starts with new secrets and Vault as a server. The production files change these things:
 
-* **One way in.** nginx, with `sunbird-rc-core`'s image and routes, serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. No other service publishes a port.
+* **One way in.** nginx, with `sunbird-rc-core`'s image and routes, serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. The other services publish no port, apart from the private ones below.
 * **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry (and the OID4VC service) check them against it.
-* **Issuer calls stay private.** nginx refuses creating OID4VC offers and presentation requests, and reading their status, from outside: your systems call the OID4VC service on `BIND_ADDRESS:3400` (`127.0.0.1` unless you set it in `.env`), with a token.
+* **Issuer calls stay private.** nginx refuses creating OID4VC offers and presentation requests, and reading their status, from outside. Your systems reach the Credentials services on `BIND_ADDRESS` (`127.0.0.1` unless you set it in `.env`, never a public address): Identity on 3332 and Credential Schema on 3333 (for issuer DIDs and schemas), Credential Issuance on 3000, and OID4VC on 3400 (with a token).
 * **Vault as a server.** Its data is kept on a volume; you initialise it once and unseal it after every restart.
 * **Restarts.** Every service restarts unless you stop it.
 
@@ -186,7 +190,7 @@ Point DNS for a host name at the server, open ports 80 and 443, and set `PUBLIC_
 | `/registry/` | The Registry APIs, e.g. `/registry/api/v1/Learner` |
 | `/auth/` | Keycloak |
 | `/claim-ms/` | Claims |
-| `/oid4vc/`, `/vp/`, `/.well-known/openid-credential-issuer`, `/.well-known/openid-configuration`, `/oid4vc-jwks.json` | OID4VC, with the `oid4vc` profile (`/oid4vc-jwks.json` is the same key set as `/.well-known/jwks.json`) |
+| `/oid4vc/`, `/vp/`, `/.well-known/openid-credential-issuer`, `/.well-known/openid-configuration`, `/.well-known/jwks.json`, `/oid4vc-jwks.json` | OID4VC, with the `oid4vc` profile (`/oid4vc-jwks.json` is the same key set as `/.well-known/jwks.json`) |
 
 ::: warning
 The Claims service has no authentication of its own. Remove its route from `nginx/routes.conf` unless clients outside the server need it.
@@ -197,6 +201,13 @@ The Claims service has no authentication of its own. Remove its route from `ngin
 ### Add the certificate
 
 Put the certificate for `PUBLIC_HOST` in `certs/`: the certificate with its chain as `fullchain.pem`, and its private key as `privkey.pem`. Use your organisation's certificate authority, or a free one such as Let's Encrypt (with [certbot](https://certbot.eff.org/)); renew it before it expires, then run `docker compose exec proxy nginx -s reload`. The Registry checks tokens by fetching Keycloak's keys from `https://<PUBLIC_HOST>`, so the certificate must be one it trusts: from a public certificate authority, or yours added to the Registry's Java truststore.
+
+**Certificate not from a public certificate authority?** (Your organisation's CA, a national one, or a self-signed certificate for a test.) The Registry fetches Keycloak's keys from `https://<PUBLIC_HOST>`, so it must trust the certificate, or every token is rejected with 401. Put the CA certificate (or the self-signed certificate) in `certs/ca.pem`, download [`docker-compose.ca.yml`]({{repo-url}}/public/examples/registry/docker-compose.ca.yml), and add it to `COMPOSE_FILE` in `.env`: it adds your CA to a copy of the Registry's Java truststore.
+
+```bash
+curl -fsSO {{repo-raw}}/public/examples/registry/docker-compose.ca.yml
+sed -i.bak 's/^COMPOSE_FILE=.*/COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.ca.yml/' .env
+```
 
 **Behind a load balancer that terminates TLS?** Set `PROXY_TEMPLATE=http` in `.env`: nginx then serves plain HTTP on port 80 for the load balancer, with no certificate. Keep `PUBLIC_SCHEME=https`, and make sure services inside the server reach `https://<PUBLIC_HOST>` through the load balancer.
 ::::
@@ -224,9 +235,10 @@ vault auth tune -max-lease-ttl=87600h token/
 vault token create -policy=sunbird-rc -orphan -ttl=87600h -field=token
 ```
 
-Set `VAULT_TOKEN` in `.env` to the token it prints (not the root token), then:
+Set `VAULT_TOKEN` in `.env` to the token it prints (not the root token). Then clear the root token from your shell before starting, because Compose prefers a shell variable to `.env`, and the services would get the root token:
 
 ```bash
+unset VAULT_TOKEN
 docker compose --profile credentials up -d --wait
 ```
 

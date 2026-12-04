@@ -1,0 +1,32 @@
+# Production, when PUBLIC_HOST's certificate isn't from a public certificate authority (your organisation's CA, a
+# national one, or a self-signed certificate for a local test). The Registry fetches Keycloak's keys from
+# https://<PUBLIC_HOST>, so it must trust that certificate: this adds the CA (or the certificate itself) in
+# certs/ca.pem to a copy of the Registry's Java truststore. Use it on top of docker-compose.prod.yml:
+#
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.ca.yml   (in .env)
+services:
+  registry-truststore:
+    image: ghcr.io/sunbird-rc/sunbird-rc-core:v2.1.0
+    platform: linux/amd64
+    user: root
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        cp "$$(dirname $$(dirname $$(readlink -f $$(which java))))/lib/security/cacerts" /truststore/cacerts &&
+        keytool -importcert -noprompt -alias trusted-ca -file /ca/ca.pem -keystore /truststore/cacerts
+        -storepass changeit && chmod 644 /truststore/cacerts
+    volumes:
+      - ./certs/ca.pem:/ca/ca.pem:ro
+      - truststore:/truststore
+
+  registry:
+    depends_on:
+      registry-truststore: { condition: service_completed_successfully }
+    volumes:
+      - truststore:/truststore:ro
+    environment:
+      JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/truststore/cacerts -Djavax.net.ssl.trustStorePassword=changeit
+
+volumes:
+  truststore:

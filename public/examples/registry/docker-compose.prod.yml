@@ -9,7 +9,8 @@
 #   set PROXY_TEMPLATE=http
 # - Keycloak issues tokens for its public address, and the Registry checks them against it
 # - Vault runs as a server with its data on a volume; you initialise and unseal it yourself (see the docs page)
-# - Nothing else publishes a port, and every service restarts unless stopped
+# - The Credentials and OID4VC services publish their ports on BIND_ADDRESS only (a private address); nothing else
+#   publishes a port, and every service restarts unless stopped
 # See "Production" on registry/install/docker-compose.md.
 
 services:
@@ -69,20 +70,21 @@ services:
   vault-init:
     profiles: !override ['dev-only']
 
+  # The Credentials services have no authentication of their own: private ports only, for your issuer systems
   identity:
     restart: unless-stopped
-    ports: !reset []
+    ports: !override ['${BIND_ADDRESS:-127.0.0.1}:3332:3332']
     depends_on: !override
       db: { condition: service_healthy }
       vault: { condition: service_healthy }
 
   credential-schema:
     restart: unless-stopped
-    ports: !reset []
+    ports: !override ['${BIND_ADDRESS:-127.0.0.1}:3333:3333']
 
   credential:
     restart: unless-stopped
-    ports: !reset []
+    ports: !override ['${BIND_ADDRESS:-127.0.0.1}:3000:3000']
 
   oid4vc-service:
     restart: unless-stopped
