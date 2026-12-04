@@ -10,7 +10,7 @@ Thank you for your interest in contributing to Sunbird Registry and Credentials 
 
 ## Ask a question
 
-Start with this documentation site, then search the [community discussions](https://github.com/orgs/Sunbird-RC/discussions). If you still need help, open a new discussion. See [Discussion Forum](/community/discussions) for all the ways to reach the community.
+Start with this documentation site, then search the [community discussions](https://github.com/orgs/Sunbird-RC/discussions). If you still need help, open a new discussion. See [Discussion forum](/community/discussions) for all the ways to reach the community.
 
 ## Report bugs or request features
 
@@ -44,6 +44,42 @@ Useful documentation contributions include:
 
 To suggest a change to this site, [open an issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) with the **Documentation** template, naming the page and what should change. For in-repository docs, open a pull request.
 
-## Before you start
+## How we work as a community
 
-Read the [Contribution Guidebook](/community/contribution-guidebook) to see how we work as a community, and the [Code of Conduct](/community/code-of-conduct) that everyone taking part is expected to follow.
+::: info
+For code and documentation contributions to `sunbird-rc-core`, the [contributing guide](https://github.com/Sunbird-RC/sunbird-rc-core?tab=contributing-ov-file#sunbird-rc-contributing-guide) (`CONTRIBUTING.md`) is the authoritative process. If anything on this page conflicts with it, follow `CONTRIBUTING.md`.
+:::
+
+1. **Engage with the community**
+
+   You can engage using [Discussions](https://github.com/orgs/Sunbird-RC/discussions) for general questions, Ideas & Enhancement suggestions, Show & tell, etc.
+
+   ![GitHub Discussions categories for Sunbird RC](/images/image-139a7471.png)
+
+2. **Create an issue (or a ticket)**
+   1. Provide sufficient details i.e. Title, Description, Screenshots, Videos, Environment, etc
+   2. Create it in the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) by selecting the issue template: Bug report, Feature request or Documentation
+   3. Never report a security vulnerability in a public issue; use the **Security → Report a vulnerability** tab on the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/security) instead
+3. **Find issues to contribute**
+   1. Look for issues/items tagged as “[good first issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22)”. If there are no good first issues, see the [Roadmap](/learn/roadmap).
+   2. Navigate using the components (labels) to find items relevant to your skillset/area of interest
+   3. Comment on the ticket by tagging at least the current assignee and the reporter to get more clarity if needed or validate your approach to solving the issue. If you are clear on what needs to be done, you can go ahead & create a Pull Request to contribute code.
+4. **Processes and Rituals**
+   1. Assume you have identified a ticket you wish to contribute
+   2. Self-assign the ticket
+   3. Ensure it has sufficient details
+      1. Meaningful Title e.g. As a \<user persona>, I should be able to \<do something>, so that \<I benefit from it>
+      2. Clear Description e.g. What is the problem?, Proposed Solution, Implementation Approach
+         1. Acceptance criteria or Test cases
+   4. Labeled appropriately to tag the Component, Priority, Issue Type
+   5. Assigned to someone/you - only one person ideally
+   6. Estimated time/days for completion, Target date
+   7. Tagged to a Sprint
+   8. Tag the Component owner/maintainer to review the implementation approach, code contribution
+5. **Governance**
+   1. Review and merge rules are in the [contributing guide](https://github.com/Sunbird-RC/sunbird-rc-core?tab=contributing-ov-file#sunbird-rc-contributing-guide).
+   2. To mark an issue as a duplicate, add \[Duplicate] to its title and close it with a link to the original issue in a comment.
+
+## Code of Conduct
+
+Everyone taking part is expected to follow the [Code of Conduct](/community/code-of-conduct).

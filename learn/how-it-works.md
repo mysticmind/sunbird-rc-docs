@@ -1,9 +1,9 @@
 ---
-title: "Workflows"
+title: "How it works"
 description: "How users, issuers, holders and verifiers move through Sunbird RC, from onboarding to verification."
 ---
 
-# Workflows
+# How it works
 
 How users, issuers, holders and verifiers move through Sunbird RC, from onboarding to verification.
 

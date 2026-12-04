@@ -34,6 +34,34 @@ Instead of writing custom code, you describe your registry and credentials throu
 **Open source and free to use.** Sunbird RC is [MIT-licensed](https://opensource.org/license/MIT) and listed as a global Digital Public Good in the [Digital Public Goods Alliance (DPGA) registry](https://digitalpublicgoods.net/registry/). It is the core engine behind DIVOC (vaccination and health credentialing). See [Adopters](/learn/adopters) for other implementations and their status.
 :::
 
+## Why Sunbird RC
+
+Sunbird RC lets you quickly build registries of individuals, objects and entities, and issue verifiable credentials, for a wide variety of domains.
+
+<YouTube id="zWDyQWuB_lw" title="Why do we need Sunbird RC?" />
+
+### Build registries through configuration
+
+Adopters build core electronic registries using configurable schemas and workflows. Sunbird RC then automatically creates the APIs and workflows needed by key registry stakeholders.
+
+### Issue credentials people can carry and verify
+
+Sunbird RC provides microservices to issue portable, standard schema-based credentials that are compliant with the [W3C Verifiable Credentials](https://www.w3.org/TR/vc-data-model/) data model, with built-in attestation and verification flows. Credentials can be issued from a Sunbird RC Registry or from any existing system of record. These credentials:
+
+* can be printed with QR codes
+* can be rendered in any language, using templates you provide
+* can be verified by anyone, using the issuer's public key
+
+Along the way, Sunbird RC handles enrolment, authentication, data ownership, search, issuance and management of verifiable credentials, claim attestation between users and attesters, and sharing of credentials with user consent.
+
+### Built to scale and integrate
+
+| Quality | What it means |
+| --- | --- |
+| **Scalable** | Built from independently deployable microservices that can be scaled horizontally as volumes grow. |
+| **Always up to date** | Supports both synchronous and asynchronous updates, so data stays current. |
+| **Interoperable** | Built on open standards and protocols, so it integrates with other systems and applications without reinventing the wheel. |
+
 ## A registry is an authoritative source, not just a database
 
 A Sunbird RC registry is more than a store with CRUD and search APIs. It is the place other systems go to for the **authoritative version** of a record:
@@ -44,7 +72,7 @@ A Sunbird RC registry is more than a store with CRUD and search APIs. It is the 
 * **Access-controlled.** Field-level privacy and consent decide who can see what.
 * **Reused, not re-collected.** Other systems read from the registry through its APIs instead of collecting and maintaining their own copies.
 
-The APIs are how systems use the registry; the trust in the data is what makes it authoritative. For more on the difference, see [Registry vs Database](/help/electronic-registries/registry-vs-database).
+The APIs are how systems use the registry; the trust in the data is what makes it authoritative. For more on the difference, see [Registry vs database](/learn/registries#registry-vs-database).
 
 ## From data source to verifier
 
@@ -55,7 +83,7 @@ A verifiable credential carries trusted data from where it is held to wherever i
 3. **Holder**: the person or organisation the credential is about keeps it in a wallet or other digital storage they control.
 4. **Verifier**: an employer, agency or service checks the credential's signature and, through the issuer's deployment, whether it has been revoked.
 
-Because the Credentials component does not depend on where the data lives, you can issue credentials from an existing database or registry without moving it into Sunbird RC. If you also use the Registry component, the two connect directly. See [Workflows](/learn/workflows) for each step in detail.
+Because the Credentials component does not depend on where the data lives, you can issue credentials from an existing database or registry without moving it into Sunbird RC. If you also use the Registry component, the two connect directly. See [How it works](/learn/how-it-works) for each step in detail.
 
 ## Watch: What is Sunbird RC?
 
@@ -79,8 +107,7 @@ Hear Dr Pramod Varma (then CTO of EkStep Foundation) explain the thinking behind
 
 ## Explore further
 
-* [Why do we need Sunbird RC?](/learn/why-do-we-need-sunbird-rc)
+* [How it works](/learn/how-it-works)
 * [Core capabilities](/learn/core-capabilities)
-* [Workflows](/learn/workflows)
 * [What you get and what you build](/learn/what-you-get-and-what-you-build)
-* [Possibilities](/learn/possibilities)
+* [Use cases](/learn/use-cases)

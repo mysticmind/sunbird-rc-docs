@@ -52,7 +52,7 @@ Yes, if you turn encryption on. Encryption is off by default, and the encryption
 
 Yes, Sunbird RC provides sandboxes and demos for testing and getting familiar with the platform's capabilities.
 
-One of them is the [education walkthrough](/learn/use-case-walkthroughs#education), which shows how Sunbird RC can be used in an education context. For complete examples you can run locally, see the [reference implementations](https://github.com/Sunbird-RC/sunbird-rc-reference-implementations).
+One of them is the [education walkthrough](/learn/use-cases#education), which shows how Sunbird RC can be used in an education context. For complete examples you can run locally, see the [reference implementations](https://github.com/Sunbird-RC/sunbird-rc-reference-implementations).
 
 ### How do we deploy Sunbird RC?
 

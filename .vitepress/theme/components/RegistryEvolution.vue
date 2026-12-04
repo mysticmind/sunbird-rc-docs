@@ -2,7 +2,7 @@
 // The four types of registries as a vertical timeline: era on the left, a line with a dot per type,
 // and the type's title and summary on the right; the order gives the type number, so it is not repeated.
 // The current type (Type 4) has the brand-coloured dot.
-// Same eras, types and wording as the image it replaces on help/electronic-registries/evolution-electronic-registries.md.
+// Same eras, types and wording as the image it replaces on the Evolution section of learn/registries.md.
 const steps = [
   { era: 'Last century', title: 'Manual and offline', detail: 'Paper records' },
   { era: "80's to early 90's", title: 'Digital but offline', detail: 'Digital registry database, purely for internal use' },

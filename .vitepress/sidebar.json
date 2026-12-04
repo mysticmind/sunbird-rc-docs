@@ -7,44 +7,54 @@
         "link": "/learn/where-to-start"
       },
       {
-        "text": "Overview",
-        "link": "/learn/overview"
+        "text": "Understand",
+        "items": [
+          {
+            "text": "Overview",
+            "link": "/learn/overview"
+          },
+          {
+            "text": "How it works",
+            "link": "/learn/how-it-works"
+          },
+          {
+            "text": "Registries explained",
+            "link": "/learn/registries"
+          },
+          {
+            "text": "Verifiable credentials explained",
+            "link": "/learn/verifiable-credentials"
+          }
+        ]
       },
       {
-        "text": "Why Sunbird RC",
-        "link": "/learn/why-do-we-need-sunbird-rc"
-      },
-      {
-        "text": "What you get and what you build",
-        "link": "/learn/what-you-get-and-what-you-build"
-      },
-      {
-        "text": "Core capabilities",
-        "link": "/learn/core-capabilities"
-      },
-      {
-        "text": "Standards and interoperability",
-        "link": "/learn/standards-and-interoperability"
-      },
-      {
-        "text": "How it works",
-        "link": "/learn/workflows"
-      },
-      {
-        "text": "Possibilities",
-        "link": "/learn/possibilities"
-      },
-      {
-        "text": "Use case Walkthroughs",
-        "link": "/learn/use-case-walkthroughs"
-      },
-      {
-        "text": "Adopters",
-        "link": "/learn/adopters"
-      },
-      {
-        "text": "Roadmap",
-        "link": "/learn/roadmap"
+        "text": "Evaluate",
+        "items": [
+          {
+            "text": "Core capabilities",
+            "link": "/learn/core-capabilities"
+          },
+          {
+            "text": "Standards and interoperability",
+            "link": "/learn/standards-and-interoperability"
+          },
+          {
+            "text": "What you get and what you build",
+            "link": "/learn/what-you-get-and-what-you-build"
+          },
+          {
+            "text": "Use cases",
+            "link": "/learn/use-cases"
+          },
+          {
+            "text": "Adopters",
+            "link": "/learn/adopters"
+          },
+          {
+            "text": "Roadmap",
+            "link": "/learn/roadmap"
+          }
+        ]
       }
     ]
   },
@@ -501,72 +511,6 @@
         "link": "/help/terminology"
       },
       {
-        "text": "Verifiable credentials",
-        "link": "/help/verifiable-credentials",
-        "collapsed": true,
-        "items": [
-          {
-            "text": "What issues will verifiable credentials address?",
-            "link": "/help/verifiable-credentials/what-issues-will-verifiable-credentials-address"
-          },
-          {
-            "text": "What are the key roles in verifiable credentials?",
-            "link": "/help/verifiable-credentials/what-are-the-key-roles-in-verifiable-credentials"
-          },
-          {
-            "text": "What are the components of verifiable credentials?",
-            "link": "/help/verifiable-credentials/what-are-the-components-of-verifiable-credentials"
-          },
-          {
-            "text": "What are the benefits of verifiable credentials?",
-            "link": "/help/verifiable-credentials/what-are-the-benefits-of-verifiable-credentials"
-          },
-          {
-            "text": "Digital credentials vs verifiable credentials",
-            "link": "/help/verifiable-credentials/digital-credentials-vs-verifiable-credentials"
-          },
-          {
-            "text": "QR code vs verifiable QR code",
-            "link": "/help/verifiable-credentials/qr-code-vs-verifiable-qr-code"
-          },
-          {
-            "text": "Use cases",
-            "link": "/help/verifiable-credentials/use-cases"
-          }
-        ]
-      },
-      {
-        "text": "Electronic registries",
-        "link": "/help/electronic-registries",
-        "collapsed": true,
-        "items": [
-          {
-            "text": "Evolution of electronic registries",
-            "link": "/help/electronic-registries/evolution-electronic-registries"
-          },
-          {
-            "text": "What issues will electronic registries address?",
-            "link": "/help/electronic-registries/what-issues-will-electronic-registries-address"
-          },
-          {
-            "text": "Benefits of electronic registries",
-            "link": "/help/electronic-registries/benefits-of-electronic-registries"
-          },
-          {
-            "text": "Registry vs database",
-            "link": "/help/electronic-registries/registry-vs-database"
-          },
-          {
-            "text": "Design principles",
-            "link": "/help/electronic-registries/design-principles"
-          },
-          {
-            "text": "Use cases",
-            "link": "/help/electronic-registries/use-cases"
-          }
-        ]
-      },
-      {
         "text": "Open source attributions",
         "link": "/help/external-open-source-software-attributions"
       }
@@ -582,10 +526,6 @@
       {
         "text": "Contributing",
         "link": "/community/contributing"
-      },
-      {
-        "text": "Contribution guidebook",
-        "link": "/community/contribution-guidebook"
       },
       {
         "text": "Code of Conduct",

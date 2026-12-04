@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Use cases for verifiable credentials, as a visual index of the numbered list under it on
-// help/verifiable-credentials/use-cases.md: the same seven use cases in the same order, each with an icon and examples.
+// learn/use-cases.md (Verifiable credentials): the same seven use cases in the same order, each with an icon and examples.
 // It replaces a slide of illustrations whose examples (driving licences, land records, teacher credentials,
 // proof of skill) are folded into the matching use cases here.
 import { icon } from './icons'

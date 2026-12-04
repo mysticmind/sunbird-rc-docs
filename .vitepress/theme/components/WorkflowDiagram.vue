@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The Sunbird RC flow, from a registry record to a verified credential, drawn like the original slide:
 // three columns (Registry, Credential issuance, Verification and wallets) joined by labelled arrows.
-// Same steps and labels as the slide it replaces on learn/workflows.md.
+// Same steps and labels as the slide it replaces on learn/how-it-works.md.
 import { icon } from './icons'
 
 const svg = (name: string, size = 18) => icon(name, size)

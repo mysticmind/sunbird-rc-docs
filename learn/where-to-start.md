@@ -11,9 +11,9 @@ A short path through the docs for each role, in the order to read it. Each one g
 
 Decide whether Sunbird RC fits your programme.
 
-1. [Why Sunbird RC](/learn/why-do-we-need-sunbird-rc): the problems it solves.
+1. [Why Sunbird RC](/learn/overview#why-sunbird-rc): the problems it solves. New to the ideas? [Registries explained](/learn/registries) and [Verifiable credentials explained](/learn/verifiable-credentials) cover the basics.
 2. [Core capabilities](/learn/core-capabilities): what Registry and Credentials do, and the status of each capability.
-3. [Use case walkthroughs](/learn/use-case-walkthroughs): how others have applied it.
+3. [Use cases](/learn/use-cases): where it applies, with demo walkthroughs.
 4. [Adopters](/learn/adopters): who runs it today.
 5. [Roadmap](/learn/roadmap): what comes next.
 
@@ -21,11 +21,11 @@ Decide whether Sunbird RC fits your programme.
 
 Evaluate how Sunbird RC fits your systems and standards.
 
-1. [Overview](/learn/overview) and [How it works](/learn/workflows): the components and the flows between them.
+1. [Overview](/learn/overview) and [How it works](/learn/how-it-works): the components and the flows between them.
 2. [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture): the services, and what each needs.
 3. [Standards and interoperability](/learn/standards-and-interoperability): the formats, proofs, DIDs and wallet protocols it implements, and what it doesn't.
 4. [What you get and what you build](/learn/what-you-get-and-what-you-build): where Sunbird RC stops and your work starts.
-5. [Requirements](/use/requirements#registry): software versions and sizing.
+5. [Requirements](/use/requirements): software versions and sizing.
 
 ## Developer
 
@@ -52,7 +52,7 @@ Run Sunbird RC, locally and in production.
 1. [Get started](/use/getting-started): which setup you need.
 2. The Docker Compose setup for the [Registry](/registry/install/docker-compose) or [Credentials](/credentials/install/docker-compose).
 3. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/docker-compose#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/use/kubernetes).
-4. [Requirements](/use/requirements#registry): sizing.
+4. [Requirements](/use/requirements#typical-production-requirements): sizing.
 5. [Backup and restore](/registry/configure/backup-and-restore) and [Environment variables](/registry/configure/environment-variables).
 
 ## Wallet and verifier integrator

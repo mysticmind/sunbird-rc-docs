@@ -1,15 +1,80 @@
 ---
-title: "Use case Walkthroughs"
-description: "Short videos showing Sunbird RC in action for real-world use cases."
+title: "Use cases"
+description: "Where registries and verifiable credentials are used, ideas for what to build with Sunbird RC, and demo walkthroughs."
 ---
 
-# Use case Walkthroughs
+# Use cases
 
-Short videos showing Sunbird RC in action for real-world use cases.
+Where registries and verifiable credentials are used, ideas for what you can build with Sunbird RC, and short demo walkthroughs.
+For implementations in use today, see [Adopters](/learn/adopters).
+
+## Registries
+
+Electronic registries have numerous use cases across different industries and sectors. Here are some examples:
+
+1. **Property Management:** Electronic land registries can be used by governments to manage and record property ownership and transfers, as well as to provide information on property boundaries, zoning regulations, and other relevant details.
+2. **Healthcare:** Electronic health registries can be used to manage the data of healthcare professionals, health institutes, patients, track patient health data, manage medical records, and monitor public health issues, such as disease outbreaks.
+3. **Employment:** Electronic registries can be used to manage employee records, including personal information, job history, and performance evaluations.
+4. **Education:** Electronic registries can be used to manage student records, including enrollment, grades, transfer certificates, scholarships, achievements and transcripts.
+5. **Agriculture:** Electronic registries can be used to manage the data relate to lands, markets, farmers, crops and seeds etc.
+
+Overall, electronic registries offer an efficient, secure, and transparent way to manage and track different types of assets and transactions, making them useful across a wide range of industries and sectors.
+
+## Verifiable credentials
+
+<VcUseCases />
+
+Verifiable Credentials have several use cases across different industries and domains, including:
+
+1. **Student IDs and Certificates:** Verifiable credentials can be used to issue and verify academic degrees, certifications, and diplomas. This can reduce the risk of credential fraud and make it easier for employers to verify the qualifications of job candidates.
+2. **Healthcare Professional IDs and Credentials:** Verifiable credentials can be used to issue and verify medical licenses, certifications, and other healthcare-related credentials. This can help to ensure that healthcare professionals have the necessary qualifications and training thus ensuring the patient safety and better patient outcomes.
+3. **Financial Services:** Verifiable credentials can be used to verify the identity of customers and to issue and verify financial licenses and certifications. This can reduce the risk of fraud and improve compliance with regulatory requirements.
+4. **Identity Management:** Verifiable credentials can be used to issue and verify government-issued IDs, passports, and other official documents. This can improve the efficiency of government services and reduce the risk of identity theft.
+5. **Employment:** Verifiable credentials can be used to issue and verify employment credentials, such as work permits, background checks, and professional licenses. This can help employers make better hiring decisions, reduce spends and time on background verification and ensure that their employees are properly qualified and trained.
+6. **Supply Chain:** Verifiable credentials can be used to issue and verify the authenticity and provenance of products and materials in the supply chain. This can help to prevent counterfeiting, fraud, and other supply chain risks in the ecosystem.
+7. **Civic Registration:** Verifiable credentials can offer a more secure, efficient, and privacy-preserving way to issue and verify birth and death certificates, which can benefit individuals, government agencies, and other organizations involved in the process.
+
+## More possibilities
+
+<PossibilitiesDiagram />
+
+Sunbird Registry and Credentials provides a secure, scalable way to manage digital identities and credentials. Here are some of the areas where it can be used:
+
+:::: tabs
+== 🎓 Education
+
+Manage educational credentials such as degrees, certificates and diplomas.
+
+* Institutions can securely issue and verify digital credentials.
+* Students get a secure, portable way to share their achievements.
+
+== 🏥 Healthcare
+
+Manage healthcare credentials such as medical licenses, certifications and training records.
+
+* Providers can ensure their staff are qualified and competent.
+* Patients can verify the credentials of their healthcare providers.
+
+== 🏛️ Government
+
+Manage citizen identities and credentials such as driver's licenses, passports and voter registration.
+
+* Improves the efficiency and accuracy of government services.
+* Enhances the security and privacy of citizen data.
+
+== 💼 Employment
+
+Manage employment credentials such as job certifications, training records and performance reviews.
+
+* Employers can ensure their staff are qualified and competent.
+* Employees can securely share their credentials with potential employers.
+::::
+
+## Demo walkthroughs
 
 These videos walk through how Sunbird RC's Registry and Credentials components can be used for a specific domain. Each demo shows a reference flow (from creating records to issuing and verifying credentials) rather than a particular production deployment.
 
-## Education
+### Education
 
 ::::: columns
 :::: column
@@ -138,7 +203,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 ::::
 :::::
 
-## Agriculture
+### Agriculture
 
 ::::: columns
 :::: column
@@ -267,7 +332,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 ::::
 :::::
 
-## Presentation
+### Presentation
 
 <DemoVideo src="/media/presentation-8ee7c962.mp4" controls />
 
@@ -303,7 +368,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 * El resultado aparece en tu pantalla, sin perseguir documentos y sin revisiones manuales
 ::::
 
-### Try it yourself
+#### Try it yourself
 
 To get the demo credentials into your wallet, you'll need the sandbox and the demo wallet app.
 
@@ -317,7 +382,7 @@ Use one of these test accounts to get the credentials in the wallet:
 | DPS        | <krishna.sharma36@example.com> | abcd\@1234 |
 | St Stephen | <rohan.das82@yopmail.com>      | abcd\@1234 |
 
-## More demos
+### More demos
 
 * **[Sunbird RC Reference Implementations](https://github.com/Sunbird-RC/sunbird-rc-reference-implementations):** three complete showcases built on v2.1.0 (age verification, agriculture and rural credit, education and employment). They cover issuing, consent, presentation and verification, with guides to run each one locally.
 

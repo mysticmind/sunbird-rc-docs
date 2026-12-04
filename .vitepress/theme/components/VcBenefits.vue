@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // The benefits of verifiable credentials, laid out like the original slide: "Verifiable Credentials" in a
 // circle in the middle, with four benefits curving down each side of it.
-// Same eight benefits as the image it replaces on help/verifiable-credentials/what-are-the-benefits-of-verifiable-credentials.md;
+// Same eight benefits as the image it replaces on the Benefits section of learn/verifiable-credentials.md;
 // the list under it on that page explains them.
 import { icon } from './icons'
 
