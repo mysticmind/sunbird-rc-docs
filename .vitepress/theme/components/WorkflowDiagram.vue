@@ -1,7 +1,8 @@
 <script setup lang="ts">
-// The Sunbird RC flow, from a registry record to a verified credential, drawn like the original slide:
-// three columns (Registry, Credential issuance, Verification and wallets) joined by labelled arrows.
-// Same steps and labels as the slide it replaces on learn/how-it-works.md.
+// The Sunbird RC flow, from a trusted record to a verified credential, as four columns that match the steps on
+// learn/how-it-works.md: Registry (optional), Credentials, Holder and Verifier, joined by labelled arrows.
+// Registry and Credentials are Sunbird RC (solid headers); the holder's wallet and the verifier are outside it
+// (outlined headers).
 import { icon } from './icons'
 
 const svg = (name: string, size = 18) => icon(name, size)
@@ -9,57 +10,61 @@ const svg = (name: string, size = 18) => icon(name, size)
 
 <template>
   <div class="wf-wrap">
-    <div class="wf" role="img" aria-label="Sunbird RC workflow. Registry: an existing registry such as an HRMS or internal portal is registrified, and users are onboarded. Via API or link, records go to credential issuance: build a VC, or send a claim; both are reviewed and attested, then the VC is issued. The VC is presented to an accepting party, who scans and verifies it, or the holder accesses it via an eLocker or wallet.">
-      <!-- Registry -->
+    <div class="wf" role="img" aria-label="Sunbird RC workflow, in four steps. 1, Registry, optional: users are onboarded by self-registration, invitation or an existing registry, and records can be attested. 2, Credentials: a record from the Registry, or from your own system through the API, is issued as a signed verifiable credential. 3, Holder: the credential goes to a wallet or eLocker, by OpenID4VCI or download. 4, Verifier: the holder presents it by QR code or OpenID4VP, and the verifier checks its signature and status.">
+      <!-- 1. Registry -->
       <section class="wf-col">
-        <p class="wf-head">Registry</p>
+        <p class="wf-head"><span class="wf-num">1</span><span>Registry<small>Optional</small></span></p>
         <div class="wf-panel">
-          <div class="wf-node"><span class="wf-icon" v-html="svg('userPlus')" /><span>User onboard</span></div>
-          <div class="wf-step"><span class="wf-arrow" v-html="svg('arrowUp', 16)" /><span class="wf-tag">Registrify</span></div>
-          <div class="wf-node"><span class="wf-icon" v-html="svg('database')" /><span>Existing registry<small>HRMS / internal portal</small></span></div>
+          <div class="wf-node"><span class="wf-icon" v-html="svg('userPlus')" /><span>Onboard users<small>Self-registration, invitation or an existing registry</small></span></div>
+          <div class="wf-step"><span class="wf-arrow" v-html="svg('arrowDown', 16)" /></div>
+          <div class="wf-node"><span class="wf-icon" v-html="svg('clipboardCheck')" /><span>Attest records<small>Optional</small></span></div>
         </div>
       </section>
 
       <div class="wf-gutter">
-        <span class="wf-tag">Via API / link</span>
+        <span class="wf-tag">Record</span>
         <span class="wf-arrow wf-arrow-x" v-html="svg('arrowRight', 20)" />
       </div>
 
-      <!-- Credential issuance -->
+      <!-- 2. Credentials -->
       <section class="wf-col">
-        <p class="wf-head">Credential issuance</p>
+        <p class="wf-head"><span class="wf-num">2</span>Credentials</p>
         <div class="wf-panel">
-          <div class="wf-pair">
-            <div class="wf-node"><span class="wf-icon" v-html="svg('fileText')" /><span>Build VC</span></div>
-            <div class="wf-node"><span class="wf-icon" v-html="svg('send')" /><span>Send claim</span></div>
-          </div>
+          <div class="wf-node"><span class="wf-icon" v-html="svg('database')" /><span>Or your own system<small>Through the API</small></span></div>
           <div class="wf-step"><span class="wf-arrow" v-html="svg('arrowDown', 16)" /></div>
-          <div class="wf-node"><span class="wf-icon" v-html="svg('clipboardCheck')" /><span>Review and attest</span></div>
-          <div class="wf-step"><span class="wf-arrow" v-html="svg('arrowDown', 16)" /></div>
-          <div class="wf-node wf-key"><span class="wf-icon" v-html="svg('award')" /><span>Issue VC</span></div>
+          <div class="wf-node wf-key"><span class="wf-icon" v-html="svg('award')" /><span>Issue a signed VC<small>JSON-LD, JWT or SD-JWT</small></span></div>
         </div>
       </section>
 
       <div class="wf-gutter">
-        <span class="wf-tag">Present VC to accepting party</span>
+        <span class="wf-tag">Offer or download</span>
         <span class="wf-arrow wf-arrow-x" v-html="svg('arrowRight', 20)" />
       </div>
 
-      <!-- Verification and wallets -->
+      <!-- 3. Holder -->
       <section class="wf-col">
-        <p class="wf-head">Verification and wallets</p>
-        <div class="wf-panel wf-panel-split">
-          <div class="wf-pair wf-pair-arrow">
-            <div class="wf-node"><span class="wf-icon" v-html="svg('scan')" /><span>Scan</span></div>
-            <span class="wf-arrow" v-html="svg('arrowRight', 16)" />
-            <div class="wf-node"><span class="wf-icon" v-html="svg('circleCheck')" /><span>Verify</span></div>
-          </div>
+        <p class="wf-head wf-head-out"><span class="wf-num">3</span>Holder</p>
+        <div class="wf-panel">
+          <div class="wf-node"><span class="wf-icon" v-html="svg('wallet')" /><span>Wallet or eLocker<small>Receives the VC by OpenID4VCI, or as a download</small></span></div>
         </div>
-        <div class="wf-panel wf-panel-split">
-          <div class="wf-node"><span class="wf-icon" v-html="svg('wallet')" /><span>Access via eLockers / wallet</span></div>
+      </section>
+
+      <div class="wf-gutter">
+        <span class="wf-tag">Present</span>
+        <span class="wf-arrow wf-arrow-x" v-html="svg('arrowRight', 20)" />
+      </div>
+
+      <!-- 4. Verifier -->
+      <section class="wf-col">
+        <p class="wf-head wf-head-out"><span class="wf-num">4</span>Verifier</p>
+        <div class="wf-panel">
+          <div class="wf-node"><span class="wf-icon" v-html="svg('scan')" /><span>Scan or request<small>QR code, or OpenID4VP</small></span></div>
+          <div class="wf-step"><span class="wf-arrow" v-html="svg('arrowDown', 16)" /></div>
+          <div class="wf-node"><span class="wf-icon" v-html="svg('circleCheck')" /><span>Verify<small>Signature and status</small></span></div>
         </div>
       </section>
     </div>
+    <p class="wf-note"><span class="wf-swatch" /> Sunbird RC <span class="wf-swatch wf-swatch-out" /> Outside Sunbird RC</p>
   </div>
 </template>
 
@@ -67,7 +72,7 @@ const svg = (name: string, size = 18) => icon(name, size)
 .wf-wrap { container-type: inline-size; margin: 24px 0 8px; }
 .wf {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) 64px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr) 60px minmax(0, 1fr) 60px minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -78,14 +83,37 @@ const svg = (name: string, size = 18) => icon(name, size)
 
 /* Solid header band, matching the Core Capabilities diagram: white text on rust, 5.7:1 */
 .wf-head {
-  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1.5px solid #a84a2a;
   border-radius: 10px;
   background: #a84a2a;
   color: #fff;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 600;
   text-align: center;
 }
+.wf-head small { display: block; font-size: 11.5px; font-weight: 500; line-height: 1.2; }
+/* Outside Sunbird RC: the same band, outlined */
+.wf-head-out { background: transparent; color: var(--vp-c-text-1); }
+.dark .wf-head-out { border-color: var(--vp-c-brand-1); }
+.wf-num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  color: #a84a2a;
+  font-size: 12px;
+  font-weight: 700;
+}
+.wf-head-out .wf-num { background: #a84a2a; color: #fff; }
 
 .wf-panel {
   flex: 1;
@@ -94,7 +122,7 @@ const svg = (name: string, size = 18) => icon(name, size)
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 16px 10px;
+  padding: 16px 8px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 10px;
   background: var(--vp-c-bg);
@@ -128,10 +156,6 @@ const svg = (name: string, size = 18) => icon(name, size)
 .dark .wf-key .wf-icon { color: #1b1b1f; }
 .wf-icon :deep(svg), .wf-arrow :deep(svg) { display: block; }
 
-.wf-pair { display: flex; justify-content: center; align-items: flex-start; gap: 14px; }
-.wf-pair-arrow { align-items: center; gap: 8px; }
-.wf-pair-arrow .wf-arrow { margin-top: -18px; } /* line up with the icons, not the labels */
-
 .wf-step { display: flex; align-items: center; gap: 6px; }
 .wf-arrow { color: var(--vp-c-text-3); }
 
@@ -142,7 +166,7 @@ const svg = (name: string, size = 18) => icon(name, size)
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 44px 4px 0; /* clear the header bands, so the arrow points at the panels */
+  padding: 58px 2px 0; /* clear the header bands, so the arrow points at the panels */
 }
 .wf-tag {
   font-size: 11.5px;
@@ -153,8 +177,22 @@ const svg = (name: string, size = 18) => icon(name, size)
 }
 .wf-arrow-x { color: var(--vp-c-text-2); }
 
+/* Key: which columns are Sunbird RC */
+.wf-wrap .wf-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--vp-c-text-2);
+}
+.wf-swatch { width: 14px; height: 10px; border: 1.5px solid #a84a2a; border-radius: 3px; background: #a84a2a; }
+.wf-swatch-out { margin-left: 10px; background: transparent; }
+
 /* Narrow spaces (phones, or a narrow text column): the columns stack and the arrows point down */
-@container (max-width: 599px) {
+@container (max-width: 639px) {
   .wf { grid-template-columns: minmax(0, 1fr); }
   .wf-gutter { flex-direction: row-reverse; justify-content: center; gap: 8px; padding: 10px 0; }
   .wf-arrow-x { transform: rotate(90deg); }
