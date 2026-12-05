@@ -19,7 +19,7 @@ The act of verifying a claim.
 Checking and approving data in a record, signed digitally by an authorised person or organisation (whose own identity is typically held in another registry). In the Registry, attestation policies define who attests what, and the Claims service tracks each request. See [Attestation policies](/registry/schemas/attestation-policies).
 
 ### Audit {#audit}
-A record of who read or changed what, and when. The Registry can keep one per entity.
+A record of who read or changed what, and when. The Registry keeps one for each entity type that has an audit schema (see [Security and privacy](/learn/security-and-privacy#registry)).
 
 ## C
 
@@ -27,7 +27,7 @@ A record of who read or changed what, and when. The Registry can keep one per en
 A statement made by or about an actor that can be verified. In the Registry, a claim is a request to have part of a record attested.
 
 ### Consent {#consent}
-An actor's approval for another person or system to see their data for a purpose. In the Registry, fields can be shared only with consent.
+An actor's approval for another person or system to see their data for a purpose. In the Registry, a record's owner approves which of its private fields an application can read.
 
 ### Credential {#credential}
 A digital record of a qualification, achievement, fact or right, issued to an actor so they can prove it. When it is signed so that anyone can check it, it is a [verifiable credential](#verifiable-credential).
@@ -100,7 +100,7 @@ The signature and its details (who signed, when, with which key) that make a cre
 Enrolling an actor into a registry, by an administrator, by invitation, or by the actor themselves.
 
 ### Registry {#registry}
-A system that acts as a single source of truth for a set of actors: it holds their attributes in a trusted (attested) and auditable way, under their control, so they can prove facts about themselves with their consent. Sunbird RC's Registry component builds one from a [schema](#schema). See [Registries explained](/learn/registries).
+A system that acts as a single source of truth for a set of actors: it holds their attributes in an attested and audited way, lets owners see and update their own records, and shares data with their consent. Sunbird RC's Registry component builds one from a [schema](#schema). See [Registries explained](/learn/registries).
 
 ### Revocation {#revocation}
 Withdrawing a credential so that it no longer verifies. In Sunbird RC {{version:credentials}}, a revoked credential is reported as revoked when verified by id through the issuing deployment. See [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
@@ -111,10 +111,10 @@ Withdrawing a credential so that it no longer verifies. In Sunbird RC {{version:
 A machine-readable definition of data. In the Registry, a JSON Schema per entity, with Sunbird RC's `_osConfig` settings for privacy, ownership and attestation. See [Create your own schemas](/registry/schemas/creating-your-own-schemas).
 
 ### Selective disclosure {#selective-disclosure}
-Presenting only some of a credential's claims, for example a date of birth but not an address. The `vc+sd-jwt` format supports it.
+Presenting only some of a credential's claims, for example a date of birth but not an address. The `vc+sd-jwt` format supports it, and `mso_mdoc` (experimental).
 
 ### Signature V1 and V2 {#signature-v1-and-v2}
-The two ways the Registry signs credentials from its records. V2 uses the Credentials services and DIDs; V1, the older certificate signer, is legacy.
+The two ways the Registry signs credentials from its records. V2 uses the Credentials services and DIDs; V1, the older certificate signer, is legacy but still the Registry's default setting.
 
 ### Status list {#status-list}
 A published list, one bit per credential, that lets anyone check whether a credential was revoked. Sunbird RC's RevocationList2020 status list doesn't work in {{version:credentials}}.
@@ -131,7 +131,7 @@ The primary system for a set of transactions, with its workflows and user interf
 HashiCorp Vault, which keeps issuers' private keys for the Credentials services. The Identity service reads a key from it to sign; no API ever returns a private key.
 
 ### Verifiable credential {#verifiable-credential}
-A [credential](#credential) signed by its [issuer](#issuer) so that anyone can check who issued it and that it hasn't been changed, without asking the issuer. See [Verifiable credentials explained](/learn/verifiable-credentials).
+A [credential](#credential) signed by its [issuer](#issuer), so a verifier can check who issued it and that it hasn't been changed. Anyone can, when the issuer has a `did:web` DID; with Sunbird RC's default `did:rcw`, the check goes through the issuer's deployment. See [Verifiable credentials explained](/learn/verifiable-credentials).
 
 ### Verifier {#verifier}
 The person or organisation that checks a credential: an employer, an exam board, a service.
