@@ -19,7 +19,9 @@ How the setups these docs describe are tested, for maintainers. The reader-facin
 | Expect | Nothing new: a failure is a regression, fix it before publishing | Some Unclear and Nit findings every time: a new reader notices different things |
 
 When an audit finds a kind of problem that could come back, turn it into a regression check, so it can't: the page
-check (`scripts/pages/check.mjs`) came from the audits' zsh comment and port-forward findings.
+check (`scripts/pages/check.mjs`) came from the audits' zsh comment, port-forward and unclosed code block findings.
+Keep the audits for what needs a reader (finding the way, clarity, gaps); anything a script can check, such as the
+example scripts passing against each setup, belongs in the regression checks.
 
 ## When a scenario passes
 
@@ -27,13 +29,25 @@ A scenario **passes** when every check in [`scenarios.md`](scenarios.md) holds a
 the page as written fails) and no **Wrong** (the page states something untrue). Those two are fixed before the next
 release goes out, and the scenario is run again.
 
-**Unclear** and **Nit** findings don't fail a run. Triage them: fix the ones that would really trip a reader up (a
-step that needs knowledge the page doesn't give, a command that misleads), and keep the rest in [`backlog.md`](backlog.md) for the next
-time the page is edited. Fixing every one as it comes up keeps rewriting pages, and each rewrite can bring new small
-problems of its own.
+**Unclear** and **Nit** findings don't fail a run, and they aren't fixed during a round: they go to
+[`backlog.md`](backlog.md). After the round, fix the ones that would really trip a reader up (a step that needs
+knowledge the page doesn't give, a command that misleads) in one batch, and test that batch once (see below). Fixing
+each one as it comes up keeps rewriting pages, and each rewrite brings new findings of its own: in the fourth round,
+one fix to an Unclear finding broke a code block, which the next run then found.
 
 A finding in Sunbird RC itself, not the docs, is stated on the page where it matters and added to the list of upstream
 fixes.
+
+## When the docs for a release are done
+
+The docs for a release are **done** when one full round (every scenario) has no Blocker and no Wrong finding, or
+when the only ones it had are fixed and their scenarios pass again. Then stop: another full round would only find
+new Unclear and Nit points, because each reader notices different things.
+
+After that, **test only what changes.** A batch of backlog fixes, or any edit to a page, example or the chart, gets
+the regression checks, plus the scenarios that cover what changed (each scenario lists its pages in
+[`scenarios.md`](scenarios.md)), not all of them. A full round is for a new release, or a change to a setup as a
+whole (its services, its chart, its scripts).
 
 ## How to run an audit
 
@@ -41,9 +55,13 @@ fixes.
    from a new, empty folder, using only the pages and the files they link to. An agent or a colleague who hasn't
    worked on the change is best: give them [`audit-brief.md`](audit-brief.md) with the scenario filled in.
 2. **One scenario at a time.** The Compose setups share ports, and the Helm setups share a namespace.
-3. **Record findings** as Blocker, Wrong, Unclear or Nit, with the page, the command and the actual output.
-4. **Fix the Blockers and Wrongs, publish, and run the scenario again** until it passes. Triage the rest.
-5. **Clean up completely**, and leave anything else on the machine or cluster as you found it.
+3. **Freeze the content during a round.** Make no other changes to the pages, examples or chart until the round
+   ends, apart from Blocker and Wrong fixes. A rewrite in the middle of the fourth round (the example scripts, from
+   shell to Python) meant the later runs tested new content, and found new things in it.
+4. **Record findings** as Blocker, Wrong, Unclear or Nit, with the page, the command and the actual output.
+5. **Fix the Blockers and Wrongs, publish, and run the scenario again** until it passes. The rest go to the
+   backlog.
+6. **Clean up completely**, and leave anything else on the machine or cluster as you found it.
 
 ## Environment
 
@@ -60,4 +78,4 @@ compare afterwards.
 | --- | --- | --- |
 | 2026-12-04 | Registry v2.1.0, Credentials v2.1.0.1 | Two full rounds of all scenarios; every finding fixed in the docs, the examples or the chart. Problems in Sunbird RC itself are listed on Tested setups, and kept for upstream pull requests |
 | 2026-12-04 | Registry v2.1.0, Credentials v2.1.0.1 | A third round from this runbook (its brief and scenarios as written, including the API contract checks): every scenario passed; fixes for pasting into zsh, port-forward timing, the Transit unsealer, a private CA on the client, and the Verify API's revoked-credential response |
-| 2026-12-05 | Registry v2.1.0, Credentials v2.1.0.1 | A fourth round, against the published site, with the example scripts in Python (runs 4 to 6 after the switch): every scenario passed. One Blocker, fixed: the Transit step created its Secret before the `vault` namespace. Other fixes: OID4VC's signing DID after a Vault switch (the chart waits for Identity and adds `oid4vc.issuerDid`), checks for schemas, your CA and Keycloak HA on the Helm trial, the Vault wait in production, a self-signed certificate command, and an unclosed code block (now caught by the page check) |
+| 2026-12-05 | Registry v2.1.0, Credentials v2.1.0.1 | A fourth round, against the published site, with the example scripts in Python (runs 4 to 6 after the switch): every scenario passed. One Blocker, fixed: the Transit step created its Secret before the `vault` namespace. Other fixes: OID4VC's signing DID after a Vault switch (the chart waits for Identity and adds `oid4vc.issuerDid`), checks for schemas, your CA and Keycloak HA on the Helm trial, the Vault wait in production, a self-signed certificate command, and an unclosed code block (now caught by the page check). The last full round for this release: to finish, run scenario 5's Transit step again with its fix |
