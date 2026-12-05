@@ -16,7 +16,7 @@ Registry release with a Credentials release it is listed with:
 
 *2026-08-10 · features, fixes*
 
-Adds an optional, off-by-default hook that creates an OpenID4VCI wallet offer after the registry issues a credential (`oid4vc_enabled`, `oid4vc_offer_url`), nginx routes for the optional `oid4vc-service`, and a second round of CVE fixes. For the Credentials side of this tag, see the [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0).
+Adds an optional, off-by-default hook that asks for an OpenID4VCI wallet offer after the registry issues a credential (`oid4vc_enabled`, `oid4vc_offer_url`; the offer is only logged, so holders can't use it), nginx routes for the optional `oid4vc-service`, and a second round of CVE fixes. For the Credentials side of this tag, see the [Credentials v2.1.0 release notes](/credentials/releases/v2.1.0).
 
 ::: card
 [v2.1.0](/registry/releases/v2.1.0)

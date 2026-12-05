@@ -52,7 +52,7 @@ The optional [OID4VC service](/help/terminology#oid4vc-service) lets standards-b
 :::: tabs
 == Issuance (OpenID4VCI)
 
-1. The issuer's system creates an offer (or the Registry does, after issuing, with `oid4vc_enabled`), shown as a QR code or link.
+1. The issuer's system creates an offer, shown as a QR code or link. (The Registry's own offer hook, `oid4vc_enabled`, doesn't give holders a usable offer in v2.1.0, so create offers yourself.)
 2. The wallet exchanges the offer's single-use code for an access token and a nonce.
 3. The wallet signs the nonce to prove it holds a key, and receives the signed credential in any format, mdoc included (experimental).
 

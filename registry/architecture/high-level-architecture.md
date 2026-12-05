@@ -84,7 +84,7 @@ Always needed. It generates REST APIs from your schemas, applies the schema's au
 | **File storage** | Stores files attached to records, in MinIO or any S3-compatible store (`filestorage_enabled`; see the [File storage API](/registry/api-reference/file-storage-api)) | File attachments |
 
 ::: info Signed credentials and wallets
-With [Signature V2](/help/terminology#signature-v1-and-v2), the Registry signs credentials through the Credentials services (identity, [credential schema](/help/terminology#credential-schema) and credentials, with keys in [Vault](/help/terminology#vault)). From v2.1.0 it can also have `oid4vc-service` create [wallet](/help/terminology#wallet) offers (`oid4vc_enabled`). See the [Credentials architecture](/credentials/architecture/high-level-architecture).
+With [Signature V2](/help/terminology#signature-v1-and-v2), the Registry signs credentials through the Credentials services (identity, [credential schema](/help/terminology#credential-schema) and credentials, with keys in [Vault](/help/terminology#vault)). From v2.1.0 it has a hook to have `oid4vc-service` create [wallet](/help/terminology#wallet) offers (`oid4vc_enabled`), but the offer is only logged, so holders can't use it. See the [Credentials architecture](/credentials/architecture/high-level-architecture).
 :::
 
 ## Clients and user interface

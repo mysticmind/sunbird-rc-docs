@@ -48,7 +48,7 @@ A single source of truth, run by the authority that owns the data. Its seven cor
 
 ## Using Registry and Credentials together
 
-A registry issues verifiable credentials from its own records: its signing and DIDs ([Signature V2](/help/terminology#signature-v1-and-v2)) come from the Credentials services, and it can hand credentials to wallets through the OID4VC service.
+A registry issues verifiable credentials from its own records: its signing and DIDs ([Signature V2](/help/terminology#signature-v1-and-v2)) come from the Credentials services. To put those credentials in wallets, create offers with the OID4VC service: the Registry's own offer hook (`oid4vc_enabled`) only logs the offer in v2.1.0.
 
 ## In development
 
