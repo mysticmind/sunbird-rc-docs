@@ -4,25 +4,32 @@ title: "Roadmap"
 
 # Roadmap
 
-Sunbird RC is one package with two components, Registry and Credentials, which can be used on their own or together. Each component has its own release line. This page shows what is released today, what comes next, and what is planned later for each.
+What is released today, and what comes next, for each component (each has its own release line).
 
 ## Status labels
 
 {{capability-statuses}}
 
-The status of each capability is on [Core capabilities](/learn/core-capabilities#capability-matrix).
+Each capability's status: [Core capabilities](/learn/core-capabilities#capability-matrix).
 
 ## Current
 
-* **Credentials v2.1.0.1**: Released, a patch on v2.1.0 that runs with Registry v2.1.0. See the [v2.1.0.1 release notes](/credentials/releases/v2.1.0.1).
-* **Registry v2.1.0**: Released. See the [v2.1.0 release notes](/registry/releases/v2.1.0).
+* **Credentials v2.1.0.1**: a patch on v2.1.0 that runs with Registry v2.1.0. See the [release notes](/credentials/releases/v2.1.0.1).
+* **Registry v2.1.0**: see the [release notes](/registry/releases/v2.1.0).
 
 ## Next
 
-* **Authority Service** (Registry + Credentials) {{status:authority-service}} A domain-neutral administrative layer for multi-tenant access control, configuration and record review. Target release to be confirmed. See [Authority Service](/learn/core-capabilities#authority-service).
+**Merged, not yet released.** On `sunbird-rc-core`'s main branch since v2.1.0.1, in no release yet, and not tested by these docs:
 
-The full scope of the next release of each component will be published here.
+* **Status lists fixed:** allocating an entry no longer fails, so credentials get a revocation status entry; SD-JWT VCs carry `credentialStatus`; the list length is configurable (`STATUS_LIST_LENGTH`).
+* **OpenID4VP:** DIF Presentation Exchange (`presentation_definition`) alongside DCQL.
+* **Inji Wallet:** compatibility fixes for OpenID4VCI and OpenID4VP.
+* **Tests:** test suites for the Credentials services, and a Postman collection for adopters.
+
+**In development:**
+
+* **Authority Service** (Registry + Credentials) {{status:authority-service}}: multi-tenant access control, configuration and record review. Target release to be confirmed. See [Authority Service](/learn/core-capabilities#authority-service).
 
 ## Later
 
-Longer-term items will be published here. Follow progress and propose items on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
+Propose and follow items on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
