@@ -4,7 +4,7 @@ title: "Environment variables"
 
 # Environment variables
 
-The Registry exposes its behavior almost entirely through environment variables. This is the full property reference, kept separate from the [Configuration Reference](/registry/configure/configuration-files), which covers the frontend/proxy/audit/notification/view-template config *files* rather than registry-core env vars.
+The settings of the Registry and its supporting services. The Registry's are checked against its `application.yml` in {{version:registry}}; the config *files* (audit, notifications, view templates) are on [Configuration files](/registry/configure/configuration-files).
 
 ::: warning
 The **Certificate Api service** and **Certificate signer service** sections below cover `certificate-api` and `certificate-signer`. Their source is no longer in the `services/` directory of `sunbird-rc-core`, but their published images are still used by the Signature V1 stack (`docker-compose-v1.yml`), and the registry reaches them through `sign_url`, `verify_url` and `pdf_url`. With Signature V2, signing is handled by the Credentials services instead.
@@ -58,6 +58,7 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `sunbird_sso_url`                                                                                                                        | identity-provider connection URL                                                                                              |
 | `sunbird_sso_admin_client_id`                                                                                                            | admin client ID                                                                                                               |
 | `sunbird_sso_admin_client_secret`                                                                                                        | secret for the above admin client                                                                                             |
+| `sunbird_sso_publickey` | must be set, even to an empty value: the Registry's configuration reads it at startup. The setups set it empty |
 | `sunbird_keycloak_user_set_password`                                                                                                     | boolean: set a default password for new entity owners                                                                        |
 | `sunbird_keycloak_user_password`                                                                                                         | the default password, if the above is true                                                                                    |
 | `identity_user_actions`                                                                                                                  | identity-provider actions to trigger, e.g. `VERIFY_EMAIL`, `UPDATE_PROFILE`, `UPDATE_PASSWORD`, `TERMS_AND_CONDITIONS`        |
