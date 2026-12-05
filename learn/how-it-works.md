@@ -9,11 +9,11 @@ How users, [issuers](/help/terminology#issuer), [holders](/help/terminology#hold
 
 <WorkflowDiagram />
 
-Sunbird RC handles the first two steps; the holder's wallet and the verifier are outside it. Start at either component: with the Registry, records flow from it into issuance; with Credentials alone, issuance starts from your own [system of record](/help/terminology#system-of-record).
+Sunbird RC handles the first two steps; the holder's wallet and the verifier are outside it. Registry and Credentials each work on their own, or together: with the Registry, records flow from it into issuance; with Credentials on its own, issuance starts from your own [system of record](/help/terminology#system-of-record).
 
 :::: steps
 ::: step
-### Registration and onboarding (Registry, optional)
+### Registration and onboarding (Registry)
 
 Users join by self-registration, by invitation, or through integration with an existing system such as an HRMS. A record can then be [attested](/help/terminology#attestation): an attester named in the schema approves or rejects a claim about it (see [Attestation policies](/registry/schemas/attestation-policies)).
 :::

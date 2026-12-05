@@ -10,10 +10,10 @@ const svg = (name: string, size = 18) => icon(name, size)
 
 <template>
   <div class="wf-wrap">
-    <div class="wf" role="img" aria-label="Sunbird RC workflow, in four steps. 1, Registry, optional: users are onboarded by self-registration, invitation or an existing registry, and records can be attested. 2, Credentials: a record from the Registry, or from your own system through the API, is issued as a signed verifiable credential. 3, Holder: the credential goes to a wallet or eLocker, by OpenID4VCI or download. 4, Verifier: the holder presents it by QR code or OpenID4VP, and the verifier checks its signature and status.">
+    <div class="wf" role="img" aria-label="Sunbird RC workflow, in four steps. Registry and Credentials each work on their own, or together. 1, Registry: users are onboarded by self-registration, invitation or an existing registry, and records can be attested. 2, Credentials: a record from the Registry, or from your own system through the API, is issued as a signed verifiable credential. 3, Holder: the credential goes to a wallet or eLocker, by OpenID4VCI or download. 4, Verifier: the holder presents it by QR code or OpenID4VP, and the verifier checks its signature and status.">
       <!-- 1. Registry -->
       <section class="wf-col">
-        <p class="wf-head"><span class="wf-num">1</span><span>Registry<small>Optional</small></span></p>
+        <p class="wf-head"><span class="wf-num">1</span>Registry</p>
         <div class="wf-panel">
           <div class="wf-node"><span class="wf-icon" v-html="svg('userPlus')" /><span>Onboard users<small>Self-registration, invitation or an existing registry</small></span></div>
           <div class="wf-step"><span class="wf-arrow" v-html="svg('arrowDown', 16)" /></div>
@@ -64,7 +64,7 @@ const svg = (name: string, size = 18) => icon(name, size)
         </div>
       </section>
     </div>
-    <p class="wf-note"><span class="wf-swatch" /> Sunbird RC <span class="wf-swatch wf-swatch-out" /> Outside Sunbird RC</p>
+    <p class="wf-note"><span class="wf-swatch" /> Sunbird RC: Registry and Credentials each work on their own, or together <span class="wf-swatch wf-swatch-out" /> Outside Sunbird RC</p>
   </div>
 </template>
 
