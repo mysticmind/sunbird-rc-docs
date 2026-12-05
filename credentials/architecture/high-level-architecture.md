@@ -20,48 +20,54 @@ The microservices behind Sunbird RC Credentials, and how identity, schema, issua
 
 ```mermaid
 flowchart TB
-    Ingress[Ingress]
-    subgraph Core["Core Credentials services"]
-        OID4VC[oid4vc-service]
-        Creds[Credentials service]
-        Identity[Identity service]
-        Schema[Credential schema service]
+    Wallets["Wallets"]
+    Systems["Your systems<br/>(private network)"]
+    Gateway["Gateway<br/>(wallet routes only)"]
+    subgraph Core["Credentials services"]
+        OID4VC["OID4VC (optional)"]
+        Issuance[Credential Issuance]
+        Schema[Credential Schema]
+        Identity[Identity]
     end
-    subgraph Aux["Auxiliary services"]
+    subgraph Infra["Infrastructure"]
         Vault[HashiCorp Vault]
         Redis["Redis<br/>(optional)"]
+        Database[(PostgreSQL)]
     end
-    IssuanceDB[(Credential issuance DB)]
-    IdentityDB[(Identity service DB)]
-    SchemaDB[(Credential schema DB)]
 
-    Ingress --> OID4VC
-    Ingress --> Creds
-    Ingress --> Identity
-    Ingress --> Schema
-    OID4VC --> Creds
-    OID4VC --> Identity
+    Wallets --> Gateway --> OID4VC
+    Systems --> Issuance
+    Systems --> Schema
+    Systems --> Identity
+    Systems -->|offers, presentation requests| OID4VC
+    OID4VC --> Issuance
     OID4VC --> Schema
+    OID4VC --> Identity
     OID4VC -.->|sessions, with more than one replica| Redis
-    Creds --> Identity
-    Creds --> Schema
-    Creds --> IssuanceDB
-    Schema -.->|health check; DID documents only with RESOLVABLE_SCHEMA_IDS| Identity
+    Issuance --> Identity
+    Issuance --> Schema
+    Schema -.->|DID documents only with RESOLVABLE_SCHEMA_IDS| Identity
     Identity --> Vault
-    Identity --> IdentityDB
-    Schema --> SchemaDB
+    Issuance --> Database
+    Schema --> Database
+    Identity --> Database
 
     classDef ingress fill:#fcd9d9,stroke:#c0504d,color:#1d1d1f
     classDef core fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
     classDef aux fill:#ebe0f5,stroke:#8a63b0,color:#1d1d1f
     classDef db fill:#fbeaa5,stroke:#b8962e,color:#1d1d1f
-    class Ingress ingress
-    class OID4VC,Creds,Identity,Schema core
+    class Wallets,Systems,Gateway ingress
+    class OID4VC,Issuance,Schema,Identity core
     class Vault,Redis aux
-    class IssuanceDB,IdentityDB,SchemaDB db
+    class Database db
 ```
 
-<DiagramKey keys="ingress: Entry point, core: Core Credentials services, aux: Auxiliary services, db: Databases" />
+<DiagramKey keys="ingress: Callers and gateway, core: Credentials services, aux: Infrastructure, db: Database" />
+
+Only the OID4VC service's wallet-facing routes are public, through the gateway. Your systems call the other APIs,
+and OID4VC's offer and presentation-request endpoints, on a private network: the Credentials services have no
+authentication of their own (see [Security and privacy](/learn/security-and-privacy#credentials)). The three
+services keep their data in one PostgreSQL database, in their own tables or schemas.
 
 ## How it works
 
@@ -77,7 +83,7 @@ sequenceDiagram
     participant Identity as Identity Service
     participant Schema as Credential Schema
     participant Issuance as Credential Issuance Service
-    participant Vault as Hashicorp Vault
+    participant Vault as HashiCorp Vault
     participant DB as Database
 
     loop Creating an Issuer Identity
@@ -138,7 +144,7 @@ sequenceDiagram
     participant Schema as Credential Schema
     participant Creds as Credentials Service
     participant OID4VC as OID4VC Service
-    participant Vault as Hashicorp Vault
+    participant Vault as HashiCorp Vault
     participant Database@{ "type" : "database" }
 
     loop Creating an Issuer Identity
