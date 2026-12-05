@@ -4,88 +4,95 @@ title: "Backup and restore"
 
 # Backup and restore
 
-The registry stores everything in PostgreSQL. In the [Docker Compose](/registry/install/docker-compose) and [Helm](/use/kubernetes) setups, that one database also holds Keycloak, the Claims service and the Credentials services' schemas (`identity`, `credential_schema`, `credentials`), so back it up as a whole.
+What to back up, and how, for the [Docker Compose](/registry/install/docker-compose) and [Kubernetes (Helm)](/use/kubernetes) setups.
 
-If you issue signed credentials, also back up Vault: its storage, and its unseal or recovery keys, kept apart from it. Losing Vault loses the issuers' private keys.
+| What | Holds | When |
+| --- | --- | --- |
+| **PostgreSQL** | One database for the Registry, Keycloak, the Claims service, and the Credentials services' schemas (`identity`, `credential_schema`, `credentials`) | Always |
+| **Vault** | The issuers' private keys: losing Vault loses them | With signed credentials, or Credentials |
+| **Vault's unseal or recovery keys** | Needed to open Vault after a restore; keep them apart from its backups | With Vault |
+| **Kafka, Elasticsearch, ClickHouse, file storage (MinIO or S3)** | Their own data | If you run them: use their own backup tools |
 
-::: warning
-Also plan backups for Kafka, Elasticsearch and file storage (MinIO) if you use them.
-:::
+## Docker Compose
 
-This page covers [PostgreSQL](#postgresql) (SQL dump, file-system-level backup, and continuous archiving with PITR) and [Cassandra](#cassandra) (experimental).
+### PostgreSQL
 
-## PostgreSQL
-
-Three backup methods, each with different tradeoffs.
-
-| Method                      | Server downtime | Selective restore       | Portable across versions |
-| --------------------------- | --------------- | ----------------------- | ------------------------ |
-| SQL dump                    | No              | Yes (custom format)     | Yes                      |
-| File-system-level           | Yes (full stop) | No (whole cluster only) | No                       |
-| Continuous archiving (PITR) | No              | Point-in-time           | No                       |
-
-::::: tabs
-== Docker Compose
-
-In the [Docker Compose setup](/registry/install/docker-compose), Postgres runs in the `db` service (database `registry`, user `postgres`, data in the `db-data` volume at `/var/lib/postgresql/data`). A custom-format dump and restore:
+Postgres runs in the `db` service (database `registry`, user `postgres`). Back it up with a custom-format dump:
 
 ```bash
 docker compose exec -T db pg_dump -U postgres -Fc registry > registry.dump
+```
+
+To restore, stop the other services, so nothing writes during the restore, then start everything again (add your
+profiles, such as `--profile credentials`, to the last command):
+
+```bash
+docker compose stop $(docker compose ps --services | grep -v '^db$')
 docker compose exec -T db pg_restore -U postgres -d registry --clean --if-exists < registry.dump
+docker compose up -d --wait
 ```
 
-With a managed PostgreSQL (the Helm setup in production), use your provider's backups and point-in-time recovery.
+### Vault
 
-== SQL Dump
-
-To back up, then to restore:
+Production Vault keeps its data in files on the `vault-data` volume. Copy them with Vault stopped; it comes back
+sealed, so unseal it as after any restart:
 
 ```bash
-pg_dump dbname > dumpfile
+docker compose stop vault
+docker compose run --rm --no-deps -v "$PWD:/backup" --entrypoint tar vault -czf /backup/vault-data.tgz -C /vault/file .
+docker compose start vault
 ```
+
+To restore, replace the volume's contents with Vault stopped, then start and unseal it:
 
 ```bash
-psql dbname < dumpfile
+docker compose stop vault
+docker compose run --rm --no-deps -v "$PWD:/backup" --entrypoint sh vault -c 'rm -rf /vault/file/* && tar -xzf /backup/vault-data.tgz -C /vault/file'
+docker compose start vault
 ```
 
-`pg_dump` produces an internally-consistent snapshot and can be restored into the same or a newer PostgreSQL version, on any architecture; it can run against a remote host with read access to the tables being backed up.
+## Kubernetes (Helm)
 
-For restore, create the target database and ensure the relevant users exist first. `psql` continues past SQL errors by default; set `ON_ERROR_STOP` to change that:
+### PostgreSQL
+
+In production, the chart uses your own PostgreSQL ([Postgres](/use/kubernetes#postgres)): rely on your provider's
+backups and point-in-time recovery, and take a portable dump with `pg_dump -Fc` from any machine that can reach it.
+
+On the trial, Postgres runs in the release (`db-0`). Dump it:
 
 ```bash
-psql --set ON_ERROR_STOP=on dbname < dumpfile
+kubectl -n sunbird-rc exec db-0 -- pg_dump -U postgres -Fc registry > registry.dump
 ```
 
-Pipe directly between servers:
+To restore, stop the services, restore, then bring them back by upgrading with the files you installed with:
 
 ```bash
-pg_dump -h host1 dbname | psql -h host2 dbname
+kubectl -n sunbird-rc scale deploy --all --replicas=0
+kubectl -n sunbird-rc exec -i db-0 -- pg_restore -U postgres -d registry --clean --if-exists < registry.dump
+helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f sunbird-rc/values-trial.yaml --wait
 ```
 
-== File System Level
+### Vault
+
+HashiCorp's chart stores Vault in Raft, which takes snapshots while it runs. Save one and copy it out, with the root
+token:
 
 ```bash
-tar -cf backup.tar /usr/local/pgsql/data
+kubectl -n vault exec vault-0 -- env VAULT_TOKEN=<root token> vault operator raft snapshot save /tmp/vault.snap
+kubectl -n vault cp vault-0:/tmp/vault.snap vault.snap
 ```
 
-::: warning
-Limitations versus `pg_dump`: the server must be fully stopped for a usable backup (not just disallowing new connections), and you can't selectively restore individual tables (it's whole-cluster only), and the commit log files (`pg_xact/*`) must travel with the data files.
-:::
+To restore, copy it in and restore it on the active server:
 
-An alternative is a filesystem-level consistent snapshot (if your filesystem supports it): snapshot the volume, copy the data directory out, release the snapshot. This allows backing up while the server runs, but starting from that backup triggers WAL replay as if the server had crashed, so the WAL files must be included (and a `CHECKPOINT` beforehand shortens recovery). `rsync` is another option: sync while running, then a brief `rsync --checksum` during a short shutdown window minimizes downtime.
+```bash
+kubectl -n vault cp vault.snap vault-0:/tmp/vault.snap
+kubectl -n vault exec vault-0 -- env VAULT_TOKEN=<root token> vault operator raft snapshot restore /tmp/vault.snap
+```
 
-File-system backups tend to be larger than `pg_dump` output (which excludes index contents) but can be faster to take.
+See Vault's [Raft snapshots](https://developer.hashicorp.com/vault/docs/commands/operator/raft#snapshot).
 
-== Continuous Archiving (PITR)
-
-Combining a file-system backup with archived WAL files (from `pg_wal/`) lets you recover to any point since the base backup: restore the file-system backup, then replay the archived WAL.
-
-Benefits: the base backup doesn't need to be perfectly consistent (WAL replay fixes it), backups can be continuous rather than periodic full dumps, and a warm standby is achievable by continuously streaming WAL to another machine.
-
-::: info
-`pg_dump`/`pg_dumpall` can't participate in this scheme: they don't produce file-system-level backups with the metadata WAL replay needs.
-:::
-:::::
+For file-system backups and continuous archiving of PostgreSQL, in either setup, see PostgreSQL's
+[Backup and Restore](https://www.postgresql.org/docs/16/backup.html).
 
 ## Cassandra
 
