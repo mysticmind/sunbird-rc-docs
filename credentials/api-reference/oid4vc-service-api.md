@@ -35,7 +35,7 @@ The script starts with a few helpers, used by every step: `get` and `post` send 
 
 <<< @/deploy/compose/credentials/try-oid4vc.py#setup{python}
 
-On Kubernetes, set `OID4VC`, `IDENTITY`, `SCHEMA` and `CREDENTIAL` to the port-forwarded addresses (see [Kubernetes (Helm)](/use/kubernetes#try-it)).
+On Kubernetes, port-forward the services at these same ports, as [Kubernetes (Helm)](/use/kubernetes#try-it) does, and the defaults work; otherwise set `OID4VC`, `IDENTITY`, `SCHEMA` and `CREDENTIAL` to their addresses.
 
 ## 0. Discovery
 

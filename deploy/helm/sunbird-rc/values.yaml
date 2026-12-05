@@ -111,6 +111,10 @@ oid4vc:
   enabled: false
   image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:v2.1.0.1
   redisUrl: ""
+  # The DID that signs wallets' access tokens, and the issuer for schemas without an author. Empty: the service
+  # creates a temporary one through the Identity service each time it starts. In production, create a DID once (POST
+  # /did/generate on the Identity service) and set it here, so tokens keep one signer across restarts.
+  issuerDid: ""
   # Bearer auth on creating offers and presentation requests. With the Registry, it uses the release's Keycloak and
   # needs nothing here. Credentials only: set your OpenID Connect provider's realm keys (JWKS) and token issuer to turn
   # it on; empty leaves it off. Either way the gateway refuses those calls from outside: issuers call the service inside.

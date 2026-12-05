@@ -55,7 +55,7 @@ limits, health checks and PodDisruptionBudgets, ordered start-up, and one Ingres
 | `ingress` | The class, and `certManager.clusterIssuer` for a certificate from cert-manager |
 
 Options: `trustedCA` (the Registry trusts your own certificate authority), `keycloak.replicas` above 1 (clustered
-Keycloak), `oid4vc.redisUrl` (OID4VC with two replicas), `oid4vc.auth` (bearer auth on the OID4VC issuer calls with
+Keycloak), `oid4vc.redisUrl` (OID4VC with two replicas), `oid4vc.issuerDid` (the DID that signs wallets' access tokens; set one in production), `oid4vc.auth` (bearer auth on the OID4VC issuer calls with
 Credentials only; with the Registry it uses the release's Keycloak), `schemas.existingConfigMap` (your own schemas),
 `gateway.exposeClaims`. Each setting is explained in `values.yaml`.
 

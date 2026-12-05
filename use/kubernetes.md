@@ -19,7 +19,7 @@ The chart is in [`deploy/helm/sunbird-rc`]({{repo-tree}}/deploy/helm/sunbird-rc)
 
 | Service | Replicas by default | Notes |
 | --- | --- | --- |
-| `gateway` | 2 | nginx with `sunbird-rc-core`'s routes for the mode (`/registry/`, `/auth/`, `/claim-ms/`, and the OID4VC paths), plus its own: the OID4VC keys at `/.well-known/jwks.json`, the documents credentials link to (render templates, contexts, type metadata), and refusals for the issuer calls. The one Service behind the Ingress |
+| `gateway` | 2 | nginx with `sunbird-rc-core`'s routes for the mode (`/registry/`, `/auth/`, `/claim-ms/`, and the OID4VC paths), plus its own: the OID4VC keys at `/.well-known/jwks.json`, the documents wallets and verifiers fetch (render templates, contexts, type metadata), and refusals for the issuer calls. The one Service behind the Ingress |
 | `registry` | 2 | Waits for Keycloak, and for the Credentials services when signing is on |
 | `claim-ms` | 2 | |
 | `keycloak` | 1 | Imports the `sunbird-rc` realm; a job sets the `admin-api` client secret from the Secret |
@@ -104,12 +104,11 @@ for p in 3332 3333 3000 3400 8080; do
 done
 ```
 
-Skip the gateway line if Try it already forwards port 8080.
+Skip the lines for ports Try it already forwards: 8080, and with Credentials only also 3332, 3333 and 3000 (a second port-forward on a port prints `address already in use`, and does no harm). Credentials issued as `ldp_vc` or `jwt_vc_json` name the service's internal address for their contexts (`http://oid4vc-service:3400/contexts/...`), not the gateway: see the [limits](/credentials/wallets/wallet-integration).
 
-Then run the walkthrough's script from the Credentials setup's folder (it reaches the offer, request and template addresses, which carry `publicHost`, through these port-forwards). With the Registry, creating offers needs the `admin-api` token:
+Then run the walkthrough's script from the Credentials setup's folder, `deploy/compose/credentials` (after the Credentials-only Try it you're already there; from `deploy/helm`, `cd ../compose/credentials`). It reaches the offer, request and template addresses, which carry `publicHost`, through these port-forwards. With the Registry, creating offers needs the `admin-api` token:
 
 ```bash
-cd ../compose/credentials
 ISSUER_TOKEN=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
   -d grant_type=client_credentials -d client_id=admin-api -d client_secret=trial-client-secret | jq -r .access_token) \
   python3 try-oid4vc.py
@@ -158,7 +157,7 @@ database:
 :::: step
 ### Vault (Credentials)
 
-Skip this for Registry only. Run Vault in HA mode with [HashiCorp's chart](https://developer.hashicorp.com/vault/docs/platform/k8s/helm): three servers with Raft storage, each joining the others.
+Skip this for Registry only. Run Vault in HA mode with [HashiCorp's chart](https://developer.hashicorp.com/vault/docs/platform/k8s/helm): three servers with Raft storage, each joining the others. Save this as `vault-values.yaml`:
 
 ```yaml [vault-values.yaml]
 injector: { enabled: false }
@@ -211,13 +210,22 @@ vault:
 
 The `server.affinity` default puts each server on a different node; keep it. (On a one-node test cluster the second and third servers can't schedule: add `--set server.affinity=""` to the install.)
 
-On the trial, `values-trial.yaml` runs its own dev-mode Vault: to try this Vault instead, also set `vault.dev: false` and the new token (`secrets.vaultToken`) in your values file. The upgrade replaces the pods, so start the Try it port-forwards again afterwards.
+On the trial, `values-trial.yaml` runs its own dev-mode Vault: to try this Vault instead, also set `vault.dev: false` and the new token (`secrets.vaultToken`) in your values file, and upgrade with the files you installed with, yours last. Then restart the OID4VC service: it creates its signing DID through the Identity service when it starts, and may have started before Identity was ready with the new Vault (its token requests then fail with `Error signing JWT`):
 
-If the active server goes down, another takes over within seconds, but issuing can fail for up to half a minute while the Identity service reconnects; it then recovers by itself.
+```bash
+helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-credentials.yaml -f sunbird-rc/values-trial.yaml \
+  -f my-values.yaml --wait
+kubectl -n sunbird-rc rollout restart deploy/oid4vc-service
+kubectl -n sunbird-rc rollout status deploy/oid4vc-service
+```
+
+The upgrade replaces the pods, so start the Try it port-forwards again afterwards. In production, set `oid4vc.issuerDid` to a DID you create once with the Identity service (`POST /did/generate`): the service then signs with it instead of creating a temporary one at each start.
+
+If the active server goes down, another takes over within seconds, once the followers have become voters (`vault operator raft list-peers` shows all three as voters, a minute or so after they join); but issuing can fail for up to half a minute while the Identity service reconnects; it then recovers by itself.
 
 To remove it: `helm uninstall vault -n vault`, then delete its volumes (`kubectl -n vault delete pvc -l app.kubernetes.io/instance=vault`) and the namespace. The volumes hold the keys: delete them only when you mean to.
 
-**Auto-unseal (recommended).** Without it, every server that restarts stays sealed until someone enters three unseal keys. With auto-unseal, Vault unseals itself through a key held elsewhere: add a `seal` stanza to the `config` above, then initialise with recovery keys instead of unseal keys. This is for a new Vault: one already initialised with unseal keys needs Vault's [seal migration](https://developer.hashicorp.com/vault/docs/concepts/seal#seal-migration) instead:
+**Auto-unseal (recommended).** Without it, every server that restarts stays sealed until someone enters three unseal keys. With auto-unseal, Vault unseals itself through a key held elsewhere: add a `seal` stanza inside `server.ha.raft.config` in `vault-values.yaml` (after the `storage` stanza), then initialise with recovery keys instead of unseal keys. This is for a new Vault: one already initialised with unseal keys needs Vault's [seal migration](https://developer.hashicorp.com/vault/docs/concepts/seal#seal-migration) instead:
 
 ```bash
 kubectl -n vault exec vault-0 -- vault operator init -recovery-shares=5 -recovery-threshold=3
@@ -238,9 +246,8 @@ seal "awskms" {
 # A separate, small Vault holds the unseal key (on-premises, or where no cloud KMS is allowed).
 # On it: vault secrets enable transit; vault write -f transit/keys/autounseal; and a token whose policy allows only
 # update on transit/encrypt/autounseal and transit/decrypt/autounseal (create it with -period so Vault renews it).
-# Give the token to these servers as VAULT_TOKEN:
-#   kubectl -n vault create secret generic vault-transit --from-literal=token=<token>
-#   server.extraSecretEnvironmentVars: [{ envName: VAULT_TOKEN, secretName: vault-transit, secretKey: token }]
+# Give the token to these servers as VAULT_TOKEN, from a Secret in the vault namespace
+# (server.extraSecretEnvironmentVars; the commands and values are under "To try Transit locally" below).
 # To try it locally, the unsealer can be a dev-mode release of the same chart (server.dev.enabled=true);
 # in production it is a separate, long-running Vault of its own.
 seal "transit" {
@@ -264,7 +271,29 @@ kubectl -n vault-unsealer exec -i unsealer-vault-0 -- sh -c '
   vault token create -policy=autounseal -period=24h -field=token'
 ```
 
-Its address is `http://unsealer-vault.vault-unsealer:8200`. Put the printed token in the `vault-transit` Secret, use that address in the `seal "transit"` stanza, and install `vault` as above. Remove the unsealer afterwards with `helm uninstall unsealer -n vault-unsealer` and `kubectl delete namespace vault-unsealer`.
+Its address is `http://unsealer-vault.vault-unsealer:8200`. Put the printed token in the `vault-transit` Secret, in the `vault` namespace (created here, before Vault's install):
+
+```bash
+kubectl get namespace vault >/dev/null 2>&1 || kubectl create namespace vault
+kubectl -n vault create secret generic vault-transit --from-literal=token=<the printed token>
+```
+
+Then add the seal and the token to `vault-values.yaml`, and install `vault` as above:
+
+```yaml
+server:
+  extraSecretEnvironmentVars:
+    - { envName: VAULT_TOKEN, secretName: vault-transit, secretKey: token }
+  ha:
+    raft:
+      config: |
+        # ...the listener, storage and service_registration stanzas above, then:
+        seal "transit" {
+          address    = "http://unsealer-vault.vault-unsealer:8200"
+          key_name   = "autounseal"
+          mount_path = "transit/"
+        }
+``` Remove the unsealer afterwards with `helm uninstall unsealer -n vault-unsealer` and `kubectl delete namespace vault-unsealer`.
 
 Google Cloud KMS (`gcpckms`) and Azure Key Vault (`azurekeyvault`) work the same way; see [Vault's seal configuration](https://developer.hashicorp.com/vault/docs/configuration/seal). Auto-unseal through an HSM (PKCS#11) needs Vault Enterprise.
 ::::

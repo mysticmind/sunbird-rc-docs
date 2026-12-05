@@ -298,6 +298,7 @@ spec:
 - { name: REDIS_URL, value: {{ .Values.oid4vc.redisUrl | quote }} }
 - { name: OID4VP_ENABLED, value: "true" }
 - { name: OID4VP_SIGN_REQUEST, value: "false" }
+- { name: ISSUER_DID, value: {{ .Values.oid4vc.issuerDid | quote }} }
 {{- /* Bearer auth on creating offers and presentation requests: the release's Keycloak when the Registry runs,
 otherwise the provider in oid4vc.auth, otherwise off */}}
 {{- $a := .Values.oid4vc.auth }}
