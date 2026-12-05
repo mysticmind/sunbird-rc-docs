@@ -8,4 +8,3 @@ ones with the audit and run they came from; remove them once fixed.
 | --- | --- | --- |
 | `use/kubernetes`, Keycloak high availability | Right after a Keycloak pod is deleted, one `try.sh` run (the shell version then) stopped with a 500 from signing (Identity `socket hang up`); the next request worked. Not confirmed as related; watch for it in the next run | Third audit, run 6 |
 | `use/kubernetes`, Keycloak high availability | Once, the first token refresh right after deleting a Keycloak pod got a non-JSON reply from the gateway; 12 refreshes during a later deletion all returned 200. Not reproduced | Fourth audit, run 6 |
-| `use/kubernetes`, Before you start and Ingress and TLS | The page says the chart's Ingress "works with any ingress controller" but doesn't say how to get one when a cluster has none. A one-line pointer to ingress-nginx's install guide would cover it | Review of backlog item 5 |

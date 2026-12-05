@@ -29,7 +29,7 @@ The chart is in [`deploy/helm/sunbird-rc`]({{repo-tree}}/deploy/helm/sunbird-rc)
 ## Before you start
 
 * Kubernetes 1.30 or later, `kubectl` and Helm 3.14 or later (Helm 4 works).
-* **Production:** an ingress controller, and a host name for Sunbird RC whose DNS points at it. The trial needs neither.
+* **Production:** an ingress controller, and a host name for Sunbird RC whose DNS points at it. The trial needs neither. If the cluster has no controller, install a maintained one, such as [F5 NGINX Ingress Controller](https://github.com/nginx/kubernetes-ingress) or [Traefik](https://doc.traefik.io/traefik/providers/kubernetes-ingress/): the community `ingress-nginx` was [retired in March 2026](https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/) and gets no security fixes. The examples below use the class `nginx`: use your controller's.
 * **Production:** a PostgreSQL database, and (for signed credentials) a HashiCorp Vault. See [Production](#production).
 * The images are published for `linux/amd64` only: run production on amd64 nodes. Elsewhere (an arm64 laptop's local cluster, for a trial) they run only under emulation, more slowly.
 
