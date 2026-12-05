@@ -26,7 +26,7 @@ What's needed is an interoperable, unified registry infrastructure that makes re
 **Sunbird RC (Registry and Credentials)** is a low-code, open-source package for building electronic registries and issuing verifiable credentials. It has two components, which can be used on their own or together:
 
 * **Registry**: builds an authoritative source of record for people, entities and things.
-* **Credentials**: issues, manages and revokes W3C verifiable credentials from a trusted data source.
+* **Credentials**: issues, manages and revokes verifiable credentials from a trusted data source, and delivers them to standards-based wallets.
 
 Instead of writing custom code, you describe your registry and credentials through configuration. Sunbird RC then generates the APIs, attestation and [consent](/help/terminology#consent) flows, and credential issuance and verification needed around them.
 
@@ -50,11 +50,13 @@ Adopters build core electronic registries using configurable schemas and workflo
 
 ### Issue credentials people can carry and verify
 
-Sunbird RC provides microservices to issue portable, standard schema-based credentials that are compliant with the [W3C Verifiable Credentials](https://www.w3.org/TR/vc-data-model/) data model, with built-in attestation and verification flows. Credentials can be issued from a Sunbird RC Registry or from any existing [system of record](/help/terminology#system-of-record). These credentials:
+Sunbird RC provides microservices to issue portable, schema-based credentials that follow the [W3C Verifiable Credentials](https://www.w3.org/TR/vc-data-model/) data model, with built-in attestation and verification flows. Credentials can be issued from a Sunbird RC Registry or from any existing [system of record](/help/terminology#system-of-record). These credentials:
 
+* can be issued as JSON-LD, JWT or SD-JWT (with selective disclosure); mdoc is experimental
+* can be sent to a [wallet](/help/terminology#wallet) and presented from it over OpenID4VCI and OpenID4VP (from v2.1.0)
 * can be printed with QR codes
 * can be rendered in any language, using templates you provide
-* can be verified by anyone, using the [issuer](/help/terminology#issuer)'s public key
+* can be verified with the [issuer](/help/terminology#issuer)'s public key: by anyone when the issuer uses a `did:web` DID, and through your deployment with the default `did:rcw`
 
 Along the way, Sunbird RC handles enrolment, authentication, data ownership, search, issuance and management of verifiable credentials, claim attestation between users and attesters, and sharing of credentials with user consent.
 
@@ -84,7 +86,7 @@ A verifiable credential carries trusted data from where it is held to wherever i
 
 1. **Data source**: the authoritative record. This can be a Sunbird RC Registry, or any existing system of record you already run.
 2. **Credential**: the Credentials component issues and signs a verifiable credential from that record.
-3. **[Holder](/help/terminology#holder)**: the person or organisation the credential is about keeps it in a [wallet](/help/terminology#wallet) or other digital storage they control.
+3. **[Holder](/help/terminology#holder)**: the person or organisation the credential is about keeps it in a wallet or other digital storage they control, received over OpenID4VCI or downloaded.
 4. **[Verifier](/help/terminology#verifier)**: an employer, agency or service checks the credential's signature and, through the issuer's deployment, whether it has been revoked.
 
 Because the Credentials component does not depend on where the data lives, you can issue credentials from an existing database or registry without moving it into Sunbird RC. If you also use the Registry component, the two connect directly. See [How it works](/learn/how-it-works) for each step in detail.
