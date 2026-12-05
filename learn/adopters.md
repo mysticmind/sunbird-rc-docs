@@ -5,20 +5,14 @@ description: "Implementations built on Sunbird RC, and the status of each."
 
 # Adopters
 
-Implementations built on Sunbird RC, and the status of each.
-
-Sunbird RC is used in the following implementations.
-
-::: info
-**How to read this page.** Each implementation is marked as **Production** (in live use), **Pilot** (live with a limited group), **PoC** (proof of concept), **Reference** (a sample or reference application) or **Historical** (no longer active). Entries marked *Being confirmed* are still being checked. Figures such as user or record counts are as reported by the adopter.
-:::
+Implementations built on Sunbird RC, and the status of each: **Production** (in live use), **Pilot** (live with a limited group), **PoC** (proof of concept) or **Being confirmed** (still being checked). Figures such as user or record counts are as reported by the adopter.
 
 |  |  | Status |
 | --- | --- | --- |
 | ![DIVOC logo](/images/adopters/divoc.png) | **COVID Vaccination Credentials** Sunbird RC is the core engine within DIVOC, a DPG for vaccination and health credentialing. DIVOC uses Sunbird RC to generate vaccination certificates, available electronically and as printable copies. Governments including India, Sri Lanka and the Philippines have implemented DIVOC for their digital vaccination programmes. | Production |
 | ![DIVOC logo](/images/adopters/divoc.png) | **COVID Test Certificates** | Being confirmed |
-| ![DIKSHA logo](/images/adopters/diksha.png) | **DIKSHA** [DIKSHA](https://diksha.gov.in/) (Digital Infrastructure for Knowledge Sharing) is India's national school education platform. Student, teacher and school registries are core building blocks of the platform, and these registries can be built with Sunbird RC. | Being confirmed |
-| ![Karmayogi Bharat logo](/images/adopters/igot-karmayogi.png) | **iGOT Karmayogi** An online platform for the capacity building of civil service officials. iGOT uses Sunbird RC to issue and verify digital certificates as proof of training, for a reported 2 crore officials. | Production |
+| ![DIKSHA logo](/images/adopters/diksha.png) | **DIKSHA** [DIKSHA](https://diksha.gov.in/) (Digital Infrastructure for Knowledge Sharing) is India's national school education platform. Student, teacher and school registries are core building blocks of the platform; whether they run on Sunbird RC is being confirmed. | Being confirmed |
+| ![Karmayogi Bharat logo](/images/adopters/igot-karmayogi.png) | **iGOT Karmayogi** An online platform for the capacity building of civil service officials. iGOT uses Sunbird RC to issue and verify digital certificates as proof of training, for a reported 20 million (2 crore) officials. | Production |
 | ![Sunbird logo](/images/adopters/sunbird.png) | **Upskilling platform** A multinational corporation built an upskilling platform on Sunbird RC, focused on vocational and soft-skill development. It issues verifiable credentials and certificates to learners, with a reported 500,000+ learners and 10,000+ courses. | Production |
 | ![Sunbird logo](/images/adopters/sunbird.png) | **Organ Pledge Registry** A government health agency created a registry of individuals who have pledged to donate organs. It verifies the people pledging, and generates verifiable digital pledge certificates from registration data, including multilingual certificates. | Production |
 | ![Sunbird logo](/images/adopters/sunbird.png) | **Unified Learners Passport (ULP)** A single digital credential source for learners across levels. ULP lets learners aggregate their educational achievements, skills and experiences, and share them as verifiable credentials with opportunity providers. | Pilot |
