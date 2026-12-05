@@ -3,15 +3,17 @@
 A local stack of the Sunbird RC Credentials services (Identity, Credential Schema, Credential Issuance) with
 Postgres and Vault, without the Registry, and a script that issues, verifies and revokes a credential against it.
 
-The guide that explains each step is
-"Issue credentials from your own system"
-(`credentials/guides/issue-from-your-system.md`); it shows the requests straight from `try.sh`.
+The guide that explains each step is [Issue credentials from your own system](../../../credentials/guides/issue-from-your-system.md);
+it shows the requests straight from `try.sh`. The setup itself is on
+[Credentials with Docker Compose](../../../credentials/install/docker-compose.md).
 
 ## Production
 
 `docker-compose.prod.yml` (with `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml` in `.env`) adds nginx with
-HTTPS (`nginx/`, your certificate in `certs/`), Vault as a server that you initialise and unseal, no published internal ports, and restart policies. See
-"Production" on `credentials/install/docker-compose.md`.
+HTTPS for wallets (`nginx/`, your certificate in `certs/`), Vault as a server that you initialise and unseal, the
+services' ports on a private address only (`BIND_ADDRESS`: 3332, 3333, 3000 and the OID4VC service's 3400), and
+restart policies. nginx serves only the OID4VC service's wallet-facing paths, and refuses creating offers and
+presentation requests from outside. See "Production" on the docs page.
 
 ## Run it
 
@@ -26,19 +28,39 @@ bash try.sh
 `try.sh` exits non-zero if any step fails, or if the revoked credential still verifies by id. To run it against
 another deployment, set `IDENTITY`, `SCHEMA` and `CREDENTIAL` to its base URLs.
 
-Stop and remove everything, data included:
+For wallets, add the OID4VC service with `--profile oid4vc`, and set `OID4VC_PUBLIC_URL` in `.env` to an address a
+wallet can reach.
+
+To stop, keeping the data:
 
 ```bash
-docker compose down -v
+docker compose --profile oid4vc down
+```
+
+Or to stop and delete the data, while the stack is up (after a plain `down`, Vault's unnamed volumes are left behind):
+
+```bash
+docker compose --profile oid4vc down -v
 ```
 
 ## Local use only
 
 * Vault runs in **dev mode**: in memory and unsealed, with the root token from `.env`. Issuers' keys are lost when it
   stops. `vault-init` enables the KV v2 engine at `kv/` that the Identity service expects.
-* The services run **without authentication**.
+* The services run **without authentication**. The OID4VC service can check bearer tokens against your own OpenID
+  Connect provider: set `OID4VC_ENABLE_AUTH`, `OID4VC_JWKS_URI` and `OID4VC_AUTH_ISSUER` in `.env`.
 
 See "Before production" in the guide.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `docker-compose.yml` | The services, every image written with its version |
+| `docker-compose.prod.yml` | Production on one machine, on top of `docker-compose.yml` |
+| `nginx/` | The OID4VC service's routes (`routes.conf`) and the HTTPS and plain-HTTP server templates, for production |
+| `.env.example` | Passwords, switches, the OID4VC settings and the production ones (`BIND_ADDRESS`, `PUBLIC_HOST`) |
+| `try.sh` | Issuer DID, schema, issue, verify, formats, search, revoke |
 
 ## Versions
 
