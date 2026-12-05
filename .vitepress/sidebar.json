@@ -127,19 +127,11 @@
           {
             "text": "Kubernetes (Helm)",
             "link": "/use/kubernetes"
-          },
-          {
-            "text": "Work with the source code",
-            "link": "/registry/develop/source-code"
-          },
-          {
-            "text": "Run the Registry UI",
-            "link": "/registry/develop/frontend"
           }
         ]
       },
       {
-        "text": "Schemas and attestation",
+        "text": "Schemas and data",
         "collapsed": true,
         "items": [
           {
@@ -155,10 +147,6 @@
             "link": "/registry/schemas/attestation-policies"
           },
           {
-            "text": "Custom passwords",
-            "link": "/registry/schemas/create-schemas-with-custom-password"
-          },
-          {
             "text": "Use existing data stores",
             "link": "/registry/schemas/existing-data-stores"
           }
@@ -171,6 +159,10 @@
           {
             "text": "Identity providers and SSO",
             "link": "/registry/identity/identity-providers"
+          },
+          {
+            "text": "Custom passwords",
+            "link": "/registry/schemas/create-schemas-with-custom-password"
           },
           {
             "text": "DigiLocker MeriPehchaan SSO",
@@ -239,6 +231,20 @@
         ]
       },
       {
+        "text": "Develop",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "Work with the source code",
+            "link": "/registry/develop/source-code"
+          },
+          {
+            "text": "Sample UI (reference only)",
+            "link": "/registry/develop/frontend"
+          }
+        ]
+      },
+      {
         "text": "Registry releases",
         "link": "/registry/releases",
         "items": [
@@ -295,10 +301,6 @@
           {
             "text": "Issue credentials from your own system",
             "link": "/credentials/guides/issue-from-your-system"
-          },
-          {
-            "text": "Work with the source code",
-            "link": "/credentials/develop/source-code"
           }
         ]
       },
@@ -339,6 +341,16 @@
           {
             "text": "Credential issuance APIs",
             "link": "/credentials/api-reference/credential-issuance-apis"
+          }
+        ]
+      },
+      {
+        "text": "Develop",
+        "collapsed": true,
+        "items": [
+          {
+            "text": "Work with the source code",
+            "link": "/credentials/develop/source-code"
           }
         ]
       },

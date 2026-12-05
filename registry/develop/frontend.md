@@ -1,8 +1,8 @@
 ---
-title: "Run the Registry UI"
+title: "Sample UI (reference only)"
 ---
 
-# Run the Registry UI
+# Sample UI (reference only)
 
 Get the latest code from the Sunbird RC UI repository, an **Angular 10** project. Install dependencies and run.
 
