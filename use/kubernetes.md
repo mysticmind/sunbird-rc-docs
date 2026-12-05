@@ -233,23 +233,19 @@ kubectl -n vault exec vault-0 -- vault operator init -recovery-shares=5 -recover
 
 All three servers then unseal on their own, now and after every restart. Keep the recovery keys safe: they're needed for some administrative operations, not for unsealing.
 
+The `seal` stanza depends on where the key is held:
+
+* **A cloud KMS** (AWS below): give the pods AWS credentials, through IAM roles for service accounts (IRSA), or `server.extraSecretEnvironmentVars` with `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`.
+* **Another Vault (Transit)**, on-premises or where no cloud KMS is allowed: a separate, small Vault holds the unseal key. On it, enable the `transit` engine, create a key (`autounseal`), and create a token whose policy allows only `update` on `transit/encrypt/autounseal` and `transit/decrypt/autounseal`, with `-period` so Vault renews it. These servers get the token as `VAULT_TOKEN`, from a Secret in the `vault` namespace. In production the unsealer is a long-running Vault of its own; to try it locally, see below.
+
 ::: code-group
 ```hcl [Cloud KMS (AWS)]
-# Give the pods AWS credentials: IAM roles for service accounts (IRSA), or
-# server.extraSecretEnvironmentVars with AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY
 seal "awskms" {
   region     = "ap-south-1"
   kms_key_id = "<KMS key id or alias>"
 }
 ```
 ```hcl [Another Vault (Transit)]
-# A separate, small Vault holds the unseal key (on-premises, or where no cloud KMS is allowed).
-# On it: vault secrets enable transit; vault write -f transit/keys/autounseal; and a token whose policy allows only
-# update on transit/encrypt/autounseal and transit/decrypt/autounseal (create it with -period so Vault renews it).
-# Give the token to these servers as VAULT_TOKEN, from a Secret in the vault namespace
-# (server.extraSecretEnvironmentVars; the commands and values are under "To try Transit locally" below).
-# To try it locally, the unsealer can be a dev-mode release of the same chart (server.dev.enabled=true);
-# in production it is a separate, long-running Vault of its own.
 seal "transit" {
   address    = "https://unsealer.example.org:8200"
   key_name   = "autounseal"
@@ -263,6 +259,7 @@ seal "transit" {
 ```bash
 helm install unsealer hashicorp/vault -n vault-unsealer --create-namespace \
   --set server.dev.enabled=true --set injector.enabled=false --set server.image.tag=1.13.3
+for i in $(seq 60); do kubectl -n vault-unsealer exec unsealer-vault-0 -- vault status >/dev/null 2>&1 && break; sleep 2; done
 kubectl -n vault-unsealer exec -i unsealer-vault-0 -- sh -c '
   export VAULT_TOKEN=root
   vault secrets enable transit
@@ -278,16 +275,32 @@ kubectl get namespace vault >/dev/null 2>&1 || kubectl create namespace vault
 kubectl -n vault create secret generic vault-transit --from-literal=token=<the printed token>
 ```
 
-Then add the seal and the token to `vault-values.yaml`, and install `vault` as above:
+Then replace `vault-values.yaml` with this version: the same file as above, plus the token (`extraSecretEnvironmentVars`) and the `seal` stanza. Install `vault` with it as above, and initialise it with recovery keys.
 
-```yaml
+```yaml [vault-values.yaml]
+injector: { enabled: false }
 server:
+  image: { repository: hashicorp/vault, tag: "1.13.3" }
   extraSecretEnvironmentVars:
     - { envName: VAULT_TOKEN, secretName: vault-transit, secretKey: token }
   ha:
+    enabled: true
+    replicas: 3
     raft:
+      enabled: true
       config: |
-        # ...the listener, storage and service_registration stanzas above, then:
+        listener "tcp" {
+          tls_disable = 1
+          address = "[::]:8200"
+          cluster_address = "[::]:8201"
+        }
+        storage "raft" {
+          path = "/vault/data"
+          retry_join { leader_api_addr = "http://vault-0.vault-internal:8200" }
+          retry_join { leader_api_addr = "http://vault-1.vault-internal:8200" }
+          retry_join { leader_api_addr = "http://vault-2.vault-internal:8200" }
+        }
+        service_registration "kubernetes" {}
         seal "transit" {
           address    = "http://unsealer-vault.vault-unsealer:8200"
           key_name   = "autounseal"
