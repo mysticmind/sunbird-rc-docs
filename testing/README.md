@@ -14,7 +14,7 @@ How the setups these docs describe are tested, for maintainers. The reader-facin
 
 | | Regression checks | Exploratory audits |
 | --- | --- | --- |
-| What | The same steps every time: `npm run build` (API docs, versions, capabilities, page commands, links), `python3 try.py` in each setup, and the API contract checks (`npm run api-docs`, `npm run check-api-contract -- --registry <folder>`) | Someone new follows the published site from scratch, one scenario at a time ([`scenarios.md`](scenarios.md), with [`audit-brief.md`](audit-brief.md)) |
+| What | The same steps every time: `npm run build` (API docs, versions, capabilities, page commands, links), `npm run check-setups` (each setup started as the pages do, with its example scripts run against it), and the API contract checks (`npm run api-docs`, `npm run check-api-contract -- --registry <folder>`) | Someone new follows the published site from scratch, one scenario at a time ([`scenarios.md`](scenarios.md), with [`audit-brief.md`](audit-brief.md)) |
 | When | On every change to a page, example or the chart, and at every release | Once per release, after the site is deployed, and after a large change to a setup page |
 | Expect | Nothing new: a failure is a regression, fix it before publishing | Some Unclear and Nit findings every time: a new reader notices different things |
 

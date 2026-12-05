@@ -329,12 +329,13 @@ serves the wallet-facing paths and the documents credentials link to (`/render-t
 Run them after changing them, and for every release. The images are `linux/amd64` only: on Apple silicon they run
 under emulation, and a first start takes several minutes.
 
-- **Quick check:** in the setup's folder (`deploy/compose/registry` or `deploy/compose/credentials`), `cp .env.example .env`, `docker compose up -d --wait`, then `python3 try.py`,
-  which fails if any step fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED` to `true`,
-  add `--profile credentials`, and run `python3 try.py` again (it reads `SIGNATURE_ENABLED` from `.env`, and then also
-  verifies and revokes). For wallets, start the Credentials setup with `--profile oid4vc` and run
-  `python3 try-oid4vc.py`; with the Registry's setup, set `ISSUER_TOKEN` to the `admin-api` token first. For the Helm
-  chart, the Kubernetes page's "Try it" runs the same scripts against the trial through `kubectl port-forward`.
+- **Setup check:** `npm run check-setups` starts each Docker Compose setup the way the pages do (the Registry with
+  signing, and the OID4VC service in both), runs its example scripts (`try.py`, and `try-oid4vc.py` for wallets),
+  and removes it, stopping at the first failure. Add `--kube-context <context>` and a Helm setup (`helm-registry`,
+  `helm-credentials` or `helm-both`) to run the chart's trial the same way, through `kubectl port-forward`; name setups
+  to run only those. It runs the Compose setups from a temporary copy, so your own `.env` is left alone, and refuses to
+  start when a port it needs is in use. Run it after changing a setup, an example script or the chart, and for every
+  release (it takes a few minutes a setup).
 - **Full test:** the scenarios in [`testing/`](testing/README.md), which follow the published pages from scratch:
   every setup, production on one machine with your own certificate authority, Keycloak and Vault high availability
   (with Transit auto-unseal), schema changes and the OID4VC walkthrough, each with the checks that must hold.

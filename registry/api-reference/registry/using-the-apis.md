@@ -10,7 +10,7 @@ description: "A walkthrough of the Registry APIs, from invite to attestation, an
 The following guide walks you through the different Registry APIs using the example of a student-teacher registry.
 
 ::: info What this guide assumes
-It assumes `Teacher` and `Student` schemas whose `inviteRoles` include `anonymous` (so the invites need no token), whose `ownershipAttributes.userId` points at `phoneNumber`, and, for the claim at the end, a `Student` attestation policy whose attestor is `Teacher`. The [Docker Compose example](/registry/install/docker-compose) ships a different schema, `Learner`: there, invite with an [admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token) and sign in with the learner's email address. Its `try.py` runs that flow end to end.
+It assumes `Teacher` and `Student` schemas whose `inviteRoles` include `anonymous` (so the invites need no token), whose `ownershipAttributes.userId` points at `phoneNumber`, and, for the claim at the end, a `Student` attestation policy whose attestor is `Teacher` (such as the one in [Create your own schemas](/registry/schemas/creating-your-own-schemas)). The `Teacher` schema's `roles` must not include `anonymous`: the Registry finds a signed-in attestor's own record by searching as its owner, and that search finds nothing when `roles` is `anonymous`, so the `Teacher` sees no claims and attesting returns `Forbidden`. The [Docker Compose example](/registry/install/docker-compose) ships a different schema, `Learner`: there, invite with an [admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token) and sign in with the learner's email address. Its `try.py` runs that flow end to end.
 :::
 
 Run the steps in one shell (bash or zsh), in the folder of the [Docker Compose setup](/registry/install/docker-compose), so that `.env` is there. Each step keeps what later steps need (ids and tokens) in shell variables:
@@ -311,11 +311,12 @@ This will send the claim for attestation and return the following object:
 }
 ```
 
-The attestor (here, a `Teacher`) can then list the claims sent to them with the [Get All Claims API Endpoint](/registry/api-reference/claims-api#get-all-claims) (`GET /api/v1/Teacher/claims`). The `id` of each claim in the response is the one to attest:
+The attestor (here, a `Teacher`) can then list the claims sent to them with the [Get All Claims API Endpoint](/registry/api-reference/claims-api#get-all-claims) (`GET /api/v1/Teacher/claims`). The list holds every open claim the `Teacher` can attest; the step keeps the `id` of the claim for this `Student`:
 
 ```bash
 curl -sS "$REGISTRY/api/v1/Teacher/claims" -H "Authorization: Bearer $TOKEN" | jq .
-CLAIM_ID=$(curl -sS "$REGISTRY/api/v1/Teacher/claims" -H "Authorization: Bearer $TOKEN" | jq -r '.content[0].id')
+CLAIM_ID=$(curl -sS "$REGISTRY/api/v1/Teacher/claims" -H "Authorization: Bearer $TOKEN" \
+  | jq -r --arg student "$STUDENT_ID" '.content[] | select(.entityId == $student) | .id')
 ```
 
 ## Attesting or rejecting a claim
