@@ -55,6 +55,8 @@ keycloak:
   # More than 1 turns on Keycloak's clustering: the pods find each other through a headless Service (JGroups
   # DNS_PING over TCP) and keep two copies of every session, so one pod can go down without signing anyone out
   replicas: 1
+  # Extra environment variables, e.g. VALIDATE_NONCE: "false" for DigiLocker MeriPehchaan sign-in
+  extraEnv: {}
   resources:
     requests: { cpu: 500m, memory: 1Gi }
     limits: { memory: 2Gi }

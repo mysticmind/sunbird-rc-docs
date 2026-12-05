@@ -188,6 +188,9 @@ spec:
 {{- end }}
 # Every token's issuer is the public address, which the Registry checks
 - { name: KEYCLOAK_FRONTEND_URL, value: {{ printf "%s/auth" (include "rc.publicUrl" .) | quote }} }
+{{- range $k, $v := .Values.keycloak.extraEnv }}
+- { name: {{ $k }}, value: {{ $v | quote }} }
+{{- end }}
 {{- end -}}
 
 {{- define "rc.jdbcEnv" -}}
