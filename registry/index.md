@@ -5,10 +5,10 @@ description: "The Registry component of Sunbird RC: authoritative, attested reco
 
 # Registry
 
-The Registry builds an authoritative source of record for people, organisations and things. You describe each
-entity type with a JSON schema; the Registry then provides the APIs to create, invite, read, search and update
-records, with ownership and sign-in, field-level privacy, [consent](/help/terminology#consent), and [attestation](/help/terminology#attestation) workflows. The current release is
-**{{version:registry}}**.
+An authoritative source of record for people, organisations and things. Describe each entity type with a JSON
+schema, and the Registry provides the APIs to create, invite, read, search and update records, with ownership and
+sign-in, field-level privacy, [consent](/help/terminology#consent) and [attestation](/help/terminology#attestation).
+Current release: **{{version:registry}}**.
 
 ## Alone or with Credentials
 
@@ -34,6 +34,8 @@ Capabilities that need both components are on [Core capabilities](/learn/core-ca
 * [Using the APIs](/registry/api-reference/registry/using-the-apis): from invite to attestation, and getting tokens.
 * [Entity APIs](/registry/api-reference/registry) and the rest of the API reference.
 * [Identity providers and SSO](/registry/identity/identity-providers).
+* Your own portal: everything is APIs. The [sample UI](/registry/develop/frontend) is a reference only; to change the
+  Registry itself, see [Work with the source code](/registry/develop/source-code).
 
 ## Operate
 
