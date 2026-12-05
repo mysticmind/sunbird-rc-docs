@@ -132,7 +132,7 @@ The registry can sign credentials in two ways:
 * **Signature V2 (Credentials)**: the registry hands signing and DIDs to the Credentials services. The project's `docker-compose.yml` selects the V2 provider by default but leaves signing and DIDs off (`SIGNATURE_ENABLED` and `DID_ENABLED` default to `false`); in the [Docker Compose setup](/registry/install/docker-compose#signed-credentials-signature-v2), set both to `true` in `.env` and start the `credentials` profile.
 
 ::: warning
-**Existing adopters:** switching from V1 to V2 changes how new credentials are signed and which DIDs they use. Check the impact on credentials you have already issued before switching.
+**Existing adopters:** after switching from V1 to V2, the Registry signs with keys in Vault and no longer verifies credentials issued under V1. See [Upgrading](/use/upgrading#compatibility).
 :::
 
 ::: danger
