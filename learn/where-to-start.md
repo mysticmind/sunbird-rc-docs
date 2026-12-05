@@ -65,7 +65,7 @@ Run Sunbird RC, locally and in production.
 
 Issue credentials to wallets, and verify what they present.
 
-1. [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols): the OpenID4VCI and OpenID4VP profile Sunbird RC implements, and the wallets tested so far.
+1. [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols): the OpenID4VCI and OpenID4VP profile Sunbird RC implements, and the [wallets tested so far](/learn/standards-and-interoperability#wallets-tested).
 2. Run the OID4VC service: the `oid4vc` profile of the [Credentials](/credentials/install/docker-compose) or [Registry](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp) setup.
 3. [Wallet integration](/credentials/wallets/wallet-integration): the issuer and verifier flows, how the OID4VC service works, and the compatibility flags.
 4. The [OID4VC service API](/credentials/api-reference/oid4vc-service-api): every request, step by step.
