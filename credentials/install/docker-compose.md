@@ -22,7 +22,7 @@ bash try.sh
 
 `try.sh` issues, verifies and revokes a credential. To update to a later release's files, run `git pull`: git ignores your `.env` and certificates in this folder.
 
-To add the optional OID4VC service, start the stack with its Compose profile. Set `OID4VC_PUBLIC_URL` in `.env` to a URL a wallet can reach, including the port (for example `http://<host>:3400`).
+To add the optional OID4VC service, start the stack with its Compose profile. For a real wallet, set `OID4VC_PUBLIC_URL` in `.env` to a URL the wallet can reach, including the port (for example `http://<host>:3400`). Keep the default, `http://localhost:3400`, to try the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough with curl from this machine: proofs must name that address.
 
 ```bash
 docker compose --profile oid4vc up -d --wait

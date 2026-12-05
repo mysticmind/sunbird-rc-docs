@@ -59,7 +59,7 @@ cp .env.example .env
 docker compose up -d --wait
 ```
 
-`--wait` returns once all the services report healthy. To run the whole flow below in one go, run `bash try.sh`. To stop and remove everything, data included, run `docker compose down -v`.
+`--wait` returns once all the services report healthy. To run the whole flow below in one go, run `bash try.sh`. To stop and remove everything, data included, run `docker compose --profile oid4vc down -v` (the profile also stops the OID4VC service, if you added it for wallets).
 
 The files: [docker-compose.yml]({{repo-url}}/deploy/compose/credentials/docker-compose.yml), [.env.example]({{repo-url}}/deploy/compose/credentials/.env.example), [try.sh]({{repo-url}}/deploy/compose/credentials/try.sh) and a [README]({{repo-url}}/deploy/compose/credentials/README.md).
 
