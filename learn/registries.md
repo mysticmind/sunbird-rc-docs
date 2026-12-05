@@ -34,7 +34,7 @@ trustworthy way. A fourth-generation registry fixes that with open APIs that ser
 | **Purpose** | The authoritative, verifiable record of an entity | Stores and manages data |
 | **Structure** | Schema-defined records, each with a unique id, reached through APIs | Structured, but not necessarily to a shared schema or with stable ids |
 | **Source of truth** | One record, kept current, that other systems read | Each application may keep its own copy, which drifts |
-| **Trust** | Attested and signed, with an audit trail of changes | Whatever the application enforces |
+| **Trust** | Attested and signed, with an audit trail of who read or changed each record | Whatever the application enforces |
 
 ## Design principles
 
