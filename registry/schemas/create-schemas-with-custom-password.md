@@ -51,19 +51,14 @@ If `password` isn't set as an ownership attribute, Sunbird RC falls back to the 
 :::: step
 ### Invite the entity
 
-Via the [Invite Entity API Endpoint](/registry/api-reference/registry#invite-an-entity):
+Via the [Invite Entity API Endpoint](/registry/api-reference/registry#invite-an-entity), with `REGISTRY` set to the Registry's address:
 
-::: code-group
-```shell [cURL]
-curl --location --request POST 'http://localhost:8081/api/v1/Student/invite' \
---header 'Content-Type: application/json' \
---data-raw '{ "name": "Pranav Agate", "phoneNumber": "1234567890", "email": "pranav@upps.in", "school": "UP Public School", "password": "pranav@1234" }'
+```bash
+REGISTRY=http://localhost:8081
+curl -sS -X POST "$REGISTRY/api/v1/Student/invite" \
+  -H 'Content-Type: application/json' \
+  -d '{ "name": "Pranav Agate", "phoneNumber": "1234567890", "email": "pranav@upps.in", "school": "UP Public School", "password": "pranav@1234" }'
 ```
-```shell [HTTPie]
-printf '{ "name": "Pranav Agate", "phoneNumber": "1234567890", "email": "pranav@upps.in", "school": "UP Public School", "password": "pranav@1234" }'| http POST 'http://localhost:8081/api/v1/Student/invite' \
- Content-Type:'application/json'
-```
-:::
 
 This creates the entity and a matching IAM (Keycloak) user with that password.
 ::::
@@ -73,12 +68,10 @@ This creates the entity and a matching IAM (Keycloak) user with that password.
 
 Ask Keycloak for the token at `http://keycloak:8080`, the address the Registry knows it by: a token's issuer must match it (see [Try it](/registry/install/docker-compose#try-it)). `--resolve` points that name at your machine.
 
-```shell
-curl --resolve keycloak:8080:127.0.0.1 'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
---data-urlencode 'client_id=registry-frontend' \
---data-urlencode 'username=1234567890' \
---data-urlencode 'password=pranav@1234' \
---data-urlencode 'grant_type=password'
+```bash
+TOKEN=$(curl -sS --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
+  -d client_id=registry-frontend -d grant_type=password -d username=1234567890 --data-urlencode 'password=pranav@1234' \
+  | jq -r .access_token)
 ```
 ::::
 
@@ -87,16 +80,10 @@ curl --resolve keycloak:8080:127.0.0.1 'http://keycloak:8080/auth/realms/sunbird
 
 Via the [Retrieve Entity API Endpoint](/registry/api-reference/registry#get-an-entity):
 
-::: code-group
-```shell [cURL]
-curl --location --request GET 'http://localhost:8081/api/v1/Student' \
---header 'Authorization: Bearer {access-token}'
+```bash
+curl -sS "$REGISTRY/api/v1/Student" \
+  -H "Authorization: Bearer $TOKEN"
 ```
-```shell [HTTPie]
-http GET 'http://localhost:8081/api/v1/Student' \
- Authorization:'Bearer {access-token}'
-```
-:::
 
 The password is never returned; it's only used at Keycloak account creation and isn't stored in the entity record.
 ::::

@@ -11,8 +11,9 @@
 //   - a block starts a port-forward in the background (`port-forward ... &`) and uses it on a later line without
 //     waiting for its port first (a loop that retries until the port answers): the next command can run before the
 //     port-forward listens. A fixed `sleep` isn't enough: a slow machine can take longer.
-//   - a walkthrough placeholder is written with single braces in a code block where double braces are used
-//     ('{offer_id}' among '{{...}}'), which mixes two styles. Path parameters like {id} in plain URLs are fine.
+//   - a shell block is written Postman-style: with {{variable}} placeholders (keep values in shell variables, as
+//     the deploy/ scripts do: TOKEN=$(...), then "$TOKEN"), or as cURL and HTTPie tabs of the same request (show one
+//     curl command). Path parameters like {id} in plain URLs are fine.
 //   - a link to this repository's files ({{repo-url}}/..., {{repo-tree}}/..., {{repo-raw}}/...) points to a path that
 //     doesn't exist, for example after a file or folder moves.
 //   - an image or video on a page (/images/... or /media/...) isn't in public/: VitePress doesn't check these.
@@ -81,15 +82,17 @@ for (const path of pages()) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
     const open = line.match(/^\s*(`{3,})(\w*)/)
-    if (open && fence === null) { fence = { marks: open[1], lang: open[2] }; block = []; blockStart = i + 1; continue }
+    if (open && fence === null) {
+      if (/\[(cURL|HTTPie)\]/i.test(line)) problems.push(`${rel}:${i + 1}: a cURL or HTTPie tab: show one curl command, in a plain bash block`)
+      fence = { marks: open[1], lang: open[2] }; block = []; blockStart = i + 1; continue
+    }
     if (fence && line.trim().startsWith(fence.marks) && line.trim().replace(/`/g, '') === '') {
       if (SHELL.has(fence.lang)) {
         block.forEach((l, j) => { if (COMMENT.test(l)) problems.push(`${rel}:${blockStart + j + 1}: a comment in a shell block: ${l.trim().slice(0, 70)}`) })
         raceProblems(block).forEach((p) => problems.push(`${rel}:${blockStart}: ${p}`))
-        const doubled = block.some((l) => /\{\{\w+\}\}/.test(l))
-        if (doubled) block.forEach((l, j) => {
-          for (const m of l.matchAll(/'[^'\s]*(?<!\{)\{(\w+)\}(?!\})[^'\s]*'/g)) {
-            problems.push(`${rel}:${blockStart + j + 1}: \`{${m[1]}}\` among \`{{...}}\` placeholders: write \`{{${m[1]}}}\``)
+        block.forEach((l, j) => {
+          for (const m of l.matchAll(/\{\{(\w+)\}\}/g)) {
+            problems.push(`${rel}:${blockStart + j + 1}: a Postman-style \`{{${m[1]}}}\`: keep the value in a shell variable instead`)
           }
         })
       }
@@ -112,4 +115,4 @@ if (problems.length) {
   console.error(`Page check failed (${problems.length}):\n` + problems.map((p) => `  ${p}`).join('\n'))
   process.exit(1)
 }
-console.log('Page check passed: shell blocks paste cleanly, port-forwards are waited for, placeholders are consistent.')
+console.log('Page check passed: shell blocks paste cleanly, port-forwards are waited for, no Postman-style requests.')

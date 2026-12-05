@@ -18,7 +18,7 @@ npm run preview    # serve the production build at http://localhost:4173
 
 `npm run build` first runs four checks: the API docs, the versions, the capabilities (see "API reference",
 "Releases" and "Capabilities") and the pages (`npm run check-pages`: no comments in shell blocks or in the script
-regions they show, a wait for a background port-forward's port before it's used, one placeholder style per block,
+regions they show, a wait for a background port-forward's port before it's used, no Postman-style requests (`{{variable}}` placeholders, cURL and HTTPie tabs),
 repository links and images and videos that exist); then it fails on broken internal links. Run it before opening a
 pull request.
 
@@ -73,11 +73,10 @@ no form for something (a video, a redrawn diagram), use a component. On top of s
 | --- | --- |
 | Callout | `::: info`, `::: tip`, `::: warning`, `::: danger`, closed with `:::`. They show as Note, Tip, Caution and Danger |
 | Tabs | `::: tabs`, then `== Tab title` before each tab. `::: tabs key:language` keeps every group with that key on the same tab |
-| Same request in several clients (cURL, HTTPie), outside an API operation | `::: code-group` around fenced blocks titled like ` ```shell [cURL] ` |
 | Numbered steps | `:::: steps` wrapping one `::: step` per step |
 | Two columns | `:::: columns` wrapping two `::: column` blocks |
 | Link card | `::: card` around a single link |
-| API operation | `<ApiOperation spec="issue-api" path="/credentials/issue" method="post" />`, from the spec in `openapi/`. It shows the parameters, body, responses and cURL and HTTPie examples. Add `variant="..."` for an endpoint documented more than once (see the spec's `x-variants`) |
+| API operation | `<ApiOperation spec="issue-api" path="/credentials/issue" method="post" />`, from the spec in `openapi/`. It shows the parameters, body, responses and a curl example, with the base address and token as shell variables (`$REGISTRY`, `$TOKEN`). Add `variant="..."` for an endpoint documented more than once (see the spec's `x-variants`) |
 | API version | `<ApiVersion spec="identity-api" />` under the title of every page with `<ApiOperation>`, naming the specs the page uses (`spec="registry-api,keycloak-api"` for several). It shows the release the page documents ("Documents Credentials v2.1.0.1"), linking to its release notes (see "API reference") |
 | YouTube video | `<YouTube id="HsQK5uSUnDk" title="What is Sunbird RC?" />` |
 | Demo recording (plays like a GIF) | `<DemoVideo src="/media/demo.mp4" label="What it shows" />` |
@@ -348,7 +347,7 @@ Once a release goes by without the chart needing changes, the plan is:
 ## API reference
 
 Every API operation on the site is an `<ApiOperation>` tag, which shows the operation from a spec in `openapi/`:
-its parameters, body, responses, and cURL and HTTPie examples. The specs are generated from a sunbird-rc-core
+its parameters, body, responses, and a curl example. The specs are generated from a sunbird-rc-core
 release; never edit them by hand.
 
 ### Regenerating for a release

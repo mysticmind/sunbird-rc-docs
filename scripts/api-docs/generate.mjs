@@ -116,7 +116,7 @@ try {
   write('keycloak-api', {
     openapi: '3.0.0',
     info: { title: 'Keycloak token endpoint', version: 'sunbird-rc realm' },
-    servers: [{ url: '{keycloak-url}', description: 'http://keycloak:8080 with the docs\' Docker Compose setup (the token issuer the Registry trusts), or https://<publicHost> behind the production gateway' }],
+    servers: [{ url: '{keycloak-url}', description: 'http://keycloak:8080 with the docs\' Docker Compose setup (the token issuer the Registry trusts; from your machine, add `--resolve keycloak:8080:127.0.0.1` to curl), or https://<publicHost> behind the production gateway' }],
     paths: {
       [tokenPath]: {
         post: {

@@ -64,12 +64,12 @@ Important variables in the response body:
 
 ### Get the signed credential
 
-When the Registry signs records (Signature V2, `signature_enabled=true`), send `Accept: application/vc+ld+json` to get the record's verifiable credential instead of its data:
+When the Registry signs records (Signature V2, `signature_enabled=true`), send `Accept: application/vc+ld+json` to get the record's verifiable credential instead of its data (`REGISTRY` and `TOKEN` as in this page's examples):
 
-```shell
-curl --location 'http://localhost:8081/api/v1/{entityName}/{entityId}' \
-  --header 'Authorization: Bearer {access-token}' \
-  --header 'Accept: application/vc+ld+json'
+```bash
+curl -sS "$REGISTRY/api/v1/{entityName}/{entityId}" \
+  -H "Authorization: Bearer $TOKEN" \
+  -H 'Accept: application/vc+ld+json'
 ```
 
 Invited records are not signed, so they have no credential: see [Invite an entity](/registry/api-reference/registry#invite-an-entity).

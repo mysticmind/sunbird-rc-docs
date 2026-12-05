@@ -15,7 +15,7 @@ From v2.1.0, Sunbird RC speaks [wallet](/help/terminology#wallet) protocols dire
 :::: step
 ### Try it
 
-No demo issuer or verifier app ships with the release. To try both halves of the flow, follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough, or import the Postman collection [`oid4vc-service.postman_collection.json`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:credentials}}/services/oid4vc-service/oid4vc-service.postman_collection.json) from `sunbird-rc-core` (its presentation requests use an older `vp_token` shape; see the walkthrough).
+No demo issuer or verifier app ships with the release. To try both halves of the flow, follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough: its script, `try-oid4vc.sh` in the Credentials setup, plays the wallet and the verifier with curl.
 ::::
 
 :::: step
@@ -218,7 +218,7 @@ Deep links: `openid-credential-offer://...` (offers), `openid4vp://...` (present
 For the environment variables (TTL settings, auth, issuer DID), see [Service configuration](/credentials/install/docker-compose#service-configuration). Each credential is signed by its schema's `author` DID, falling back to `ISSUER_DID`.
 
 ::: tip
-**Wallets tested so far.** The `oid4vc-service` Postman collection issues `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` and presents `jwt_vc_json`. Its README reports these third-party wallets working: walt.id for `jwt_vc_json` and `vc+sd-jwt` issuance and `vc+sd-jwt` presentation, and Paradym for `jwt_vc_json` and `vc+sd-jwt` presentation. Other wallets may work but haven't been reported.
+**Wallets tested so far.** The walkthrough's script issues `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` and presents `jwt_vc_json`. The `oid4vc-service` README in `sunbird-rc-core` reports these third-party wallets working: walt.id for `jwt_vc_json` and `vc+sd-jwt` issuance and `vc+sd-jwt` presentation, and Paradym for `jwt_vc_json` and `vc+sd-jwt` presentation. Other wallets may work but haven't been reported.
 :::
 
 **Next:** the [OID4VC service API](/credentials/api-reference/oid4vc-service-api). Other reading paths: [Where to start](/learn/where-to-start).

@@ -13,40 +13,34 @@ The following guide walks you through the different Registry APIs using the exam
 It assumes `Teacher` and `Student` schemas whose `inviteRoles` include `anonymous` (so the invites need no token), whose `ownershipAttributes.userId` points at `phoneNumber`, and, for the claim at the end, a `Student` attestation policy whose attestor is `Teacher`. The [Docker Compose example](/registry/install/docker-compose) ships a different schema, `Learner`: there, invite with an [admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token) and sign in with the learner's email address. Its `try.sh` runs that flow end to end.
 :::
 
+Run the steps in one shell (bash or zsh), in the folder of the [Docker Compose setup](/registry/install/docker-compose), so that `.env` is there. Each step keeps what later steps need (ids and tokens) in shell variables:
+
+```bash
+source .env
+REGISTRY=http://localhost:8081
+```
+
 ## Inviting an entity
 
 We can create entities in the registry using the [Invite Entity API Endpoint](/registry/api-reference/registry#invite-an-entity). Invited records are not signed; see the note on that page.
 
 To create a `Teacher` entity named Pranav Agate who teaches Math at UP Public School, we would make the following API call:
 
-::: code-group
-```shell [cURL]
-curl --location \
-	--request 'POST' \
-	--header 'content-type: application/json' \
-	--data-raw '{
-		"name": "Pranav Agate",
-		"phoneNumber": "1234567890",
-		"email": "pranav@upps.in",
-		"subject": "Math",
-		"school": "UP Public School"
-	}' \
-	'http://localhost:8081/api/v1/Teacher/invite'
+```bash
+RESPONSE=$(curl -sS -X POST "$REGISTRY/api/v1/Teacher/invite" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "name": "Pranav Agate",
+  "phoneNumber": "1234567890",
+  "email": "pranav@upps.in",
+  "subject": "Math",
+  "school": "UP Public School"
+}')
+echo "$RESPONSE"
+TEACHER_ID=$(echo "$RESPONSE" | jq -r .result.Teacher.osid)
 ```
-```shell [HTTPie]
-echo '{
-	"name": "Pranav Agate",
-	"phoneNumber": "1234567890",
-	"email": "pranav@upps.in",
-	"subject": "Math",
-	"school": "UP Public School"
-}' | http post \
-	'http://localhost:8081/api/v1/Teacher/invite' \
-	'content-type: application/json'
-```
-:::
 
-This will store the entity in the registry and return the following object:
+This will store the entity in the registry and return the following object, whose `osid` is kept in `TEACHER_ID`:
 
 ```json
 {
@@ -76,7 +70,7 @@ Important variables in the response body:
 There are two ways to get a token for the `Teacher`: sign in through the browser (the OAuth 2.0 authorization code flow, this section), or send the username and password directly ([Generate a token](#generate-a-token), simpler for scripts and tests).
 
 ::: tip Token address
-Request tokens from the Keycloak address the Registry trusts as issuer (`OAUTH2_RESOURCES_0_URI`). With the Docker Compose setup that is `http://keycloak:8080`; from your machine, add `--resolve keycloak:8080:127.0.0.1` to curl (for the browser and HTTPie, add `127.0.0.1 keycloak` to your hosts file instead). In production, use `https://<PUBLIC_HOST>`. A token from another address, such as `http://localhost:8080`, is rejected with 401.
+Request tokens from the Keycloak address the Registry trusts as issuer (`OAUTH2_RESOURCES_0_URI`). With the Docker Compose setup that is `http://keycloak:8080`; from your machine, add `--resolve keycloak:8080:127.0.0.1` to curl (for the browser, add `127.0.0.1 keycloak` to your hosts file instead). In production, use `https://<PUBLIC_HOST>`. A token from another address, such as `http://localhost:8080`, is rejected with 401.
 :::
 
 To go through the browser flow, we must first decide which scope to request. In this case, we will be requesting the `openid` scope. Then, we must construct a URL that sends the entity to Keycloak's sign-in page as follows:
@@ -106,28 +100,16 @@ The redirect goes to the `redirect_uri` with the response appended. You will see
 
 Notice that the URL query parameters contain two variables: `session_state` and `code`. The `code` parameter is of most importance here: it is a one-time code that will allow us to retrieve an access token with access to the entity's data. Copy the value of the `code` parameter (everything after `code=` in the URL). To retrieve an access token, we make the following request:
 
-::: code-group
-```shell [cURL]
-curl --location \
-	--resolve keycloak:8080:127.0.0.1 \
-	--request POST \
-	--header 'content-type: application/x-www-form-urlencoded' \
-	--data 'client_id=registry-frontend' \
-	--data 'code={code}' \
-	--data 'redirect_uri=*' \
-	--data 'grant_type=authorization_code' \
-	'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token'
+```bash
+CODE='paste-the-code-here'
+RESPONSE=$(curl -sS --resolve keycloak:8080:127.0.0.1 -X POST "http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token" \
+  -d 'client_id=registry-frontend' \
+  -d "code=$CODE" \
+  -d 'redirect_uri=*' \
+  -d 'grant_type=authorization_code')
+echo "$RESPONSE"
+TOKEN=$(echo "$RESPONSE" | jq -r .access_token)
 ```
-```shell [HTTPie]
-http --form post \
-	'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
-	'content-type: application/x-www-form-urlencoded' \
-	'client_id=registry-frontend' \
-	'code={code}' \
-	'redirect_uri=*' \
-	'grant_type=authorization_code'
-```
-:::
 
 > If you get a `invalid_grant: Code not valid` error, just go through the consent flow again. The `code` expires quickly, so try to make the request for the access token as soon as you get redirected to the redirect URL!
 
@@ -150,7 +132,7 @@ Important variables in the response body:
 
 | Field          | In   | Type     | Description                                                                    |
 | -------------- | ---- | -------- | ------------------------------------------------------------------------------ |
-| `access_token` | body | `string` | Send it as `Authorization: Bearer {access-token}`                              |
+| `access_token` | body | `string` | Kept in `TOKEN`; send it as `Authorization: Bearer $TOKEN`                     |
 | `expires_in`   | body | `number` | Number of seconds before the access token expires                              |
 | `token_type`   | body | `string` | `Bearer`                                                                       |
 | `scope`        | body | `string` | The scopes granted; it contains `openid`, the scope requested above            |
@@ -169,7 +151,7 @@ Important variables in the response body:
 
 | Field          | In   | Type     | Description                                                        |
 | -------------- | ---- | -------- | ------------------------------------------------------------------ |
-| `access_token` | body | `string` | Send it as `Authorization: Bearer {access-token}`                  |
+| `access_token` | body | `string` | Send it as `Authorization: Bearer $TOKEN`                          |
 | `expires_in`   | body | `number` | Number of seconds before the access token expires                  |
 | `token_type`   | body | `string` | `Bearer`                                                           |
 | `scope`        | body | `string` | The scopes granted to the token                                    |
@@ -180,32 +162,18 @@ This password grant needs no browser, which makes it the usual choice for script
 
 So to authenticate as the `Teacher` entity we just created, we would make the following API call:
 
-::: code-group
-```shell [cURL]
-curl --location \
-	--resolve keycloak:8080:127.0.0.1 \
-	--request POST \
-	--header 'content-type: application/x-www-form-urlencoded' \
-	--data 'client_id=registry-frontend' \
-	--data 'username=1234567890' \
-	--data 'password={password}' \
-	--data 'grant_type=password' \
-	'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token'
+```bash
+token() {
+  curl -sS --resolve keycloak:8080:127.0.0.1 -X POST "http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token" \
+    -d client_id=registry-frontend -d grant_type=password \
+    -d "username=$1" -d "password=$KEYCLOAK_DEFAULT_USER_PASSWORD" | jq -r .access_token
+}
+TOKEN=$(token 1234567890)
 ```
-```shell [HTTPie]
-http --form post \
-	'http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token' \
-	'content-type: application/x-www-form-urlencoded' \
-	'client_id=registry-frontend' \
-	'username=1234567890' \
-	'password={password}' \
-	'grant_type=password'
-```
-:::
 
-> Here, `registry-frontend` is the preconfigured client we use to make requests to keycloak. The default password for all entities is the value of `KEYCLOAK_DEFAULT_USER_PASSWORD` in your `.env` file.
+> Here, `registry-frontend` is the preconfigured client we use to make requests to keycloak. The default password for all entities is the value of `KEYCLOAK_DEFAULT_USER_PASSWORD` in your `.env` file. The `token` function is used again below, for the `Student`.
 
-This API call should return a JSON object as follows:
+The token response looks like this (the step keeps only its `access_token`):
 
 ```json
 {
@@ -226,22 +194,9 @@ We can retrieve entities in the registry using the [Retrieve Entity API Endpoint
 
 So to retrieve the entity we created earlier, we would make the following request:
 
-::: code-group
-```shell [cURL]
-curl --location \
-	--request GET \
-	--header 'content-type: application/json' \
-	--header 'authorization: bearer {access-token}' \
-	'http://localhost:8081/api/v1/Teacher/{id}'
+```bash
+curl -sS "$REGISTRY/api/v1/Teacher/$TEACHER_ID" -H "Authorization: Bearer $TOKEN"
 ```
-```shell [HTTPie]
-http get \
-	'http://localhost:8081/api/v1/Teacher/{id}' \
-	'authorization: bearer {access-token}'
-```
-:::
-
-> Replace the `{id}` above with the entity's `osid` you saved from the create entity request. Replace the `{access-token}` with the `Teacher` entity's access token from the consent/authentication step.
 
 This will return the entity's JSON representation as follows:
 
@@ -270,36 +225,18 @@ We can update entities in the registry using the [Update Entity API Endpoint](/r
 
 So to update the subject our `Teacher` entity Pranav Agate teaches to `Biology`, we would make the following API call:
 
-::: code-group
-```shell [cURL]
-curl --location \
-	--request 'PUT' \
-	--header 'content-type: application/json' \
-	--header 'authorization: bearer {access-token}' \
-	--data-raw '{
-		"name": "Pranav Agate",
-		"phoneNumber": "1234567890",
-		"email": "pranav@upps.in",
-		"subject": "Biology",
-		"school": "UP Public School"
-	}' \
-	'http://localhost:8081/api/v1/Teacher/{id}'
+```bash
+curl -sS -X PUT "$REGISTRY/api/v1/Teacher/$TEACHER_ID" \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{
+  "name": "Pranav Agate",
+  "phoneNumber": "1234567890",
+  "email": "pranav@upps.in",
+  "subject": "Biology",
+  "school": "UP Public School"
+}'
 ```
-```shell [HTTPie]
-echo '{
-	"name": "Pranav Agate",
-	"phoneNumber": "1234567890",
-	"email": "pranav@upps.in",
-	"subject": "Biology",
-	"school": "UP Public School"
-}' | http put \
-	'http://localhost:8081/api/v1/Teacher/{id}' \
-	'content-type: application/json' \
-	'authorization: bearer {access-token}'
-```
-:::
-
-> Replace the `{id}` above with the entity's `osid` you saved from the create entity request. Replace the `{access-token}` with the `Teacher` entity's access token from the consent/authentication step.
 
 > The Registry merges the body into the stored record: fields you leave out keep their values. For an array property, send the whole array: items keep their `osid`, items without one are added, and items you leave out are removed. If the record has a signed credential, the update revokes it and issues a new one.
 
@@ -321,109 +258,37 @@ This will update the entity in the registry and return the following object:
 }
 ```
 
-## Deleting an entity
-
-We can delete entities in the registry using the [Delete Entity API Endpoint](/registry/api-reference/registry#delete-an-entity).
-
-So to delete our `Teacher` entity, we would make the following API call:
-
-::: code-group
-```shell [cURL]
-curl --location \
-	 --request 'DELETE' \
-	 --header 'content-type: application/json' \
-	 --header 'authorization: bearer {access-token}' \
-	 'http://localhost:8081/api/v1/Teacher/{id}'
-```
-```shell [HTTPie]
-http DELETE \
-	'http://localhost:8081/api/v1/Teacher/{id}' \
-	'content-type: application/json' \
-	'authorization: bearer {access-token}'
-```
-:::
-
-> Replace the `{id}` above with the entity's `osid` you saved from the create entity request. Replace the `{access-token}` with the `Teacher` entity's access token from the consent/authentication step.
-
-This will delete the entity in the registry and return the following object:
-
-```json
-{
-	"id": "sunbird-rc.registry.delete",
-	"ver": "1.0",
-	"ets": 1634371946769,
-	"params": {
-		"resmsgid": "",
-		"msgid": "d51e6e6a-027d-4a42-84bb-2ce00e31d993",
-		"err": "",
-		"status": "SUCCESSFUL",
-		"errmsg": ""
-	},
-	"responseCode": "OK"
-}
-```
-
 ## Making a claim
 
 To make a claim, we can use the [Raise An Attestation API Endpoint](/registry/api-reference/claims-api#raise-an-attestation). A claim is raised against one of the attestation policies defined in the entity's schema (`_osConfig.attestationPolicies`, see [Schema Configuration](/registry/schemas/schema-configuration)).
 
 First, let us create a `Student` entity named Prashant Joshi who also goes to UP Public School:
 
-::: code-group
-```shell [cURL]
-curl --location \
-	--request 'POST' \
-	--header 'content-type: application/json' \
-	--data-raw '{
-		"name": "Prashant Joshi",
-		"phoneNumber": "9876543210",
-		"email": "prashant@upps.in",
-		"school": "UP Public School"
-	}' \
-	'http://localhost:8081/api/v1/Student/invite'
+```bash
+STUDENT_ID=$(curl -sS -X POST "$REGISTRY/api/v1/Student/invite" \
+  -H 'Content-Type: application/json' \
+  -d '{
+  "name": "Prashant Joshi",
+  "phoneNumber": "9876543210",
+  "email": "prashant@upps.in",
+  "school": "UP Public School"
+}' | jq -r .result.Student.osid)
+STUDENT_TOKEN=$(token 9876543210)
 ```
-```shell [HTTPie]
-echo '{
-	"name": "Prashant Joshi",
-	"phoneNumber": "9876543210",
-	"email": "prashant@upps.in",
-	"school": "UP Public School"
-}' | http post \
-	'http://localhost:8081/api/v1/Student/invite' \
-	'content-type: application/json'
-```
-:::
 
-Next, we can get an access token for Prashant by either making a POST request to the authentication server (see [Generate a token](#generate-a-token) to know how to do that) OR by requesting entity consent to access their data (see [Requesting access to an entity's data](#requesting-access-to-an-entitys-data) to know how to do that).
+The step also signs Prashant in, with the `token` function from [Generate a token](#generate-a-token), and keeps his token in `STUDENT_TOKEN`.
 
 Then, we can send the claim (that Prashant is a student at UP Public School) for attestation by making the following request:
 
-::: code-group
-```shell [cURL]
-curl --location \
-	--request 'POST' \
-	--header 'content-type: application/json' \
-	--header 'authorization: bearer {access-token}' \
-	--data-raw '{
-		"entityName": "Student",
-		"entityId": "{id}",
-		"name": "{attestation-name}"
-	}' \
-	'http://localhost:8081/api/v1/send'
+```bash
+POLICY='the-attestation-policy-name'
+curl -sS -X POST "$REGISTRY/api/v1/send" \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $STUDENT_TOKEN" \
+  -d '{"entityName": "Student", "entityId": "'"$STUDENT_ID"'", "name": "'"$POLICY"'"}'
 ```
-```shell [HTTPie]
-echo '{
-	"entityName": "Student",
-	"entityId": "{id}",
-	"name": "{attestation-name}"
-}' | http post \
-	'http://localhost:8081/api/v1/send' \
-	'content-type: application/json' \
-	'authorization: bearer {access-token}'
-```
-:::
 
-> Replace the `{id}` above with the entity's `osid` you saved from the create entity request, and `{attestation-name}` with the `name` of the attestation policy in the `Student` schema. Replace the `{access-token}` with the `Student` entity's access token from the consent/authentication step.
+Set `POLICY` to the `name` of the attestation policy in the `Student` schema.
 
 This will send the claim for attestation and return the following object:
 
@@ -446,7 +311,12 @@ This will send the claim for attestation and return the following object:
 }
 ```
 
-The attestor (here, a `Teacher`) can then list the claims sent to them with the [Get All Claims API Endpoint](/registry/api-reference/claims-api#get-all-claims) (`GET /api/v1/Teacher/claims`). The `id` of each claim in the response is the `{claim-id}` used to attest it.
+The attestor (here, a `Teacher`) can then list the claims sent to them with the [Get All Claims API Endpoint](/registry/api-reference/claims-api#get-all-claims) (`GET /api/v1/Teacher/claims`). The `id` of each claim in the response is the one to attest:
+
+```bash
+curl -sS "$REGISTRY/api/v1/Teacher/claims" -H "Authorization: Bearer $TOKEN" | jq .
+CLAIM_ID=$(curl -sS "$REGISTRY/api/v1/Teacher/claims" -H "Authorization: Bearer $TOKEN" | jq -r '.content[0].id')
+```
 
 ## Attesting or rejecting a claim
 
@@ -454,30 +324,46 @@ We can attest/reject an entity's claim using the [Attest Claim API Endpoint](/re
 
 So to attest the claim we made in the previous section (that Prashant is a student at UP Public School), we make the following request:
 
-::: code-group
-```shell [cURL]
-curl --location \
-	--request 'POST' \
-	--header 'content-type: application/json' \
-	--header 'authorization: bearer {access-token}' \
-	--data-raw '{
-		"action": "GRANT_CLAIM"
-	}' \
-	'http://localhost:8081/api/v1/Teacher/claims/{claim-id}/attest'
+```bash
+curl -sS -X POST "$REGISTRY/api/v1/Teacher/claims/$CLAIM_ID/attest" \
+  -H 'Content-Type: application/json' \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{
+  "action": "GRANT_CLAIM"
+}'
 ```
-```shell [HTTPie]
-echo '{
-	"action": "GRANT_CLAIM"
-}' | http post \
-	'http://localhost:8081/api/v1/Teacher/claims/{claim-id}/attest' \
-	'content-type: application/json' \
-	'authorization: bearer {access-token}'
-```
-:::
 
-> Replace the `{claim-id}` above with the claim `id` from the Get All Claims response. Replace the `{access-token}` with the `Teacher` entity's access token from the consent/authentication step. Replace `GRANT_CLAIM` with `REJECT_CLAIM` to reject the claim instead.
+> Send `REJECT_CLAIM` instead of `GRANT_CLAIM` to reject the claim.
 
 This will attest/reject the claim and return HTTP 200 with a JSON body whose `status` is `SUCCESSFUL`.
+
+## Deleting an entity
+
+We can delete entities in the registry using the [Delete Entity API Endpoint](/registry/api-reference/registry#delete-an-entity).
+
+Once the claim is attested, to delete our `Teacher` entity, we would make the following API call:
+
+```bash
+curl -sS -X DELETE "$REGISTRY/api/v1/Teacher/$TEACHER_ID" -H "Authorization: Bearer $TOKEN"
+```
+
+This will delete the entity in the registry and return the following object:
+
+```json
+{
+	"id": "sunbird-rc.registry.delete",
+	"ver": "1.0",
+	"ets": 1634371946769,
+	"params": {
+		"resmsgid": "",
+		"msgid": "d51e6e6a-027d-4a42-84bb-2ce00e31d993",
+		"err": "",
+		"status": "SUCCESSFUL",
+		"errmsg": ""
+	},
+	"responseCode": "OK"
+}
+```
 
 ## Generate an admin token
 
@@ -499,7 +385,7 @@ Important variables in the response body:
 
 | Field          | In   | Type     | Description                                                        |
 | -------------- | ---- | -------- | ------------------------------------------------------------------ |
-| `access_token` | body | `string` | Send it as `Authorization: Bearer {access-token}`                  |
+| `access_token` | body | `string` | Send it as `Authorization: Bearer $TOKEN`                          |
 | `expires_in`   | body | `number` | Number of seconds before the access token expires                  |
 | `token_type`   | body | `string` | `Bearer`                                                           |
 

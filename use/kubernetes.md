@@ -106,14 +106,18 @@ done
 
 Skip the gateway line if Try it already forwards port 8080.
 
-The offer and request URIs it returns use `publicHost` (`http://gateway.sunbird-rc.svc.cluster.local/...`); from your machine, fetch them at `http://localhost:8080/...` instead. With the Registry, creating offers needs the `admin-api` token, as the walkthrough's `issuer_token`:
+Then run the walkthrough's script from the Credentials setup's folder (it reaches the offer, request and template addresses, which carry `publicHost`, through these port-forwards). With the Registry, creating offers needs the `admin-api` token:
 
 ```bash
-issuer_token=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
-  -d grant_type=client_credentials -d client_id=admin-api -d client_secret=trial-client-secret | jq -r .access_token)
+cd ../compose/credentials
+ISSUER_TOKEN=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
+  -d grant_type=client_credentials -d client_id=admin-api -d client_secret=trial-client-secret | jq -r .access_token) \
+  bash try-oid4vc.sh
 ```
 
- [Verify](/registry/api-reference/other-apis#verify) and [revoke](/registry/api-reference/registry#revoke-a-credential) a signed credential with the Registry API at `http://localhost:8080/registry`.
+With Credentials only, leave the token out: `bash try-oid4vc.sh`.
+
+[Verify](/registry/api-reference/other-apis#verify) and [revoke](/registry/api-reference/registry#revoke-a-credential) a signed credential with the Registry API at `http://localhost:8080/registry`.
 
 A phone wallet can't use the trial: offers and metadata carry `publicHost`, the gateway's in-cluster name. For a real wallet, install with a `publicHost` it can reach (see [Production](#production)).
 

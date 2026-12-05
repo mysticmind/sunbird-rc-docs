@@ -124,20 +124,13 @@ Fields default to `"display": true`; set `"display": false` to hide a field whil
 
 Put view template files in a `views/` folder on the registry's classpath (`/home/sunbirdrc/config/views/` in the image; the docs' Docker Compose setup doesn't mount one, so add a volume for it).
 
-**Applying a template**: to GET APIs (Get An Entity, Get An Entity By Id) via a `viewTemplateId` header:
+**Applying a template**: to GET APIs (Get An Entity, Get An Entity By Id) via a `viewTemplateId` header. With `REGISTRY` set to the Registry's address (`http://localhost:8081` with the [Docker Compose setup](/registry/install/docker-compose)) and `TOKEN` to an access token (see [Generate a token](/registry/api-reference/registry/using-the-apis#generate-a-token)):
 
-::: code-group
-```shell [cURL]
-curl --location --request GET 'http://localhost:8081/api/v1/Student/1-2ee0c034-0a81-4c7f-a971-058af35911cb' \
---header 'viewTemplateId: student_view_template.json' \
---header 'Authorization: Bearer {access-token}'
+```bash
+curl -sS "$REGISTRY/api/v1/Student/1-2ee0c034-0a81-4c7f-a971-058af35911cb" \
+  -H 'viewTemplateId: student_view_template.json' \
+  -H "Authorization: Bearer $TOKEN"
 ```
-```shell [HTTPie]
-http GET 'http://localhost:8081/api/v1/Student/1-2ee0c034-0a81-4c7f-a971-058af35911cb' \
- viewTemplateId:'student_view_template.json' \
- Authorization:'Bearer {access-token}'
-```
-:::
 
 ...and to search/discovery APIs via the request body:
 

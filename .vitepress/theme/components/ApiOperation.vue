@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // Renders one operation from an OpenAPI spec in /openapi, replacing GitBook's {% openapi %} block.
-// Also shows cURL and HTTPie examples, as the hand-written API pages do.
+// Also shows a curl example, with the base address as a shell variable ($REGISTRY, $IDENTITY, ...).
 // Usage in Markdown: <ApiOperation spec="issue-api" path="/credentials/issue" method="post" />
-import { computed, useId } from 'vue'
+import { computed } from 'vue'
+import { withBase } from 'vitepress'
 import { merge } from '../openapi-merge.js'
 import { specs } from '../api-specs'
 
@@ -94,50 +95,43 @@ function md(text: string | undefined): string {
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => (/^(https?:\/\/|\/|#)/.test(u) ? `<a href="${u}">${t}</a>` : t))
 }
 
-// cURL and HTTPie examples, built from the spec in the same shape as the hand-written Registry pages.
-// Path and required query parameters stay as {name} placeholders.
-const id = useId()
+// The base address as a shell variable, named as in the docs' scripts, with the address it stands for
+const BASE_VARS: [RegExp, string][] = [
+  [/registry-url/, 'REGISTRY'], [/keycloak-url/, 'KEYCLOAK'], [/:3332\b/, 'IDENTITY'], [/:3333\b/, 'SCHEMA'],
+  [/:3000\b/, 'CREDENTIAL'], [/:3400\b/, 'OID4VC'], [/:8070\b/, 'METRICS'],
+]
+const usesToken = computed(() => usage.value.includes('$TOKEN'))
+const tokenHelp = computed(() => props.spec === 'oid4vc-api' ? withBase('/credentials/api-reference/oid4vc-service-api#run-the-walkthrough') : withBase('/registry/api-reference/registry/using-the-apis#generate-a-token'))
+const baseVar = computed(() => BASE_VARS.find(([re]) => re.test(server.value))?.[1] ?? 'BASE_URL')
+
+// One curl command, built from the spec: the base address and the token are shell variables, so it runs once they're
+// set; path and required query parameters stay as {name} placeholders.
 const usage = computed(() => {
-  if (!op.value) return []
+  if (!op.value) return ''
   const query = (op.value.parameters ?? []).filter((p: any) => p.in === 'query' && p.required)
-  const url = server.value + props.path + (query.length ? '?' + query.map((p: any) => `${p.name}={${p.name}}`).join('&') : '')
+  const url = `"$${baseVar.value}${props.path}${query.length ? '?' + query.map((p: any) => `${p.name}={${p.name}}`).join('&') : ''}"`
   const esc = (s: string) => s.replace(/'/g, `'\\''`)
-  const headers: [string, string][] = []
+  const lines: string[] = []
   const auth = (p: any) => p.in === 'header' && p.name.toLowerCase() === 'authorization'
-  // A token goes in the examples when the operation needs or may take one; not for public endpoints
+  // A token goes in the example when the operation needs or may take one; not for public endpoints
   const authParam = (op.value.parameters ?? []).find(auth)
   if (op.value.security?.length || (authParam && (authParam.required || /bearer/i.test(authParam.description ?? ''))))
-    headers.push(['Authorization', 'Bearer {access-token}'])
-  for (const p of op.value.parameters ?? []) if (p.in === 'header' && p.required && !auth(p)) headers.push([p.name, `{${p.name}}`])
+    lines.push(`-H "Authorization: Bearer $TOKEN"`)
+  for (const p of op.value.parameters ?? []) if (p.in === 'header' && p.required && !auth(p)) lines.push(`-H '${p.name}: {${p.name}}'`)
   const M = props.method.toUpperCase()
-  const curl = [`curl --location --request ${M} '${url}'`]
-  const http = [`http ${M} '${url}'`]
-  let pipe = ''
+  const head = `curl -sS${M === 'GET' ? '' : ` -X ${M}`} ${url}`
   if (body.value?.type === 'multipart/form-data') {
     // File uploads: binary fields become file references, other fields plain form values
     const props = Object.entries(body.value.schema?.properties ?? {}) as [string, any][]
-    const parts = props.map(([k, v]) => (v.format === 'binary' ? { k, file: true } : { k, file: false, v: example(v) }))
-    http[0] = `http --form ${M} '${url}'`
-    curl.push(...headers.map(([k, v]) => `--header '${k}: ${v}'`), ...parts.map((p) => (p.file ? `--form '${p.k}=@"{file-path}"'` : `--form '${esc(`${p.k}=${p.v}`)}'`)))
-    http.push(...headers.map(([k, v]) => ` ${k}:'${v}'`), ...parts.map((p) => (p.file ? ` '${p.k}@{file-path}'` : ` '${esc(`${p.k}=${p.v}`)}'`)))
+    for (const [k, v] of props) lines.push(v.format === 'binary' ? `-F '${k}=@{file-path}'` : `-F '${esc(`${k}=${example(v)}`)}'`)
   } else if (body.value?.type === 'application/x-www-form-urlencoded') {
     // Form bodies: one field per line, as the clients send them
-    const fields = Object.entries(example(body.value.schema) ?? {}).map(([k, v]) => `${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`)
-    http[0] = `http --form ${M} '${url}'`
-    curl.push(...headers.map(([k, v]) => `--header '${k}: ${v}'`), ...fields.map((f) => `--data-urlencode '${esc(f)}'`))
-    http.push(...headers.map(([k, v]) => ` ${k}:'${v}'`), ...fields.map((f) => ` '${esc(f)}'`))
-  } else {
-    if (body.value) headers.push(['Content-Type', body.value.type as string])
-    const data = body.value ? esc(pretty(example(body.value.schema))) : ''
-    curl.push(...headers.map(([k, v]) => `--header '${k}: ${v}'`))
-    if (data) curl.push(`--data-raw '${data}'`)
-    http.push(...headers.map(([k, v]) => ` ${k}:'${v}'`))
-    if (data) pipe = `printf '${data}'| `
+    for (const [k, v] of Object.entries(example(body.value.schema) ?? {}))
+      lines.push(`--data-urlencode '${esc(`${k}=${typeof v === 'string' ? v : JSON.stringify(v)}`)}'`)
+  } else if (body.value) {
+    lines.push(`-H 'Content-Type: ${body.value.type}'`, `-d '${esc(pretty(example(body.value.schema)))}'`)
   }
-  return [
-    { label: 'cURL', code: curl.join(' \\\n') },
-    { label: 'HTTPie', code: pipe + http.join(' \\\n') },
-  ]
+  return [head, ...lines].join(' \\\n  ')
 })
 // A Required column only when the spec marks something required; otherwise it would say No to everything
 const paramsReq = computed(() => (op.value?.parameters ?? []).some((p: any) => p.required))
@@ -156,7 +150,6 @@ const bodyReq = computed(() => body.value ? flatten(body.value.schema).some((r) 
       </div>
       <p v-if="op.summary" class="api-summary">{{ op.summary }}</p>
       <p v-if="op.description" class="api-desc" v-html="md(op.description)"></p>
-      <p v-if="server" class="api-server">Server: <code>{{ server }}</code><span v-if="serverEntry?.description"> ({{ serverEntry.description }})</span></p>
 
       <template v-if="op.parameters?.length">
         <h4>Parameters</h4>
@@ -203,21 +196,14 @@ const bodyReq = computed(() => body.value ? flatten(body.value.schema).some((r) 
       </details>
 
       <h4>Usage</h4>
-      <!-- Same markup as a Markdown ::: code-group, so VitePress's own tab switching and copy button apply -->
-      <div class="vp-code-group vp-adaptive-theme">
-        <div class="tabs">
-          <template v-for="(u, i) in usage" :key="u.label">
-            <input type="radio" :name="'group-' + id" :id="'tab-' + id + '-' + i" :checked="i === 0" />
-            <label :data-title="u.label" :for="'tab-' + id + '-' + i">{{ u.label }}</label>
-          </template>
-        </div>
-        <div class="blocks">
-          <div v-for="(u, i) in usage" :key="u.label" class="language-shell vp-adaptive-theme" :class="{ active: i === 0 }">
-            <button title="Copy Code" class="copy"></button><span class="lang">shell</span>
-            <pre class="vp-code"><code>{{ u.code }}</code></pre>
-          </div>
-        </div>
+      <div class="language-bash vp-adaptive-theme">
+        <button title="Copy Code" class="copy"></button><span class="lang">bash</span>
+        <pre class="vp-code"><code>{{ usage }}</code></pre>
       </div>
+      <p class="api-server">
+        <code>{{ baseVar }}</code> is <span v-if="serverEntry?.description" v-html="md(serverEntry.description)"></span><span v-else><code>{{ server }}</code> with the docs' setups</span>.
+        <span v-if="usesToken">Set <code>TOKEN</code> to an access token: see <a :href="tokenHelp">getting a token</a>.</span>
+      </p>
     </template>
   </div>
 </template>
