@@ -45,7 +45,7 @@ Tested with **Registry {{version:registry}}** and **Credentials {{version:creden
 
 **Production and high availability**
 * Docker Compose production on one machine: Vault initialised and unsealed, the services using a limited Vault token, nginx with HTTPS, the routes it lists, and the Registry trusting your own certificate authority.
-* Kubernetes: the services reading their secrets from your own Secret; the Registry trusting your own certificate authority; Keycloak with two replicas, where deleting one pod kept everyone signed in; Vault with three servers, where issuing kept working with the active server deleted, and with Transit auto-unseal a deleted server came back unsealed on its own.
+* Kubernetes: the services reading their secrets from your own Secret; your own certificate authority added to the Registry's truststore (the trial has no HTTPS, so its use is tested on Docker Compose); Keycloak with two replicas, where deleting one pod kept everyone signed in; Vault with three servers, where issuing kept working with the active server deleted, and with Transit auto-unseal a deleted server came back unsealed on its own.
 
 ## What wasn't tested
 
