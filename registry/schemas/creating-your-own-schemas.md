@@ -4,26 +4,48 @@ title: "Create your own schemas"
 
 # Create your own schemas
 
-Each registry stores data as entities, and an entity is defined by its schema.
+Each registry stores data as entities, each defined by a schema: a JSON Schema (draft-07) document plus Sunbird RC's `_osConfig` settings. These examples, a `Teacher` and a `Student` the teacher attests, are the ones the other Registry guides use.
 
-## The example entities
+## Write the schemas
 
-The examples in these guides use two entity types, `Teacher` and `Student`:
+One file per entity type; the file name is up to you, and the entity's name comes from `title`, which must match the
+entity's name under `definitions` (the Registry rejects a schema without it). Save these two in your schemas folder
+(see [below](#adding-a-new-entity)); [Using the APIs](/registry/api-reference/registry/using-the-apis) runs against them.
 
-| Entity      | Fields                                              | Required                                 |
-| ----------- | --------------------------------------------------- | ---------------------------------------- |
-| **Teacher** | `name`, `phoneNumber`, `email`, `subject`, `school` | `name`, `phoneNumber`, `email`, `school` |
-| **Student** | `name`, `phoneNumber`, `email`, `school`            | all four                                 |
-
-`subject` on a Teacher is one of Math, Hindi, English, History, Geography, Physics, Chemistry, Biology.
-
-::: info
-Setting `school` on a Student makes a claim (that the student attends that school) which can be attested by a teacher from the same school.
-:::
-
-## Write a schema
-
-Save this as `Student.json` (the file name is up to you; the entity's name comes from `title`):
+::: code-group
+```json [Teacher.json]
+{
+  "$schema": "http://json-schema.org/draft-07/schema",
+  "type": "object",
+  "title": "Teacher",
+  "required": ["Teacher"],
+  "definitions": {
+    "Teacher": {
+      "$id": "#/properties/Teacher",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "subject": {
+          "type": "string",
+          "enum": ["Math", "Hindi", "English", "History", "Geography", "Physics", "Chemistry", "Biology"]
+        },
+        "school": { "type": "string" }
+      },
+      "required": ["name", "phoneNumber", "email", "school"]
+    }
+  },
+  "properties": { "Teacher": { "$ref": "#/definitions/Teacher" } },
+  "_osConfig": {
+    "uniqueIndexFields": ["phoneNumber"],
+    "privateFields": ["$.phoneNumber", "$.email"],
+    "roles": ["admin"],
+    "inviteRoles": ["anonymous"],
+    "ownershipAttributes": [{ "email": "/email", "mobile": "/phoneNumber", "userId": "/phoneNumber" }]
+  }
+}
+```
 
 ```json [Student.json]
 {
@@ -50,9 +72,8 @@ Save this as `Student.json` (the file name is up to you; the entity's name comes
     "uniqueIndexFields": ["phoneNumber"],
     "privateFields": ["$.phoneNumber"],
     "internalFields": ["$.school"],
-    "systemFields": ["osCreatedAt", "osUpdatedAt", "osCreatedBy", "osUpdatedBy"],
     "roles": ["admin"],
-    "inviteRoles": ["admin"],
+    "inviteRoles": ["anonymous"],
     "ownershipAttributes": [
       { "email": "/email", "mobile": "/phoneNumber", "userId": "/phoneNumber", "password": "/passwordToken" }
     ],
@@ -65,17 +86,20 @@ Save this as `Student.json` (the file name is up to you; the entity's name comes
         "attestorPlugin": "did:internal:ClaimPluginActor?entity=Teacher",
         "conditions": "(ATTESTOR#$.school#.contains(REQUESTER#$.educationDetails#))"
       }
-    ],
-    "certificateTemplates": {
-      "svg": "https://<your-host>/templates/StudentCertificate.svg"
-    }
+    ]
   }
 }
 ```
+:::
 
-In `conditions`, `ATTESTOR#...#` paths point into the attestor's record, but `REQUESTER#...#` paths point into the attested data, named as in `attestationProperties` (here `educationDetails`, which holds the student's `school`), not into the student's record.
+What the settings do (all in [Schema configuration](/registry/schemas/schema-configuration)):
 
-The top-level `title` must match the entity's name under `definitions`: the Registry rejects a schema without it. To have records signed, add a `credentialTemplate` (see [Signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2)).
+* **`inviteRoles: ["anonymous"]`:** anyone can invite (no token); `roles: ["admin"]` keeps other writes to administrators and each record's owner. Keep `anonymous` out of the Teacher's `roles`: the Registry finds a signed-in attestor's own record by searching as its owner, which finds nothing when `roles` is `anonymous`, so the teacher would see no claims.
+* **`ownershipAttributes`:** each invite creates a Keycloak account for the owner, who signs in with the phone number as user name. The Student's `password` takes a password from the record (see [Custom passwords](/registry/schemas/create-schemas-with-custom-password)); without one, the default password applies.
+* **`privateFields`** are seen only by the owner (and with consent); **`internalFields`** are never returned.
+* **`attestationPolicies`:** a teacher attests a student's name and school. In `conditions`, `ATTESTOR#...#` paths point into the attestor's record, and `REQUESTER#...#` paths into the attested data, named as in `attestationProperties` (here `educationDetails`, the student's `school`).
+
+To have records signed, add a `credentialTemplate` (see [Signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2)).
 
 ## Adding a new entity
 

@@ -61,7 +61,7 @@ The Registry reads schema files when it starts, so restart it after changing one
 docker compose restart registry && docker compose up -d --wait registry
 ```
 
-That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded once the Registry is running, get an administrator token (from Keycloak at `keycloak:8080`, the address the Registry trusts, pointed at your machine) and create a record of it, for example for the `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas#write-a-schema):
+That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded once the Registry is running, get an administrator token (from Keycloak at `keycloak:8080`, the address the Registry trusts, pointed at your machine) and create a record of it, for example for the `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas#write-the-schemas):
 
 ```bash
 source .env
