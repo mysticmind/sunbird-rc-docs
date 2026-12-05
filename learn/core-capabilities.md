@@ -29,7 +29,7 @@ A single source of truth, run by the authority that owns the data. Its seven cor
 
 | Capability | What you get |
 | --- | --- |
-| **Schemas** | Fields and types (for example, age accepts only numbers), with field-level privacy: public, private (owner and consenting parties only), or internal (never exposed) |
+| **Schemas** | Fields and types (for example, age accepts only numbers), with field-level privacy: public, or private and internal (left out of search and others' reads) |
 | **Entities** | Created by invitation, by self-registration, or through links to external systems. Bulk CSV onboarding needs the separate bulk issuance service, which isn't in the docs' setups |
 | **Ownership and login** | Which entities can sign in, and what each may read and change |
 | **Discovery** | Search over public fields; private and internal fields are left out |

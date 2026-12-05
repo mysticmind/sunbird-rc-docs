@@ -11,7 +11,7 @@ Sunbird RC schemas are JSON Schema (draft-07) documents, extended with `_osConfi
 | Key | What it does |
 | --- | --- |
 | `privateFields` | Visible to the owner and consenting third parties; encrypted at rest when `encryption_enabled=true` |
-| `internalFields` | Never exposed to any actor |
+| `internalFields` | Meant to be never exposed, but in v2.1.0 treated like `privateFields`: left out of search, the search index and certificates, while a direct read of the record returns them |
 | `systemFields` | `osCreatedAt`, `osUpdatedAt`, `osCreatedBy`, `osUpdatedBy`, `_osClaimId`, `_osCredentialId`, `_osSignedData`, `_osAttestedData` |
 | `indexFields` | Index field set for faster lookups |
 | `uniqueIndexFields` | Primary keys: enforces uniqueness |

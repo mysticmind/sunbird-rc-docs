@@ -96,7 +96,7 @@ What the settings do (all in [Schema configuration](/registry/schemas/schema-con
 
 * **`inviteRoles: ["anonymous"]`:** anyone can invite (no token); `roles: ["admin"]` keeps other writes to administrators and each record's owner. Keep `anonymous` out of the Teacher's `roles`: the Registry finds a signed-in attestor's own record by searching as its owner, which finds nothing when `roles` is `anonymous`, so the teacher would see no claims.
 * **`ownershipAttributes`:** each invite creates a Keycloak account for the owner, who signs in with the phone number as user name. The Student's `password` takes a password from the record (see [Custom passwords](/registry/schemas/create-schemas-with-custom-password)); without one, the default password applies.
-* **`privateFields`** are seen only by the owner (and with consent); **`internalFields`** are never returned.
+* **`privateFields`** and **`internalFields`** are left out of search; the owner still reads them. In v2.1.0 the two behave the same way (see [Schema configuration](/registry/schemas/schema-configuration)).
 * **`attestationPolicies`:** a teacher attests a student's name and school. In `conditions`, `ATTESTOR#...#` paths point into the attestor's record, and `REQUESTER#...#` paths into the attested data, named as in `attestationProperties` (here `educationDetails`, the student's `school`).
 
 To have records signed, add a `credentialTemplate` (see [Signed credentials](/registry/install/docker-compose#signed-credentials-signature-v2)).

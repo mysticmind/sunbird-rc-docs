@@ -95,7 +95,7 @@ There are three types of visibility on attributes:
 | --- | --- |
 | **Public** | Available in discovery by default: no permission or authorization is needed. |
 | **Private** (`privateFields`) | Accessible by the owner by default; third parties can access the field with consent. |
-| **Internal** (`internalFields`) | System fields, never returned to any actor. |
+| **Internal** (`internalFields`) | System fields. In v2.1.0 they're handled like private fields: a direct read of the record returns them. |
 
 ### Primary keys for entities
 

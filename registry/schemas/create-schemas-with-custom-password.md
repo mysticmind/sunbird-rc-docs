@@ -1,91 +1,58 @@
 ---
 title: "Custom passwords"
+description: "Let record owners set their own password when they are invited."
 ---
 
 # Custom passwords
 
-Configure a schema so entities can set their own password, using a Student example.
+Let record owners choose their own password at invitation, instead of the default one. This uses the `Student` schema
+from [Create your own schemas](/registry/schemas/creating-your-own-schemas), with the [Docker Compose setup](/registry/install/docker-compose).
 
 ::::: steps
 :::: step
-### Configure the schema
+### Name the password field in the schema
 
-Save this as `schemas/Student.json` (in the [Docker Compose setup](/registry/install/docker-compose)) and restart the Registry with `docker compose restart registry && docker compose up -d --wait registry`. To create it through the [Schema API](/registry/api-reference/schema#create-a-schema) instead, send it as a string in the `schema` field.
+In `ownershipAttributes`, `password` points at the field that carries it; the `Student` schema uses `passwordToken`:
 
-```json [Student.json]
-{
-  "$schema": "http://json-schema.org/draft-07/schema",
-  "type": "object",
-  "title": "Student",
-  "properties": { "Student": { "$ref": "#/definitions/Student" } },
-  "required": ["Student"],
-  "definitions": {
-    "Student": {
-      "$id": "#/properties/Student",
-      "type": "object",
-      "required": ["name", "phoneNumber", "email", "school"],
-      "properties": {
-        "name": { "type": "string" },
-        "phoneNumber": { "type": "string" },
-        "email": { "type": "string" },
-        "school": { "type": "string" },
-        "password": { "type": "string", "minLength": 8 }
-      }
-    }
-  },
-  "_osConfig": {
-    "uniqueIndexFields": ["phoneNumber"],
-    "ownershipAttributes": [
-      { "email": "/email", "mobile": "/phoneNumber", "userId": "/phoneNumber", "password": "/password" }
-    ],
-    "inviteRoles": ["anonymous"]
-  }
-}
+```json
+"ownershipAttributes": [
+  { "email": "/email", "mobile": "/phoneNumber", "userId": "/phoneNumber", "password": "/passwordToken" }
+]
 ```
 
-::: warning
-If `password` isn't set as an ownership attribute, Sunbird RC falls back to the default password configured in the registry environment (`sunbird_keycloak_user_password`, used when `sunbird_keycloak_user_set_password=true`). Passwords only apply at creation: they can't be changed via the update-entity API, and if the user account already exists (created by another entity), the password won't be updated.
-:::
+The field must also be in the schema's `properties`. Put `Student.json` in `schemas/` and restart the Registry
+(`docker compose restart registry && docker compose up -d --wait registry`).
 ::::
 
 :::: step
-### Invite the entity
-
-Via the [Invite Entity API Endpoint](/registry/api-reference/registry#invite-an-entity), with `REGISTRY` set to the Registry's address:
+### Invite with a password
 
 ```bash
 REGISTRY=http://localhost:8081
-curl -sS -X POST "$REGISTRY/api/v1/Student/invite" \
-  -H 'Content-Type: application/json' \
-  -d '{ "name": "Pranav Agate", "phoneNumber": "1234567890", "email": "pranav@upps.in", "school": "UP Public School", "password": "pranav@1234" }'
+curl -sS -X POST "$REGISTRY/api/v1/Student/invite" -H 'Content-Type: application/json' \
+  -d '{"name": "Asha Rao", "phoneNumber": "9000000005", "email": "asha@upps.in", "school": "UP Public School", "passwordToken": "asha@12345"}'
 ```
 
-This creates the entity and a matching IAM (Keycloak) user with that password.
+The Registry creates the record and the owner's Keycloak account with that password, and drops the field from the
+record: it's never stored or returned.
 ::::
 
 :::: step
-### Get an access token
+### Sign in with it
 
-Ask Keycloak for the token at `http://keycloak:8080`, the address the Registry knows it by: a token's issuer must match it (see [Try it](/registry/install/docker-compose#try-it)). `--resolve` points that name at your machine.
+Ask Keycloak at `keycloak:8080`, the address the Registry trusts (see [Try it](/registry/install/docker-compose#try-it)), then read the record:
 
 ```bash
 TOKEN=$(curl -sS --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
-  -d client_id=registry-frontend -d grant_type=password -d username=1234567890 --data-urlencode 'password=pranav@1234' \
+  -d client_id=registry-frontend -d grant_type=password -d username=9000000005 --data-urlencode 'password=asha@12345' \
   | jq -r .access_token)
+curl -sS "$REGISTRY/api/v1/Student" -H "Authorization: Bearer $TOKEN"
 ```
-::::
-
-:::: step
-### Retrieve the entity
-
-Via the [Retrieve Entity API Endpoint](/registry/api-reference/registry#get-an-entity):
-
-```bash
-curl -sS "$REGISTRY/api/v1/Student" \
-  -H "Authorization: Bearer $TOKEN"
-```
-
-The password is never returned; it's only used at Keycloak account creation and isn't stored in the entity record.
 ::::
 :::::
 
+::: warning
+The password applies only when the account is created: updating the record doesn't change it, and an existing account
+keeps its password. Without a password in the invitation, the default applies (`KEYCLOAK_DEFAULT_USER_PASSWORD` in
+`.env`, the Registry's `sunbird_keycloak_user_password`).
+:::

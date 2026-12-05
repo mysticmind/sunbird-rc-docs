@@ -30,9 +30,11 @@ role or `anonymous`. Owners (`osOwner`) can read and change their own record. Al
 `authentication_enabled=true`, as both setups have it; with it off, anyone who can reach the Registry can read and
 change any record. See [Schema configuration](/registry/schemas/schema-configuration#osconfig-extensions).
 
-**Field visibility.** Private fields (`privateFields`) are visible to the owner and to third parties with consent;
-internal fields (`internalFields`) are never returned. Search leaves both out, and events (for example to the Metrics
-service) drop, mask or hash them (`privateFieldConfig`).
+**Field visibility.** Private fields (`privateFields`) are visible to the owner and to third parties with consent.
+Internal fields (`internalFields`) are meant never to be returned, but in v2.1.0 the Registry treats them like private
+fields: a direct read of the record returns them to its owner. Search leaves both out, and events (for example to the
+Metrics service) drop, mask or hash them (`privateFieldConfig`, `internalFieldConfig`). Don't rely on `internalFields`
+to hide data from owners.
 
 **Encryption of private fields.** Off by default. With `encryption_enabled=true`, private fields go through the
 encryption service (AES-GCM or RSA-OAEP) on write and read. That service isn't in the docs' setups: run it from the full
