@@ -34,8 +34,7 @@ Capabilities that need both components are on [Core capabilities](/learn/core-ca
 * [Using the APIs](/registry/api-reference/registry/using-the-apis): from invite to attestation, and getting tokens.
 * [Entity APIs](/registry/api-reference/registry) and the rest of the API reference.
 * [Identity providers and SSO](/registry/identity/identity-providers).
-* Your own portal: everything is APIs. The [sample UI](/registry/develop/frontend) is a reference only; to change the
-  Registry itself, see [Work with the source code](/registry/develop/source-code).
+* Your own portal: everything is APIs. To change the Registry itself, see [Work with the source code](/registry/develop/source-code).
 
 ## Operate
 

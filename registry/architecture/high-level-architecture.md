@@ -90,8 +90,7 @@ With [Signature V2](/help/terminology#signature-v1-and-v2), the Registry signs c
 ## Clients and user interface
 
 Applications reach the Registry only through its REST APIs: a mobile app, your own web portal (with a Keycloak
-sign-in theme), or other systems. The Angular [sample UI](/registry/develop/frontend) isn't maintained, but can serve
-as a reference.
+sign-in theme), or other systems.
 
 ```mermaid
 block-beta

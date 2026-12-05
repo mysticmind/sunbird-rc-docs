@@ -121,7 +121,7 @@ Yes, since Sunbird RC supports defining a registry schema using a JSON Schema fo
 
 ### Is there a facility to easily create a form for inputting data into registry followed by approval process?
 
-The current releases provide the APIs, including attestation (“approval”) workflows, and you build forms against them. The Sunbird RC UI ([`sunbird-rc-ui`](https://github.com/Sunbird-RC/sunbird-rc-ui)), a separate, older reference UI that is not part of the current releases, generates dynamic forms from the schema and supports approval workflows.
+The current releases provide the APIs, including attestation (“approval”) workflows, and you build forms against them.
 
 ### Can schema be re-defined (i.e., adding some extra data fields or removing certain fields)? If Yes, how versioning is managed and what happens to existing requests with old schema.
 
@@ -234,10 +234,3 @@ The `admin-api` client needs the `manage-realm` role. See [`Role creation except
 ### How to fix 'The database schema is not empty. Read more about how to baseline an existing production database' error?
 
 This is Prisma error P3005. See [Prisma P3005: the database schema is not empty](/use/troubleshooting#prisma-p3005-the-database-schema-is-not-empty).
-
-## Frontend
-
-### How to resolve CORS errors on local development environment?
-
-For the Sunbird RC UI (`sunbird-rc-ui`, a separate, older reference UI that is not part of the current releases), see its [FAQs](https://github.com/Sunbird-RC/sunbird-rc-ui#faqs).
-

@@ -237,10 +237,6 @@
           {
             "text": "Work with the source code",
             "link": "/registry/develop/source-code"
-          },
-          {
-            "text": "Sample UI (reference only)",
-            "link": "/registry/develop/frontend"
           }
         ]
       },

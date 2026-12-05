@@ -23,7 +23,7 @@ Used together, the Registry signs credentials and creates [DIDs](/help/terminolo
 | Sunbird RC is not… | What that means for you |
 | --- | --- |
 | **A wallet app** | No holder wallet ships with it; earlier wallet and verifier-app prototypes were removed. [Holders](/help/terminology#holder) use a third-party wallet that supports the OpenID4VCI and OpenID4VP profile Sunbird RC implements. |
-| **A front end** | Everything is APIs. You build the portal or app your users see; the Angular sample UI ([sunbird-rc-ui](/registry/develop/frontend)) isn't maintained, but can serve as a reference. |
+| **A front end** | Everything is APIs. You build the portal or app your users see. |
 | **An identity provider** | Sign-in runs through [Keycloak](/help/terminology#keycloak) by default; other OpenID Connect providers plug in through an interface (the bundled generic and Auth0 providers are experimental). |
 | **A [consent](/help/terminology#consent) management platform** | The Registry's consent covers its own records: an owner approves which private fields an application can read. For credentials, the holder's wallet decides what to disclose. It doesn't manage consent for other systems. |
 | **A blockchain or DID network** | No ledger and no DIDComm: a centrally operated service whose DIDs are `did:rcw` (resolved by your deployment) or `did:web` (resolvable by anyone over HTTPS). |

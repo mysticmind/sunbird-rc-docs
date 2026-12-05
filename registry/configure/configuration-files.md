@@ -4,64 +4,9 @@ title: "Configuration files"
 
 # Configuration files
 
-The config files behind the frontend, proxy, audit, notification and view-template behavior. For registry-core environment variables, see the [Environment Variable Reference](/registry/configure/environment-variables).
+The config files behind audit, notifications and view templates. For registry-core environment variables, see the [Environment Variable Reference](/registry/configure/environment-variables).
 
 ::::::: tabs
-== Frontend
-
-For the Angular sample UI, [sunbird-rc-ui](/registry/develop/frontend) (not maintained), edit `config.json` and update the values below for your deployment.
-
-| Key             | Purpose                                                                                                                      |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `keycloak`      | Keycloak config object: `url` (`domainUrl/auth`), `clientId` (`registry-frontend`), `realm` (`sunbird-rc`)                   |
-| `baseUrl`       | your API base URL, e.g. `domainUrl/registry/api/v1`                                                                          |
-| `domainName`    | your site's domain, e.g. `https://rc.example.org`                                                                            |
-| `schemaUrl`     | swagger API URL, e.g. `domainUrl/registry/api/docs/swagger.json`                                                             |
-| `footerText`    | footer label text                                                                                                            |
-| `languages`     | language codes for multilingual support: add translation files under `src/assets/i18n/global/` and `src/assets/i18n/local/` |
-| `default_theme` | theme color / site logo object                                                                                               |
-
-== Proxy
-
-For the sample UI: needed to avoid CORS issues when running it locally.
-
-::::: steps
-::: step
-#### Create the config file
-
-Create a `proxy.conf.json` in the project root if it doesn't exist.
-:::
-
-:::: step
-#### Add the proxy config for your API endpoints
-
-```json [proxy.conf.json]
-{
-  "/registry/api/docs": {
-    "target": "https://domain_name/",
-    "secure": false,
-    "changeOrigin": true,
-    "logLevel": "debug"
-  }
-}
-```
-::::
-
-::: step
-#### Start with the proxy
-
-```bash
-npm start
-```
-
-or
-
-```bash
-ng serve --proxy-config proxy.conf.json
-```
-:::
-:::::
-
 == Audit
 
 Sunbird RC logs schema-level `ADD`/`READ`/`UPDATE`/`DELETE`/`SEARCH` operations. Two logging modes:
