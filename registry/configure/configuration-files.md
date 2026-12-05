@@ -16,7 +16,7 @@ Sunbird RC logs schema-level `ADD`/`READ`/`UPDATE`/`DELETE`/`SEARCH` operations.
 | `FILE`     | Files, with a 30 MB rolling policy                                | Nothing                                                                                                                                                                                                                    |
 | `DATABASE` | The configured primary database, and Elasticsearch too if it is the search provider | An `<Entity>_Audit` schema for each audited entity: copy [`raw_audit_schema.json`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:registry}}/java/registry/src/main/resources/raw_audit_schema.json), replace `<ENTITY_SCHEMA>` with the entity name (see [`Teacher_Audit.json.sample`](https://github.com/Sunbird-RC/sunbird-rc-core/blob/{{version:registry}}/java/registry/src/main/resources/Teacher_Audit.json.sample)), and put it with your schemas. Without it, nothing is written |
 
-Toggle via `audit_enabled`; see `audit_frame_store`, `audit_suffix`, `audit_suffixSeparator` in the [Environment Variable Reference](/registry/configure/environment-variables).
+Turn it on with `audit_enabled`; see `audit_frame_store`, `audit_suffix`, `audit_suffixSeparator` in the [Environment Variable Reference](/registry/configure/environment-variables).
 
 == Notifications
 
@@ -33,7 +33,7 @@ The Notification Service itself expects SMS/SMTP gateway config (email goes thro
 
 == View Templates
 
-View templates are JSON transformers applied to entity responses at runtime: they can rename/hide fields, evaluate JEXL expressions, and call custom provider functions.
+View templates reshape a record in a response: rename or hide fields, compute new ones with JEXL expressions, or call your own provider functions. For a `Person`:
 
 ```json [person\_view\_template.json]
 {
@@ -53,7 +53,7 @@ View templates are JSON transformers applied to entity responses at runtime: the
 }
 ```
 
-Applied to:
+Applied to this record:
 
 ```json
 { "Person": { "nationalIdentifier": "nid823", "firstName": "Ram", "lastName": "Moorthy", "gender": "MALE", "dob": "1990-12-10" } }
@@ -69,18 +69,16 @@ Fields default to `"display": true`; set `"display": false` to hide a field whil
 
 Put view template files in a `views/` folder on the registry's classpath (`/home/sunbirdrc/config/views/` in the image; the docs' Docker Compose setup doesn't mount one, so add a volume for it).
 
-**Applying a template**: to GET APIs (Get An Entity, Get An Entity By Id) via a `viewTemplateId` header. With `REGISTRY` set to the Registry's address (`http://localhost:8081` with the [Docker Compose setup](/registry/install/docker-compose)) and `TOKEN` to an access token (see [Generate a token](/registry/api-reference/registry/using-the-apis#generate-a-token)):
+**Applying a template**, by its file name: to a read, in a `viewTemplateId` header. With `REGISTRY` set to the Registry's address (`http://localhost:8081` with the [Docker Compose setup](/registry/install/docker-compose)), `TOKEN` to an access token (see [Generate a token](/registry/api-reference/registry/using-the-apis#generate-a-token)) and `PERSON_ID` to a record's `osid`:
 
 ```bash
-curl -sS "$REGISTRY/api/v1/Student/1-2ee0c034-0a81-4c7f-a971-058af35911cb" \
-  -H 'viewTemplateId: student_view_template.json' \
-  -H "Authorization: Bearer $TOKEN"
+curl -sS "$REGISTRY/api/v1/Person/$PERSON_ID" -H 'viewTemplateId: person_view_template.json' -H "Authorization: Bearer $TOKEN"
 ```
 
-...and to search/discovery APIs via the request body:
+To a search, in the request body: `"viewTemplateId": "person_view_template.json"`, or the template itself as `"viewTemplate"`:
 
 ```json
-{ "filters": { }, "viewTemplateId": "student_view_template.json" }
+{ "filters": {}, "viewTemplateId": "person_view_template.json" }
 ```
 :::::::
 
