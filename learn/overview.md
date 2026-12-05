@@ -21,12 +21,12 @@ As registries scale, most run into the same three problems:
 
 ## What is Sunbird RC?
 
-**Sunbird RC (Registry and Credentials)** is a low-code, open-source package for building electronic registries and issuing verifiable credentials. Its two components work on their own or together:
+**Sunbird RC (Registry and Credentials)** is a low-code, open-source package for building electronic registries and issuing verifiable credentials. Its two components each work on their own, or together:
 
 * **Registry**: an authoritative source of record for people, entities and things.
 * **Credentials**: issues, manages and revokes verifiable credentials from any trusted data source, a Sunbird RC Registry or your own system, and delivers them to standards-based wallets.
 
-You describe your registry and credentials in configuration; Sunbird RC generates the APIs, the attestation and [consent](/help/terminology#consent) flows, and credential issuance and verification.
+You describe your registry and credentials in configuration; Sunbird RC generates the APIs, with attestation workflows, [consent](/help/terminology#consent)-based access to private fields, and credential issuance and verification.
 
 <div class="tip custom-block">
 
@@ -63,7 +63,7 @@ Other systems go to a Sunbird RC registry for the **authoritative version** of a
 
 * **Owned by an authority.** The body responsible for the data (a ministry, a council, an institution) defines the schema and the rules for who can create, change and see each record.
 * **Attested.** Claims can be checked by attesters before they are accepted, through configurable single- or multi-level attestation workflows.
-* **Signed.** Records can be digitally signed, so anyone relying on them can confirm where they came from and that they haven't been altered.
+* **Signed.** Records can be issued as signed credentials, so those relying on them can confirm where they came from and that they haven't been altered.
 * **Access-controlled.** Field-level privacy and consent decide who can see what.
 * **Reused, not re-collected.** Other systems read from the registry through its APIs instead of collecting and maintaining their own copies.
 
@@ -79,7 +79,7 @@ Dr Pramod Varma (then CTO of EkStep Foundation) explains the thinking behind Sun
 
 | Feature | What it does |
 | --- | --- |
-| **Master data store** | Model entities with flexible schemas (JSON/JSON-LD); attach validation, lifecycle and relationship rules |
+| **Master data store** | Model entities with JSON Schema, with settings for validation, privacy, ownership and attestation |
 | **Data operations** | Secure, API-driven CRUD; open APIs for publishing, access, and key-value or attribute search |
 | **Data protection** | Encryption, masking, pluggable custom encryption services, audit trails and logging |
 | **Single source of truth** | Optional digital signatures: records whose schema defines a credential template can be issued as signed verifiable credentials |
