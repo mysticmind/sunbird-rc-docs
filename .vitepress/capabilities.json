@@ -10,7 +10,7 @@
     {
       "id": "registry-entities",
       "product": "registry",
-      "name": "Entity creation: bulk onboarding via CSV, invites, self-registration, links to external systems",
+      "name": "Entity creation: invites, self-registration, links to external systems",
       "status": "released",
       "page": "/registry/api-reference/registry/using-the-apis"
     },
@@ -25,7 +25,7 @@
     {
       "id": "registry-discovery",
       "product": "registry",
-      "name": "Discovery with public, private and consent-based visibility",
+      "name": "Discovery search over public fields",
       "status": "released",
       "page": "/registry/api-reference/discovery-api"
     },
@@ -47,7 +47,7 @@
     {
       "id": "registry-consent",
       "product": "registry",
-      "name": "Consent: grant, revoke and audit access",
+      "name": "Consent: owners approve which private fields an application can read",
       "status": "released",
       "page": "/registry/schemas/schema-configuration"
     },

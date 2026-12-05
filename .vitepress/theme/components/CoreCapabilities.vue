@@ -14,10 +14,10 @@ const columns: Column[] = [
     name: 'Registry',
     items: [
       { id: 'registry-schemas', icon: 'database', title: 'Single source of truth', text: 'Schemas with field types and field-level privacy' },
-      { id: 'registry-entities', icon: 'userPlus', title: 'Onboarding and access', text: 'Bulk CSV, self-registration, login and authorization' },
-      { id: 'registry-discovery', icon: 'search', title: 'Discovery', text: 'Public, private or consent-based visibility' },
+      { id: 'registry-entities', icon: 'userPlus', title: 'Onboarding and access', text: 'Invites, self-registration, login and authorization' },
+      { id: 'registry-discovery', icon: 'search', title: 'Discovery', text: 'Search over public fields' },
       { id: 'registry-attestation', icon: 'clipboardCheck', title: 'Attestation and claims', text: 'Multi-level workflows, manual or automatic' },
-      { id: 'registry-consent', icon: 'userCheck', title: 'Consent', text: 'Grant, revoke and audit access' },
+      { id: 'registry-consent', icon: 'userCheck', title: 'Consent', text: 'Owners approve access to private fields' },
       { id: 'registry-analytics', icon: 'chart', title: 'Analytics', text: 'Basic analytics for registries' },
     ],
   },
@@ -27,13 +27,12 @@ const columns: Column[] = [
       { id: 'credentials-issuance', icon: 'award', title: 'Issuance services', text: 'Issue, verify and revoke W3C verifiable credentials' },
       { id: 'credentials-jwt-formats', icon: 'layers', title: 'Credential formats', text: 'ldp_vc, jwt_vc_json and vc+sd-jwt' },
       { id: 'registry-signature-v2', icon: 'link', title: 'From registry records', text: 'A registry issues credentials from its own data' },
-      { id: 'authority-service', icon: 'landmark', title: 'Authority Service', text: 'Multi-tenant access control and record review' },
     ],
   },
   {
     name: 'Verification and wallets',
     items: [
-      { id: 'credentials-issuance', icon: 'shieldCheck', title: 'Verification', text: "Anyone can check a credential's signature and status" },
+      { id: 'credentials-issuance', icon: 'shieldCheck', title: 'Verification', text: 'Check signature and revocation through the verify API' },
       { id: 'credentials-oid4vci', icon: 'wallet', title: 'Wallet issuance', text: 'OpenID4VCI: standards-based wallets fetch credentials' },
       { id: 'credentials-oid4vp', icon: 'share', title: 'Wallet presentation', text: 'OpenID4VP: the holder chooses what to share' },
     ],

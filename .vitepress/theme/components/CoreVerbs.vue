@@ -1,15 +1,16 @@
 <script setup lang="ts">
 // The seven core registry verbs, laid out like the original slide: a ring with seven evenly spaced dots,
 // each verb at its dot with a short description, and "Sunbird RC, 7 verbs" in the middle.
-// Same verbs as the image it replaces on learn/core-capabilities.md; the descriptions are shortened to fit.
+// Same verbs as the image it replaces on learn/core-capabilities.md; the descriptions are shortened to fit, and
+// Authenticate and Claim say what they mean in Sunbird RC (signing in; asking for attestation).
 // Drawn as SVG so the positions are exact; narrow screens get the same content as a list instead.
 const verbs = [
   { verb: 'Enrol', text: 'Add the actor to the system' },
-  { verb: 'Authenticate', text: 'The actor validates their attributes' },
+  { verb: 'Authenticate', text: 'The actor signs in' },
   { verb: 'Attest', text: 'Attestors verify the declared data' },
   { verb: 'Discover', text: 'Others find actors, as visibility allows' },
   { verb: 'Update', text: 'The actor changes their attributes' },
-  { verb: 'Claim', text: 'A verifiable assertion by an actor' },
+  { verb: 'Claim', text: 'The actor asks for data to be attested' },
   { verb: 'Consent', text: 'The actor approves access to their data' },
 ]
 
