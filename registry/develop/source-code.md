@@ -4,65 +4,46 @@ title: "Work with the source code"
 
 # Work with the source code
 
-Use the `sunbird-rc-core` project: the `java` folder contains all the registry modules plus the claims service.
+Build and run the **Registry** from [`sunbird-rc-core`](https://github.com/Sunbird-RC/sunbird-rc-core), to contribute code or debug locally: its `java` folder has the Registry modules and the Claims service. To run Sunbird RC without building it, use [Registry with Docker Compose](/registry/install/docker-compose) or [Credentials with Docker Compose](/credentials/install/docker-compose).
 
-## Is this the right page for you?
-
-This page is for building and running the **Registry** from source, for example to contribute code or to debug locally. Sunbird RC has two components, Registry and Credentials, which can be used on their own or together. Pick the path that matches what you need:
-
-| You want to…                                      | Start here                                                                                                                                                      |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Try Sunbird RC quickly, or deploy it, without building anything | [Registry with Docker Compose](/registry/install/docker-compose)                                                         |
-| Run only the Credentials services | [Credentials with Docker Compose](/credentials/install/docker-compose) |
-| Build and run the Registry from source            | This page                                                                                                                                                       |
-| Use Registry and Credentials together from source | This page, then enable **Credentials (Signature V2)** under [Feature services](#feature-services)                                                               |
-
-## Where things are
-
-| What | Where |
-| --- | --- |
-| Backend repositories | [github.com/Sunbird-RC](https://github.com/Sunbird-RC) |
-| Deployment | [Registry with Docker Compose](/registry/install/docker-compose), for development and production |
-| Schemas | Your own: in `schemas/` for the [Docker Compose setup](/registry/install/docker-compose); in `java/registry/src/main/resources/public/_schemas` when running from source (create the folder; see [Create your own schemas](/registry/schemas/creating-your-own-schemas)) |
-
-::: info
-sunbird-rc-core's own `docker-compose.yml` mounts `java/registry/src/main/resources/public/_schemas` by default (`SCHEMA_DIR`), but that folder isn't in the repository, so without `SCHEMA_DIR` it starts with no schemas.
-:::
-
-## Build and run from source
-
-::: info
-**Already running Sunbird RC?** Read the release notes for the version you're moving to before rebuilding: [Registry v2.1.0](/registry/releases/v2.1.0) and [Credentials v2.1.0](/credentials/releases/v2.1.0). If your registry signs with the legacy signer, see **Signature V1 or V2** below before changing any signature settings.
-:::
-
-::: info
-**You need** JDK 11 ([Adoptium](https://adoptium.net/); the build uses the Maven wrapper, so no Maven install), `curl` and Docker with Compose v2.
-:::
+**You need** JDK 11 ([Adoptium](https://adoptium.net/); the build uses the Maven wrapper), `curl`, and Docker with Compose v2. Run every step in the same shell, from the same starting folder.
 
 ::::: steps
 ::: step
-### Add your schemas
+### Get the source
 
-Create a `_schemas/` folder at `java/registry/src/main/resources/public/` and place your schema files there. See [Create your own schemas](/registry/schemas/creating-your-own-schemas) to write your own. The files are copied into the build, so rebuild after changing them.
+At the release you want, here {{version:registry}}:
+
+```bash
+git clone --depth 1 --branch {{version:registry}} https://github.com/Sunbird-RC/sunbird-rc-core.git
+CORE=$PWD/sunbird-rc-core
+```
 :::
 
 ::: step
-### Compile the registry
+### Add your schemas
+
+The Registry loads the schemas in `java/registry/src/main/resources/public/_schemas`, which isn't in the repository: create it and put your schema files there (see [Create your own schemas](/registry/schemas/creating-your-own-schemas)). They're built into the jar, so rebuild after changing one.
 
 ```bash
-$ sh configure-dependencies.sh
-$ cd java
-$ ./mvnw clean install -DskipTests
-$ cd ..
+mkdir -p $CORE/java/registry/src/main/resources/public/_schemas
+```
+:::
+
+::: step
+### Compile the Registry
+
+```bash
+(cd $CORE && sh configure-dependencies.sh && cd java && ./mvnw clean install -DskipTests)
 ```
 
 This produces `java/registry/target/registry.jar`.
 :::
 
 ::: step
-### Start the dependent services
+### Start Postgres and Keycloak
 
-Use the files of the [Docker Compose setup](/registry/install/docker-compose) to run Postgres and Keycloak:
+From the [Docker Compose setup](/registry/install/docker-compose)'s files:
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/mysticmind/sunbird-rc-docs.git
@@ -72,41 +53,39 @@ cp .env.example .env
 docker compose up -d --wait db keycloak keycloak-init
 ```
 
-Keycloak imports the `sunbird-rc` realm, and `keycloak-init` sets the `admin-api` client's secret to `KEYCLOAK_SECRET` from `.env`. For other feature services, see **Feature services** below.
+Keycloak imports the `sunbird-rc` realm, and `keycloak-init` sets the `admin-api` client's secret to `KEYCLOAK_SECRET` from `.env`.
 :::
 
 ::: step
 ### Set the environment
 
-Give the registry the same values (see the [Environment Variable Reference](/registry/configure/environment-variables), and the `registry` service in the [Docker Compose setup's file]({{repo-url}}/deploy/compose/registry/docker-compose.yml) for more examples):
+Give the Registry the same values (more in the [Environment Variable Reference](/registry/configure/environment-variables) and the setup's [`docker-compose.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.yml)):
 
 ```bash
 source .env
 export connectionInfo_uri=jdbc:postgresql://localhost:5432/registry connectionInfo_username=postgres \
   connectionInfo_password=$POSTGRES_PASSWORD sunbird_sso_admin_client_secret=$KEYCLOAK_SECRET \
   sunbird_keycloak_user_set_password=true sunbird_keycloak_user_password=$KEYCLOAK_DEFAULT_USER_PASSWORD \
-  elastic_search_password=
+  elastic_search_password= claims_enabled=false
 ```
 
-`elastic_search_password` is required by the configuration even with Elasticsearch off.
-
-The registry's defaults already point at Keycloak on `http://localhost:8080`, so request tokens from that address too. Claims are on by default (`claims_enabled=true`): to work on attestation, run the Claims service from source as well (`java/claim`; the Compose file's `claim-ms` waits for a registry inside Compose); otherwise also export `claims_enabled=false`.
+`elastic_search_password` is required even with Elasticsearch off. The Registry's defaults point at Keycloak on `http://localhost:8080`, so request tokens there too. To work on attestation, leave out `claims_enabled=false` and run the Claims service from source as well (`java/claim`).
 :::
 
 ::: step
-### Run the registry
+### Run the Registry
 
 ```bash
-$ java -jar java/registry/target/registry.jar
+java -jar $CORE/java/registry/target/registry.jar
 ```
 
-Or, from `java/registry`, `../mvnw spring-boot:run`.
+It listens on `http://localhost:8081` (`curl http://localhost:8081/health`). Or, from `$CORE/java/registry`, run `../mvnw spring-boot:run`.
 :::
 :::::
 
 ## Feature services
 
-Most can run via the project's `docker-compose.yml` for local dev. Enable or disable each with its own flag:
+`sunbird-rc-core`'s own `docker-compose.yml` runs most of them for local development. Each has its own switch:
 
 | Service                      | Flag                                                                      | Notes                                                                                                                                                                                                                                                                               |
 | ---------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -134,11 +113,3 @@ The registry can sign credentials in two ways:
 ::: warning
 **Existing adopters:** after switching from V1 to V2, the Registry signs with keys in Vault and no longer verifies credentials issued under V1. See [Upgrading](/use/upgrading#compatibility).
 :::
-
-::: danger
-**Troubleshooting: Prisma migration issue.** Happens when Prisma migration tables aren't set and the database isn't empty.
-
-* If you can wipe the database, do so and set up the identity service first.
-* In production (or wherever cleanup isn't possible), [baseline the database](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining) and restart the identity, credential-schema, and credential services.
-:::
-
