@@ -56,15 +56,17 @@ The platform-wide maintenance release, as it applied to the Credentials stack: N
 [v2.0.0](/credentials/releases/v2.0.0)
 :::
 
-The first release of the three-service Credentials stack (Identity Service, Credential Schema Service and Credential Service) which replaced the registry's older built-in signing and certificate path.
+The first release of the three-service Credentials stack (Identity, Credential Schema and Credential Issuance), which the Registry can sign through (Signature V2) instead of its older signer (Signature V1).
 
 ---
 
-***
+## Other releases
+
+`v2.0.2` and `v2.0.1` aren't covered here: see their notes on [GitHub](https://github.com/Sunbird-RC/sunbird-rc-core/releases).
 
 ## Artifacts
 
-All images are published on GHCR.
+All images are on GHCR. Pin an explicit tag rather than `latest`.
 
 | Artifact                  | Image                                               |
 | ------------------------- | --------------------------------------------------- |
