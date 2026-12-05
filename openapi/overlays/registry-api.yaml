@@ -3,8 +3,8 @@
 servers:
   - url: '{registry-url}'
     description: >-
-      the Registry's address: `http://localhost:8081` with the Docker Compose setup, `https://<PUBLIC_HOST>/registry`
-      in production
+      the Registry's address: `http://localhost:8081` with the Docker Compose setup, `http://localhost:8080/registry`
+      for the Helm trial (through the gateway's port-forward), `https://<PUBLIC_HOST>/registry` in production
 paths:
   /api/v1/{entityName}/attestationPolicy:
     post:

@@ -293,7 +293,9 @@ server:
           key_name   = "autounseal"
           mount_path = "transit/"
         }
-``` Remove the unsealer afterwards with `helm uninstall unsealer -n vault-unsealer` and `kubectl delete namespace vault-unsealer`.
+```
+
+Remove the unsealer afterwards with `helm uninstall unsealer -n vault-unsealer` and `kubectl delete namespace vault-unsealer`.
 
 Google Cloud KMS (`gcpckms`) and Azure Key Vault (`azurekeyvault`) work the same way; see [Vault's seal configuration](https://developer.hashicorp.com/vault/docs/configuration/seal). Auto-unseal through an HSM (PKCS#11) needs Vault Enterprise.
 ::::
@@ -469,18 +471,19 @@ KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<defaul
 
 ## Schemas
 
-The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas. Run these from the chart's folder, `deploy/helm` in the checkout (after Try it, `cd ../../helm`).
+The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas, saved as `Student.json` in the chart's folder, `deploy/helm` in the checkout. Run these from that folder (after Try it, `cd ../../helm`); for your own ConfigMap, put your schema files in a `schemas/` folder there.
 
-Always upgrade with the same files you installed with, in the same order: another mode's file would remove that mode's services. On the trial, that's your mode's file then the trial's, for example `-f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml` for Registry and Credentials.
+Always upgrade with the same files you installed with, in the same order: another mode's file would remove that mode's services. The commands below are for the trial: your mode's file, then the trial's. In production, use your own files instead (`-f sunbird-rc/values-<mode>.yaml -f my-values.yaml`).
 
 ::: code-group
 ```bash [Chart folder]
 cp Student.json sunbird-rc/files/schemas/
-helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait
+helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f sunbird-rc/values-trial.yaml --wait
 ```
 ```bash [Your ConfigMap]
 kubectl -n sunbird-rc create configmap my-schemas --from-file=schemas/ --dry-run=client -o yaml | kubectl apply -f -
-helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait
+helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f sunbird-rc/values-trial.yaml \
+  --set schemas.existingConfigMap=my-schemas --wait
 ```
 :::
 

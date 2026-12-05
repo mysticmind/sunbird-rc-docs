@@ -17,6 +17,8 @@
 //   - a link to this repository's files ({{repo-url}}/..., {{repo-tree}}/..., {{repo-raw}}/...) points to a path that
 //     doesn't exist, for example after a file or folder moves.
 //   - an image or video on a page (/images/... or /media/...) isn't in public/: VitePress doesn't check these.
+//   - a code block's closing fence has text after it on the same line (```  Then ...): Markdown doesn't close the
+//     block there, so the rest of the page renders as code.
 // Release notes (<product>/releases/) record what shipped and aren't checked.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
@@ -99,7 +101,12 @@ for (const path of pages()) {
       fence = null
       continue
     }
-    if (fence) { block.push(line); continue }
+    if (fence) {
+      if (line.trim().startsWith(fence.marks) && /^`+\s*\S/.test(line.trim()) && !/^`+$/.test(line.trim()))
+        problems.push(`${rel}:${i + 1}: text after a code block's closing fence: the block doesn't close, and what follows renders as code`)
+      block.push(line)
+      continue
+    }
     // Snippet imports: <<< @/deploy/<file>#<region>{bash}
     const snip = line.match(/^<<<\s+@\/(\S+?)#([\w-]+)\{(\w+)\}/)
     if (snip) {
