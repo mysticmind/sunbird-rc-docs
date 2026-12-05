@@ -5,42 +5,43 @@ description: "The microservices that make up the Sunbird RC registry, and what e
 
 # Registry architecture
 
-The microservices that make up the Sunbird RC registry, and what each one does.
+The services that make up the Registry, and what each one does.
 
 ```mermaid
 flowchart LR
-    Keycloak["OIDC auth / OAuth2 authz<br/>(Keycloak)"]
-    subgraph Core["Core services"]
-        Registry[Core registry]
+    subgraph Core["Core"]
+        Registry[Registry]
     end
-    subgraph Aux["Auxiliary services"]
+    subgraph Support["Supporting services"]
         Claims[Claims service]
-        IDGen[ID Gen service]
-        Encryption[Encryption service]
         Notification[Notification service]
         Metrics[Metrics service]
+        Encryption[Encryption service]
+        IDGen[ID Gen service]
     end
-    subgraph Scale["Scalability"]
+    subgraph Infra["Infrastructure"]
+        Keycloak[Keycloak]
         Elastic[Elasticsearch]
         Kafka[Kafka]
     end
     subgraph Stores["Data stores"]
-        Database[(Database)]
-        Datastore[("Events datastore<br/>(ClickHouse)")]
-        Files[("File storage<br/>(MinIO or S3)")]
+        Database[(PostgreSQL)]
+        Datastore[(ClickHouse)]
         Redis[(Redis)]
+        Files[("File storage<br/>(MinIO or S3)")]
     end
 
     Keycloak <--> Registry
+    Keycloak -.->|OTPs| Notification
     Registry <--> Claims
-    Registry <--> IDGen
-    Registry <--> Encryption
     Registry --> Notification
+    Registry <--> Encryption
+    Registry <--> IDGen
     Registry <--> Elastic
     Registry <--> Kafka
-    Registry -.->|events, through Kafka| Metrics
-    Registry <--> Redis
+    Kafka -.->|events| Metrics
     Registry <--> Database
+    Registry <--> Redis
     Registry <--> Files
     Metrics --> Datastore
 
@@ -49,13 +50,12 @@ flowchart LR
     classDef scale fill:#d9f2d9,stroke:#3f8f3f,color:#1d1d1f
     classDef db fill:#fbeaa5,stroke:#b8962e,color:#1d1d1f
     class Registry core
-    class Keycloak,Claims,IDGen,Encryption,Notification,Metrics aux
-    class Elastic,Kafka scale
-    class Database,Datastore,Files,Redis db
+    class Claims,Notification,Metrics,Encryption,IDGen aux
+    class Keycloak,Elastic,Kafka scale
+    class Database,Datastore,Redis,Files db
 ```
 
-<DiagramKey keys="core: Core services, aux: Auxiliary services, scale: Scalability, db: Data stores" />
-
+<DiagramKey keys="core: Core, aux: Supporting services, scale: Infrastructure, db: Data stores" />
 
 ## Registry (core)
 
@@ -65,11 +65,11 @@ Always needed. It generates REST APIs from your schemas, applies the schema's au
 
 | Service | What it does | When you need it |
 | --- | --- | --- |
-| **Claim ms** | Handles the claims of an [attestation](/help/terminology#attestation) | Attestation or workflows |
-| **Notification ms** | Sends SMS and email: the Registry's invites, Keycloak's OTPs; extensible with plugins | Invites or OTPs |
+| **Claims service** | Handles the claims of an [attestation](/help/terminology#attestation) | Attestation or workflows |
+| **Notification service** | Sends SMS and email: the Registry's invites, Keycloak's OTPs; extensible with plugins | Invites or OTPs |
 | **Metrics service** | Reads the Registry's events from Kafka into ClickHouse; serves counts per entity type and operation, and weekly aggregates (see [Metrics](/registry/configure/metrics)) | Registry analytics |
-| **Encryption** | Encrypts a schema's private fields in the database; only it can decrypt them | Encrypted private fields |
-| **ID Gen** | Generates formatted ids for schema fields, from the schema's configuration | Formatted ids |
+| **Encryption service** | Encrypts a schema's private fields in the database; only it can decrypt them | Encrypted private fields |
+| **ID Gen service** | Generates formatted ids for schema fields, from the schema's configuration | Formatted ids |
 
 ## Infrastructure
 
@@ -89,25 +89,20 @@ With [Signature V2](/help/terminology#signature-v1-and-v2), the Registry signs c
 
 ## Clients and user interface
 
-Applications reach the Registry through its REST APIs: a mobile app, or your own web portal with a Keycloak sign-in theme and custom pages. The Angular sample UI, [sunbird-rc-ui](/registry/develop/frontend), is not maintained but can serve as a reference.
+Applications reach the Registry only through its REST APIs: a mobile app, your own web portal (with a Keycloak
+sign-in theme), or other systems. The Angular [sample UI](/registry/develop/frontend) isn't maintained, but can serve
+as a reference.
 
 ```mermaid
 block-beta
-    columns 5
-    Mobile["Mobile app"]
-    block:Web:4
-        columns 4
-        WebTitle["Web portal"]:4
-        CoreUI["Sample UI (reference)"] Overrides["UI overrides"] Keycloak["Keycloak theme"] CustomUI["Custom UI"]
-    end
-    API["REST APIs"]:5
-    RC["Sunbird RC"]:5
-    classDef title fill:none,stroke:none,font-weight:bold
+    columns 3
+    Mobile["Mobile app"] Web["Your web portal"] Systems["Other systems"]
+    API["REST APIs"]:3
+    RC["Registry"]:3
     classDef box fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
     classDef api fill:#fcd9d9,stroke:#c0504d,color:#1d1d1f,font-weight:bold
     classDef rc fill:#d9f2d9,stroke:#3f8f3f,color:#1d1d1f,font-weight:bold
-    class WebTitle title
-    class Mobile,CoreUI,Overrides,Keycloak,CustomUI box
+    class Mobile,Web,Systems box
     class API api
     class RC rc
 ```
