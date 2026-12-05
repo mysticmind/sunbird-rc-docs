@@ -88,7 +88,7 @@ Pages can also use placeholders that the build fills in, code blocks included:
 | --- | --- | --- |
 | `{{version:registry}}`, `{{version:credentials}}`, `{{version:registry:<image>}}`, `{{version-compatibility}}` | The current releases, an image's version, the compatibility table | "Versions" |
 | `{{capabilities}}`, `{{capability-statuses}}`, `{{status:<id>}}` | The capability matrix, the status labels, a status badge | "Capabilities" |
-| `{{repo-url}}`, `{{repo-tree}}`, `{{repo-raw}}` | This repository's files and folders on GitHub, to browse or to download | "Deployment files" |
+| `{{repo-url}}`, `{{repo-tree}}`, `{{repo-raw}}` | This repository's files and folders on GitHub, to view (or a file's raw contents) | "Deployment files" |
 
 When blocks are nested, the outer block needs more colons than the inner one.
 Components are used as tags in Markdown; Vue components need no import, as `.vitepress/theme/index.ts` registers them.
@@ -291,7 +291,7 @@ A guide shows a file, or one region of it, with VitePress snippet imports:
 A region is marked in the file with `# region issue` and `# endregion issue` (`// #region` in JavaScript).
 
 A setup's Compose file writes every Sunbird RC image tag in full, the versions of the current releases, so a
-reader downloads it and runs it with nothing to pin. The version check fails on a tag that isn't the one
+reader clones it and runs it with nothing to pin. The version check fails on a tag that isn't the one
 `versions.json` gives for the current release, or that comes from a variable; `npm run new-release` updates the tags
 and asks for the setup to be run again.
 
@@ -318,7 +318,7 @@ serves the wallet-facing paths and the documents credentials link to (`/render-t
 Run them after changing them, and for every release. The images are `linux/amd64` only: on Apple silicon they run
 under emulation, and a first start takes several minutes.
 
-- **Quick check:** in the example's folder, `cp .env.example .env`, `docker compose up -d --wait`, then `bash try.sh`,
+- **Quick check:** in the setup's folder (`deploy/compose/registry` or `deploy/compose/credentials`), `cp .env.example .env`, `docker compose up -d --wait`, then `bash try.sh`,
   which fails if any step fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED` to `true`,
   add `--profile credentials`, and run `SIGNATURE_ENABLED=true bash try.sh` (it also verifies and revokes). For the
   Helm chart, the Kubernetes page's "Try it" runs the same scripts against the trial through `kubectl port-forward`.

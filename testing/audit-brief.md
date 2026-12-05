@@ -9,7 +9,8 @@ You are doing an independent audit of published documentation: follow it exactly
 where it fails, misleads or leaves you guessing. You are the tester, not the editor: don't fix the docs.
 
 **The one source of truth** is the published site, `<SITE URL>`. Use only what it says and the files it tells you to
-download. Don't read the docs' source repository, or notes from earlier runs. You may use general knowledge to
+get: the pages have you clone the `deploy` folder of the docs' repository, so use its setups, but don't read the
+rest of the repository (its pages and scripts), or notes from earlier runs. You may use general knowledge to
 diagnose a failure, but record any step where you had to know something the page didn't tell you.
 
 **This run:** `<SCENARIO NAME>`. Starting from the home page, find the path for `<WHAT TO SET UP>`, as a newcomer
@@ -27,7 +28,7 @@ failure. Finish with the page's clean-up steps.
 * If a port the docs use is taken, record it and work around it as the docs suggest.
 * Be patient with startup; poll with timeouts; don't restart or reinstall repeatedly.
 * At the end, remove everything you created, and confirm the rest of the machine or cluster matches a snapshot taken
-  before you started. Leave the downloaded files.
+  before you started. Leave the cloned files.
 
 **Record** each step in `<FOLDER>/FINDINGS.md`: the page and heading, the exact command (as written, or how you
 changed it), and the result. Classify problems as **Blocker** (following the docs as written fails), **Wrong** (the
