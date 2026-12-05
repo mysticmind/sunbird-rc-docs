@@ -30,9 +30,13 @@ What's needed is an interoperable, unified registry infrastructure that makes re
 
 Instead of writing custom code, you describe your registry and credentials through configuration. Sunbird RC then generates the APIs, attestation and [consent](/help/terminology#consent) flows, and credential issuance and verification needed around them.
 
-::: tip
-**Open source and free to use.** Sunbird RC is [MIT-licensed](https://opensource.org/license/MIT) and listed as a global Digital Public Good in the [Digital Public Goods Alliance (DPGA) registry](https://digitalpublicgoods.net/registry/). It is the core engine behind DIVOC (vaccination and health credentialing). See [Adopters](/learn/adopters) for other implementations and their status.
-:::
+<div class="tip custom-block">
+
+<a href="https://digitalpublicgoods.net/registry/"><img src="/images/dpg-badge.png" alt="Digital Public Good badge" width="120"></a>
+
+**Open source and free to use.** Sunbird RC is [MIT-licensed](https://opensource.org/license/MIT), listed as a global Digital Public Good in the [Digital Public Goods Alliance (DPGA) registry](https://digitalpublicgoods.net/registry/), and maintained by the [Centre for Open Societal Systems (COSS)](https://www.coss.org.in/). It is the core engine behind DIVOC (vaccination and health credentialing). See [Adopters](/learn/adopters) for other implementations and their status.
+
+</div>
 
 ## Why Sunbird RC
 
