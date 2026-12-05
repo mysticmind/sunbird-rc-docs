@@ -4,7 +4,7 @@ title: "Registry releases"
 
 # Registry releases
 
-Release history for the Sunbird RC core registry.
+Release history of the Registry.
 
 Registry and Credentials are both released from the `sunbird-rc-core` repository, on one version line. A full release
 such as `v2.1.0` covers both; a patch release such as Credentials `v2.1.0.1` covers only the product it changes. Run a
@@ -40,7 +40,7 @@ A maintenance release: CVE remediation and platform hardening across all core se
 
 *2023-11-15 · improvements*
 
-The release that decoupled Sunbird RC from Keycloak: any OAuth2/OIDC-compliant provider can now serve as the identity layer. Also introduced field-level encryption and masking for private fields, functional identifier generation via DIGIT Id-Gen, and the migration of platform images from Docker Hub to GHCR.
+The release that loosened the tie to Keycloak: any OAuth2/OIDC provider can issue the tokens the registry checks (creating owners' accounts still needs Keycloak; other providers are experimental). Also introduced field-level encryption and masking for private fields, functional identifier generation via DIGIT Id-Gen, and the migration of platform images from Docker Hub to GHCR.
 
 ::: card
 [v1.0.0](/registry/releases/v1.0.0)
@@ -48,17 +48,16 @@ The release that decoupled Sunbird RC from Keycloak: any OAuth2/OIDC-compliant p
 
 ---
 
-## v0.0.14
+## Other releases
 
-*2023-06-30*
-
-See the [v0.0.14 release on GitHub](https://github.com/Sunbird-RC/sunbird-rc-core/releases/tag/v0.0.14).
+`v2.0.2`, `v2.0.1`, `v2.0.0` (and its release candidates), `v1.0.1` and `v0.0.14` aren't covered here: see their notes
+on [GitHub](https://github.com/Sunbird-RC/sunbird-rc-core/releases).
 
 ---
 
 ## Artifacts
 
-All images are published on GHCR. `latest` always points to the newest platform version, which is also tagged explicitly on the image.
+All images are on GHCR. Pin an explicit tag rather than `latest`.
 
 | Artifact                    | Image                                                      |
 | --------------------------- | ---------------------------------------------------------- |
