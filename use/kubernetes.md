@@ -381,9 +381,11 @@ ingress:
     clusterIssuer: letsencrypt     # the chart adds the annotation; the certificate goes in <release>-tls
 ```
 
-With Let's Encrypt, cert-manager proves the host name is yours with an HTTP-01 challenge: Let's Encrypt fetches a token from `http://<publicHost>/.well-known/acme-challenge/...`, which cert-manager serves through your ingress controller. So `publicHost`'s DNS must point at the ingress controller, and port 80 must be reachable from the internet. Try it first with Let's Encrypt's staging server (`https://acme-staging-v02.api.letsencrypt.org/directory`), which has generous rate limits, then switch `server` to production. If port 80 can't be opened, use a [DNS-01 solver](https://cert-manager.io/docs/configuration/acme/dns01/) with your DNS provider instead.
+With Let's Encrypt (an HTTP-01 challenge), `publicHost`'s DNS must point at the ingress controller and port 80 must be reachable from the internet. Try Let's Encrypt's staging server first (`https://acme-staging-v02.api.letsencrypt.org/directory`, generous rate limits), then switch `server` to production. If port 80 can't be opened, use a [DNS-01 solver](https://cert-manager.io/docs/configuration/acme/dns01/) instead.
 
-Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks them against that address, so pods must reach it through the ingress too. To try the Ingress and the certificate on the trial, your values file needs only `ingress` (with `enabled: true`, your controller's class and the ClusterIssuer); keep the trial's `publicHost`. The certificate then becomes Ready (`kubectl -n sunbird-rc get certificate`), though without an ingress controller the Ingress gets no address. If TLS ends before the ingress (at a load balancer), leave `certManager` out and set nothing for TLS.
+Keycloak issues tokens for `https://<publicHost>/auth` and the Registry checks them there, so pods must reach that address through the ingress too. If TLS ends at a load balancer before the ingress, leave `certManager` out.
+
+To try this on the trial, your values file needs only `ingress` (`enabled: true`, your controller's class and the ClusterIssuer); keep the trial's `publicHost`. The certificate becomes Ready (`kubectl -n sunbird-rc get certificate`), though without an ingress controller the Ingress gets no address.
 
 To remove cert-manager later (`helm uninstall` keeps its resource types, so delete those too):
 
@@ -484,9 +486,9 @@ KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<defaul
 
 ## Schemas
 
-The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas, saved as `Student.json` in the chart's folder, `deploy/helm` in the checkout. Run these from that folder (after Try it, `cd ../../helm`); for your own ConfigMap, put your schema files in a `schemas/` folder there.
+The Registry reads its schemas from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from your own ConfigMap, one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release; the Registry restarts when its schemas change.
 
-Always upgrade with the same files you installed with, in the same order: another mode's file would remove that mode's services. The commands below are for the trial: your mode's file, then the trial's. In production, use your own files instead (`-f sunbird-rc/values-<mode>.yaml -f my-values.yaml`).
+The commands below run from `deploy/helm` (after Try it, `cd ../../helm`), with a schema you wrote, such as the Student example in [Create your own schemas](/registry/schemas/creating-your-own-schemas), saved there as `Student.json`; for your own ConfigMap, put your schema files in a `schemas/` folder there instead. They're for the trial; in production, use your own files (`-f sunbird-rc/values-<mode>.yaml -f my-values.yaml`), with `schemas: { existingConfigMap: my-schemas }` in yours for a ConfigMap. Always upgrade with the files you installed with, in the same order: another mode's file would remove that mode's services.
 
 ::: code-group
 ```bash [Chart folder]
