@@ -16,4 +16,4 @@ This Code of Conduct applies to everyone who takes part in the Sunbird RC commun
 
 ## Where this applies
 
-These principles apply in every project space: the Sunbird RC GitHub repositories, GitHub Discussions, Discord, community calls and events.
+These principles apply in every project space: the Sunbird RC GitHub repositories, GitHub Discussions, community calls and events.

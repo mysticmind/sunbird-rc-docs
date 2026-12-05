@@ -1,20 +1,15 @@
 ---
 title: "Discussion forum"
-description: "We have multiple channels available for the community to discuss use cases, ask for support from fellow community members, discuss existing features and brainstorm new ones."
+description: "Where to ask questions, share what you're building, and report bugs."
 ---
 
 # Discussion forum
 
-We have multiple channels available for the community to discuss use cases, ask for support from fellow community members, discuss existing features and brainstorm new ones.
+Ask questions, share what you're building, and suggest features.
 
-::: info
-Reporting a bug or requesting a feature rather than starting a discussion? Go straight to the [Issue Tracker](https://github.com/Sunbird-RC/sunbird-rc-core/issues).
-:::
+| Channel | Use it for |
+| --- | --- |
+| [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions) | Questions, ideas and show-and-tell, kept searchable. Raise a feature idea here before it becomes a request |
+| [Issue tracker](https://github.com/Sunbird-RC/sunbird-rc-core/issues) | Bugs and feature requests |
 
-We encourage you to participate in the discussion forum, ask questions, and share your knowledge and experience with others. By working together, we can build a stronger and more engaged community.
-
-General questions, ideas and enhancement suggestions, show-and-tell: anything worth keeping searchable. Discussions here often become issues, so it's the right place to float something before it's a formal request.
-
-[Join GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions)
-
-Real-time chat: quick questions, debugging help, and informal conversation. [Discord Invite](https://discord.gg/Q5mvw2mGC8)
+Report security vulnerabilities privately, not in a public channel: see [Security and privacy](/learn/security-and-privacy).

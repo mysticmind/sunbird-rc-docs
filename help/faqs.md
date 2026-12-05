@@ -68,7 +68,7 @@ Sunbird RC provides multiple channels through which you can follow updates and s
 
 * **GitHub**: Sunbird RC's [GitHub repository](https://github.com/orgs/Sunbird-RC/repositories) is the primary source for technical and project management updates. You can follow the repository to receive notifications about new releases, bug fixes, and other technical updates.
 * **Social accounts**: Sunbird maintains active social media accounts on [Twitter](https://twitter.com/Sunbird_EkStep) and [LinkedIn](https://www.linkedin.com/company/sunbirdbuildingblocks/). By following these accounts, you can receive regular updates and news about the platform, as well as insights from the Sunbird team.
-* **GitHub Discussions and Discord**: Sunbird RC has active discussion forums on [GitHub](https://github.com/orgs/Sunbird-RC/discussions) and [Discord](https://discord.gg/Q5mvw2mGC8), where community members can engage with one another and discuss topics related to the platform. These forums are a great way to stay connected with the Sunbird RC community and get involved in ongoing discussions.
+* **GitHub Discussions**: ask questions and discuss the platform with the community on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
 
 ### How can I contribute/participate?
 
@@ -90,7 +90,7 @@ Sunbird RC welcomes contributions from the community. There are several ways in 
    * Registry and credentials: [Registry with Docker Compose](/registry/install/docker-compose), which starts both.
 5. [Create your own schemas](/registry/schemas/creating-your-own-schemas) and [configure them](/registry/schemas/schema-configuration).
 6. For complete examples on the current release, see the [reference implementations](https://github.com/Sunbird-RC/sunbird-rc-reference-implementations).
-7. If you are still stuck, use the site search, or ask on Discord or GitHub Discussions.
+7. If you are still stuck, use the site search, or ask on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
 
 ### What is the difference between a credential schema and a registry schema?
 
