@@ -1,0 +1,72 @@
+# Check that the API pages match what the running services return (scripts/api-docs/contract.mjs). Run it by hand
+# from the Actions tab: before a release, after changing an overlay, an example or versions.json, or after a fix.
+# Each job starts the services, so it takes about 10 to 15 minutes.
+name: API contract
+
+on:
+  workflow_dispatch:
+    inputs:
+      checks:
+        description: Which services to check
+        type: choice
+        options: [both, credentials, registry]
+        default: both
+
+permissions:
+  contents: read
+
+jobs:
+  # The Credentials services, started by npm run api-docs, which regenerates the specs from the current releases,
+  # runs the contract check while the services are up, then the page check. A regenerated spec that differs from the
+  # committed one means the release changed its API: the run shows the difference.
+  credentials:
+    if: inputs.checks != 'registry'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run api-docs
+      - name: Show any change to the generated specs
+        if: always()
+        run: |
+          git diff --stat -- openapi/ ':!openapi/overlays'
+          if ! git diff --quiet -- openapi/ ':!openapi/overlays'; then
+            echo "::warning::The generated specs differ from the committed ones. Run npm run api-docs locally and commit them."
+          fi
+
+  # The Registry, in the docs' own Docker Compose setup with signing on: real sign-in, the Claims service, the
+  # Credentials services. The check creates its own schemas, records and claims.
+  registry:
+    if: inputs.checks != 'credentials'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start the Registry setup, with signing
+        run: |
+          cp -R public/examples/registry "$RUNNER_TEMP/registry"
+          cd "$RUNNER_TEMP/registry"
+          cp .env.example .env
+          sed -i 's/^DID_ENABLED=.*/DID_ENABLED=true/; s/^SIGNATURE_ENABLED=.*/SIGNATURE_ENABLED=true/' .env
+          docker compose --profile credentials up -d --wait --wait-timeout 900
+      - run: npm run check-api-contract -- --registry "$RUNNER_TEMP/registry"
+        env:
+          CONTRACT_VERBOSE: '1'
+      - name: Service logs
+        if: failure()
+        working-directory: ${{ runner.temp }}/registry
+        run: docker compose --profile credentials logs --tail 80 registry claim-ms keycloak identity credential
+      - name: Stop the setup
+        if: always()
+        working-directory: ${{ runner.temp }}/registry
+        run: docker compose --profile credentials down -v

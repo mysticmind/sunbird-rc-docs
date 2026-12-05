@@ -427,6 +427,10 @@ Schema API, invite a teacher and a student, raise an attestation and grant it, r
 with `SIGNATURE_ENABLED=true`, verify and revoke a signed credential. Set `CONTRACT_VERBOSE=1` to see the body of each
 failed response.
 
+On GitHub, the **API contract** workflow runs both from the **Actions** tab (choose Credentials, Registry or both), on
+amd64 runners like the images, in about 10 to 15 minutes. It shows any change to the generated specs, and the services'
+logs when a check fails.
+
 A response passes when its status is one the operation documents (or `default` covers it) and it matches the
 documented example for that status, the operation's or one of its `x-variants`': the example's fields (less any in
 `x-contract-optional`), or for a list its first item's. An example written as JSON text is compared as JSON. Reads
@@ -448,6 +452,9 @@ The site is published to GitHub Pages at [rc.sunbird.org](https://rc.sunbird.org
   built site can be downloaded from the run's **Artifacts** to check it locally.
 - **Every Monday** the version check runs against GHCR and `sunbird-rc-core` (`.github/workflows/versions.yml`) and
   opens an issue when a new release or a missing image needs attention (see "Checking versions").
+- **By hand**, from the **Actions** tab, **API contract** (`.github/workflows/api-contract.yml`) runs the contract checks
+  against the running services (see "The contract check"): before a release, or after changing an overlay, an example
+  or `versions.json`.
 - `public/CNAME` tells GitHub Pages to serve the site at `rc.sunbird.org`.
 - Outside the Sunbird-RC organisation (a personal demo or a fork), the same workflow publishes to
   `https://<owner>.github.io/<repo>/` and leaves `CNAME` out, so a copy never claims rc.sunbird.org. To build
