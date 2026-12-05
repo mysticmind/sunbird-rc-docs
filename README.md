@@ -18,7 +18,7 @@ npm run preview    # serve the production build at http://localhost:4173
 
 `npm run build` first runs four checks: the API docs, the versions, the capabilities (see "API reference",
 "Releases" and "Capabilities") and the pages' commands (`npm run check-pages`: no comments in shell blocks or in
-the example regions they show, a `sleep` after a background port-forward before it's used, and one placeholder style
+the example regions they show, a wait for a background port-forward's port before it's used, and one placeholder style
 per block); then it fails on broken internal links. Run it before opening a pull request.
 
 ## Fix or add a page

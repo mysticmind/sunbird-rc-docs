@@ -8,8 +8,9 @@
 //     in the text around the block.
 //   - a region of an example script that a page shows (<<< @/public/examples/...#region) has a comment, for the same
 //     reason (comments outside the regions are fine).
-//   - a block starts a port-forward in the background (`port-forward ... &`) and uses it on a later line without a
-//     `sleep` in between: the next command can run before the port-forward listens.
+//   - a block starts a port-forward in the background (`port-forward ... &`) and uses it on a later line without
+//     waiting for its port first (a loop that retries until the port answers): the next command can run before the
+//     port-forward listens. A fixed `sleep` isn't enough: a slow machine can take longer.
 //   - a walkthrough placeholder is written with single braces in a code block where double braces are used
 //     ('{offer_id}' among '{{...}}'), which mixes two styles. Path parameters like {id} in plain URLs are fine.
 // Release notes (<product>/releases/) record what shipped and aren't checked.
@@ -40,7 +41,7 @@ function region(file, name) {
   return start >= 0 && end > start ? lines.slice(start + 1, end) : null
 }
 
-// A port-forward started in the background, then used before any sleep
+// A port-forward started in the background, then used before waiting for its port
 function raceProblems(lines) {
   const out = []
   let pending = false
@@ -48,9 +49,10 @@ function raceProblems(lines) {
     const t = l.trim()
     if (!t) continue
     if (/port-forward\b.*&\s*$/.test(t)) { pending = true; continue }
-    if (/^(for |done\b|do\b)/.test(t)) continue // a loop of port-forwards
-    if (/^sleep\b/.test(t)) { pending = false; continue }
-    if (pending) { out.push(`\`${t.slice(0, 60)}\` runs right after a background port-forward: add \`sleep 3\` before it`); pending = false }
+    // waiting: a line that retries until the port answers (curl ... && break, inside a loop)
+    if (/curl\b.*&&\s*break/.test(t)) { pending = false; continue }
+    if (/^(for |done\b|do\b)/.test(t)) continue // a loop of port-forwards, or the loop around a wait
+    if (pending) { out.push(`\`${t.slice(0, 60)}\` runs right after a background port-forward: wait for its port first (\`for i in \$(seq 30); do curl -s -o /dev/null http://localhost:<port> && break; sleep 1; done\`)`); pending = false }
   }
   return out
 }
@@ -96,4 +98,4 @@ if (problems.length) {
   console.error(`Page check failed (${problems.length}):\n` + problems.map((p) => `  ${p}`).join('\n'))
   process.exit(1)
 }
-console.log('Page check passed: shell blocks paste cleanly, port-forwards wait, placeholders are consistent.')
+console.log('Page check passed: shell blocks paste cleanly, port-forwards are waited for, placeholders are consistent.')

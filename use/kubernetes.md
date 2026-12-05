@@ -54,7 +54,7 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
   -f sunbird-rc/values-registry.yaml -f sunbird-rc/values-trial.yaml --wait --timeout 20m
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
-sleep 3
+for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
 cd ../registry
 KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner \
   REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
@@ -67,11 +67,13 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
 kubectl -n sunbird-rc port-forward svc/identity 3332:3332 &
 kubectl -n sunbird-rc port-forward svc/credential-schema 3333:3333 &
 kubectl -n sunbird-rc port-forward svc/credential 3000:3000 &
-sleep 3
+for p in 3332 3333 3000; do
+  for i in $(seq 30); do curl -s -o /dev/null http://localhost:$p && break; sleep 1; done
+done
 cd ../credentials-standalone && bash try.sh
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
-sleep 3
+for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
 curl -fsS http://localhost:8080/.well-known/openid-credential-issuer
 ```
 
@@ -80,7 +82,7 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
   -f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml --wait --timeout 20m
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
-sleep 3
+for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
 cd ../registry
 KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner SIGNATURE_ENABLED=true \
   REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
@@ -88,7 +90,7 @@ KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner S
 
 :::
 
-`try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
+A port-forward takes a moment to start listening, so each block waits until its ports answer (for up to 30 seconds) before using them. `try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
 
 To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough against the trial, port-forward the services it calls, at the ports it uses:
 
@@ -97,10 +99,12 @@ for s in identity:3332 credential-schema:3333 credential:3000 oid4vc-service:340
   kubectl -n sunbird-rc port-forward svc/${s%:*} ${s#*:}:${s#*:} &
 done
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
-sleep 3
+for p in 3332 3333 3000 3400 8080; do
+  for i in $(seq 30); do curl -s -o /dev/null http://localhost:$p && break; sleep 1; done
+done
 ```
 
-Skip the gateway line if Try it already forwards port 8080. (`sleep 3` gives the port-forwards a moment to start listening; without it, the first request can fail.)
+Skip the gateway line if Try it already forwards port 8080.
 
 The offer and request URIs it returns use `publicHost` (`http://gateway.sunbird-rc.svc.cluster.local/...`); from your machine, fetch them at `http://localhost:8080/...` instead. With the Registry, creating offers needs the `admin-api` token, as the walkthrough's `issuer_token`:
 
