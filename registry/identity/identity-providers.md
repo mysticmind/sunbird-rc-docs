@@ -5,7 +5,7 @@ description: "Use Keycloak or another OpenID Connect provider with the Registry,
 
 # Identity providers and SSO
 
-An IAM platform serves two purposes here: issuing the tokens the registry checks, and creating the user accounts for record owners. Any OpenID Connect provider can issue the tokens. For creating owner accounts, Keycloak is the supported provider; the Auth0 and generic-IAM providers are experimental.
+An identity provider does two things for the Registry: it issues the tokens the Registry checks, and it creates record owners' accounts. Any OpenID Connect provider can issue the tokens. For creating owner accounts, Keycloak is the supported provider; the Auth0 and generic-IAM providers are experimental.
 
 ## Configure the registry core
 
@@ -15,7 +15,10 @@ oauth2_resource_email_path=email
 oauth2_resource_consent_path=consent
 oauth2_resource_roles_path=realm_access.roles
 oauth2_resource_entity_path=entity
+oauth2_resource_user_id_path=sub
 ```
+
+The values shown are the defaults, apart from the address. The setups set the address as `OAUTH2_RESOURCES_0_URI`, which sets the same property.
 
 | Platform   | `oauth2_resource_uri`                            |
 | ---------- | ------------------------------------------------ |
@@ -25,7 +28,7 @@ oauth2_resource_entity_path=entity
 
 ## Enabling user-account creation on a new IAM platform
 
-SunbirdRC ships **three** submodules under [`java/middleware/registry-middleware`](https://github.com/Sunbird-RC/sunbird-rc-core/tree/{{version:registry}}/java/middleware/registry-middleware):
+Sunbird RC ships **three** submodules under [`java/middleware/registry-middleware`](https://github.com/Sunbird-RC/sunbird-rc-core/tree/{{version:registry}}/java/middleware/registry-middleware):
 
 | Submodule      | Keycloak                                           | auth0                                       | generic-iam                                       |
 | -------------- | -------------------------------------------------- | ------------------------------------------- | ------------------------------------------------- |
@@ -90,23 +93,7 @@ sunbird_sso_url=http://<wrapper-host>:3990/fusionauth/api/v1/user
 
 ## SSO with existing systems
 
-Keycloak can broker single sign-on with an existing identity provider through standard OAuth:
-
-:::: steps
-::: step
-### Onboard a new API client
-:::
-
-::: step
-### Set up the redirect URL and valid origin
-:::
-
-::: step
-### Configure scope-field mapping, if required
-:::
-::::
-
-In Keycloak 14 (the `sunbird-rc-keycloak` image), in realm **sunbird-rc**: Clients → Create, set **Valid Redirect URIs** and **Web Origins**, then add any scope-field mappings under the client's **Mappers** tab.
+Keycloak can broker single sign-on with an existing identity provider through standard OAuth. In Keycloak 14 (the `sunbird-rc-keycloak` image), in the `sunbird-rc` realm: **Clients** → **Create** a client for it, set its **Valid Redirect URIs** and **Web Origins**, and add any scope-to-field mappings under the client's **Mappers** tab.
 
 For DigiLocker's login, see [DigiLocker MeriPehchaan SSO](/registry/identity/digilocker-meripehchaan-sso).
 
