@@ -123,8 +123,11 @@ print(oauth["issuer"], oauth["token_endpoint"])
 
 
 def local(url):
-    """The service's public address replaced by OID4VC, which this script reaches it at."""
-    return OID4VC + url[len(issuer_url):] if url.startswith(issuer_url) else url
+    """An address the service returns, made reachable from here: its public address (issuer_url) is swapped for
+    OID4VC. They're the same with Docker Compose; on Kubernetes the public address is in-cluster."""
+    if url.startswith(issuer_url):
+        return OID4VC + url[len(issuer_url):]
+    return url
 # endregion discovery
 
 step("1. Issuer and holder DIDs, and an OID4VCI-enabled schema")
@@ -172,6 +175,7 @@ schema_id = new_schema(issuer_did, {
     "oid4vciFormats": ["jwt_vc_json", "ldp_vc", "vc+sd-jwt"],
     "display": [{"name": "Course Badge", "locale": "en-US"}],
 })
+# The issuer's metadata now lists the schema once per format: <schema id>_<format>
 metadata = get(f"{OID4VC}/.well-known/openid-credential-issuer")
 print(sorted(metadata["credential_configurations_supported"]))
 # endregion schema
@@ -184,12 +188,15 @@ offer_request = {
     "claims": {"name": "Asha Rao"},
 }
 offer = post(f"{OID4VC}/oid4vc/offer", offer_request, token=ISSUER_TOKEN)
-print(offer["qr_data"])
+print(offer["qr_data"])  # what a wallet scans
 
-fetched = get(f"{OID4VC}/oid4vc/offer/{offer['offer_id']}")
+# The wallet fetches the offer from the address in qr_data
+offer_id = offer["offer_id"]
+fetched = get(f"{OID4VC}/oid4vc/offer/{offer_id}")
 print(fetched["credential_configuration_ids"])
 # endregion offer
 # region token
+# The grant type's name, from the OpenID4VCI spec; the offer lists its code under it
 PRE_AUTHORIZED = "urn:ietf:params:oauth:grant-type:pre-authorized_code"
 pre_auth_code = offer["credential_offer"]["grants"][PRE_AUTHORIZED]["pre-authorized_code"]
 
@@ -201,6 +208,7 @@ access_token = tokens["access_token"]
 c_nonce = tokens["c_nonce"]
 # endregion token
 # region proof
+# The proof: the holder's key signs the c_nonce, addressed (aud) to the issuer
 proof_jwt = post(f"{IDENTITY}/utils/sign-jwt", {
     "DID": holder_did,
     "payload": {"aud": issuer_url, "nonce": c_nonce},
@@ -213,8 +221,10 @@ issued = post(f"{OID4VC}/oid4vc/credential", credential_request, token=access_to
 
 
 def verify(credential):
-    """Verify a credential with the Credential Issuance service; returns its response, even on failure."""
-    return request("POST", f"{CREDENTIAL}/credentials/verify", body={"verifiableCredential": credential})[1]
+    """Verify a credential with the Credential Issuance service. Returns its response, failed checks included."""
+    status, response, content_type = request("POST", f"{CREDENTIAL}/credentials/verify",
+                                             body={"verifiableCredential": credential})
+    return response
 
 
 show(verify(issued)["checks"])
@@ -228,6 +238,7 @@ reused_code = status_of("POST", f"{OID4VC}/oid4vc/token", form={
 })
 check(reused_code, 400, "the code again")
 
+# The offer request from section 2, with one field changed ({**a, ...} copies a dictionary)
 unknown_schema = status_of("POST", f"{OID4VC}/oid4vc/offer", token=ISSUER_TOKEN,
                            body={**offer_request, "credential_configuration_id": "did:schema:unknown"})
 check(unknown_schema, 404, "an unknown schema")
@@ -257,6 +268,7 @@ query = {
 vp_request = post(f"{OID4VC}/vp/request", query, token=ISSUER_TOKEN)
 transaction_id = vp_request["transaction_id"]
 
+# The wallet fetches the request object: what to present, and the nonce and state to use
 request_object = get(local(vp_request["request_uri"]))
 print(request_object["client_id"], request_object["nonce"], request_object["state"])
 # endregion vp-request
@@ -272,6 +284,7 @@ def present(signer, request_object):
         },
         "header": {"typ": "JWT"},
     })["jwt"]
+    # vp_token is keyed by the id of the credential query it answers ("course" above)
     return {"state": request_object["state"], "vp_token": {"course": [vp_jwt]}}
 
 
@@ -287,17 +300,20 @@ step("5. Presentation failures")
 again = status_of("POST", f"{OID4VC}/vp/response", body=presentation)
 check(again, 400, "the same presentation again")
 
-unknown_state = status_of("POST", f"{OID4VC}/vp/response", body={**presentation, "state": "no-such-state"})
+unknown_state = status_of("POST", f"{OID4VC}/vp/response",
+                          body={**presentation, "state": "no-such-state"})
 check(unknown_state, 400, "an unknown state")
 
 unknown_transaction = status_of("GET", f"{OID4VC}/vp/status/00000000-0000-0000-0000-000000000000",
                                 token=ISSUER_TOKEN)
 check(unknown_transaction, 404, "an unknown transaction")
 
+# Someone else signs a presentation of the holder's credential, for a new request
 impostor_did = new_did("oid4vc-impostor")
 new_request = post(f"{OID4VC}/vp/request", query, token=ISSUER_TOKEN)
+new_request_object = get(local(new_request["request_uri"]))
 impostor = status_of("POST", f"{OID4VC}/vp/response",
-                     body=present(impostor_did, get(local(new_request["request_uri"]))))
+                     body=present(impostor_did, new_request_object))
 check(impostor, 403, "someone else's credential")
 # endregion vp-failures
 
@@ -311,7 +327,10 @@ def issue(schema_id, credential_format, claims):
         "claims": claims,
     }, token=ISSUER_TOKEN)
     code = offer["credential_offer"]["grants"][PRE_AUTHORIZED]["pre-authorized_code"]
-    tokens = post(f"{OID4VC}/oid4vc/token", form={"grant_type": PRE_AUTHORIZED, "pre-authorized_code": code})
+    tokens = post(f"{OID4VC}/oid4vc/token", form={
+        "grant_type": PRE_AUTHORIZED,
+        "pre-authorized_code": code,
+    })
     proof = post(f"{IDENTITY}/utils/sign-jwt", {
         "DID": holder_did,
         "payload": {"aud": issuer_url, "nonce": tokens["c_nonce"]},
@@ -323,7 +342,9 @@ def issue(schema_id, credential_format, claims):
 # endregion issue-function
 # region sd-jwt
 sd_jwt = issue(schema_id, "vc+sd-jwt", {"name": "Asha Rao", "age_over_18": True})
-disclosures = sd_jwt.split("~")[1:-1]
+
+# An SD-JWT is the signed JWT, then one disclosure per claim, each ending in ~
+jwt, *disclosures, _ = sd_jwt.split("~")
 print(len(disclosures), "disclosures")
 show(verify(sd_jwt)["checks"])
 # endregion sd-jwt
@@ -340,7 +361,7 @@ mdoc = issue(mdoc_schema_id, "mso_mdoc", {"name": "Asha Rao"})
 checked = verify(mdoc)
 show({"checks": checked["checks"], "docType": checked["docType"]})
 
-tampered = verify(mdoc + "AAAA")
+tampered = verify(mdoc + "AAAA")  # extra bytes: verification must fail
 show(tampered.get("checks") or tampered.get("errors"))
 # endregion mdoc
 # region render
@@ -357,9 +378,11 @@ render_schema_id = new_schema(issuer_did, {
 })
 rendered = issue(render_schema_id, "jwt_vc_json", {"name": "Asha Rao"})
 
+# The credential links to the template; a verifier fetches it from there
 payload = jwt_payload(rendered)
-render_method = payload.get("vc", {}).get("renderMethod") or payload["renderMethod"]
-status, template, content_type = request("GET", local(render_method[0]["id"]))
+vc = payload.get("vc", payload)  # a JWT credential carries its data under "vc"
+template_url = local(vc["renderMethod"][0]["id"])
+status, template, content_type = request("GET", template_url)
 print(status, content_type)
 # endregion render
 

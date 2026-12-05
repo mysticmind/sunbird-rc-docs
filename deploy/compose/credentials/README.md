@@ -29,7 +29,8 @@ python3 try.py
 another deployment, set `IDENTITY`, `SCHEMA` and `CREDENTIAL` to its base URLs.
 
 For wallets, add the OID4VC service with `--profile oid4vc`, and set `OID4VC_PUBLIC_URL` in `.env` to an address a
-wallet can reach.
+wallet can reach. `python3 try-oid4vc.py` then plays the wallet and the verifier: it issues a credential through
+OpenID4VCI, presents it through OpenID4VP, checks the failure cases, and tries the other formats.
 
 To stop, keeping the data:
 
@@ -61,6 +62,7 @@ See "Before production" in the guide.
 | `nginx/` | The OID4VC service's routes (`routes.conf`) and the HTTPS and plain-HTTP server templates, for production |
 | `.env.example` | Passwords, switches, the OID4VC settings and the production ones (`BIND_ADDRESS`, `PUBLIC_HOST`) |
 | `try.py` | Issuer DID, schema, issue, verify, formats, search, revoke |
+| `try-oid4vc.py` | With the `oid4vc` profile: discovery, an offer, token, proof and credential, a presentation and its result, the failure cases, and the SD-JWT, mdoc and rendered-credential formats |
 
 ## Versions
 

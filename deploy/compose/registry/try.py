@@ -189,21 +189,18 @@ if setting("SIGNATURE_ENABLED") == "true":
     step("6. Verify the credential, revoke it, and verify again")
     # region verify-revoke
     record = get(f"{REGISTRY}/api/v1/Learner/{signed_id}", token=admin_token)
-    credential_id = record["_osCredentialId"]
+    credential_id = record["_osCredentialId"]  # the signed credential's id, kept on the record
+    verify_request = {"signedCredentials": credential_id}
 
-
-    def verify():
-        return post(f"{REGISTRY}/api/v1/verify", body={"signedCredentials": credential_id})
-
-
-    print("Valid:", verify())
+    print("Valid:", post(f"{REGISTRY}/api/v1/verify", verify_request))
 
     revoked = post(f"{REGISTRY}/api/v1/Learner/{signed_id}/revoke", token=admin_token)
     print("Revoke:", revoked["params"]["status"])
 
-    print("Valid after revoking:", verify())
+    valid_after = post(f"{REGISTRY}/api/v1/verify", verify_request)
+    print("Valid after revoking:", valid_after)
     # endregion verify-revoke
-    if verify() is not False:
+    if valid_after is not False:
         sys.exit("The revoked credential still verifies")
 
 print(f"\nDone: invited, signed in and found learner {learner_id}")

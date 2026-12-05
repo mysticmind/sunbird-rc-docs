@@ -56,7 +56,7 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
 cd ../compose/registry
-KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner \
+KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner SIGNATURE_ENABLED=false \
   REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 python3 try.py
 ```
 
@@ -90,7 +90,7 @@ KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner S
 
 :::
 
-A port-forward takes a moment to start listening, so each block waits until its ports answer (for up to 30 seconds) before using them. `try.py` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
+A port-forward takes a moment to start listening, so each block waits until its ports answer (for up to 30 seconds) before using them. `try.py` reports each step and stops at the first failure. The settings on its command line win over a `.env` in that folder (left from trying Docker Compose, say). With Registry and Credentials, it also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
 
 To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough against the trial, port-forward the services it calls, at the ports it uses:
 

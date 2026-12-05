@@ -19,7 +19,7 @@ Registry must trust (`certs/ca.pem`), for a certificate that isn't from a public
 
 ## Run it
 
-Needs Docker with Compose, `curl` and `jq`, and Python 3.9 or later for the example scripts.
+Needs Docker with Compose, `curl` and `jq`, and Python 3.9 or later for `try.py`.
 
 ```bash
 cp .env.example .env
@@ -102,7 +102,7 @@ public key and context proxy services, DigiLocker, bulk issuance. (nginx is in t
 * A `credentialTemplate`'s `credentialSubject` needs an `id`, or the Credential Issuance service fails with
   "Argument subjectId ... is missing". `{{osid}}` can't be used for it: it's empty when the template is filled.
 * A token's issuer must equal `OAUTH2_RESOURCES_0_URI` (`http://keycloak:8080/...`); `try.py` requests tokens at that
-  address with `curl --resolve`.
+  address, connecting to `127.0.0.1` (like curl's `--resolve`).
 
 More, with what the docs say about each, is on the docs' [Tested setups](../../../learn/tested-setups.md) page.
 

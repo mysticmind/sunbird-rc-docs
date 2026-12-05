@@ -26,7 +26,20 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
   -f sunbird-rc/values-registry.yaml -f sunbird-rc/values-trial.yaml --wait --timeout 20m
 ```
 
-Not for production. The docs page has the commands to reach the services and run the example scripts against them.
+Not for production. To try it, reach the gateway with `kubectl port-forward` and run the Docker Compose setups'
+example scripts against it (Python 3.9 or later; nothing to install). For Registry only:
+
+```bash
+kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
+for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
+cd ../compose/registry
+KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner SIGNATURE_ENABLED=false \
+  REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 python3 try.py
+```
+
+The trial's secrets are in `values-trial.yaml`. The docs page has the commands for the other modes (Credentials
+`try.py`, signed credentials with `SIGNATURE_ENABLED=true`) and for the wallet walkthrough, `try-oid4vc.py`, which
+needs the Credentials services port-forwarded at their own ports.
 
 ## Production
 

@@ -17,9 +17,10 @@ npm run preview    # serve the production build at http://localhost:4173
 ```
 
 `npm run build` first runs four checks: the API docs, the versions, the capabilities (see "API reference",
-"Releases" and "Capabilities") and the pages (`npm run check-pages`: no comments in shell blocks or in the script
-regions they show, a wait for a background port-forward's port before it's used, no Postman-style requests (`{{variable}}` placeholders, cURL and HTTPie tabs),
-repository links and images and videos that exist); then it fails on broken internal links. Run it before opening a
+"Releases" and "Capabilities") and the pages (`npm run check-pages`: no comments in shell blocks or in the shell
+script regions they show, every script region a page shows exists, a wait for a background port-forward's port before
+it's used, no Postman-style requests (`{{variable}}` placeholders, cURL and HTTPie tabs), repository links and images
+and videos that exist); then it fails on broken internal links. Run it before opening a
 pull request.
 
 ## Fix or add a page
@@ -293,6 +294,13 @@ A guide shows a file, or one region of it, with VitePress snippet imports:
 
 A region is marked in the file with `# region issue` and `# endregion issue` (`// #region` in JavaScript).
 
+The example scripts (`try.py` in each Compose setup, and `try-oid4vc.py` for wallets) are Python with only the
+standard library (3.9 or later), so readers install nothing. Request bodies are dictionaries, written like the JSON
+they send, and a few helpers at the top (`get`, `post`, ...) stop the script with a readable message when a request
+fails. Each file lists its steps in a docstring and names the page that explains them. A page shows a region without
+the rest of the file, so keep each one readable on its own, and explain the helpers it uses in the page's text.
+Comments inside Python regions are fine; shell regions can't have them (zsh treats a pasted comment as arguments).
+
 A setup's Compose file writes every Sunbird RC image tag in full, the versions of the current releases, so a
 reader clones it and runs it with nothing to pin. The version check fails on a tag that isn't the one
 `versions.json` gives for the current release, or that comes from a variable; `npm run new-release` updates the tags
@@ -323,8 +331,10 @@ under emulation, and a first start takes several minutes.
 
 - **Quick check:** in the setup's folder (`deploy/compose/registry` or `deploy/compose/credentials`), `cp .env.example .env`, `docker compose up -d --wait`, then `python3 try.py`,
   which fails if any step fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED` to `true`,
-  add `--profile credentials`, and run `SIGNATURE_ENABLED=true python3 try.py` (it also verifies and revokes). For the
-  Helm chart, the Kubernetes page's "Try it" runs the same scripts against the trial through `kubectl port-forward`.
+  add `--profile credentials`, and run `python3 try.py` again (it reads `SIGNATURE_ENABLED` from `.env`, and then also
+  verifies and revokes). For wallets, start the Credentials setup with `--profile oid4vc` and run
+  `python3 try-oid4vc.py`; with the Registry's setup, set `ISSUER_TOKEN` to the `admin-api` token first. For the Helm
+  chart, the Kubernetes page's "Try it" runs the same scripts against the trial through `kubectl port-forward`.
 - **Full test:** the scenarios in [`testing/`](testing/README.md), which follow the published pages from scratch:
   every setup, production on one machine with your own certificate authority, Keycloak and Vault high availability
   (with Transit auto-unseal), schema changes and the OID4VC walkthrough, each with the checks that must hold.
