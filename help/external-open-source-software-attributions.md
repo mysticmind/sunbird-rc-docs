@@ -19,7 +19,7 @@ What a deployment runs alongside the Sunbird RC services.
 | [Keycloak](https://www.keycloak.org/) 14 | Sign-in and access tokens | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [HashiCorp Vault](https://www.vaultproject.io/) 1.13.3 | Issuers' private keys (Credentials) | [MPL-2.0](https://spdx.org/licenses/MPL-2.0.html) (releases from 1.15 are under the BUSL-1.1) |
 | [Elasticsearch](https://www.elastic.co/elasticsearch) 6.8.23 | Optional search index | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) for the open-source code; the default distribution image includes features under the [Elastic License](https://www.elastic.co/licensing/elastic-license) |
-| [Redis](https://redis.io/) | Optional cache and OID4VC session store | Redis 8: [AGPL-3.0](https://spdx.org/licenses/AGPL-3.0-only.html), RSALv2 or SSPLv1, at your choice (Redis 7.2 and earlier: BSD-3-Clause) |
+| [Redis](https://redis.io/) | Optional: schemas shared between Registry replicas, the Metrics service, and OID4VC sessions | Redis 8: [AGPL-3.0](https://spdx.org/licenses/AGPL-3.0-only.html), RSALv2 or SSPLv1, at your choice (Redis 7.2 and earlier: BSD-3-Clause) |
 | [Apache Kafka](https://kafka.apache.org/) | Optional asynchronous processing and events | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [ClickHouse](https://clickhouse.com/) | Optional events store for the Metrics service | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [MinIO](https://min.io/) | Optional file storage | [AGPL-3.0](https://spdx.org/licenses/AGPL-3.0-only.html) |
@@ -56,7 +56,6 @@ What a deployment runs alongside the Sunbird RC services.
 | [Guava](https://github.com/google/guava), [Apache Commons](https://commons.apache.org/), [Apache Groovy](https://groovy-lang.org/) | General utilities and expressions | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Keycloak adapters](https://www.keycloak.org/), [JJWT](https://github.com/jwtk/jjwt), [Spring Security](https://spring.io/projects/spring-security) | Authentication | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Auth0 Java SDK](https://github.com/auth0/auth0-java) | The Auth0 identity provider option | [MIT](https://spdx.org/licenses/MIT.html) |
-| [JJWT](https://github.com/jwtk/jjwt) | Tokens | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Bouncy Castle](https://www.bouncycastle.org/) | Cryptography | [MIT](https://spdx.org/licenses/MIT.html) |
 | [Elasticsearch Java client](https://www.elastic.co/guide/en/elasticsearch/client/java-rest/current/index.html), [Spring for Apache Kafka](https://spring.io/projects/spring-kafka) | Search and events | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [Jedis](https://github.com/redis/jedis) | Redis client | [MIT](https://spdx.org/licenses/MIT.html) |
