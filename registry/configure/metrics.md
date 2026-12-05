@@ -4,7 +4,7 @@ title: "Metrics and events"
 
 # Metrics and events {{status:registry-analytics}}
 
-Sunbird RC can emit `ADD`/`UPDATE`/`DELETE`/`READ` events from the registry, in the Sunbird telemetry event format. Enable with `event_enabled=true`, set `event_topic`, and set `event_providerName` to one of the providers below.
+The Registry can emit an event for each `ADD`, `UPDATE`, `DELETE` and `READ` of a record (not searches), in the Sunbird telemetry format. Turn it on with `event_enabled=true`; `event_providerName` picks where events go (Kafka by default), and `event_topic` the Kafka topic (default `events`).
 
 Sample event:
 
@@ -13,7 +13,7 @@ Sample event:
   "eid": "ADD", "ets": 1678958110872, "ver": "3.1", "mid": "abc-123",
   "actor": { "id": "123", "type": "USER" },
   "object": { "id": "xyz-123", "type": "Student" },
-  "edata": { "...": "entity fields, masked per the schema's privateFields/internalFields config" }
+  "edata": { "...": "the record's fields, private and internal ones as the schema's privateFieldConfig and internalFieldConfig say" }
 }
 ```
 
@@ -22,7 +22,7 @@ Sample event:
 
 `event_providerName=dev.sunbirdrc.registry.service.impl.KafkaEventService`
 
-The registry publishes to the configured topic (default `events`); the metrics service consumes it and stores it in ClickHouse. The metrics service's own topic setting, `KAFKA_METRICS_TOPIC`, defaults to `metrics`, so set it to `events` (or set `event_topic` to match). Entity data is masked per the schema's `privateFields`/`internalFields` config.
+The Registry publishes to `event_topic`; the Metrics service reads it into ClickHouse. The Metrics service's `KAFKA_METRICS_TOPIC` defaults to `metrics`, not `events`: set one to match the other. Private and internal fields are dropped by default, or masked or hashed (`privateFieldConfig`, `internalFieldConfig`; see [Schema configuration](/registry/schemas/schema-configuration)).
 
 == File-based
 
@@ -44,4 +44,4 @@ CREATE TABLE IF NOT EXISTS <table_name> (
 ) ENGINE = MergeTree() ORDER BY createdAt
 ```
 
-It exposes two APIs: an event-count API (across all tables) and an aggregates API. A cron job computes aggregates and caches them in Redis, served from there. Configure the cron with `CRON_ENABLE`, `SCHEDULE_INTERVAL` (days), `SCHEDULE_TIME` (GMT); see the [Metrics Service settings](/registry/configure/environment-variables#metrics-service).
+It serves two APIs: event counts (across all tables), and weekly aggregates, which a scheduled job computes and keeps in Redis (see [Metrics APIs](/registry/api-reference/metrics-apis)). Configure the cron with `CRON_ENABLE`, `SCHEDULE_INTERVAL` (days), `SCHEDULE_TIME` (GMT); see the [Metrics Service settings](/registry/configure/environment-variables#metrics-service).

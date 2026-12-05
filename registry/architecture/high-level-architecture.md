@@ -80,7 +80,7 @@ Always needed. It generates REST APIs from your schemas, applies the schema's au
 | **Elasticsearch** | Serves discovery from a separate search index (`search_providerName=dev.sunbirdrc.registry.service.ElasticSearchService`); by default the Registry searches its own database | Large-scale discovery |
 | **Kafka** | Queues entity creation (with credential generation), and carries events to the Metrics service | High load, or metrics |
 | **ClickHouse** | Stores the Registry's events | With the Metrics service |
-| **Redis** | Shares schemas between Registry replicas (`manager_type=DistributedDefinitionsManager`), and locks the Metrics service's scheduled jobs | More than one replica, or metrics |
+| **Redis** | Shares schemas between Registry replicas (`manager_type=DistributedDefinitionsManager`), and holds the Metrics service's weekly aggregates and its job lock | More than one replica, or metrics |
 | **File storage** | Stores files attached to records, in MinIO or any S3-compatible store (`filestorage_enabled`; see the [File storage API](/registry/api-reference/file-storage-api)) | File attachments |
 
 ::: info Signed credentials and wallets
