@@ -63,6 +63,7 @@ flowchart LR
 | --------------------- | ------------------------------------------- | ------------------------------------------------------ |
 | `credentials-service` | `/credentials/issue`, `/credentials/verify` | Builds and signs the VC, stores it; keys stay in [Vault](/help/terminology#vault) |
 | `credential-schema`   | `/credential-schema/oid4vci-configs`        | Drives the published issuer metadata                   |
+| `identity-service`    | `/utils/sign*`, `/did/resolve`, `/.well-known/jwks.json` | Every key operation: signing tokens and request objects, resolving DIDs |
 
 ::: info
 `oid4vc-service` itself holds no credential keys or storage; only its own short-lived session state and (optionally) its own OAuth/protocol signing key, delegated to `identity-service`.
@@ -147,15 +148,13 @@ For the configuration reference, see [Service configuration](/credentials/instal
 
 ### Run the service
 
-With the [Credentials Docker Compose setup](/credentials/install/docker-compose) (or the [Registry's](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp), with `--profile credentials` added):
-
-In the Credentials setup:
+In the [Credentials setup](/credentials/install/docker-compose):
 
 ```bash
 docker compose --profile oid4vc up -d --wait
 ```
 
-In the Registry setup, where the OID4VC service needs the Credentials services too:
+In the [Registry setup](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp), which needs the Credentials services too:
 
 ```bash
 docker compose --profile credentials --profile oid4vc up -d --wait
@@ -218,7 +217,7 @@ Deep links: `openid-credential-offer://...` (offers), `openid4vp://...` (present
 For the environment variables (TTL settings, auth, issuer DID), see [Service configuration](/credentials/install/docker-compose#service-configuration). Each credential is signed by its schema's `author` DID, falling back to `ISSUER_DID`.
 
 ::: tip
-**Wallets tested so far.** The walkthrough's script issues `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` and presents `jwt_vc_json`. The `oid4vc-service` README in `sunbird-rc-core` reports these third-party wallets working: walt.id for `jwt_vc_json` and `vc+sd-jwt` issuance and `vc+sd-jwt` presentation, and Paradym for `jwt_vc_json` and `vc+sd-jwt` presentation. Other wallets may work but haven't been reported.
+**Wallets tested so far:** walt.id and Paradym, for the formats in [Wallets tested](/learn/standards-and-interoperability#wallets-tested). The walkthrough's script, which stands in for a wallet, issues `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` and presents `jwt_vc_json`.
 :::
 
 **Next:** the [OID4VC service API](/credentials/api-reference/oid4vc-service-api). Other reading paths: [Where to start](/learn/where-to-start).
