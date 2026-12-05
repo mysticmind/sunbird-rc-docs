@@ -14,15 +14,15 @@ Sunbird RC is available under the MIT open-source license. All components includ
 
 Yes. Entities can host Sunbird RC themselves and keep full control of their data. Consulting and system integrator organizations can be engaged to help with installation, configuration, operation, monitoring and management. See [Get started](/use/getting-started).
 
-### How can countries/organizations benefit from this?
+### How can countries and organisations benefit from this?
 
-Sunbird RC offers entities the freedom to utilize, manage, and distribute the platform as they wish, without any restrictions on modifications or distribution. This flexibility allows entities to tailor the software to their specific needs and deploy it at scale to benefit their citizens/users.
+It's MIT-licensed: use, change and redistribute it freely, and run it yourself at any scale. See [Overview](/learn/overview) for what it solves.
 
 ### Can we use only Verifiable Credentials component of Sunbird RC?
 
 Yes. The Credentials services (identity, credential schema, credential issuance and the optional OID4VC service) run without the Registry. See [Issue credentials from your own system](/credentials/guides/issue-from-your-system).
 
-### What makes Sunbird RC verifiable credentials secure and tamper-proof?
+### What makes Sunbird RC verifiable credentials secure and tamper-evident?
 
 Each credential carries a digital signature made with the issuer's private key (Ed25519, RSA, or ES256 on P-256), which is held in HashiCorp Vault and never leaves the Identity service. Any change to the credential breaks the signature, and verifiers check it with the issuer's public key from its DID document. The QR code on a rendered credential links to its verify endpoint by default, or with `QR_TYPE=W3C_VC` contains the whole signed credential, encoded with MOSIP PixelPass. See [Standards and interoperability](/learn/standards-and-interoperability).
 
@@ -36,7 +36,7 @@ Partly. A credential can be held and presented offline. Verifying it needs the i
 
 ### Does Sunbird RC support bulk issuance of credentials via file upload?
 
-The Registry can onboard entities in bulk from a CSV file. A separate bulk issuance service (`sunbird-rc-bulk-issuance`) sits between a bulk upload and Sunbird RC; it is not part of the Docker Compose setup.
+Not in the Registry or Credentials services themselves: they take one record or credential per request. A separate bulk issuance service (`sunbird-rc-bulk-issuance`) takes file uploads, but its code isn't in `sunbird-rc-core` and it isn't in the docs' setups. To load data you already hold, see [Use existing data stores](/registry/schemas/existing-data-stores).
 
 ### How long does it take to get a test instance of RC running?
 
@@ -64,21 +64,13 @@ Credentials are signed with the issuer's private key, which is held in HashiCorp
 
 ### How can I follow updates?
 
-Sunbird RC provides multiple channels through which you can follow updates and stay informed about the latest developments. These channels include:
+* **Releases:** watch the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core) on GitHub, and see [What's new](/use/releases).
+* **Community:** [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
+* **News:** Sunbird on [X (Twitter)](https://twitter.com/Sunbird_EkStep) and [LinkedIn](https://www.linkedin.com/company/sunbirdbuildingblocks/).
 
-* **GitHub**: Sunbird RC's [GitHub repository](https://github.com/orgs/Sunbird-RC/repositories) is the primary source for technical and project management updates. You can follow the repository to receive notifications about new releases, bug fixes, and other technical updates.
-* **Social accounts**: Sunbird maintains active social media accounts on [Twitter](https://twitter.com/Sunbird_EkStep) and [LinkedIn](https://www.linkedin.com/company/sunbirdbuildingblocks/). By following these accounts, you can receive regular updates and news about the platform, as well as insights from the Sunbird team.
-* **GitHub Discussions**: ask questions and discuss the platform with the community on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
+### How can I contribute?
 
-### How can I contribute/participate?
-
-Sunbird RC welcomes contributions from the community. There are several ways in which you can contribute, including:
-
-**Reporting bugs/requesting features**: If you encounter any issues while using Sunbird RC or have suggestions for new features, you can [report ](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose)them on the project's GitHub repository. This helps the Sunbird RC team identify and address issues more quickly.
-
-**Contributing to the core registry:** If you have experience with software development, you can contribute to the core registry by submitting bug fixes, code improvements, or new features. You can do this by submitting a pull request on the Sunbird RC GitHub repository.
-
-**Improving documentation:** Another way to contribute to Sunbird RC is by improving the documentation. This can include updating existing documentation, adding new sections, or improving the clarity and accuracy of the documentation.
+Report bugs, suggest features, improve the docs or send code: see [Contributing](/community/contributing).
 
 ### How do I get started? Which services should I start, and which repository should I use?
 
@@ -107,13 +99,13 @@ The main change is how the Registry signs credentials: from v2 it can use the le
 
 ## Registry
 
-### Can an existing database, which gets routinely updated tho’ Business processes of department, be used as a source to create and dynamically update a sunbird powered registry?
+### Can an existing database, updated by a department's own processes, be the source for a live Sunbird RC registry?
 
-Yes, we can treat the Sunbird-registry as a master registry (a layer above the source databases), which is updateable (hence, “live” at all times) by any approved changes in the source databases. However, what constitutes an “update” and how should a “change in the source database” result in an “update” in the master-registry is determined by the business processes & rules established by the program. Technically, this is feasible.
+Yes. The registry can be a master layer above the source databases, kept current by pushing approved changes to it through its APIs. What counts as an update, and when a change in a source becomes one, is for your programme's rules to decide. See [Use existing data stores](/registry/schemas/existing-data-stores).
 
-### Can excel sheet or other dBs be used as an one time source for creating a registry?
+### Can a spreadsheet or another database be a one-time source for a registry?
 
-Yes, this can be done through scripts that allow bulk import of the source data into the registry.
+Yes, with a script that creates the records through the Registry APIs. See [Use existing data stores](/registry/schemas/existing-data-stores).
 
 ### Can we configure rules-based validation on data which comes into the registry either through API or data being input through a form?
 
@@ -129,11 +121,11 @@ No, it doesn't support versioning now. This needs to be handled manually outside
 
 ### Can validations be defined at field level, at the database level and also at the user interface level?
 
-Yes, field and user interface level validations can be defined.
+At field level, in the schema (JSON Schema types, patterns and enums), and unique fields with `uniqueIndexFields`. User-interface validation is in your own front end.
 
 ### Does bulk upload of facilities create schema automatically, if yes all that one can do while creating schema be achieved through bulk upload also?
 
-The schema needs to be created first, before seeding the data to the registry
+No. Create the schema first, then load the data.
 
 ### What databases can be used for Registry?
 
@@ -152,7 +144,7 @@ The registry requires a main DB that is used as the main store for storing all d
 
 Sqlg itself supports other relational databases (such as MySQL, MariaDB, H2 and HSQLDB), but the registry build only includes the PostgreSQL and SQL Server drivers.
 
-### The registry is throwing unauthorized issues (401) on retrieving entity. The registry throws "getaddrinfo ENOTFOUND keycloak" error.
+### The registry returns 401 on reading an entity, or `getaddrinfo ENOTFOUND keycloak`
 
 A token's issuer must match the address the Registry knows Keycloak by (`OAUTH2_RESOURCES_0_URI`). See [401 Unauthorized with a valid token](/use/troubleshooting#_401-unauthorized-with-a-valid-token) and [`getaddrinfo ENOTFOUND keycloak`](/use/troubleshooting#getaddrinfo-enotfound-keycloak) in Troubleshooting.
 
@@ -164,11 +156,11 @@ With the legacy signer (Signature V1), certificates are rendered by the separate
 
 ## Ownership
 
-### Can citizens be allowed to login into the registry to view and suggest updation to his registry entry?
+### Can citizens sign in to view and update their own registry entry?
 
-Yes, Sunbird-RC supports “user login” and also ownership management for a schema. Hence if the registry needs to have “citizen” access; it can be enabled. Just a point to reiterate, the purpose of a registry can be non-individual centric as well (in which case, the authorized “user”, can be institutional staff roles as well).
+Yes. A schema's `ownershipAttributes` give each record an owner who can sign in, read and update it (see [Schema configuration](/registry/schemas/schema-configuration)). For registries that aren't about individuals, the owners can be institutional staff instead.
 
-### Can we we use single sign on? or use any other authentication?
+### Can we use single sign-on, or another authentication system?
 
 Keycloak is the supported identity provider, and it can broker single sign-on with other identity providers (see [SSO with existing systems](/registry/identity/identity-providers#sso-with-existing-systems)). Other providers can be plugged in through the identity provider interface; the bundled generic and Auth0 providers are experimental. See [Identity providers](/registry/identity/identity-providers).
 
@@ -176,21 +168,21 @@ Keycloak is the supported identity provider, and it can broker single sign-on wi
 
 ### Is consent given individually or can be given to a group of individuals or entities?
 
-Currently, consent is given by an individual to the entities that he/she has ownership of (i.e. to the entities which were created by him/her). Consent can be given to one or more attributes that are part of the schema.
+Individually: a record's owner approves, through the identity provider, which of its private fields an application can read (see [Consent API](/registry/architecture/technical-specification#consent-api)). There's no group consent.
 
 ### Can consent be revoked or made time bound or limited to some number of times?
 
-Currently, consent can only be revoked manually. For time/count-based revocation of consent, we need to build a custom service to handle it.
+Only revoked by hand. Time- or count-limited consent would need a custom service.
 
 ## Attestation
 
 ### Can we have automatic verification and attestation through existing databases?
 
-Yes, attestation can be done with an external system. We need to write the functionality to enable data exchange between these two systems.
+Yes, partly: an `AUTOMATED` policy has the Registry raise the claim itself when a record is created or changed, and an attestor plugin can check it against another system. You write that plugin, or the exchange with the other system. See [Attestation policies](/registry/schemas/schema-configuration#attestation-policies).
 
 ## Postgres
 
-### For what all purpose Postgres is used?
+### What is Postgres used for?
 
 These services use Postgres:
 
@@ -205,10 +197,7 @@ The registry itself supports only PostgreSQL; other databases are experimental. 
 
 ### How to setup keycloak with sunbird RC and what are the prerequisites needed?
 
-Follow the [Registry with Docker Compose](/registry/install/docker-compose), which brings up Keycloak along with the other services and sets it up. What you need to run it is in [Get started](/use/getting-started).\
-The following keycloak configurations need to be configured in SB-RC.
-
-These are the `sunbird_sso_*` settings of the `registry` service in the Docker Compose setup's [docker-compose.yml]({{repo-url}}/deploy/compose/registry/docker-compose.yml).
+Follow [Registry with Docker Compose](/registry/install/docker-compose), which starts Keycloak and sets it up. The Registry's Keycloak settings are the `sunbird_sso_*` settings of its `registry` service in [docker-compose.yml]({{repo-url}}/deploy/compose/registry/docker-compose.yml) (see [Environment variables](/registry/configure/environment-variables)).
 
 ### How to enable password based login in keycloak instead of otp based login?
 
@@ -220,10 +209,6 @@ The Sunbird RC Keycloak image adds a custom SPI and the `sunbird-rc` login theme
 4. Save the changes.
 
 The realm's browser flow is already `browser` in the Docker Compose setup. If yours was changed, set it back under `Authentication` > `Bindings` > `Browser Flow`.
-
-### How to fix the "401 unauthorized code" error when authentication enabled and providing the correct token?
-
-Request the token at the address the Registry trusts as issuer, and check the `admin-api` client's secret. See [401 Unauthorized with a valid token](/use/troubleshooting#_401-unauthorized-with-a-valid-token).
 
 ### How to fix the `Role creation exception` error in registry logs?
 
