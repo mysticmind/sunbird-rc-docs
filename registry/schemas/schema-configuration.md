@@ -45,6 +45,7 @@ Each entry in `attestationPolicies` describes one attestation:
 | `credentialTemplate` | Optional: sign the attested data (needs `signature_enabled=true`) |
 | `onComplete` | Optional: `attestation:<policy>` to chain the next policy, or `function:<name>(...)` to run a `functionDefinitions` entry |
 | `additionalInput` | Extra fields the requester supplies with the claim |
+| `attestorSignin` | Optional: the sign-in redirection used by consent-based screens |
 
 Manual attestation needs the Claims service (`claims_enabled=true`). The `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas) has an example.
 

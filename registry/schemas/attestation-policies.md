@@ -10,25 +10,13 @@ title: "Attestation policies"
 The runtime policy APIs are not covered by the Registry's tests, policies are stored without validation, and stored policies are only used when `attestationPolicy.search_enabled` is on (see below). Prefer defining policies in the schema's `_osConfig.attestationPolicies`.
 :::
 
-Attestation policies are usually defined in a schema's `_osConfig.attestationPolicies` (see [Schema Configuration](/registry/schemas/schema-configuration)). The APIs below let users create and manage additional policies for an entity type at runtime. Policies created this way are stored in the registry and start in `DRAFT` status.
+Policies are usually defined in a schema's `_osConfig.attestationPolicies` (see [Schema configuration](/registry/schemas/schema-configuration)). These APIs create and manage additional policies for an entity type at runtime; they're stored in the registry and start in `DRAFT` status.
 
 All these APIs need `Authorization: Bearer $TOKEN` and `Content-Type: application/json` headers (see [Generate a token](/registry/api-reference/registry/using-the-apis#generate-a-token)). Unless stated otherwise, they return a standard response envelope with the outcome in `params.status` and the data in `result`. An unknown entity type, or a policy the caller did not create, returns **400** with `params.errmsg` set to `Invalid entity name`; other failures return **500**.
 
 ## Policy fields
 
-| Name | Type | Required | Description |
-| --- | --- | --- | --- |
-| name | String | Yes | Policy name. Must be unique for the entity type |
-| attestationProperties | Object | No | Map of property names to the JSON paths of the data to attest |
-| type | String | No | `MANUAL` or `AUTOMATED` |
-| conditions | String | No | Expression that identifies the attestor |
-| attestorPlugin | String | No | The attestor plugin, for example `did:internal:ClaimPluginActor?entity=Teacher` |
-| attestorSignin | String | No | Sign-in redirection used by consent-based screens |
-| credentialTemplate | Object | No | Credential template for the attested data |
-| additionalInput | Object | No | Extra inputs for the attestation |
-| onComplete | String | No | Action to run when the attestation completes |
-
-The registry sets `entity`, `createdBy`, `status` and `updatedAt` itself.
+The same fields as a schema's policies: see [Attestation policies](/registry/schemas/schema-configuration#attestation-policies) in Schema configuration. `name` is required and must be unique for the entity type; the registry sets `entity`, `createdBy`, `status` and `updatedAt` itself.
 
 ## Create a policy
 
