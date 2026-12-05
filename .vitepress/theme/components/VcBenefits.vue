@@ -2,7 +2,7 @@
 // The benefits of verifiable credentials, laid out like the original slide: "Verifiable Credentials" in a
 // circle in the middle, with four benefits curving down each side of it.
 // Same eight benefits as the image it replaces on the Benefits section of learn/verifiable-credentials.md;
-// the list under it on that page explains them.
+// the note under it on that page says which ones depend on how Sunbird RC is set up.
 import { icon } from './icons'
 
 const left = [
@@ -12,7 +12,7 @@ const left = [
   { label: 'Privacy preserving', icon: 'lock' },
 ]
 const right = [
-  { label: 'Tamper proof', icon: 'shieldCheck' },
+  { label: 'Tamper-evident', icon: 'shieldCheck' },
   { label: 'Builds trust between parties', icon: 'users' },
   { label: 'Instantly verifiable', icon: 'zap' },
   { label: 'Control and data ownership', icon: 'userCheck' },
