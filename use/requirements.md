@@ -5,55 +5,53 @@ description: "Software versions and infrastructure needed to run the Sunbird RC 
 
 # Requirements
 
-Software versions and infrastructure needed to run Sunbird RC. Registry and Credentials can run on their own or together:
-use the [Registry](#registry) table, the [Credentials](#credentials) table, or both.
+Software versions and infrastructure for Sunbird RC, checked against the release images. Use the common table, then the
+[Registry](#registry) table, the [Credentials](#credentials) table, or both.
+
+## Common to both
+
+| Software | Recommended | Minimum |
+| --- | --- | --- |
+| Linux | 24.04 LTS | 22.04 LTS |
+| Docker | 29.x | 25.0 |
+| Docker Compose | 5.x | 2.0 |
+| Kubernetes (with Helm) | 1.33 | 1.30 |
+| Helm | 4.x | 3.14 |
+| PostgreSQL | 16 (as in the setups) | 14 |
+| HashiCorp Vault | 1.13.3 | 1.13.3 |
+| nginx | `sunbird-rc-nginx` image | `sunbird-rc-nginx` image |
 
 ## Registry
 
-| Software / language | Recommended | Minimum version |
+| Software | Version | Needed for |
 | --- | --- | --- |
-| Java | 11 (Registry, Claims); the ID generation and encryption images run Java 8 | 11 |
-| Go (building the notification and metrics services from source) | 1.25.0 | 1.25.0 |
-| Node.js (Credentials services) | 20.11.0 | 20.11.0 |
-| Linux | 24.04 LTS | 22.04 LTS |
-| Docker | 29.8.1 | 25.0.0 |
-| PostgreSQL | 16 | 14 |
-| Redis (distributed schema cache, metrics) | Any current release | Any current release |
-| Elasticsearch | 6.8.23 | 6.8.23 |
-| HashiCorp Vault (Signature V2) | 1.13.3 | 1.13.3 |
-| ClickHouse (metrics service) | 23.4.2.11 | 23.4.2.11 |
-| Keycloak | 14.0.0 | 14.0.0 |
-| MinIO (file storage) | Any current release | Any current release |
-| Kafka (Confluent Platform images, with Zookeeper) | 7.6.1 (`sunbird-rc-core`'s main Compose file uses `latest`) | 7.6.1 |
-| nginx | `sunbird-rc-nginx` image | `sunbird-rc-nginx` image |
-| Docker Compose | 5.5.1 | 2.0.0 |
-| Kubernetes (with Helm) | 1.33 | 1.30 |
-| Helm | 4.x | 3.14 |
+| Keycloak | 14.0.0 (in the `sunbird-rc-keycloak` image) | Sign-in |
+| Java | 11 (Registry, Claims); 8 (ID Gen, Encryption images) | Building from source |
+| Go | 1.25.0 | Building the Notification and Metrics services from source |
+| Elasticsearch | 6.8.23 | Discovery from a search index (optional) |
+| Kafka (Confluent, with Zookeeper) | 7.6.1 (`sunbird-rc-core`'s main Compose file uses `latest`) | Asynchronous creation, metrics (optional) |
+| ClickHouse | 23.4.2.11 | Metrics (optional) |
+| Redis | Any current release | More than one Registry replica, metrics (optional) |
+| MinIO or S3 | Any current release | File storage (optional) |
+
+Vault is needed only with signed credentials (Signature V2), which also need the [Credentials](#credentials) services.
 
 ## Credentials
 
-| Software / language | Recommended | Minimum version |
+| Software | Version | Needed for |
 | --- | --- | --- |
-| Node.js | 20.20.2 | 20.11.0 |
-| Linux | 24.04 LTS | 22.04 LTS |
-| Docker | 29.8.1 | 25.0.0 |
-| PostgreSQL | 16 (as in the Docker Compose setup) | 14 |
-| nginx | `sunbird-rc-nginx` image | `sunbird-rc-nginx` image |
-| Docker Compose | 5.5.1 | 2.0.0 |
-| Kubernetes (with Helm) | 1.33 | 1.30 |
-| Helm | 4.x | 3.14 |
-| HashiCorp Vault | 1.13.3 | 1.13.3 |
-| Redis (optional: OID4VC sessions across several replicas) | any supported release | n/a |
+| Node.js | 20.11.0 (the images' base, `node:20.11.0-alpine3.18`) | Building from source |
+| Redis | Any current release | More than one OID4VC service replica (optional): `SESSION_STORE=redis` and `REDIS_URL`, or `oid4vc.redisUrl` in the chart; otherwise sessions stay in memory |
 
-The service images are built on `node:20.11.0-alpine3.18`. Redis is needed only to run more than one OID4VC service replica: set `SESSION_STORE=redis` and `REDIS_URL`, or `oid4vc.redisUrl` in the Helm chart; the Docker Compose setup keeps sessions in memory. The [Docker Compose setup](/credentials/install/docker-compose) runs `postgres:16` and `hashicorp/vault:1.13.3`; for production, see its [Production](/credentials/install/docker-compose#production) section and the [typical production requirements](#typical-production-requirements), which include the Credentials services.
+Node.js 20 reached end of life in April 2026; the v2.1.0.1 images still use it.
 
 ## Typical production requirements
 
-Sunbird RC runs with Docker Compose on one server ([Registry with Docker Compose](/registry/install/docker-compose#production)) or on Kubernetes with Helm across several nodes ([Kubernetes (Helm)](/use/kubernetes)).
+For Docker Compose on one server ([Registry](/registry/install/docker-compose#production), [Credentials](/credentials/install/docker-compose#production)) or Kubernetes across several nodes ([Kubernetes (Helm)](/use/kubernetes)):
 
 | Component | Nodes | Specification |
 | --- | --- | --- |
-| UI (backed by CDN) | 1 (small) | 2 core, 4 GB RAM minimum |
+| Your front end (behind a CDN) | 1 (small) | 2 core, 4 GB RAM minimum |
 | Docker host (Registry, Keycloak, Credentials services) | 1 | 4 core, 8 GB RAM, 200 GB storage |
 | PostgreSQL | 2 | 4 core, 8 GB RAM, 500 GB storage |
 | Elasticsearch (if needed) | 1 | 4 core, 8 GB RAM, 200 GB storage |
