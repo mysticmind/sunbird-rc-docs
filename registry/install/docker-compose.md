@@ -61,9 +61,12 @@ The Registry reads schema files when it starts, so restart it after changing one
 docker compose restart registry && docker compose up -d --wait registry
 ```
 
-That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded once the Registry is running, create a record of it with the administrator token (`$ADMIN_TOKEN`, from the first two blocks of [Try it](#try-it), in the same shell), for example for the `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas#write-a-schema):
+That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded once the Registry is running, get an administrator token (from Keycloak at `keycloak:8080`, the address the Registry trusts, pointed at your machine) and create a record of it, for example for the `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas#write-a-schema):
 
 ```bash
+source .env
+ADMIN_TOKEN=$(curl -s --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
+  -d grant_type=client_credentials -d client_id=admin-api -d client_secret=$KEYCLOAK_SECRET | jq -r .access_token)
 curl -sS -X POST http://localhost:8081/api/v1/Student -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H 'Content-Type: application/json' -d '{"name": "Ravi", "phoneNumber": "9000000002", "email": "ravi@example.org", "school": "Example School"}'
 ```
@@ -94,11 +97,11 @@ If one of these ports is already in use on your machine (often 5432, by a local 
 :::: step
 ### Try it
 
-Run the whole flow with `python3 try.py`, from the folder with `.env` (Python 3.9 or later; nothing to install). The steps below are from it. It reads `KEYCLOAK_SECRET` and the other settings from `.env`, and asks Keycloak for tokens as `keycloak:8080`, the address the Registry knows it by (a token's issuer must match), connecting to your machine (`RESOLVE`, like curl's `--resolve`). Its helpers, `get` and `post`, send a request (with a JSON body, a form, or a token) and return the response, and stop the script if it fails:
+Run the whole flow with `python3 try.py`, from the folder with `.env` (Python 3.9 or later; nothing to install). The steps below are from it. It reads `KEYCLOAK_SECRET` and the other settings from `.env`, and asks Keycloak for tokens as `keycloak:8080`, the address the Registry knows it by (a token's issuer must match), connecting to your machine (`RESOLVE`, like curl's `--resolve`). Its helpers, `get` and `post`, send a request (with a JSON body, a form, or a token), return the response, and stop the script if it fails:
 
 <<< @/deploy/compose/registry/try.py#setup{python}
 
-A token's issuer must match the address the Registry knows Keycloak by, `http://keycloak:8080`, so the script asks for tokens at that address, pointed at your machine with `--resolve`. Your own applications must do the same: request tokens from the realm the Registry is configured with (`OAUTH2_RESOURCES_0_URI`), at its token endpoint: that URL followed by `/protocol/openid-connect/token`.
+Your own applications must do the same: request tokens from the realm the Registry is configured with (`OAUTH2_RESOURCES_0_URI`), at that URL followed by `/protocol/openid-connect/token`.
 
 **An administrator token**, from the `admin-api` client's service account, which has the `admin` role:
 
@@ -121,9 +124,7 @@ A token's issuer must match the address the Registry knows Keycloak by, `http://
 
 ## Signed credentials (Signature V2)
 
-To have the Registry issue a signed verifiable credential for each record, set both of these to `true` in `.env` and start the `credentials` profile, which adds Vault and the Credentials services:
-
-In `.env`, set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true`, then:
+To have the Registry issue a signed verifiable credential for each record, set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true` in `.env`, and start the `credentials` profile, which adds Vault and the Credentials services:
 
 ```bash
 docker compose --profile credentials up -d --wait
@@ -156,7 +157,7 @@ docker compose --profile credentials --profile oid4vc up -d --wait
 curl -fsS http://localhost:3400/health
 ```
 
-Creating offers and presentation requests, and reading their status, need a bearer token from the `sunbird-rc` realm: the OID4VC service checks it against Keycloak (`ENABLE_AUTH=true`). Use the `admin-api` token from [Try it](#try-it), `-H "Authorization: Bearer $ADMIN_TOKEN"`. The wallet-facing endpoints stay open.
+Creating offers and presentation requests, and reading their status, need a bearer token from the `sunbird-rc` realm: the OID4VC service checks it against Keycloak (`ENABLE_AUTH=true`). Use the `admin-api` token, `$ADMIN_TOKEN` from [Add your schemas](#add-your-schemas): `-H "Authorization: Bearer $ADMIN_TOKEN"`. The wallet-facing endpoints stay open.
 
 `OID4VC_ENABLED=true` in `.env` turns on the Registry's wallet-offer hook, but in {{version:registry}} it doesn't give a holder a usable offer: it asks the OID4VC service for an offer by the schema's name, which only works if that credential schema has been opted into OpenID4VCI, and the offer it gets back is only logged, not returned or stored. It also sends no token, so with the OID4VC service's authentication on, the request is refused. To put a record's credential in a wallet, create the offer yourself with the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api), from a schema opted in as [Wallet integration](/credentials/wallets/wallet-integration) describes.
 
@@ -208,7 +209,7 @@ The Claims service has no authentication of its own. Remove its route from `ngin
 :::: step
 ### Add the certificate
 
-Put the certificate for `PUBLIC_HOST` in `certs/`: the certificate with its chain as `fullchain.pem`, and its private key as `privkey.pem`. Use your organisation's certificate authority, or a free one such as Let's Encrypt (with [certbot](https://certbot.eff.org/)); renew it before it expires, then run `docker compose exec proxy nginx -s reload`. The Registry checks tokens by fetching Keycloak's keys from `https://<PUBLIC_HOST>`, so the certificate must be one it trusts: from a public certificate authority, or yours added to the Registry's Java truststore.
+Put the certificate for `PUBLIC_HOST` in `certs/`: the certificate with its chain as `fullchain.pem`, and its private key as `privkey.pem`. Use your organisation's certificate authority, or a free one such as Let's Encrypt (with [certbot](https://certbot.eff.org/)); renew it before it expires, then run `docker compose exec proxy nginx -s reload`.
 
 **Certificate not from a public certificate authority?** (Your organisation's CA, a national one, or a self-signed certificate for a test.) The Registry fetches Keycloak's keys from `https://<PUBLIC_HOST>`, so it must trust the certificate, or every token is rejected with 401. Put the CA certificate (or the self-signed certificate) in `certs/ca.pem`, and add the folder's [`docker-compose.ca.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.ca.yml) to `COMPOSE_FILE` in `.env`: it adds your CA to a copy of the Registry's Java truststore.
 
