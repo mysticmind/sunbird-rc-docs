@@ -65,9 +65,9 @@ const wrappers: Record<string, string> = {
 
 // {{version:...}} (versions.js) and capability (capabilities.js) placeholders, and links to this repository's files on
 // GitHub, for the pages and their Markdown copies:
-//   {{repo-url}}  browse a file, e.g. {{repo-url}}/public/examples/registry/docker-compose.yml
-//   {{repo-raw}}  download it, e.g. curl -fsSO {{repo-raw}}/public/examples/registry/docker-compose.yml
-//   {{repo-tree}} browse a folder, e.g. {{repo-tree}}/public/examples/registry
+//   {{repo-url}}  browse a file, e.g. {{repo-url}}/deploy/compose/registry/docker-compose.yml
+//   {{repo-raw}}  download it, e.g. curl -fsSO {{repo-raw}}/deploy/compose/registry/docker-compose.yml
+//   {{repo-tree}} browse a folder, e.g. {{repo-tree}}/deploy/compose/registry
 const REPO_URL = `${REPO}/blob/${BRANCH}`
 const REPO_TREE = `${REPO}/tree/${BRANCH}`
 const REPO_RAW = `${REPO.replace('https://github.com/', 'https://raw.githubusercontent.com/')}/${BRANCH}`
@@ -84,7 +84,7 @@ export default defineConfig({
   base: BASE,
   cleanUrls: true,
   lastUpdated: true,
-  srcExclude: ['README.md', 'CONTRIBUTING.md', 'testing/**'],
+  srcExclude: ['README.md', 'CONTRIBUTING.md', 'testing/**', 'deploy/**'],
   ignoreDeadLinks: 'localhostLinks',
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${BASE}favicon.svg` }],

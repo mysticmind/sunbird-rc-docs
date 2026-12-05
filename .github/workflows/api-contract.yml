@@ -54,7 +54,7 @@ jobs:
       - run: npm ci
       - name: Start the Registry setup, with signing
         run: |
-          cp -R public/examples/registry "$RUNNER_TEMP/registry"
+          cp -R deploy/compose/registry "$RUNNER_TEMP/registry"
           cd "$RUNNER_TEMP/registry"
           cp .env.example .env
           sed -i 's/^DID_ENABLED=.*/DID_ENABLED=true/; s/^SIGNATURE_ENABLED=.*/SIGNATURE_ENABLED=true/' .env

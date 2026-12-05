@@ -6,19 +6,21 @@
 //   - a shell block on a page (```bash, sh, shell or zsh) has a comment. Pasted into zsh, the macOS default, a comment
 //     after a command is passed to it as arguments, and comment lines can redirect or open quotes. Put explanations
 //     in the text around the block.
-//   - a region of an example script that a page shows (<<< @/public/examples/...#region) has a comment, for the same
+//   - a region of an example script that a page shows (<<< @/deploy/...#region) has a comment, for the same
 //     reason (comments outside the regions are fine).
 //   - a block starts a port-forward in the background (`port-forward ... &`) and uses it on a later line without
 //     waiting for its port first (a loop that retries until the port answers): the next command can run before the
 //     port-forward listens. A fixed `sleep` isn't enough: a slow machine can take longer.
 //   - a walkthrough placeholder is written with single braces in a code block where double braces are used
 //     ('{offer_id}' among '{{...}}'), which mixes two styles. Path parameters like {id} in plain URLs are fine.
+//   - a link to this repository's files ({{repo-url}}/..., {{repo-tree}}/..., {{repo-raw}}/...) points to a path that
+//     doesn't exist, for example after a file or folder moves.
 // Release notes (<product>/releases/) record what shipped and aren't checked.
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname)
-const SKIP = new Set(['node_modules', '.vitepress', 'public', 'testing', 'scripts', 'openapi', '.git'])
+const SKIP = new Set(['node_modules', '.vitepress', 'public', 'deploy', 'testing', 'scripts', 'openapi', '.git'])
 const SHELL = new Set(['bash', 'sh', 'shell', 'zsh'])
 const COMMENT = /(^\s*#)|(\s#(\s|$))/
 
@@ -60,7 +62,13 @@ function raceProblems(lines) {
 const problems = []
 for (const path of pages()) {
   const rel = relative(ROOT, path)
-  const lines = readFileSync(path, 'utf8').split('\n')
+  const text = readFileSync(path, 'utf8')
+  // Links into this repository must point at something that exists
+  for (const m of text.matchAll(/\{\{repo-(url|tree|raw)\}\}\/([^\s)`'"]+)/g)) {
+    const target = m[2].replace(/\$\w+$/, '').replace(/\/$/, '')
+    if (target && !existsSync(join(ROOT, target))) problems.push(`${rel}: {{repo-${m[1]}}}/${m[2]} points to ${target}, which doesn't exist`)
+  }
+  const lines = text.split('\n')
   let fence = null
   let block = []
   let blockStart = 0
@@ -83,7 +91,7 @@ for (const path of pages()) {
       continue
     }
     if (fence) { block.push(line); continue }
-    // Snippet imports: <<< @/public/examples/<file>#<region>{bash}
+    // Snippet imports: <<< @/deploy/<file>#<region>{bash}
     const snip = line.match(/^<<<\s+@\/(\S+?)#([\w-]+)\{(\w+)\}/)
     if (snip && SHELL.has(snip[3])) {
       const shown = region(snip[1], snip[2])

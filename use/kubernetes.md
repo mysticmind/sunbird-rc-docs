@@ -15,7 +15,7 @@ Choose the mode with its values file:
 | **Credentials only** | `values-credentials.yaml` | Identity, Credential Schema and Credential Issuance, for issuing from your own system, and the OID4VC service for wallets behind the gateway |
 | **Registry and Credentials** | `values-registry-credentials.yaml` | All of them: the Registry signs a credential for each record, and the OID4VC service serves wallets |
 
-The chart is in [`public/examples/helm/sunbird-rc`]({{repo-tree}}/public/examples/helm/sunbird-rc) in this documentation's repository: [`values.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values.yaml) has every setting, with production defaults, and [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) the settings for a trial.
+The chart is in [`deploy/helm/sunbird-rc`]({{repo-tree}}/deploy/helm/sunbird-rc) in this documentation's repository: [`values.yaml`]({{repo-url}}/deploy/helm/sunbird-rc/values.yaml) has every setting, with production defaults, and [`values-trial.yaml`]({{repo-url}}/deploy/helm/sunbird-rc/values-trial.yaml) the settings for a trial.
 
 | Service | Replicas by default | Notes |
 | --- | --- | --- |
@@ -37,13 +37,13 @@ Get the chart:
 
 ```bash
 git clone --depth 1 --filter=blob:none --sparse https://github.com/mysticmind/sunbird-rc-docs.git
-cd sunbird-rc-docs && git sparse-checkout set public/examples/helm public/examples/registry public/examples/credentials-standalone
-cd public/examples/helm
+cd sunbird-rc-docs && git sparse-checkout set deploy
+cd deploy/helm
 ```
 
 ## Try it
 
-On any cluster, with no ingress or DNS: add [`values-trial.yaml`]({{repo-url}}/public/examples/helm/sunbird-rc/values-trial.yaml) after the mode's file. It runs Postgres inside the release (and a dev-mode Vault, with Credentials), one replica of each service, turns the Ingress and the PodDisruptionBudgets off, and sets `publicHost` to the gateway's in-cluster name, `gateway.sunbird-rc.svc.cluster.local`: tokens are issued for that address and the Registry checks them there, so pods must reach it. Install in another namespace and you must change it to match (`--set publicHost=gateway.<namespace>.svc.cluster.local`).
+On any cluster, with no ingress or DNS: add [`values-trial.yaml`]({{repo-url}}/deploy/helm/sunbird-rc/values-trial.yaml) after the mode's file. It runs Postgres inside the release (and a dev-mode Vault, with Credentials), one replica of each service, turns the Ingress and the PodDisruptionBudgets off, and sets `publicHost` to the gateway's in-cluster name, `gateway.sunbird-rc.svc.cluster.local`: tokens are issued for that address and the Registry checks them there, so pods must reach it. Install in another namespace and you must change it to match (`--set publicHost=gateway.<namespace>.svc.cluster.local`).
 
 Install one release per namespace: the services keep their Docker Compose names (`registry`, `keycloak`, `identity`, ...), so the gateway uses the same routes. Then run the Docker Compose examples' scripts against it, through `kubectl port-forward`. The trial's secrets are in the values file: the `admin-api` client secret is `trial-client-secret`, the default user password `trial-owner`, and the Keycloak admin user `admin` with password `trial-admin`.
 
@@ -55,7 +55,7 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
-cd ../registry
+cd ../compose/registry
 KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner \
   REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
 ```
@@ -70,7 +70,7 @@ kubectl -n sunbird-rc port-forward svc/credential 3000:3000 &
 for p in 3332 3333 3000; do
   for i in $(seq 30); do curl -s -o /dev/null http://localhost:$p && break; sleep 1; done
 done
-cd ../credentials-standalone && bash try.sh
+cd ../compose/credentials && bash try.sh
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
@@ -83,7 +83,7 @@ helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
-cd ../registry
+cd ../compose/registry
 KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner SIGNATURE_ENABLED=true \
   REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
 ```
@@ -409,7 +409,7 @@ kubectl -n sunbird-rc get pods
 Then the Registry's example script, through the Ingress, with your client secret and default user password:
 
 ```bash
-cd ../registry
+cd ../compose/registry
 KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<default user password> \
   REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
 ```
@@ -423,7 +423,7 @@ KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<defaul
 
 ## Schemas
 
-The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas. Run these from the chart's folder, `public/examples/helm` in the checkout (after Try it, `cd ../helm`).
+The Registry's schemas come from the chart's `files/schemas/` folder (the sample `Learner.json` is there), or from a ConfigMap of your own with one key per schema file (`schemas.existingConfigMap`). After adding or changing one, upgrade the release: the Registry restarts when its schemas change. See [Create your own schemas](/registry/schemas/creating-your-own-schemas). For your own ConfigMap, set `schemas: { existingConfigMap: my-schemas }` in your values file. Copy in a schema you wrote, such as the Student example in Create your own schemas. Run these from the chart's folder, `deploy/helm` in the checkout (after Try it, `cd ../../helm`).
 
 Always upgrade with the same files you installed with, in the same order: another mode's file would remove that mode's services. On the trial, that's your mode's file then the trial's, for example `-f sunbird-rc/values-registry-credentials.yaml -f sunbird-rc/values-trial.yaml` for Registry and Credentials.
 

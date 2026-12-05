@@ -106,7 +106,7 @@ profile); Signed credentials; Wallets; then Production on the same machine.
 with HA and Transit, Scale and exposure (Redis).
 
 **Checks: trial and wallets**
-* Install succeeds; `cd ../credentials-standalone && bash try.sh` passes; the gateway serves the issuer metadata.
+* Install succeeds; `cd ../compose/credentials && bash try.sh` passes; the gateway serves the issuer metadata.
 * The walkthrough, through the page's port-forwards, completes for `jwt_vc_json`, `vc+sd-jwt`, `mso_mdoc` (signed
   by the mdoc issuer DID) and the rendered credential; through the gateway the three issuer calls give 403, and
   `/render-templates/`, `/contexts/` and `/vct/` are served.

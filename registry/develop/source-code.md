@@ -66,7 +66,7 @@ Use the files of the [Docker Compose setup](/registry/install/docker-compose) to
 
 ```bash
 for f in docker-compose.yml .env.example realm-export.json; do
-  curl -fsS -o $f {{repo-raw}}/public/examples/registry/$f
+  curl -fsS -o $f {{repo-raw}}/deploy/compose/registry/$f
 done
 cp .env.example .env
 docker compose up -d --wait db keycloak keycloak-init
@@ -78,7 +78,7 @@ Keycloak imports the `sunbird-rc` realm, and `keycloak-init` sets the `admin-api
 ::: step
 ### Set the environment
 
-Give the registry the same values (see the [Environment Variable Reference](/registry/configure/environment-variables), and the `registry` service in the [Docker Compose setup's file]({{repo-url}}/public/examples/registry/docker-compose.yml) for more examples):
+Give the registry the same values (see the [Environment Variable Reference](/registry/configure/environment-variables), and the `registry` service in the [Docker Compose setup's file]({{repo-url}}/deploy/compose/registry/docker-compose.yml) for more examples):
 
 ```bash
 source .env

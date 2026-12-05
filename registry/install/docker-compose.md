@@ -7,7 +7,7 @@ description: "Run the Sunbird RC Registry with Docker Compose: Keycloak, the Reg
 
 Runs the Registry with Postgres, Keycloak (sign-in) and the Claims service (attestation), with authentication on. Two optional profiles add signed credentials from records (the Credentials services) and wallet support (OpenID4VCI / OpenID4VP).
 
-The Compose file sets the image of every service to the version that goes with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, so there is nothing to pin. The files are in [`public/examples/registry`]({{repo-tree}}/public/examples/registry) in this documentation's repository, with a `try.sh` that runs the first flow below.
+The Compose file sets the image of every service to the version that goes with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, so there is nothing to pin. The files are in [`deploy/compose/registry`]({{repo-tree}}/deploy/compose/registry) in this documentation's repository, with a `try.sh` that runs the first flow below.
 
 ::: info
 **System requirements**: 4 cores · 8 GB RAM · 20 GB disk for a local setup. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes several minutes.
@@ -20,18 +20,18 @@ The Compose file sets the image of every service to the version that goes with *
 ```bash
 mkdir sunbird-rc-registry && cd sunbird-rc-registry && mkdir schemas
 for f in docker-compose.yml .env.example realm-export.json try.sh schemas/Learner.json; do
-  curl -fsS -o $f {{repo-raw}}/public/examples/registry/$f
+  curl -fsS -o $f {{repo-raw}}/deploy/compose/registry/$f
 done
 cp .env.example .env
 ```
 
 | File | What it is |
 | --- | --- |
-| [`docker-compose.yml`]({{repo-url}}/public/examples/registry/docker-compose.yml) | The services, with their images and settings |
-| [`.env.example`]({{repo-url}}/public/examples/registry/.env.example) | Passwords, secrets and switches; copy it to `.env` |
-| [`realm-export.json`]({{repo-url}}/public/examples/registry/realm-export.json) | The `sunbird-rc` Keycloak realm, imported on first start |
-| [`schemas/Learner.json`]({{repo-url}}/public/examples/registry/schemas/Learner.json) | A sample schema; replace it with your own |
-| [`try.sh`]({{repo-url}}/public/examples/registry/try.sh) | Runs the first flow on this page |
+| [`docker-compose.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.yml) | The services, with their images and settings |
+| [`.env.example`]({{repo-url}}/deploy/compose/registry/.env.example) | Passwords, secrets and switches; copy it to `.env` |
+| [`realm-export.json`]({{repo-url}}/deploy/compose/registry/realm-export.json) | The `sunbird-rc` Keycloak realm, imported on first start |
+| [`schemas/Learner.json`]({{repo-url}}/deploy/compose/registry/schemas/Learner.json) | A sample schema; replace it with your own |
+| [`try.sh`]({{repo-url}}/deploy/compose/registry/try.sh) | Runs the first flow on this page |
 ::::
 
 :::: step
@@ -93,25 +93,25 @@ If one of these ports is already in use on your machine (often 5432, by a local 
 
 Run the whole flow with `bash try.sh`, or step by step in one shell (bash, or zsh), from the folder with `.env`:
 
-<<< @/public/examples/registry/try.sh#setup{bash}
+<<< @/deploy/compose/registry/try.sh#setup{bash}
 
 A token's issuer must match the address the Registry knows Keycloak by, `http://keycloak:8080`, so the script asks for tokens at that address, pointed at your machine with `--resolve`. Your own applications must do the same: request tokens from the realm the Registry is configured with (`OAUTH2_RESOURCES_0_URI`), at its token endpoint: that URL followed by `/protocol/openid-connect/token`.
 
 **An administrator token**, from the `admin-api` client's service account, which has the `admin` role:
 
-<<< @/public/examples/registry/try.sh#admin-token{bash}
+<<< @/deploy/compose/registry/try.sh#admin-token{bash}
 
 **Invite a learner.** The Registry creates the record and, from the schema's `ownershipAttributes`, a Keycloak account for its owner:
 
-<<< @/public/examples/registry/try.sh#invite{bash}
+<<< @/deploy/compose/registry/try.sh#invite{bash}
 
 **The learner signs in** with their email and the default password, and reads their own record:
 
-<<< @/public/examples/registry/try.sh#owner{bash}
+<<< @/deploy/compose/registry/try.sh#owner{bash}
 
 **The administrator reads and searches.** Search leaves out the fields the schema marks private (`email` and `phone`):
 
-<<< @/public/examples/registry/try.sh#admin-read{bash}
+<<< @/deploy/compose/registry/try.sh#admin-read{bash}
 
 ::::
 :::::
@@ -130,13 +130,13 @@ The Registry restarts with signing on. A schema needs a `credentialTemplate` for
 
 Records you create are signed; records created by invitation are not. Despite its name, `invite_signature_enabled=true` (the default) makes invitations skip signing; set it to `false` to sign them too. With signing on, `try.sh` also creates a record and fetches its credential:
 
-<<< @/public/examples/registry/try.sh#signed{bash}
+<<< @/deploy/compose/registry/try.sh#signed{bash}
 
 The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates (or reuses) for the template's `issuer` value, which replaces it. The template must have an `issuer`, or issuing fails.
 
 To check a credential, send its id to the [Verify API](/registry/api-reference/other-apis#verify); to withdraw it, [revoke](/registry/api-reference/registry#revoke-a-credential) it. `try.sh` does both:
 
-<<< @/public/examples/registry/try.sh#verify-revoke{bash}
+<<< @/deploy/compose/registry/try.sh#verify-revoke{bash}
 
 It prints `true`, then `SUCCESSFUL`, then `false`. Verify by id after revoking: verifying the whole credential document doesn't check revocation. (To verify the whole document after revoking anyway, save it first: once it's revoked, the Registry returns 500 for it.) Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) returns 500. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
 
@@ -163,7 +163,7 @@ These services are in the full `sunbird-rc-core` Compose file but not in this se
 
 ## Production
 
-Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-tree}}/public/examples/registry/nginx) folder on top. If you tried the setup on this machine first, remove it (`down -v`, see [Stop and clean up](#stop-and-clean-up)): production starts with new secrets and Vault as a server. The production files change these things:
+Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-tree}}/deploy/compose/registry/nginx) folder on top. If you tried the setup on this machine first, remove it (`down -v`, see [Stop and clean up](#stop-and-clean-up)): production starts with new secrets and Vault as a server. The production files change these things:
 
 * **One way in.** nginx, with `sunbird-rc-core`'s image and routes (plus the OID4VC keys and credential documents, and refusals for the issuer calls), serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. The other services publish no port, apart from the private ones below.
 * **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry (and the OID4VC service) check them against it.
@@ -180,7 +180,7 @@ On the server, next to the files from [Get the files](#get-the-files):
 ```bash
 mkdir -p nginx certs
 for f in docker-compose.prod.yml nginx/routes.conf nginx/tls.conf.template nginx/http.conf.template; do
-  curl -fsS -o $f {{repo-raw}}/public/examples/registry/$f
+  curl -fsS -o $f {{repo-raw}}/deploy/compose/registry/$f
 done
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
 ```
@@ -210,10 +210,10 @@ The Claims service has no authentication of its own. Remove its route from `ngin
 
 Put the certificate for `PUBLIC_HOST` in `certs/`: the certificate with its chain as `fullchain.pem`, and its private key as `privkey.pem`. Use your organisation's certificate authority, or a free one such as Let's Encrypt (with [certbot](https://certbot.eff.org/)); renew it before it expires, then run `docker compose exec proxy nginx -s reload`. The Registry checks tokens by fetching Keycloak's keys from `https://<PUBLIC_HOST>`, so the certificate must be one it trusts: from a public certificate authority, or yours added to the Registry's Java truststore.
 
-**Certificate not from a public certificate authority?** (Your organisation's CA, a national one, or a self-signed certificate for a test.) The Registry fetches Keycloak's keys from `https://<PUBLIC_HOST>`, so it must trust the certificate, or every token is rejected with 401. Put the CA certificate (or the self-signed certificate) in `certs/ca.pem`, download [`docker-compose.ca.yml`]({{repo-url}}/public/examples/registry/docker-compose.ca.yml), and add it to `COMPOSE_FILE` in `.env`: it adds your CA to a copy of the Registry's Java truststore.
+**Certificate not from a public certificate authority?** (Your organisation's CA, a national one, or a self-signed certificate for a test.) The Registry fetches Keycloak's keys from `https://<PUBLIC_HOST>`, so it must trust the certificate, or every token is rejected with 401. Put the CA certificate (or the self-signed certificate) in `certs/ca.pem`, download [`docker-compose.ca.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.ca.yml), and add it to `COMPOSE_FILE` in `.env`: it adds your CA to a copy of the Registry's Java truststore.
 
 ```bash
-curl -fsSO {{repo-raw}}/public/examples/registry/docker-compose.ca.yml
+curl -fsSO {{repo-raw}}/deploy/compose/registry/docker-compose.ca.yml
 sed -i.bak 's/^COMPOSE_FILE=.*/COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.ca.yml/' .env
 ```
 

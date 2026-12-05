@@ -71,11 +71,11 @@ Back up your databases before upgrading. See [Backup and Restore](/registry/conf
 The [Docker Compose setup](/registry/install/docker-compose)'s `docker-compose.yml` has the image of every service at the version that goes with Registry {{version:registry}} and Credentials {{version:credentials}}, so there is nothing to pin. Download it next to yours and compare:
 
 ```bash
-curl -fsS -o docker-compose.new.yml {{repo-raw}}/public/examples/registry/docker-compose.yml
+curl -fsS -o docker-compose.new.yml {{repo-raw}}/deploy/compose/registry/docker-compose.yml
 diff docker-compose.yml docker-compose.new.yml
 ```
 
-Carry over your own changes (extra services, ports, settings), then replace your file with it. Compare `.env` with the new [`.env.example`]({{repo-url}}/public/examples/registry/.env.example) the same way. If you run the full `sunbird-rc-core` file instead, see [what this setup leaves out](/registry/install/docker-compose#not-included).
+Carry over your own changes (extra services, ports, settings), then replace your file with it. Compare `.env` with the new [`.env.example`]({{repo-url}}/deploy/compose/registry/.env.example) the same way. If you run the full `sunbird-rc-core` file instead, see [what this setup leaves out](/registry/install/docker-compose#not-included).
 
 Then pull the new images and restart:
 

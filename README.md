@@ -48,7 +48,8 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | `registry/` | Everything for the Registry: `index.md` (the landing page: what it is, its capabilities, and links to set up, integrate and operate), `architecture/`, `install/` (Docker Compose), `schemas/` (with attestation policies and existing data stores), `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
 | `credentials/` | Everything for Credentials: `index.md` (the landing page), `architecture/`, `install/` (Docker Compose), `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
-| `public/` | Images, video and the logo, and the runnable examples (`public/examples/`, see "Examples"), served as-is |
+| `public/` | Images, video and the logo, served as-is |
+| `deploy/` | The Docker Compose setups and the Helm chart that the setup pages use (see "Deployment files"); not part of the site |
 | `.vitepress/config.mts` | Site settings (see "Site settings"), navigation and plugins |
 | `.vitepress/sidebar.json` | The sidebar, shared by every page. Edit it directly; `npm run new-release` adds release entries. |
 | `.vitepress/capabilities.json` | Each capability's status, the release it arrived in and the page that documents it (see "Capabilities") |
@@ -87,7 +88,7 @@ Pages can also use placeholders that the build fills in, code blocks included:
 | --- | --- | --- |
 | `{{version:registry}}`, `{{version:credentials}}`, `{{version:registry:<image>}}`, `{{version-compatibility}}` | The current releases, an image's version, the compatibility table | "Versions" |
 | `{{capabilities}}`, `{{capability-statuses}}`, `{{status:<id>}}` | The capability matrix, the status labels, a status badge | "Capabilities" |
-| `{{repo-url}}`, `{{repo-tree}}`, `{{repo-raw}}` | This repository's files and folders on GitHub, to browse or to download | "Examples" |
+| `{{repo-url}}`, `{{repo-tree}}`, `{{repo-raw}}` | This repository's files and folders on GitHub, to browse or to download | "Deployment files" |
 
 When blocks are nested, the outer block needs more colons than the inner one.
 Components are used as tags in Markdown; Vue components need no import, as `.vitepress/theme/index.ts` registers them.
@@ -184,7 +185,7 @@ The current releases also drive the release announcement on the home page (see "
 
 `node scripts/versions/check.mjs` runs before every build, offline. It fails when a placeholder doesn't resolve, when
 a page outside the release notes types an image tag (`ghcr.io/sunbird-rc/<image>:vX.Y.Z`) instead of using a
-placeholder, when a runnable example's Compose file (`public/examples/`) has a Sunbird RC image tag that isn't the
+placeholder, when a setup's Compose file or the Helm chart (`deploy/`) has a Sunbird RC image tag that isn't the
 current release's or comes from a variable, or when `versions.json` is malformed: a version that isn't `vX.Y.Z` or
 `vX.Y.Z.N`, no images for a current release, one image under both products, or a compatibility list that doesn't pair
 the two current releases.
@@ -218,7 +219,7 @@ It needs the tag in `sunbird-rc-core` and the release's images on GHCR. It then:
    there is none, to the changes since the previous release, the images, and `release-todo` notes holding the
    commits that touch the product;
 3. adds the release to the product's release list, the sidebar, the releases overview and "Upgrading";
-4. moves the product's image tags in the runnable examples' Compose files to the new release;
+4. moves the product's image tags in `deploy/` (the Compose files and the Helm chart) to the new release;
 5. with `--api-docs`, regenerates the API reference (`npm run api-docs`, which needs Docker) and lists the fields and
    operations that are new, for `x-since` tags.
 
@@ -228,7 +229,7 @@ Then it prints what is left, which needs a person:
   holds. The build fails while any is left, so an unfinished release can't be published.
 * **Add `x-since` tags** for the new API fields the release notes mention.
 * **Update `capabilities.json`** for what the release adds or changes (see "Capabilities").
-* **Run the examples against the new release** (see "Examples"), since their image tags changed.
+* **Run the setups against the new release** (see "Deployment files"), since their image tags changed.
 * **Test the setups once the site is deployed**: every scenario in [`testing/`](testing/README.md), following the
   published pages; then update [Tested setups](learn/tested-setups.md).
 * **Check the pages that describe the current release:** "What's new", "Before you upgrade" on Upgrading, and the roadmap.
@@ -266,35 +267,37 @@ from the same file.
 id, a `page` or heading that doesn't exist, a `since` without release notes (or newer than the current release), a
 `since` on something unreleased, and a placeholder or card id that doesn't resolve.
 
-## Examples
+## Deployment files
 
-`public/examples/` holds runnable setups that guides take their code from, so what a page shows is what was run.
+`deploy/` holds the supported, tested setups: Docker Compose files for each component and a Helm chart. The setup
+pages take their code from them, so what a page shows is what was run.
 Pages link to them in this repository on GitHub, with three placeholders: `{{repo-url}}` to browse a file
-(`{{repo-url}}/public/examples/<example>/<file>`), `{{repo-tree}}` to browse a folder, and `{{repo-raw}}` to download a
+(`{{repo-url}}/deploy/compose/registry/<file>`), `{{repo-tree}}` to browse a folder, and `{{repo-raw}}` to download a
 file with `curl`. All come from
-`REPO` and `BRANCH` in `.vitepress/config.mts`. Each example has a README saying how to run it.
+`REPO` and `BRANCH` in `.vitepress/config.mts`. Each setup has a README saying how to run it. `deploy/` isn't part of
+the site (`srcExclude`): readers download the files from GitHub.
 
 A guide shows a file, or one region of it, with VitePress snippet imports:
 
 ```md
-<<< @/public/examples/credentials-standalone/docker-compose.yml
-<<< @/public/examples/credentials-standalone/try.sh#issue{bash}
+<<< @/deploy/compose/credentials/docker-compose.yml
+<<< @/deploy/compose/credentials/try.sh#issue{bash}
 ```
 
 A region is marked in the file with `# region issue` and `# endregion issue` (`// #region` in JavaScript).
 
-An example's Compose file writes every Sunbird RC image tag in full, the versions of the current releases, so a
+A setup's Compose file writes every Sunbird RC image tag in full, the versions of the current releases, so a
 reader downloads it and runs it with nothing to pin. The version check fails on a tag that isn't the one
 `versions.json` gives for the current release, or that comes from a variable; `npm run new-release` updates the tags
-and asks for the example to be run again.
+and asks for the setup to be run again.
 
-| Example | What it runs | Pages |
+| Folder | What it runs | Pages |
 | --- | --- | --- |
-| `registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc`; `docker-compose.ca.yml` to trust your own certificate authority in production | Registry with Docker Compose, Upgrading, Work with the source code |
-| `credentials-standalone/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials with Docker Compose, Issue credentials from your own system |
+| `compose/registry/` | Postgres, Keycloak, the Registry and Claims; profiles `credentials` (Vault and the Credentials services, for signing) and `oid4vc`; `docker-compose.ca.yml` to trust your own certificate authority in production | Registry with Docker Compose, Upgrading, Work with the source code |
+| `compose/credentials/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials with Docker Compose, Issue credentials from your own system |
 | `helm/sunbird-rc/` | A Helm chart, with a values file per mode (`values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml`); `values-trial.yaml` adds Postgres and a dev-mode Vault | Kubernetes (Helm), at `use/kubernetes.md` |
 
-**Production.** The two Compose examples each have a `docker-compose.prod.yml`, used on top of the same file
+**Production.** The two Compose setups each have a `docker-compose.prod.yml`, used on top of the same file
 (`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`): nginx with `sunbird-rc-core`'s image and routes (plus a few of its own), at one
 address, with HTTPS from your certificate (`nginx/`, `certs/`); Vault as a server that you initialise and unseal; the
 Credentials and OID4VC services on a private address only (`BIND_ADDRESS`); restart policies. The Helm chart's
@@ -306,7 +309,7 @@ Credentials alone it's off unless you point it at your own provider. In every se
 issuer-side calls (creating offers and presentation requests, and their status), which issuers make privately, and
 serves the wallet-facing paths and the documents credentials link to (`/render-templates/`, `/contexts/`, `/vct/`).
 
-### Testing the examples
+### Testing the setups
 
 Run them after changing them, and for every release. The images are `linux/amd64` only: on Apple silicon they run
 under emulation, and a first start takes several minutes.
@@ -418,7 +421,7 @@ the services are what's true.
 ```bash
 npm run check-api-contract                 # against services already running on the api-docs ports (npm run api-docs -- --keep)
 npm run check-api-contract -- --compose    # against the Credentials Docker Compose setup, with the oid4vc profile
-npm run check-api-contract -- --registry public/examples/registry   # against the Registry Docker Compose setup
+npm run check-api-contract -- --registry deploy/compose/registry   # against the Registry Docker Compose setup
 ```
 
 The Registry checks run against the Registry's Docker Compose setup (its folder, for the `.env`), because they need

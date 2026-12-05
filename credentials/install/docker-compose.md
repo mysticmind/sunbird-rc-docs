@@ -5,14 +5,14 @@ description: "Run the Sunbird RC Credentials services with Docker Compose, on yo
 
 # Credentials with Docker Compose
 
-Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`public/examples/credentials-standalone`]({{repo-tree}}/public/examples/credentials-standalone) in this documentation's repository, and [Issue credentials from your own system](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
+Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`deploy/compose/credentials`]({{repo-tree}}/deploy/compose/credentials) in this documentation's repository, and [Issue credentials from your own system](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
 
 **You need** Docker with Compose v2, plus `curl` and `jq`, and about 2 GB of free memory. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes a few minutes.
 
 ```bash
 mkdir sunbird-rc-credentials && cd sunbird-rc-credentials
 for f in docker-compose.yml .env.example try.sh; do
-  curl -fsSO {{repo-raw}}/public/examples/credentials-standalone/$f
+  curl -fsSO {{repo-raw}}/deploy/compose/credentials/$f
 done
 cp .env.example .env
 docker compose up -d --wait
@@ -54,7 +54,7 @@ On Kubernetes, use the Helm chart's Credentials-only mode: see [Kubernetes (Helm
 
 ## Production
 
-Production runs from the same files as above, with [`docker-compose.prod.yml`]({{repo-url}}/public/examples/credentials-standalone/docker-compose.prod.yml) on top:
+Production runs from the same files as above, with [`docker-compose.prod.yml`]({{repo-url}}/deploy/compose/credentials/docker-compose.prod.yml) on top:
 
 * **Private ports.** The services run without authentication (Credential Issuance has none; the setups turn it off on the others), so their ports listen only on `BIND_ADDRESS` (`127.0.0.1` by default). Set it to a private address your own system can reach, never a public one.
 * **Issuer calls stay private.** nginx refuses creating offers and presentation requests, and reading their status, from outside: your systems call the OID4VC service on `BIND_ADDRESS:3400`.
@@ -64,7 +64,7 @@ Production runs from the same files as above, with [`docker-compose.prod.yml`]({
 ```bash
 mkdir -p nginx certs
 for f in docker-compose.prod.yml nginx/routes.conf nginx/tls.conf.template nginx/http.conf.template; do
-  curl -fsS -o $f {{repo-raw}}/public/examples/credentials-standalone/$f
+  curl -fsS -o $f {{repo-raw}}/deploy/compose/credentials/$f
 done
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
 docker compose up -d vault

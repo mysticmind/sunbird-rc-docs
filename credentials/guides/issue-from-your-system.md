@@ -45,7 +45,7 @@ You create the issuer DID and the schema once; after that, issuing is one call p
 The example runs Postgres, Vault and the three Credentials services:
 
 ::: details docker-compose.yml
-<<< @/public/examples/credentials-standalone/docker-compose.yml
+<<< @/deploy/compose/credentials/docker-compose.yml
 
 :::
 
@@ -54,7 +54,7 @@ Download the files into a new folder and start the stack:
 ```bash
 mkdir sunbird-rc-credentials && cd sunbird-rc-credentials
 for f in docker-compose.yml .env.example try.sh; do
-  curl -fsSO {{repo-raw}}/public/examples/credentials-standalone/$f
+  curl -fsSO {{repo-raw}}/deploy/compose/credentials/$f
 done
 cp .env.example .env
 docker compose up -d --wait
@@ -62,11 +62,11 @@ docker compose up -d --wait
 
 `--wait` returns once all the services report healthy. To run the whole flow below in one go, run `bash try.sh`. To stop and remove everything, data included, run `docker compose down -v`.
 
-The files: [docker-compose.yml]({{repo-url}}/public/examples/credentials-standalone/docker-compose.yml), [.env.example]({{repo-url}}/public/examples/credentials-standalone/.env.example), [try.sh]({{repo-url}}/public/examples/credentials-standalone/try.sh) and a [README]({{repo-url}}/public/examples/credentials-standalone/README.md).
+The files: [docker-compose.yml]({{repo-url}}/deploy/compose/credentials/docker-compose.yml), [.env.example]({{repo-url}}/deploy/compose/credentials/.env.example), [try.sh]({{repo-url}}/deploy/compose/credentials/try.sh) and a [README]({{repo-url}}/deploy/compose/credentials/README.md).
 
 The steps use three base URLs and a small helper that POSTs JSON:
 
-<<< @/public/examples/credentials-standalone/try.sh#setup{bash}
+<<< @/deploy/compose/credentials/try.sh#setup{bash}
 
 ::::: steps
 
@@ -75,7 +75,7 @@ The steps use three base URLs and a small helper that POSTs JSON:
 
 The issuer is the organisation that signs the credentials, identified by a DID. The Identity service creates the DID and a signing key, which it keeps in Vault.
 
-<<< @/public/examples/credentials-standalone/try.sh#issuer{bash}
+<<< @/deploy/compose/credentials/try.sh#issuer{bash}
 
 Create it once and keep the DID: every credential you issue names it. `rcw` DIDs are resolved by this deployment only; if [verifiers](/help/terminology#verifier) outside it must resolve your DID, use `"method": "web"` and serve the DID document at `WEB_DID_BASE_URL` (see [DID and key generation](/credentials/architecture/technical-specification#did-and-key-generation)).
 :::
@@ -85,7 +85,7 @@ Create it once and keep the DID: every credential you issue names it. `rcw` DIDs
 
 The schema says what a credential of this kind contains: a JSON Schema for `credentialSubject`, wrapped in the [VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) envelope.
 
-<<< @/public/examples/credentials-standalone/try.sh#schema{bash}
+<<< @/deploy/compose/credentials/try.sh#schema{bash}
 
 The service rejects a schema without these, with an unhelpful `[object Object]` message:
 
@@ -100,7 +100,7 @@ Keep the returned schema id (`did:schema:...`) and version. A schema's status is
 
 When a record in your system is ready to be certified, issue a credential from it:
 
-<<< @/public/examples/credentials-standalone/try.sh#issue{bash}
+<<< @/deploy/compose/credentials/try.sh#issue{bash}
 
 The response holds the signed credential, an `ldp_vc` with an `Ed25519Signature2020` proof. Store its `id` with your record, so you can revoke it later. Give the [holder](/help/terminology#holder) the credential however suits you: a download, an email, or a [wallet](/help/terminology#wallet) (see [Deliver to wallets](#deliver-to-wallets)).
 
@@ -112,7 +112,7 @@ The `@vocab` entry in `@context` maps your own claim names (`name`, `course`, `g
 
 Anyone holding the credential can check it. By id, through your deployment, or by sending the credential itself:
 
-<<< @/public/examples/credentials-standalone/try.sh#verify{bash}
+<<< @/deploy/compose/credentials/try.sh#verify{bash}
 
 ```json
 {"status":"ISSUED","checks":[{"revoked":"OK","expired":"OK","proof":"OK"}]}
@@ -127,7 +127,7 @@ Verifying the credential itself has no `revoked` check; see step 7.
 
 The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+sd-jwt` for [selective disclosure](/help/terminology#selective-disclosure). The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time (unless the DID already has a P-256 key).
 
-<<< @/public/examples/credentials-standalone/try.sh#sd-jwt{bash}
+<<< @/deploy/compose/credentials/try.sh#sd-jwt{bash}
 
 `mso_mdoc` is also accepted but is experimental. See [Formats and proofs](/learn/standards-and-interoperability#formats-and-proofs).
 :::
@@ -137,7 +137,7 @@ The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+
 
 Look up a holder's credentials by subject (or by tags with `GET /credentials?tags=`):
 
-<<< @/public/examples/credentials-standalone/try.sh#search{bash}
+<<< @/deploy/compose/credentials/try.sh#search{bash}
 
 :::
 
@@ -146,7 +146,7 @@ Look up a holder's credentials by subject (or by tags with `GET /credentials?tag
 
 When the record behind a credential changes or is withdrawn, revoke the credential:
 
-<<< @/public/examples/credentials-standalone/try.sh#revoke{bash}
+<<< @/deploy/compose/credentials/try.sh#revoke{bash}
 
 ```
 REVOKED

@@ -208,7 +208,7 @@ The registry itself supports only PostgreSQL; other databases are experimental. 
 Follow the [Registry with Docker Compose](/registry/install/docker-compose), which brings up Keycloak along with the other services and sets it up. What you need to run it is in [Get started](/use/getting-started).\
 The following keycloak configurations need to be configured in SB-RC.
 
-These are the `sunbird_sso_*` settings of the `registry` service in the Docker Compose setup's [docker-compose.yml]({{repo-url}}/public/examples/registry/docker-compose.yml).
+These are the `sunbird_sso_*` settings of the `registry` service in the Docker Compose setup's [docker-compose.yml]({{repo-url}}/deploy/compose/registry/docker-compose.yml).
 
 ### How to enable password based login in keycloak instead of otp based login?
 
