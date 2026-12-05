@@ -5,7 +5,7 @@ description: "Use Sunbird RC Credentials on its own, without the Registry, to is
 
 # Issue credentials from your own system
 
-Sunbird RC Credentials doesn't need the Sunbird RC Registry. If your records already live in a [system of record](/help/terminology#system-of-record) (a student information system, an HR system, a health or land registry), that system can call the Credentials APIs to turn a record into a signed W3C [verifiable credential](/help/terminology#verifiable-credential), and revoke it when the record changes.
+Sunbird RC Credentials doesn't need the Sunbird RC Registry. If your records already live in a [system of record](/help/terminology#system-of-record) (a student information system, an HR system, a health or land registry), that system can call the Credentials APIs to turn a record into a signed [verifiable credential](/help/terminology#verifiable-credential), and revoke it when the record changes.
 
 This guide runs the Credentials services on your machine and walks through the whole flow. The files are in this documentation's repository on GitHub: a Compose file, its settings, and `try.py`, which runs every request on this page end to end. They are tested against **Credentials {{version:credentials}}**.
 
@@ -21,7 +21,7 @@ flowchart LR
   end
   sys -- "1 create an issuer DID (once)" --> id
   sys -- "2 define a credential schema (once)" --> sch
-  sys -- "3 issue, 4 verify, 7 revoke" --> vc
+  sys -- "3 issue, 4 verify, 6 find, 7 revoke" --> vc
   vc -- signs with --> id
   vc -- validates against --> sch
   vc -- credential --> holder["Holder<br/>(wallet, email, download)"]
@@ -109,7 +109,7 @@ The `@vocab` entry in `@context` maps your own claim names (`name`, `course`, `g
 ::: step
 ### 4. Verify it
 
-Anyone holding the credential can check it. By id, through your deployment, or by sending the credential itself:
+Verify it by id, or by sending the credential itself; both go through your deployment, which resolves the issuer's `did:rcw` DID:
 
 <<< @/deploy/compose/credentials/try.py#verify{python}
 
