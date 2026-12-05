@@ -12,7 +12,7 @@ The runtime policy APIs are not covered by the Registry's tests, policies are st
 
 Attestation policies are usually defined in a schema's `_osConfig.attestationPolicies` (see [Schema Configuration](/registry/schemas/schema-configuration)). The APIs below let users create and manage additional policies for an entity type at runtime. Policies created this way are stored in the registry and start in `DRAFT` status.
 
-All these APIs need `authorization: Bearer {access-token}` and `content-type: application/json` headers. Unless stated otherwise, they return a standard response envelope with the outcome in `params.status` and the data in `result`. An unknown entity type, or a policy the caller did not create, returns **400** with `params.errmsg` set to `Invalid entity name`; other failures return **500**.
+All these APIs need `Authorization: Bearer $TOKEN` and `Content-Type: application/json` headers (see [Generate a token](/registry/api-reference/registry/using-the-apis#generate-a-token)). Unless stated otherwise, they return a standard response envelope with the outcome in `params.status` and the data in `result`. An unknown entity type, or a policy the caller did not create, returns **400** with `params.errmsg` set to `Invalid entity name`; other failures return **500**.
 
 ## Policy fields
 

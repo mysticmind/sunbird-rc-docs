@@ -121,7 +121,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`. Any valid token works (no owner or role check); without one, the response is 400
+          description: Set to `Bearer $TOKEN` unless the schema's `roles` include `anonymous`. Any valid token works (no owner or role check); without one, the response is 400
           schema:
             type: string
       responses:
@@ -144,7 +144,7 @@ paths:
           in: header
           required: false
           description: >-
-            Set to `Bearer {access-token}` of the record's owner, unless the schema's `roles` include
+            Set to `Bearer $TOKEN` of the record's owner, unless the schema's `roles` include
             `anonymous`
           schema:
             type: string
@@ -225,7 +225,7 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type
+            Set to `Bearer $TOKEN`. The token must belong to a user who has an entity record of type
             `entity-type` (the attestor)
           schema:
             type: string
@@ -285,7 +285,7 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type
+            Set to `Bearer $TOKEN`. The token must belong to a user who has an entity record of type
             `entity-name` (the attestor)
           schema:
             type: string
@@ -327,7 +327,7 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. The token must belong to a user who has an entity record of type
+            Set to `Bearer $TOKEN`. The token must belong to a user who has an entity record of type
             `entity-name` (the attestor)
           schema:
             type: string
@@ -438,7 +438,7 @@ paths:
           in: header
           required: false
           description: >-
-            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            Set to `Bearer $TOKEN` of the record's owner or of a user with one of the schema's `roles`, unless
             the schema's `roles` include `anonymous`
           schema:
             type: string
@@ -494,7 +494,7 @@ paths:
           in: header
           required: false
           description: >-
-            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            Set to `Bearer $TOKEN` of the record's owner or of a user with one of the schema's `roles`, unless
             the schema's `roles` include `anonymous`
           schema:
             type: string
@@ -547,7 +547,7 @@ paths:
           in: header
           required: false
           description: >-
-            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            Set to `Bearer $TOKEN` of the record's owner or of a user with one of the schema's `roles`, unless
             the schema's `roles` include `anonymous`
           schema:
             type: string
@@ -590,7 +590,7 @@ paths:
           in: header
           required: false
           description: >-
-            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            Set to `Bearer $TOKEN` of the record's owner or of a user with one of the schema's `roles`, unless
             the schema's `roles` include `anonymous`
           schema:
             type: string
@@ -643,7 +643,7 @@ paths:
           in: header
           required: false
           description: >-
-            Set to `Bearer {access-token}` of the record's owner or of a user with one of the schema's `roles`, unless
+            Set to `Bearer $TOKEN` of the record's owner or of a user with one of the schema's `roles`, unless
             the schema's `roles` include `anonymous`
           schema:
             type: string
@@ -735,7 +735,7 @@ paths:
         - name: authorization
           in: header
           required: true
-          description: Set to `Bearer {access-token}`
+          description: Set to `Bearer $TOKEN`
           schema:
             type: string
       responses:
@@ -919,7 +919,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
+          description: Set to `Bearer $TOKEN` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -980,7 +980,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
+          description: Set to `Bearer $TOKEN` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -1022,7 +1022,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
+          description: Set to `Bearer $TOKEN` unless the schema's `roles` include `anonymous`
           schema:
             type: string
         - name: mode
@@ -1091,7 +1091,7 @@ paths:
         - name: authorization
           in: header
           required: true
-          description: Set to `Bearer {access-token}` of the records' owner
+          description: Set to `Bearer $TOKEN` of the records' owner
           schema:
             type: string
         - name: viewTemplateId
@@ -1144,7 +1144,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
+          description: Set to `Bearer $TOKEN` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -1185,7 +1185,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
+          description: Set to `Bearer $TOKEN` unless the schema's `roles` include `anonymous`
           schema:
             type: string
         - name: accept
@@ -1263,7 +1263,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
+          description: Set to `Bearer $TOKEN` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -1312,7 +1312,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` if `inviteRoles` in schema config is not anonymous else this can be empty
+          description: Set to `Bearer $TOKEN` if `inviteRoles` in schema config is not anonymous else this can be empty
           schema:
             type: string
       responses:
@@ -1372,7 +1372,7 @@ paths:
         - name: authorization
           in: header
           required: false
-          description: Set to `Bearer {access-token}` unless the schema's `roles` include `anonymous`
+          description: Set to `Bearer $TOKEN` unless the schema's `roles` include `anonymous`
           schema:
             type: string
       responses:
@@ -1411,7 +1411,7 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. The token must have the `admin` role (see [Generate admin
+            Set to `Bearer $TOKEN`. The token must have the `admin` role (see [Generate admin
             token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token))
           schema:
             type: string
@@ -1487,7 +1487,7 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. Meant for the `admin` role (see [Generate admin
+            Set to `Bearer $TOKEN`. Meant for the `admin` role (see [Generate admin
             token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
             is accepted: the role isn't checked
           schema:
@@ -1524,7 +1524,7 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. Meant for the `admin` role (see [Generate admin
+            Set to `Bearer $TOKEN`. Meant for the `admin` role (see [Generate admin
             token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
             is accepted: the role isn't checked
           schema:
@@ -1558,7 +1558,7 @@ paths:
           in: header
           required: true
           description: >-
-            Set to `Bearer {access-token}`. Meant for the `admin` role (see [Generate admin
+            Set to `Bearer $TOKEN`. Meant for the `admin` role (see [Generate admin
             token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
             is accepted: the role isn't checked
           schema:
@@ -1607,7 +1607,7 @@ paths:
               in: header
               required: true
               description: >-
-                Set to `Bearer {access-token}`. Meant for the `admin` role (see [Generate admin
+                Set to `Bearer $TOKEN`. Meant for the `admin` role (see [Generate admin
                 token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
                 is accepted: the role isn't checked
               schema:
