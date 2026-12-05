@@ -17,13 +17,16 @@ The Compose file sets the image of every service to the version that goes with *
 :::: step
 ### Get the files
 
+Clone the `deploy` folder of this documentation's repository (only that folder is downloaded), and go to the Registry's setup:
+
 ```bash
-mkdir sunbird-rc-registry && cd sunbird-rc-registry && mkdir schemas
-for f in docker-compose.yml .env.example realm-export.json try.sh schemas/Learner.json; do
-  curl -fsS -o $f {{repo-raw}}/deploy/compose/registry/$f
-done
+git clone --depth 1 --filter=blob:none --sparse https://github.com/mysticmind/sunbird-rc-docs.git
+cd sunbird-rc-docs && git sparse-checkout set deploy
+cd deploy/compose/registry
 cp .env.example .env
 ```
+
+To update to a later release's files, run `git pull`: git ignores your `.env` and certificates in this folder.
 
 | File | What it is |
 | --- | --- |
@@ -173,15 +176,12 @@ Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url
 
 ::::: steps
 :::: step
-### Get the production files
+### Use the production files
 
-On the server, next to the files from [Get the files](#get-the-files):
+On the server, in the folder from [Get the files](#get-the-files): the production files are already there (`docker-compose.prod.yml` and `nginx/`). Make a folder for the certificate, and use both Compose files:
 
 ```bash
-mkdir -p nginx certs
-for f in docker-compose.prod.yml nginx/routes.conf nginx/tls.conf.template nginx/http.conf.template; do
-  curl -fsS -o $f {{repo-raw}}/deploy/compose/registry/$f
-done
+mkdir -p certs
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
 ```
 
@@ -210,10 +210,9 @@ The Claims service has no authentication of its own. Remove its route from `ngin
 
 Put the certificate for `PUBLIC_HOST` in `certs/`: the certificate with its chain as `fullchain.pem`, and its private key as `privkey.pem`. Use your organisation's certificate authority, or a free one such as Let's Encrypt (with [certbot](https://certbot.eff.org/)); renew it before it expires, then run `docker compose exec proxy nginx -s reload`. The Registry checks tokens by fetching Keycloak's keys from `https://<PUBLIC_HOST>`, so the certificate must be one it trusts: from a public certificate authority, or yours added to the Registry's Java truststore.
 
-**Certificate not from a public certificate authority?** (Your organisation's CA, a national one, or a self-signed certificate for a test.) The Registry fetches Keycloak's keys from `https://<PUBLIC_HOST>`, so it must trust the certificate, or every token is rejected with 401. Put the CA certificate (or the self-signed certificate) in `certs/ca.pem`, download [`docker-compose.ca.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.ca.yml), and add it to `COMPOSE_FILE` in `.env`: it adds your CA to a copy of the Registry's Java truststore.
+**Certificate not from a public certificate authority?** (Your organisation's CA, a national one, or a self-signed certificate for a test.) The Registry fetches Keycloak's keys from `https://<PUBLIC_HOST>`, so it must trust the certificate, or every token is rejected with 401. Put the CA certificate (or the self-signed certificate) in `certs/ca.pem`, and add the folder's [`docker-compose.ca.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.ca.yml) to `COMPOSE_FILE` in `.env`: it adds your CA to a copy of the Registry's Java truststore.
 
 ```bash
-curl -fsSO {{repo-raw}}/deploy/compose/registry/docker-compose.ca.yml
 sed -i.bak 's/^COMPOSE_FILE=.*/COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.ca.yml/' .env
 ```
 

@@ -9,17 +9,18 @@ Runs the Credentials services on their own: Postgres, Vault, Identity, Credentia
 
 **You need** Docker with Compose v2, plus `curl` and `jq`, and about 2 GB of free memory. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes a few minutes.
 
+Clone the `deploy` folder of this documentation's repository (only that folder is downloaded), go to the Credentials setup, and start it:
+
 ```bash
-mkdir sunbird-rc-credentials && cd sunbird-rc-credentials
-for f in docker-compose.yml .env.example try.sh; do
-  curl -fsSO {{repo-raw}}/deploy/compose/credentials/$f
-done
+git clone --depth 1 --filter=blob:none --sparse https://github.com/mysticmind/sunbird-rc-docs.git
+cd sunbird-rc-docs && git sparse-checkout set deploy
+cd deploy/compose/credentials
 cp .env.example .env
 docker compose up -d --wait
 bash try.sh
 ```
 
-`try.sh` issues, verifies and revokes a credential.
+`try.sh` issues, verifies and revokes a credential. To update to a later release's files, run `git pull`: git ignores your `.env` and certificates in this folder.
 
 To add the optional OID4VC service, start the stack with its Compose profile. Set `OID4VC_PUBLIC_URL` in `.env` to a URL a wallet can reach, including the port (for example `http://<host>:3400`).
 
@@ -61,11 +62,10 @@ Production runs from the same files as above, with [`docker-compose.prod.yml`]({
 * **Wallets over HTTPS.** With the `oid4vc` profile, nginx (`sunbird-rc-core`'s image) serves the OID4VC service at `PUBLIC_HOST` over HTTPS, with your certificate in `certs/` (`fullchain.pem` and `privkey.pem`). Point the host's DNS at the server and open ports 80 and 443; behind a load balancer that terminates TLS, set `PROXY_TEMPLATE=http`.
 * **Vault as a server**, with its data on a volume, and **restarts** unless stopped.
 
+The production files are already in the folder (`docker-compose.prod.yml` and `nginx/`):
+
 ```bash
-mkdir -p nginx certs
-for f in docker-compose.prod.yml nginx/routes.conf nginx/tls.conf.template nginx/http.conf.template; do
-  curl -fsS -o $f {{repo-raw}}/deploy/compose/credentials/$f
-done
+mkdir -p certs
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml" >> .env
 docker compose up -d vault
 ```

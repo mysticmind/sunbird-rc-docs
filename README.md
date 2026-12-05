@@ -271,11 +271,15 @@ id, a `page` or heading that doesn't exist, a `since` without release notes (or 
 
 `deploy/` holds the supported, tested setups: Docker Compose files for each component and a Helm chart. The setup
 pages take their code from them, so what a page shows is what was run.
-Pages link to them in this repository on GitHub, with three placeholders: `{{repo-url}}` to browse a file
-(`{{repo-url}}/deploy/compose/registry/<file>`), `{{repo-tree}}` to browse a folder, and `{{repo-raw}}` to download a
-file with `curl`. All come from
-`REPO` and `BRANCH` in `.vitepress/config.mts`. Each setup has a README saying how to run it. `deploy/` isn't part of
-the site (`srcExclude`): readers download the files from GitHub.
+
+Readers get the files by cloning just this folder (a shallow, sparse clone, the same three lines on every setup page),
+so they always have a complete setup, and `git pull` updates it; git ignores their `.env` and certificates there.
+`deploy/` isn't part of the site (`srcExclude`). Each setup has a README saying how to run it.
+
+Pages link to the files on GitHub with three placeholders: `{{repo-url}}` to view a file
+(`{{repo-url}}/deploy/compose/registry/<file>`), `{{repo-tree}}` to view a folder, and `{{repo-raw}}` for a file's raw
+contents. All come from `REPO` and `BRANCH` in `.vitepress/config.mts`. Don't ask readers to download single files with
+`{{repo-raw}}`: a setup needs its other files too.
 
 A guide shows a file, or one region of it, with VitePress snippet imports:
 

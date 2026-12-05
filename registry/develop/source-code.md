@@ -65,9 +65,9 @@ This produces `java/registry/target/registry.jar`.
 Use the files of the [Docker Compose setup](/registry/install/docker-compose) to run Postgres and Keycloak:
 
 ```bash
-for f in docker-compose.yml .env.example realm-export.json; do
-  curl -fsS -o $f {{repo-raw}}/deploy/compose/registry/$f
-done
+git clone --depth 1 --filter=blob:none --sparse https://github.com/mysticmind/sunbird-rc-docs.git
+cd sunbird-rc-docs && git sparse-checkout set deploy
+cd deploy/compose/registry
 cp .env.example .env
 docker compose up -d --wait db keycloak keycloak-init
 ```

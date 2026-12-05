@@ -68,14 +68,14 @@ Back up your databases before upgrading. See [Backup and Restore](/registry/conf
 :::: step
 ### Get the new release's compose file
 
-The [Docker Compose setup](/registry/install/docker-compose)'s `docker-compose.yml` has the image of every service at the version that goes with Registry {{version:registry}} and Credentials {{version:credentials}}, so there is nothing to pin. Download it next to yours and compare:
+The [Docker Compose setup](/registry/install/docker-compose)'s `docker-compose.yml` has the image of every service at the version that goes with Registry {{version:registry}} and Credentials {{version:credentials}}, so there is nothing to pin. In the folder you cloned, pull the new release's files and see what changed:
 
 ```bash
-curl -fsS -o docker-compose.new.yml {{repo-raw}}/deploy/compose/registry/docker-compose.yml
-diff docker-compose.yml docker-compose.new.yml
+git pull
+git diff 'HEAD@{1}' -- docker-compose.yml .env.example
 ```
 
-Carry over your own changes (extra services, ports, settings), then replace your file with it. Compare `.env` with the new [`.env.example`]({{repo-url}}/deploy/compose/registry/.env.example) the same way. If you run the full `sunbird-rc-core` file instead, see [what this setup leaves out](/registry/install/docker-compose#not-included).
+Git keeps your `.env` and certificates. If you changed `docker-compose.yml` yourself, commit your change before pulling (or, better, keep it in a `docker-compose.override.yml`, which Compose reads on top). Add any new settings from [`.env.example`]({{repo-url}}/deploy/compose/registry/.env.example) to your `.env`. If you run the full `sunbird-rc-core` file instead, see [what this setup leaves out](/registry/install/docker-compose#not-included).
 
 Then pull the new images and restart:
 

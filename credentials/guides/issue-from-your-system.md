@@ -49,13 +49,12 @@ The example runs Postgres, Vault and the three Credentials services:
 
 :::
 
-Download the files into a new folder and start the stack:
+Clone the `deploy` folder of this documentation's repository (only that folder is downloaded), go to the Credentials setup, and start it:
 
 ```bash
-mkdir sunbird-rc-credentials && cd sunbird-rc-credentials
-for f in docker-compose.yml .env.example try.sh; do
-  curl -fsSO {{repo-raw}}/deploy/compose/credentials/$f
-done
+git clone --depth 1 --filter=blob:none --sparse https://github.com/mysticmind/sunbird-rc-docs.git
+cd sunbird-rc-docs && git sparse-checkout set deploy
+cd deploy/compose/credentials
 cp .env.example .env
 docker compose up -d --wait
 ```
