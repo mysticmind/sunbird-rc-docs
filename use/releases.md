@@ -4,8 +4,8 @@ title: "What's new"
 
 # What's new
 
-Registry and Credentials each have their own release line, both released from `sunbird-rc-core`. A full release
-covers both products; a patch release covers only the one it changes, so the latest versions can differ.
+Registry and Credentials each have their own release line, both from `sunbird-rc-core`. A full release covers both;
+a patch covers only the one it changes, so the latest versions can differ.
 
 | Product | Latest release | Released |
 | --- | --- | --- |
@@ -20,9 +20,9 @@ Use a Registry release with a Credentials release it is listed with:
 
 **Released 27 November 2026** · Tagged `v2.1.0.1` · Credentials only
 
-The Identity service creates keys only for DIDs that sign, and credential, status list and schema ids are created
-without DID documents by default. This is a behaviour change: `RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS`
-bring the DID documents back. It runs with Registry `v2.1.0`, and there is no GitHub release for this tag.
+**Behaviour change:** the Identity service creates keys only for DIDs that sign, and credential, status list and
+schema ids get no DID documents unless `RESOLVABLE_CREDENTIAL_IDS` / `RESOLVABLE_SCHEMA_IDS` is `true`. Runs with
+Registry `v2.1.0`; there is no GitHub release for this tag.
 
 ::: card
 [Credentials v2.1.0.1](/credentials/releases/v2.1.0.1)
@@ -32,11 +32,12 @@ bring the DID documents back. It runs with Registry `v2.1.0`, and there is no Gi
 
 **Released 10 August 2026** · Tagged `v2.1.0` · Registry and Credentials
 
-v2.1.0 is the first feature-bearing release of Sunbird RC in roughly two years (the last was v2.0.2 in August 2024), with v2.0.3 a maintenance release in between. It is both a major feature release and a platform-wide upgrade: every service in the repository has been touched, either to add the new capability or to bring its runtime and dependency tree up to date.
+The first feature release since v2.0.2 (August 2024); every service was updated.
 
-The headline is **OpenID Connect for Verifiable Credentials**. A new `oid4vc-service` makes the platform speak OpenID4VCI for issuance (pre-authorized code flow) and OpenID4VP for presentation (DCQL queries), so a wallet that supports them can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier, with no Sunbird-specific integration on the wallet side.
-
-The release also adds support for the W3C Verifiable Credentials Data Model 2.0, status list support in the credentials service (off by default; it doesn't work in v2.1.0.1), EC P-256 keys for ES256 signatures on `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` credentials, and fixes for known CVEs.
+* **Wallets:** the new `oid4vc-service` speaks OpenID4VCI (pre-authorized code flow) and OpenID4VP (DCQL), so standards-based wallets work with no Sunbird-specific integration.
+* **Formats and keys:** W3C VC Data Model 2.0; EC P-256 keys for ES256 on `jwt_vc_json`, `vc+sd-jwt` and `mso_mdoc` (experimental).
+* **Status lists:** off by default, and they don't work in v2.1.0 or v2.1.0.1.
+* **Security:** fixes for known CVEs.
 
 ::: card
 [Credentials v2.1.0](/credentials/releases/v2.1.0)
