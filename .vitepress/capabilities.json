@@ -106,14 +106,16 @@
       "product": "credentials",
       "name": "Credential schemas with versions, a status lifecycle and templates",
       "status": "released",
-      "page": "/credentials/architecture/technical-specification#credential-schema"
+      "page": "/credentials/architecture/technical-specification#credential-schema",
+      "note": "The status isn't checked when issuing: a draft or revoked schema can still be used"
     },
     {
       "id": "credentials-issuance",
       "product": "credentials",
       "name": "W3C verifiable credential issuance, verification and revocation",
       "status": "released",
-      "page": "/credentials/architecture/technical-specification#credential-issuance-api"
+      "page": "/credentials/architecture/technical-specification#credential-issuance-api",
+      "note": "Revocation is seen only by verifying a credential by id through your deployment"
     },
     {
       "id": "credentials-standalone",
@@ -133,7 +135,7 @@
     {
       "id": "credentials-ldp-vc",
       "product": "credentials",
-      "name": "Credential format ldp_vc (JSON-LD with Data Integrity proofs)",
+      "name": "Credential format ldp_vc (JSON-LD with Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018 proofs)",
       "status": "released",
       "page": "/learn/standards-and-interoperability#formats-and-proofs"
     },

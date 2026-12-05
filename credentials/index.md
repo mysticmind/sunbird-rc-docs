@@ -39,6 +39,7 @@ Capabilities that need both components are on [Core capabilities](/learn/core-ca
   [Credential schema](/credentials/api-reference/credential-schema-apis),
   [Credential issuance](/credentials/api-reference/credential-issuance-apis) and
   [OID4VC](/credentials/api-reference/oid4vc-service-api).
+* To change the services themselves: [Work with the source code](/credentials/develop/source-code).
 
 ## Operate
 
