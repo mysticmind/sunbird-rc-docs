@@ -192,7 +192,7 @@ export default defineConfig({
     announcements: ANNOUNCEMENTS,
     dpgBadge: DPG_BADGE,
     newsletter: NEWSLETTER,
-    logo: { src: '/logo-rc.svg', alt: 'Sunbird RC' },
+    logo: { src: '/logo.svg', alt: 'Sunbird RC' },
     siteTitle: false,
     nav: [
       { text: 'Learn', link: '/learn/overview', activeMatch: '^/(learn|help)/' },

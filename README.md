@@ -52,7 +52,7 @@ each file by what it shows, in lowercase with hyphens, grouped in a folder by wh
 | `registry/` | Everything for the Registry: `index.md` (the landing page: what it is, its capabilities, and links to set up, integrate and operate), `architecture/`, `install/` (Docker Compose), `schemas/` (with attestation policies and existing data stores), `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
 | `credentials/` | Everything for Credentials: `index.md` (the landing page), `architecture/`, `install/` (Docker Compose), `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
-| `public/` | Images, video and the logo, served as-is |
+| `public/` | Served as-is: the site's logo (`logo.svg`), its icons (`favicon.svg`, `favicon-32.png`, and `apple-touch-icon.png`, the name iOS looks for), `CNAME` (the custom domain, for GitHub Pages), and `images/` and `media/` (see "Fix or add a page") |
 | `deploy/` | The Docker Compose setups and the Helm chart that the setup pages use (see "Deployment files"); not part of the site |
 | `.vitepress/config.mts` | Site settings (see "Site settings"), navigation and plugins |
 | `.vitepress/sidebar.json` | The sidebar, shared by every page. Edit it directly; `npm run new-release` adds release entries. |

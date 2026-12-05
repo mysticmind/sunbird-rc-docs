@@ -8,7 +8,7 @@ hero:
   text: '<span class="rc-hero-label rc-hero-tilt">Digital Public Good for</span><span class="rc-hero-label">Registry and Verifiable Credentialing</span>'
   tagline: Open source Registry and Credentialing infrastructure for quickly deploying configurable Registries and for issuing, verifying and managing digital credentials.
   image:
-    src: /logo-rc.svg
+    src: /logo.svg
     alt: Sunbird RC
   actions:
     - theme: brand
