@@ -143,8 +143,8 @@ Each schema lists its attestation policies: which fields, who attests (`conditio
 
 ### Attestation types
 
-* **`MANUAL`:** the claim goes to the attestor the policy names (`attestorPlugin`, for example `did:internal:ClaimPluginActor?entity=Institute`), who grants or rejects it.
-* **`AUTOMATED`:** a plugin attests without a person, for example by checking another registry.
+* **`MANUAL`:** the owner raises the claim; it goes to the attestor the policy names (`attestorPlugin`, for example `did:internal:ClaimPluginActor?entity=Institute`), who grants or rejects it.
+* **`AUTOMATED`:** the Registry raises the claim itself when a record is created or invited, or updated with changes to the attested fields; the attestor then handles it as above.
 
 ### Attestation API
 

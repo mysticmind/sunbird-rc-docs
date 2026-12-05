@@ -4,38 +4,9 @@ title: "Schema configuration"
 
 # Schema configuration
 
-Sunbird RC schemas are JSON Schema (draft-07) documents, extended with `_osConfig`. Example: a `Place` concept with `name`, `city`, `addressRegion`, `country`:
-
-```json [place.json]
-{
-  "$schema": "http://json-schema.org/draft-07/schema",
-  "type": "object",
-  "properties": { "Place": { "$ref": "#/definitions/Place" } },
-  "required": ["Place"],
-  "title": "Place",
-  "definitions": {
-    "Place": {
-      "$id": "#/properties/Place",
-      "type": "object",
-      "required": ["name", "city", "addressRegion", "country"],
-      "properties": {
-        "name": { "type": "string" },
-        "city": { "type": "string" },
-        "addressLocality": { "type": "string" },
-        "addressRegion": { "type": "string" },
-        "country": { "type": "string" },
-        "postalCode": { "type": "string" },
-        "contact": { "type": "string" },
-        "email": { "type": "string" }
-      }
-    }
-  }
-}
-```
+Sunbird RC schemas are JSON Schema (draft-07) documents, extended with `_osConfig`. For complete examples, see the `Teacher` and `Student` schemas in [Create your own schemas](/registry/schemas/creating-your-own-schemas).
 
 ## `_osConfig` extensions
-
-Access, indexing, and primary-key behavior beyond plain JSON Schema.
 
 | Key | What it does |
 | --- | --- |
@@ -68,14 +39,14 @@ Each entry in `attestationPolicies` describes one attestation:
 | --- | --- |
 | `name` | The policy name |
 | `attestationProperties` | Map of names to JSON paths of the fields to attest |
-| `type` | `MANUAL` (raised as a claim for an attestor) or `AUTOMATED` (raised automatically on create, update or invite) |
+| `type` | `MANUAL` (the owner raises the claim) or `AUTOMATED` (the Registry raises it on create or invite, and on updates that change the attested fields) |
 | `attestorPlugin` | Who attests: `did:internal:ClaimPluginActor?entity=<Entity>` for people of another entity |
 | `conditions` | Expression that decides which attestors may act, e.g. `(ATTESTOR#$.school#.contains(REQUESTER#$.educationDetails#))`: `ATTESTOR` paths point into the attestor's record, `REQUESTER` paths into the attested data, by the names in `attestationProperties` |
 | `credentialTemplate` | Optional: sign the attested data (needs `signature_enabled=true`) |
 | `onComplete` | Optional: `attestation:<policy>` to chain the next policy, or `function:<name>(...)` to run a `functionDefinitions` entry |
 | `additionalInput` | Extra fields the requester supplies with the claim |
 
-Manual attestation needs the Claims service (`claims_enabled=true`). See [Creating your own schemas](/registry/schemas/creating-your-own-schemas) for an example.
+Manual attestation needs the Claims service (`claims_enabled=true`). The `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas) has an example.
 
 ## Generated IDs
 
