@@ -5,10 +5,9 @@ description: "Check that Sunbird RC is healthy, and fix the problems people run 
 
 # Troubleshooting
 
-How to check that the services are healthy, and fixes for the problems people run into most. The commands use the
-Docker Compose setups ([Registry](/registry/install/docker-compose), [Credentials](/credentials/install/docker-compose));
-on Kubernetes, use the `kubectl` equivalents. If your problem isn't here, ask on
-[GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
+Health checks, and fixes for the most common problems. Commands are for the Docker Compose setups
+([Registry](/registry/install/docker-compose), [Credentials](/credentials/install/docker-compose)); on Kubernetes, use
+the `kubectl` equivalents. Not here? Ask on [GitHub Discussions](https://github.com/orgs/Sunbird-RC/discussions).
 
 ## Check the services
 
@@ -65,8 +64,7 @@ and start the services again. See [Generate an admin token](/registry/api-refere
 
 ### `getaddrinfo ENOTFOUND keycloak`
 
-Something is calling `keycloak` by name from a place where that name doesn't resolve, usually your machine or a
-service outside the Compose network. Use `--resolve` as above, or add `127.0.0.1 keycloak` to your hosts file.
+Something outside the Compose network (usually your machine) calls `keycloak` by name, which doesn't resolve there. Use `--resolve` as above, or add `127.0.0.1 keycloak` to your hosts file.
 
 If that doesn't help, set Keycloak's **Frontend URL** to the address the Registry uses:
 
@@ -101,13 +99,12 @@ set its **Login Theme** to `keycloak` (**Clients** > `registry-frontend`).
 ### The Credentials services wait after a restart
 
 Vault starts **sealed** after every restart, and the Identity service (and the services that depend on it) can't
-start until it is unsealed. Check with `vault status` (`Sealed: true`), then unseal it with three of its unseal keys:
+start until it is unsealed. Check with `vault status` (`Sealed: true`), then run this three times, with three
+different unseal keys:
 
 ```bash
 docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 vault vault operator unseal
 ```
-
-Run it three times, with three different unseal keys.
 
 On Kubernetes, unseal each Vault server, or set up auto-unseal so they unseal themselves: see
 [Kubernetes (Helm)](/use/kubernetes#vault-credentials). The Docker Compose setups as downloaded run Vault in dev mode,
