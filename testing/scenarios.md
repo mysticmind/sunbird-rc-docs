@@ -23,7 +23,7 @@ Pages, by their path on the site:
 * Try it's blocks, pasted as shown into a new shell, work: the admin token, the invite (prints the id), the learner
   signing in and reading their record, the administrator reading and searching. Search leaves out `email` and
   `phone`.
-* `bash try.sh` exits 0, and again on a second run.
+* `python3 try.py` exits 0, and again on a second run.
 * A token requested from `localhost:8080` is rejected (401); through `--resolve keycloak:8080:127.0.0.1` it works.
 * After adding a schema file and the page's restart command, the new schema accepts a record.
 
@@ -38,7 +38,7 @@ OID4VC Service API walkthrough with curl.
 * Start in under a minute (images cached); Swagger at `/api` on 3332, 3333 and 3000.
 * The guide's steps, pasted, match its shown outputs: issuer DID, schema, `ldp_vc` issue, verify, `vc+sd-jwt`, search,
   revoke (`REVOKED`, then `revoked: NOK`); verifying the document still shows no revocation, as the page says.
-* `bash try.sh` exits 0.
+* `python3 try.py` exits 0.
 * OID4VC: discovery; an OID4VCI-enabled schema appears in the issuer metadata; offer, token (a replay is refused),
   proof of possession (`aud` is the metadata's `credential_issuer`), credential; OID4VP request, response, status
   with all checks OK; the negative tests give their documented codes; authentication is off (no token needed).
@@ -51,7 +51,7 @@ OID4VC Service API walkthrough with curl.
 profile); Signed credentials; Wallets; then Production on the same machine.
 
 **Checks: signed credentials**
-* `SIGNATURE_ENABLED=true bash try.sh` passes all steps: the record's credential has an `Ed25519Signature2020` proof;
+* `SIGNATURE_ENABLED=true python3 try.py` passes all steps: the record's credential has an `Ed25519Signature2020` proof;
   verify by id `true`, revoke `SUCCESSFUL`, verify by id `false`.
 * Verifying the whole credential stays `true` after revoking; a tampered copy is `false`; a second revoke gives 500.
 
@@ -68,7 +68,7 @@ profile); Signed credentials; Wallets; then Production on the same machine.
 **Checks: production (local)**
 * Vault: init, unseal with three keys, the policy and limited token; the services run with the limited token (check
   with `docker compose config` that `VAULT_TOKEN` isn't the root token).
-* With a self-signed certificate and `docker-compose.ca.yml`, `try.sh` passes through nginx at
+* With a self-signed certificate and `docker-compose.ca.yml`, `try.py` passes through nginx at
   `https://<PUBLIC_HOST>`. Without the add-on, step 2 fails with 401.
 * Through nginx: `POST /oid4vc/offer`, `POST /vp/request` and `GET /vp/status/...` give 403; `/.well-known/jwks.json`,
   `/oid4vc-jwks.json`, the issuer metadata, `/render-templates/`, `/contexts/` and `/vct/` are served.
@@ -84,7 +84,7 @@ profile); Signed credentials; Wallets; then Production on the same machine.
 
 **Checks: trial**
 * Install with `--wait` succeeds; all pods Ready; the `keycloak-init` job logs the secret set.
-* Through `port-forward svc/gateway 8080:80`, `try.sh` passes with the trial secrets.
+* Through `port-forward svc/gateway 8080:80`, `try.py` passes with the trial secrets.
 
 **Checks: schema change**
 * After adding a schema to `files/schemas/` and `helm upgrade` (same files, same order), only the Registry pod is
@@ -94,7 +94,7 @@ profile); Signed credentials; Wallets; then Production on the same machine.
 * Keycloak with two replicas: the pods form one cluster; with one deleted, new sign-ins work and existing sessions
   can refresh.
 * cert-manager with a CA ClusterIssuer: the certificate for `publicHost` becomes Ready; `trustedCA` puts the CA in
-  the Registry's truststore and `try.sh` still passes.
+  the Registry's truststore and `try.py` still passes.
 
 **Clean-up:** the page's removal; remove cert-manager and its CRDs if installed; compare with the snapshot.
 
@@ -106,7 +106,7 @@ profile); Signed credentials; Wallets; then Production on the same machine.
 with HA and Transit, Scale and exposure (Redis).
 
 **Checks: trial and wallets**
-* Install succeeds; `cd ../compose/credentials && bash try.sh` passes; the gateway serves the issuer metadata.
+* Install succeeds; `cd ../compose/credentials && python3 try.py` passes; the gateway serves the issuer metadata.
 * The walkthrough, through the page's port-forwards, completes for `jwt_vc_json`, `vc+sd-jwt`, `mso_mdoc` (signed
   by the mdoc issuer DID) and the rendered credential; through the gateway the three issuer calls give 403, and
   `/render-templates/`, `/contexts/` and `/vct/` are served.
@@ -131,7 +131,7 @@ compare with the snapshot.
 walkthrough, Schemas, then one production-style install.
 
 **Checks: trial**
-* `SIGNATURE_ENABLED=true bash try.sh` passes all steps through the gateway port-forward.
+* `SIGNATURE_ENABLED=true python3 try.py` passes all steps through the gateway port-forward.
 * Verify and revoke give the same results as scenario 3, at `http://localhost:8080/registry`.
 * OID4VC: offers need the `admin-api` token (401 without, a master-realm token also 401); a record owner's token is
   accepted (no role check, as documented); the gateway refuses the issuer calls with or without a token; the
@@ -141,7 +141,7 @@ walkthrough, Schemas, then one production-style install.
 **Checks: production-style install** (mode file, trial file, then yours)
 * `secrets.existingSecret` with your own values: every service reads it, and the trial's secrets no longer work.
 * Two Keycloak replicas with PodDisruptionBudgets: sessions survive a deleted pod.
-* `trustedCA` with a test CA: the CA is in the Registry's truststore; `try.sh` with signing passes.
+* `trustedCA` with a test CA: the CA is in the Registry's truststore; `try.py` with signing passes.
 
 **Clean-up:** removal steps; compare with the snapshot.
 

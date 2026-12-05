@@ -7,7 +7,7 @@ description: "Use Sunbird RC Credentials on its own, without the Registry, to is
 
 Sunbird RC Credentials doesn't need the Sunbird RC Registry. If your records already live in a [system of record](/help/terminology#system-of-record) (a student information system, an HR system, a health or land registry), that system can call the Credentials APIs to turn a record into a signed W3C [verifiable credential](/help/terminology#verifiable-credential), and revoke it when the record changes.
 
-This guide runs the Credentials services on your machine and walks through the whole flow. The files are in this documentation's repository on GitHub: a Compose file, its settings, and `try.sh`, which runs every request on this page end to end. They are tested against **Credentials {{version:credentials}}**.
+This guide runs the Credentials services on your machine and walks through the whole flow. The files are in this documentation's repository on GitHub: a Compose file, its settings, and `try.py`, which runs every request on this page end to end. They are tested against **Credentials {{version:credentials}}**.
 
 ## How it fits
 
@@ -37,7 +37,7 @@ You create the issuer DID and the schema once; after that, issuing is one call p
 
 ## Before you start
 
-* Docker with Compose, plus `curl` and `jq`.
+* Docker with Compose, plus `curl` and `jq`, and Python 3.9 or later for the example script.
 * About 2 GB of free memory. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes a few minutes.
 
 ## Start the services
@@ -59,13 +59,13 @@ cp .env.example .env
 docker compose up -d --wait
 ```
 
-`--wait` returns once all the services report healthy. To run the whole flow below in one go, run `bash try.sh`. To stop and remove everything, data included, run `docker compose --profile oid4vc down -v` (the profile also stops the OID4VC service, if you added it for wallets).
+`--wait` returns once all the services report healthy. To run the whole flow below in one go, run `python3 try.py` (Python 3.9 or later; nothing to install). To stop and remove everything, data included, run `docker compose --profile oid4vc down -v` (the profile also stops the OID4VC service, if you added it for wallets).
 
-The files: [docker-compose.yml]({{repo-url}}/deploy/compose/credentials/docker-compose.yml), [.env.example]({{repo-url}}/deploy/compose/credentials/.env.example), [try.sh]({{repo-url}}/deploy/compose/credentials/try.sh) and a [README]({{repo-url}}/deploy/compose/credentials/README.md).
+The files: [docker-compose.yml]({{repo-url}}/deploy/compose/credentials/docker-compose.yml), [.env.example]({{repo-url}}/deploy/compose/credentials/.env.example), [try.py]({{repo-url}}/deploy/compose/credentials/try.py) and a [README]({{repo-url}}/deploy/compose/credentials/README.md).
 
-The steps use three base URLs and a small helper that POSTs JSON:
+The steps below are from `try.py`. Its helpers, `get`, `post` and `delete`, send a request (with a JSON body for `post`) and return the response, and stop the script if it fails. The steps use three base URLs:
 
-<<< @/deploy/compose/credentials/try.sh#setup{bash}
+<<< @/deploy/compose/credentials/try.py#setup{python}
 
 ::::: steps
 
@@ -74,7 +74,7 @@ The steps use three base URLs and a small helper that POSTs JSON:
 
 The issuer is the organisation that signs the credentials, identified by a DID. The Identity service creates the DID and a signing key, which it keeps in Vault.
 
-<<< @/deploy/compose/credentials/try.sh#issuer{bash}
+<<< @/deploy/compose/credentials/try.py#issuer{python}
 
 Create it once and keep the DID: every credential you issue names it. `rcw` DIDs are resolved by this deployment only; if [verifiers](/help/terminology#verifier) outside it must resolve your DID, use `"method": "web"` and serve the DID document at `WEB_DID_BASE_URL` (see [DID and key generation](/credentials/architecture/technical-specification#did-and-key-generation)).
 :::
@@ -84,7 +84,7 @@ Create it once and keep the DID: every credential you issue names it. `rcw` DIDs
 
 The schema says what a credential of this kind contains: a JSON Schema for `credentialSubject`, wrapped in the [VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) envelope.
 
-<<< @/deploy/compose/credentials/try.sh#schema{bash}
+<<< @/deploy/compose/credentials/try.py#schema{python}
 
 The service rejects a schema without these, with an unhelpful `[object Object]` message:
 
@@ -99,7 +99,7 @@ Keep the returned schema id (`did:schema:...`) and version. A schema's status is
 
 When a record in your system is ready to be certified, issue a credential from it:
 
-<<< @/deploy/compose/credentials/try.sh#issue{bash}
+<<< @/deploy/compose/credentials/try.py#issue{python}
 
 The response holds the signed credential, an `ldp_vc` with an `Ed25519Signature2020` proof. Store its `id` with your record, so you can revoke it later. Give the [holder](/help/terminology#holder) the credential however suits you: a download, an email, or a [wallet](/help/terminology#wallet) (see [Deliver to wallets](#deliver-to-wallets)).
 
@@ -111,7 +111,7 @@ The `@vocab` entry in `@context` maps your own claim names (`name`, `course`, `g
 
 Anyone holding the credential can check it. By id, through your deployment, or by sending the credential itself:
 
-<<< @/deploy/compose/credentials/try.sh#verify{bash}
+<<< @/deploy/compose/credentials/try.py#verify{python}
 
 ```json
 {"status":"ISSUED","checks":[{"revoked":"OK","expired":"OK","proof":"OK"}]}
@@ -126,7 +126,9 @@ Verifying the credential itself has no `revoked` check; see step 7.
 
 The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+sd-jwt` for [selective disclosure](/help/terminology#selective-disclosure). The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time (unless the DID already has a P-256 key).
 
-<<< @/deploy/compose/credentials/try.sh#sd-jwt{bash}
+<<< @/deploy/compose/credentials/try.py#sd-jwt{python}
+
+The step copies the request from step 3 (`issue_request`), adds `format`, and drops `expirationDate`.
 
 `mso_mdoc` is also accepted but is experimental. See [Formats and proofs](/learn/standards-and-interoperability#formats-and-proofs).
 :::
@@ -136,7 +138,7 @@ The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+
 
 Look up a holder's credentials by subject (or by tags with `GET /credentials?tags=`):
 
-<<< @/deploy/compose/credentials/try.sh#search{bash}
+<<< @/deploy/compose/credentials/try.py#search{python}
 
 :::
 
@@ -145,7 +147,7 @@ Look up a holder's credentials by subject (or by tags with `GET /credentials?tag
 
 When the record behind a credential changes or is withdrawn, revoke the credential:
 
-<<< @/deploy/compose/credentials/try.sh#revoke{bash}
+<<< @/deploy/compose/credentials/try.py#revoke{python}
 
 ```
 REVOKED

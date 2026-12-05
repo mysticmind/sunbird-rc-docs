@@ -6,8 +6,8 @@
 //   - a shell block on a page (```bash, sh, shell or zsh) has a comment. Pasted into zsh, the macOS default, a comment
 //     after a command is passed to it as arguments, and comment lines can redirect or open quotes. Put explanations
 //     in the text around the block.
-//   - a region of an example script that a page shows (<<< @/deploy/...#region) has a comment, for the same
-//     reason (comments outside the regions are fine).
+//   - a region of an example script that a page shows (<<< @/deploy/...#region) doesn't exist, or, for a shell
+//     script, has a comment, for the same reason (comments outside the regions are fine; Python scripts may comment).
 //   - a block starts a port-forward in the background (`port-forward ... &`) and uses it on a later line without
 //     waiting for its port first (a loop that retries until the port answers): the next command can run before the
 //     port-forward listens. A fixed `sleep` isn't enough: a slow machine can take longer.
@@ -102,9 +102,10 @@ for (const path of pages()) {
     if (fence) { block.push(line); continue }
     // Snippet imports: <<< @/deploy/<file>#<region>{bash}
     const snip = line.match(/^<<<\s+@\/(\S+?)#([\w-]+)\{(\w+)\}/)
-    if (snip && SHELL.has(snip[3])) {
-      const shown = region(snip[1], snip[2])
+    if (snip) {
+      const shown = existsSync(join(ROOT, snip[1])) ? region(snip[1], snip[2]) : null
       if (!shown) { problems.push(`${rel}:${i + 1}: region \`${snip[2]}\` not found in ${snip[1]}`); continue }
+      if (!SHELL.has(snip[3])) continue
       shown.forEach((l) => { if (COMMENT.test(l)) problems.push(`${rel}:${i + 1}: ${snip[1]}#${snip[2]} shows a comment: ${l.trim().slice(0, 60)}`) })
       raceProblems(shown).forEach((p) => problems.push(`${rel}:${i + 1}: ${snip[1]}#${snip[2]}: ${p}`))
     }

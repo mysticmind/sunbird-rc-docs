@@ -57,7 +57,7 @@ kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
 cd ../compose/registry
 KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner \
-  REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
+  REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 python3 try.py
 ```
 
 ```bash [Credentials only]
@@ -70,7 +70,7 @@ kubectl -n sunbird-rc port-forward svc/credential 3000:3000 &
 for p in 3332 3333 3000; do
   for i in $(seq 30); do curl -s -o /dev/null http://localhost:$p && break; sleep 1; done
 done
-cd ../compose/credentials && bash try.sh
+cd ../compose/credentials && python3 try.py
 
 kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
@@ -85,12 +85,12 @@ kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
 for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
 cd ../compose/registry
 KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner SIGNATURE_ENABLED=true \
-  REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 bash try.sh
+  REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 python3 try.py
 ```
 
 :::
 
-A port-forward takes a moment to start listening, so each block waits until its ports answer (for up to 30 seconds) before using them. `try.sh` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
+A port-forward takes a moment to start listening, so each block waits until its ports answer (for up to 30 seconds) before using them. `try.py` reports each step and stops at the first failure. With Registry and Credentials, it also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
 
 To follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough against the trial, port-forward the services it calls, at the ports it uses:
 
@@ -112,10 +112,10 @@ Then run the walkthrough's script from the Credentials setup's folder (it reache
 cd ../compose/credentials
 ISSUER_TOKEN=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
   -d grant_type=client_credentials -d client_id=admin-api -d client_secret=trial-client-secret | jq -r .access_token) \
-  bash try-oid4vc.sh
+  python3 try-oid4vc.py
 ```
 
-With Credentials only, leave the token out: `bash try-oid4vc.sh`.
+With Credentials only, leave the token out: `python3 try-oid4vc.py`.
 
 [Verify](/registry/api-reference/other-apis#verify) and [revoke](/registry/api-reference/registry#revoke-a-credential) a signed credential with the Registry API at `http://localhost:8080/registry`.
 
@@ -415,7 +415,7 @@ Then the Registry's example script, through the Ingress, with your client secret
 ```bash
 cd ../compose/registry
 KEYCLOAK_SECRET=<admin-api client secret> KEYCLOAK_DEFAULT_USER_PASSWORD=<default user password> \
-  REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
+  REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org python3 try.py
 ```
 ::::
 :::::

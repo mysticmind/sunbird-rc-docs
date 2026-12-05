@@ -15,7 +15,7 @@ From v2.1.0, Sunbird RC speaks [wallet](/help/terminology#wallet) protocols dire
 :::: step
 ### Try it
 
-No demo issuer or verifier app ships with the release. To try both halves of the flow, follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough: its script, `try-oid4vc.sh` in the Credentials setup, plays the wallet and the verifier with curl.
+No demo issuer or verifier app ships with the release. To try both halves of the flow, follow the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough: its script, `try-oid4vc.py` in the Credentials setup, plays the wallet and the verifier.
 ::::
 
 :::: step

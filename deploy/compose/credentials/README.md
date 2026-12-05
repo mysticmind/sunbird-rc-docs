@@ -4,7 +4,7 @@ A local stack of the Sunbird RC Credentials services (Identity, Credential Schem
 Postgres and Vault, without the Registry, and a script that issues, verifies and revokes a credential against it.
 
 The guide that explains each step is [Issue credentials from your own system](../../../credentials/guides/issue-from-your-system.md);
-it shows the requests straight from `try.sh`. The setup itself is on
+it shows the requests straight from `try.py`. The setup itself is on
 [Credentials with Docker Compose](../../../credentials/install/docker-compose.md).
 
 ## Production
@@ -17,15 +17,15 @@ presentation requests from outside. See "Production" on the docs page.
 
 ## Run it
 
-Needs Docker with Compose, `curl` and `jq`.
+Needs Docker with Compose, `curl` and `jq`, and Python 3.9 or later for the example scripts.
 
 ```bash
 cp .env.example .env
 docker compose up -d --wait
-bash try.sh
+python3 try.py
 ```
 
-`try.sh` exits non-zero if any step fails, or if the revoked credential still verifies by id. To run it against
+`try.py` exits non-zero if any step fails, or if the revoked credential still verifies by id. To run it against
 another deployment, set `IDENTITY`, `SCHEMA` and `CREDENTIAL` to its base URLs.
 
 For wallets, add the OID4VC service with `--profile oid4vc`, and set `OID4VC_PUBLIC_URL` in `.env` to an address a
@@ -60,7 +60,7 @@ See "Before production" in the guide.
 | `docker-compose.prod.yml` | Production on one machine, on top of `docker-compose.yml` |
 | `nginx/` | The OID4VC service's routes (`routes.conf`) and the HTTPS and plain-HTTP server templates, for production |
 | `.env.example` | Passwords, switches, the OID4VC settings and the production ones (`BIND_ADDRESS`, `PUBLIC_HOST`) |
-| `try.sh` | Issuer DID, schema, issue, verify, formats, search, revoke |
+| `try.py` | Issuer DID, schema, issue, verify, formats, search, revoke |
 
 ## Versions
 

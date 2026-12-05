@@ -2,10 +2,10 @@
 
 A local stack of the Sunbird RC Registry with Postgres, Keycloak and the Claims service, authentication on, plus two
 optional profiles: `credentials` (Vault and the Credentials services, for signed credentials from records) and
-`oid4vc` (OpenID4VCI and OpenID4VP for wallets). `try.sh` runs a first flow against it.
+`oid4vc` (OpenID4VCI and OpenID4VP for wallets). `try.py` runs a first flow against it.
 
 The docs page that explains it is [Registry with Docker Compose](../../../registry/install/docker-compose.md); it shows
-the requests straight from `try.sh`. With the `oid4vc` profile, creating wallet offers and presentation requests needs
+the requests straight from `try.py`. With the `oid4vc` profile, creating wallet offers and presentation requests needs
 a token from the setup's Keycloak (see the page's "Wallets" section).
 
 ## Production
@@ -19,22 +19,22 @@ Registry must trust (`certs/ca.pem`), for a certificate that isn't from a public
 
 ## Run it
 
-Needs Docker with Compose, `curl` and `jq`.
+Needs Docker with Compose, `curl` and `jq`, and Python 3.9 or later for the example scripts.
 
 ```bash
 cp .env.example .env
 docker compose up -d --wait
-bash try.sh
+python3 try.py
 ```
 
 Signed credentials: set `DID_ENABLED=true` and `SIGNATURE_ENABLED=true` in `.env`, then
 
 ```bash
 docker compose --profile credentials up -d --wait
-bash try.sh
+python3 try.py
 ```
 
-With signing on, `try.sh` also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
+With signing on, `try.py` also creates a record, fetches its signed credential, verifies it, revokes it and verifies again.
 
 Add `--profile oid4vc` for wallets. To stop, keeping the data:
 
@@ -59,7 +59,7 @@ docker compose --profile credentials --profile oid4vc down -v
 | `.env.example` | Passwords, secrets and switches, including the production ones (`PUBLIC_HOST`, `BIND_ADDRESS`) |
 | `realm-export.json` | The `sunbird-rc` Keycloak realm from `sunbird-rc-core` (`imports/realm-export.json` at the Registry release) |
 | `schemas/Learner.json` | A sample schema, with ownership, private fields and a credential template |
-| `try.sh` | Admin token, invite, owner sign-in, read, search; with signing on, a signed credential, verified, revoked and verified again |
+| `try.py` | Admin token, invite, owner sign-in, read, search; with signing on, a signed credential, verified, revoked and verified again |
 
 ## How it differs from sunbird-rc-core's docker-compose.yml
 
@@ -101,7 +101,7 @@ public key and context proxy services, DigiLocker, bulk issuance. (nginx is in t
 * Records created by invitation aren't signed: `invite_signature_enabled` defaults to `true`, which skips signing.
 * A `credentialTemplate`'s `credentialSubject` needs an `id`, or the Credential Issuance service fails with
   "Argument subjectId ... is missing". `{{osid}}` can't be used for it: it's empty when the template is filled.
-* A token's issuer must equal `OAUTH2_RESOURCES_0_URI` (`http://keycloak:8080/...`); `try.sh` requests tokens at that
+* A token's issuer must equal `OAUTH2_RESOURCES_0_URI` (`http://keycloak:8080/...`); `try.py` requests tokens at that
   address with `curl --resolve`.
 
 More, with what the docs say about each, is on the docs' [Tested setups](../../../learn/tested-setups.md) page.

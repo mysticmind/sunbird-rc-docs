@@ -38,7 +38,7 @@ Build on the APIs.
 
 **With the Registry**: a registry of people, organisations or things.
 
-1. [Run the Registry](/registry/install/docker-compose) on your machine; its `try.sh` runs a first flow.
+1. [Run the Registry](/registry/install/docker-compose) on your machine; its `try.py` runs a first flow.
 2. [Create your own schemas](/registry/schemas/creating-your-own-schemas), then [configure them](/registry/schemas/schema-configuration): privacy, ownership, attestation.
 3. [Using the APIs](/registry/api-reference/registry/using-the-apis): create, read, search and invite.
 4. [Attestation policies](/registry/schemas/attestation-policies): who approves what.

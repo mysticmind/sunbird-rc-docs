@@ -7,7 +7,7 @@ description: "Run the Sunbird RC Registry with Docker Compose: Keycloak, the Reg
 
 Runs the Registry with Postgres, Keycloak (sign-in) and the Claims service (attestation), with authentication on. Two optional profiles add signed credentials from records (the Credentials services) and wallet support (OpenID4VCI / OpenID4VP).
 
-The Compose file sets the image of every service to the version that goes with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, so there is nothing to pin. The files are in [`deploy/compose/registry`]({{repo-tree}}/deploy/compose/registry) in this documentation's repository, with a `try.sh` that runs the first flow below.
+The Compose file sets the image of every service to the version that goes with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, so there is nothing to pin. The files are in [`deploy/compose/registry`]({{repo-tree}}/deploy/compose/registry) in this documentation's repository, with a `try.py` that runs the first flow below.
 
 ::: info
 **System requirements**: 4 cores · 8 GB RAM · 20 GB disk for a local setup. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes several minutes.
@@ -34,7 +34,7 @@ To update to a later release's files, run `git pull`: git ignores your `.env` an
 | [`.env.example`]({{repo-url}}/deploy/compose/registry/.env.example) | Passwords, secrets and switches; copy it to `.env` |
 | [`realm-export.json`]({{repo-url}}/deploy/compose/registry/realm-export.json) | The `sunbird-rc` Keycloak realm, imported on first start |
 | [`schemas/Learner.json`]({{repo-url}}/deploy/compose/registry/schemas/Learner.json) | A sample schema; replace it with your own |
-| [`try.sh`]({{repo-url}}/deploy/compose/registry/try.sh) | Runs the first flow on this page |
+| [`try.py`]({{repo-url}}/deploy/compose/registry/try.py) | Runs the first flow on this page |
 ::::
 
 :::: step
@@ -61,10 +61,10 @@ The Registry reads schema files when it starts, so restart it after changing one
 docker compose restart registry && docker compose up -d --wait registry
 ```
 
-That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded once the Registry is running, create a record of it with the administrator token (`$ADMIN`, from the first two blocks of [Try it](#try-it), in the same shell), for example for the `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas#write-a-schema):
+That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded once the Registry is running, create a record of it with the administrator token (`$ADMIN_TOKEN`, from the first two blocks of [Try it](#try-it), in the same shell), for example for the `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas#write-a-schema):
 
 ```bash
-curl -sS -X POST http://localhost:8081/api/v1/Student -H "Authorization: Bearer $ADMIN" \
+curl -sS -X POST http://localhost:8081/api/v1/Student -H "Authorization: Bearer $ADMIN_TOKEN" \
   -H 'Content-Type: application/json' -d '{"name": "Ravi", "phoneNumber": "9000000002", "email": "ravi@example.org", "school": "Example School"}'
 ```
 
@@ -94,27 +94,27 @@ If one of these ports is already in use on your machine (often 5432, by a local 
 :::: step
 ### Try it
 
-Run the whole flow with `bash try.sh`, or step by step in one shell (bash, or zsh), from the folder with `.env`:
+Run the whole flow with `python3 try.py`, from the folder with `.env` (Python 3.9 or later; nothing to install). The steps below are from it. It reads `KEYCLOAK_SECRET` and the other settings from `.env`, and asks Keycloak for tokens as `keycloak:8080`, the address the Registry knows it by (a token's issuer must match), connecting to your machine (`RESOLVE`, like curl's `--resolve`). Its helpers, `get` and `post`, send a request (with a JSON body, a form, or a token) and return the response, and stop the script if it fails:
 
-<<< @/deploy/compose/registry/try.sh#setup{bash}
+<<< @/deploy/compose/registry/try.py#setup{python}
 
 A token's issuer must match the address the Registry knows Keycloak by, `http://keycloak:8080`, so the script asks for tokens at that address, pointed at your machine with `--resolve`. Your own applications must do the same: request tokens from the realm the Registry is configured with (`OAUTH2_RESOURCES_0_URI`), at its token endpoint: that URL followed by `/protocol/openid-connect/token`.
 
 **An administrator token**, from the `admin-api` client's service account, which has the `admin` role:
 
-<<< @/deploy/compose/registry/try.sh#admin-token{bash}
+<<< @/deploy/compose/registry/try.py#admin-token{python}
 
 **Invite a learner.** The Registry creates the record and, from the schema's `ownershipAttributes`, a Keycloak account for its owner:
 
-<<< @/deploy/compose/registry/try.sh#invite{bash}
+<<< @/deploy/compose/registry/try.py#invite{python}
 
 **The learner signs in** with their email and the default password, and reads their own record:
 
-<<< @/deploy/compose/registry/try.sh#owner{bash}
+<<< @/deploy/compose/registry/try.py#owner{python}
 
 **The administrator reads and searches.** Search leaves out the fields the schema marks private (`email` and `phone`):
 
-<<< @/deploy/compose/registry/try.sh#admin-read{bash}
+<<< @/deploy/compose/registry/try.py#admin-read{python}
 
 ::::
 :::::
@@ -131,15 +131,15 @@ docker compose --profile credentials up -d --wait
 
 The Registry restarts with signing on. A schema needs a `credentialTemplate` for its records to be signed; in the sample, it maps the learner's fields into a W3C credential. The template's `credentialSubject` must have an `id`, or issuing fails.
 
-Records you create are signed; records created by invitation are not. Despite its name, `invite_signature_enabled=true` (the default) makes invitations skip signing; set it to `false` to sign them too. With signing on, `try.sh` also creates a record and fetches its credential:
+Records you create are signed; records created by invitation are not. Despite its name, `invite_signature_enabled=true` (the default) makes invitations skip signing; set it to `false` to sign them too. With signing on, `try.py` also creates a record and fetches its credential:
 
-<<< @/deploy/compose/registry/try.sh#signed{bash}
+<<< @/deploy/compose/registry/try.py#signed{python}
 
 The credential is an `ldp_vc` with an `Ed25519Signature2020` proof, issued by a DID the Registry creates (or reuses) for the template's `issuer` value, which replaces it. The template must have an `issuer`, or issuing fails.
 
-To check a credential, send its id to the [Verify API](/registry/api-reference/other-apis#verify); to withdraw it, [revoke](/registry/api-reference/registry#revoke-a-credential) it. `try.sh` does both:
+To check a credential, send its id to the [Verify API](/registry/api-reference/other-apis#verify); to withdraw it, [revoke](/registry/api-reference/registry#revoke-a-credential) it. `try.py` does both:
 
-<<< @/deploy/compose/registry/try.sh#verify-revoke{bash}
+<<< @/deploy/compose/registry/try.py#verify-revoke{python}
 
 It prints `true`, then `SUCCESSFUL`, then `false`. Verify by id after revoking: verifying the whole credential document doesn't check revocation. (To verify the whole document after revoking anyway, save it first: once it's revoked, the Registry returns 500 for it.) Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) returns 500. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
 
@@ -156,7 +156,7 @@ docker compose --profile credentials --profile oid4vc up -d --wait
 curl -fsS http://localhost:3400/health
 ```
 
-Creating offers and presentation requests, and reading their status, need a bearer token from the `sunbird-rc` realm: the OID4VC service checks it against Keycloak (`ENABLE_AUTH=true`). Use the `admin-api` token from [Try it](#try-it), `-H "Authorization: Bearer $ADMIN"`. The wallet-facing endpoints stay open.
+Creating offers and presentation requests, and reading their status, need a bearer token from the `sunbird-rc` realm: the OID4VC service checks it against Keycloak (`ENABLE_AUTH=true`). Use the `admin-api` token from [Try it](#try-it), `-H "Authorization: Bearer $ADMIN_TOKEN"`. The wallet-facing endpoints stay open.
 
 `OID4VC_ENABLED=true` in `.env` turns on the Registry's wallet-offer hook, but in {{version:registry}} it doesn't give a holder a usable offer: it asks the OID4VC service for an offer by the schema's name, which only works if that credential schema has been opted into OpenID4VCI, and the offer it gets back is only logged, not returned or stored. It also sends no token, so with the OID4VC service's authentication on, the request is refused. To put a record's credential in a wallet, create the offer yourself with the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api), from a schema opted in as [Wallet integration](/credentials/wallets/wallet-integration) describes.
 
@@ -225,7 +225,7 @@ openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=$PUBLIC_HOST" -ad
 cp certs/fullchain.pem certs/ca.pem
 ```
 
-It takes effect at the next `up` (in the next steps). Clients outside the server must trust the certificate too, including `try.sh` on your machine: point curl at the CA, for example `export CURL_CA_BUNDLE=$PWD/certs/ca.pem`.
+It takes effect at the next `up` (in the next steps). Clients outside the server must trust the certificate too, including `try.py` on your machine: point them at the CA, for example `export SSL_CERT_FILE=$PWD/certs/ca.pem` for `try.py`, or `export CURL_CA_BUNDLE=$PWD/certs/ca.pem` for curl.
 
 **Behind a load balancer that terminates TLS?** Set `PROXY_TEMPLATE=http` in `.env`: nginx then serves plain HTTP on port 80 for the load balancer, with no certificate. Keep `PUBLIC_SCHEME=https`, and make sure services inside the server reach `https://<PUBLIC_HOST>` through the load balancer.
 ::::
@@ -273,7 +273,7 @@ Add `--profile credentials` (and `--profile oid4vc`) to the first command if you
 
 ```bash
 docker compose up -d --wait
-REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org bash try.sh
+REGISTRY=https://rc.example.org/registry AUTH=https://rc.example.org python3 try.py
 ```
 
 Your applications get tokens from `https://<PUBLIC_HOST>/auth/realms/sunbird-rc/protocol/openid-connect/token`.

@@ -1,5 +1,5 @@
 # Sunbird RC Registry: a local stack for trying it out and building against it. Documented on
-# registry/install/docker-compose.md; try.sh runs a first flow against it.
+# registry/install/docker-compose.md; try.py runs a first flow against it.
 #
 #   cp .env.example .env
 #   docker compose up -d --wait                                      # the Registry

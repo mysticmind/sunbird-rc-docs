@@ -14,8 +14,8 @@ rest of the repository (its pages and scripts), or notes from earlier runs. You 
 diagnose a failure, but record any step where you had to know something the page didn't tell you.
 
 **This run:** `<SCENARIO NAME>`. Starting from the home page, find the path for `<WHAT TO SET UP>`, as a newcomer
-would, and follow it top to bottom. Paste step-by-step commands exactly as shown, in a fresh shell, before running
-any bundled script; then run the script too. Then: `<THE SCENARIO'S EXTRA PARTS>`. Record anything that needs
+would, and follow it top to bottom. Paste the shell commands exactly as shown, in a fresh shell; the Python steps the
+pages show come from an example script, so run that script (`python3 ...`) as the page says. Then: `<THE SCENARIO'S EXTRA PARTS>`. Record anything that needs
 public DNS, an ingress controller, a cloud service or an external database as a local limitation, not a docs
 failure. Finish with the page's clean-up steps.
 

@@ -288,7 +288,7 @@ A guide shows a file, or one region of it, with VitePress snippet imports:
 
 ```md
 <<< @/deploy/compose/credentials/docker-compose.yml
-<<< @/deploy/compose/credentials/try.sh#issue{bash}
+<<< @/deploy/compose/credentials/try.py#issue{python}
 ```
 
 A region is marked in the file with `# region issue` and `# endregion issue` (`// #region` in JavaScript).
@@ -321,9 +321,9 @@ serves the wallet-facing paths and the documents credentials link to (`/render-t
 Run them after changing them, and for every release. The images are `linux/amd64` only: on Apple silicon they run
 under emulation, and a first start takes several minutes.
 
-- **Quick check:** in the setup's folder (`deploy/compose/registry` or `deploy/compose/credentials`), `cp .env.example .env`, `docker compose up -d --wait`, then `bash try.sh`,
+- **Quick check:** in the setup's folder (`deploy/compose/registry` or `deploy/compose/credentials`), `cp .env.example .env`, `docker compose up -d --wait`, then `python3 try.py`,
   which fails if any step fails. For the Registry's signing, set `DID_ENABLED` and `SIGNATURE_ENABLED` to `true`,
-  add `--profile credentials`, and run `SIGNATURE_ENABLED=true bash try.sh` (it also verifies and revokes). For the
+  add `--profile credentials`, and run `SIGNATURE_ENABLED=true python3 try.py` (it also verifies and revokes). For the
   Helm chart, the Kubernetes page's "Try it" runs the same scripts against the trial through `kubectl port-forward`.
 - **Full test:** the scenarios in [`testing/`](testing/README.md), which follow the published pages from scratch:
   every setup, production on one machine with your own certificate authority, Keycloak and Vault high availability
@@ -342,7 +342,7 @@ Once a release goes by without the chart needing changes, the plan is:
   version (`helm install ... oci://ghcr.io/...`), and the version check covers the chart's version.
 - **The Docker Compose setups** are offered to `sunbird-rc-core`, next to its own Compose file. They are written so
   they can be sent as they are; each README lists how it differs from upstream and what testing found.
-- **`try.sh` and `testing/`** stay here, since they test the docs.
+- **`try.py` and `testing/`** stay here, since they test the docs.
 
 ## API reference
 

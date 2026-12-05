@@ -123,7 +123,7 @@ async function call(service, method, path, { body, form, headers = {}, note, loo
 }
 
 // Keycloak signs a token with the address it was asked at, and the Registry trusts only http://keycloak:8080, so ask
-// it at that host name (as try.sh does with --resolve). fetch can't set Host, so use node:http.
+// it at that host name (as try.py does, like curl's --resolve). fetch can't set Host, so use node:http.
 function keycloak(path, init) {
   return new Promise((done, fail) => {
     const req = http.request(BASE.keycloak + path, { method: init.method, headers: { ...init.headers, Host: 'keycloak:8080' } }, (res) => {

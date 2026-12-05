@@ -14,43 +14,46 @@ The **oid4vc-service** implements OpenID for Verifiable Credential Issuance (**O
 
 ## Run the walkthrough
 
-The walkthrough below plays both sides, with curl standing in for the wallet. Every step is in [`try-oid4vc.sh`]({{repo-url}}/deploy/compose/credentials/try-oid4vc.sh), in the [Credentials setup](/credentials/install/docker-compose)'s folder, which runs them all and checks each response:
+The walkthrough below plays both sides, with a Python script standing in for the wallet and the verifier. Every step is in [`try-oid4vc.py`]({{repo-url}}/deploy/compose/credentials/try-oid4vc.py), in the [Credentials setup](/credentials/install/docker-compose)'s folder, which runs them all and checks each response. It needs Python 3.9 or later, and nothing to install:
 
 ```bash
 docker compose --profile oid4vc up -d --wait
-bash try-oid4vc.sh
+python3 try-oid4vc.py
 ```
 
-Or paste the steps below one after another, in one shell (bash, or zsh). With the Registry's setup, where creating offers needs a token, run it from the Credentials folder of the same clone with the `admin-api` token, which you get as [Try it](/registry/install/docker-compose#try-it) does:
+With the Registry's setup, creating offers needs a token. Run the script from the Credentials folder of the same clone, with the `admin-api` token in `ISSUER_TOKEN`; from the Registry's folder, with its `.env`:
 
 ```bash
-ISSUER_TOKEN=$(curl -s --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
+source .env
+export ISSUER_TOKEN=$(curl -s --resolve keycloak:8080:127.0.0.1 http://keycloak:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
   -d grant_type=client_credentials -d client_id=admin-api -d client_secret="$KEYCLOAK_SECRET" | jq -r .access_token)
+cd ../credentials
+python3 try-oid4vc.py
 ```
 
-First, the services' addresses and a few helpers: `as_issuer` adds the token to the issuer and verifier calls, `status_of` prints a response's status code, and `check` compares it with the expected one:
+The script starts with a few helpers, used by every step: `get` and `post` send a request (a JSON body, or a form with `form=`, and a bearer token with `token=`) and return the response, stopping the script if it fails; `status_of` returns only a response's status code, and `check` compares it with the one the docs give. Then the services' addresses, and the token for the issuer and verifier calls, if any:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#setup{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#setup{python}
 
 On Kubernetes, set `OID4VC`, `IDENTITY`, `SCHEMA` and `CREDENTIAL` to the port-forwarded addresses (see [Kubernetes (Helm)](/use/kubernetes#try-it)).
 
 ## 0. Discovery
 
-A wallet starts from the issuer's metadata. `credential_issuer` is the service's public address (`OID4VC_PUBLIC_URL`): proofs must be addressed to it.
+A wallet starts from the issuer's metadata. `credential_issuer` is the service's public address (`OID4VC_PUBLIC_URL`): proofs must be addressed to it. Addresses the service returns carry it too; `local` turns them into ones this machine can reach, which matters on Kubernetes, where the public address is in-cluster.
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#discovery{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#discovery{python}
 
 ## 1. Issuer, holder and an OID4VCI-enabled schema
 
-DIDs for the issuer and for the holder (in a real flow, the wallet holds the holder's key):
+DIDs for the issuer and for the holder (in a real flow, the wallet holds the holder's key). `new_did` takes a name, and optionally a key type:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#did{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#did{python}
 
 Pass `"keyPairType": "JsonWebKey2020"` for an EC P-256 key, which `mso_mdoc` issuers need (see [Other formats](#_6-other-formats)).
 
-A schema is offered to wallets once it's `PUBLISHED` and opted in with an `oid4vciConfig` block. Its `author` is the DID that signs its credentials:
+A schema is offered to wallets once it's `PUBLISHED` and opted in with an `oid4vciConfig` block. Its `author` is the DID that signs its credentials. `new_schema` takes the author and the `oid4vciConfig`, which the other formats below change:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#schema{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#schema{python}
 
 The issuer metadata then lists one configuration per format, `<schemaId>_<format>`.
 
@@ -71,23 +74,23 @@ Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version wi
 
 The issuer creates an offer for the holder's data. `qr_data` is what a wallet scans; it carries the offer's address, and the wallet fetches the offer from it:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#offer{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#offer{python}
 
 `credential_configuration_id` can be the schema id with a `format`, as here, or a configuration from the metadata (`<schemaId>_<format>`) on its own.
 
 The wallet exchanges the offer's pre-authorized code for an access token and a `c_nonce` (each code works once):
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#token{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#token{python}
 
 It proves it holds the holder's key, signing the `c_nonce` for the issuer's address. Here the Identity service signs for it, as the holder's DID is there:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#proof{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#proof{python}
 
 Each `c_nonce` works once, and a rejected proof uses it up too: take the fresh `c_nonce` from the error response before trying again.
 
-With the access token and the proof, it gets the credential, which anyone can then verify with the Credential Issuance service:
+With the access token and the proof, it gets the credential, which anyone can then verify with the Credential Issuance service (`verify`):
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#credential{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#credential{python}
 
 The credential is a JWT here (`jwt_vc_json`), signed by the schema's `author`. Verifying it gives `[{"expired":"OK","proof":"OK"}]`.
 
@@ -95,19 +98,19 @@ The credential is a JWT here (`jwt_vc_json`), signed by the schema's `author`. V
 
 Each of these prints `ok:` with its status code: a code used twice (400), an unknown schema (404), a format the schema doesn't offer (400), an unknown offer (404), and asking for a credential without an access token (401):
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#issue-failures{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#issue-failures{python}
 
 ## 4. Present it to a verifier
 
 The verifier asks for credentials with a [DCQL](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) query, here for any `jwt_vc_json` credential with a `name`. The wallet fetches the request object from `request_uri`:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#vp-request{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#vp-request{python}
 
-The docs' setups return the request object unsigned, with a `redirect_uri:` `client_id` (`OID4VP_SIGN_REQUEST=false`). By default the service signs it (a JWT with a `did:` `client_id`), using `VERIFIER_DID` or else a `did:web` issuer DID; decode its payload to read `nonce`, `state` and `client_id`. On Kubernetes, the request URI carries the public address, so the step reaches it through `OID4VC` instead.
+The docs' setups return the request object unsigned, with a `redirect_uri:` `client_id` (`OID4VP_SIGN_REQUEST=false`). By default the service signs it (a JWT with a `did:` `client_id`), using `VERIFIER_DID` or else a `did:web` issuer DID; decode its payload to read `nonce`, `state` and `client_id`. 
 
-The holder signs a presentation of the credential for the verifier (`aud` is the request's `client_id`, with its `nonce`), and posts it with the request's `state`. `vp_token` is keyed by the DCQL query's `id`. The verifier then reads the result:
+The holder signs a presentation of the credential for the verifier (`aud` is the request's `client_id`, with its `nonce`), and posts it with the request's `state`. `vp_token` is keyed by the DCQL query's `id`. `present` does this for a given signer, so the failure checks below can reuse it. The verifier then reads the result:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#vp-response{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#vp-response{python}
 
 The response is `{"redirect_uri":null,"status":"ok"}`, and the status is `verified`, with seven checks: `holderSignature`, `nonce`, `audience`, `credentialSignatures`, `holderBinding`, `revocation` and `dcql`. See [what they cover](/credentials/wallets/wallet-integration) and their limits in v2.1.0.1 (revocation is checked only through a status list, which doesn't work in this release).
 
@@ -115,25 +118,25 @@ The response is `{"redirect_uri":null,"status":"ok"}`, and the status is `verifi
 
 The same presentation again (400, the transaction isn't pending), an unknown `state` (400), an unknown transaction (404), and an impostor presenting someone else's credential (403, `holder binding failed`):
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#vp-failures{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#vp-failures{python}
 
 ## 6. Other formats
 
-The issuance steps of section 2, as one function, so each format below is one line:
+The issuance steps of section 2, as one function, `issue`, which takes a schema id, a format and the claims, and returns the credential:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#issue-function{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#issue-function{python}
 
 **`vc+sd-jwt`**, with selective disclosure: the credential is the signed JWT followed by one `~`-separated disclosure per claim, so a holder can reveal only some of them. The same schema offers it:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#sd-jwt{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#sd-jwt{python}
 
 **`mso_mdoc`** (experimental), the ISO/IEC 18013-5 mobile document: its issuer needs an EC P-256 DID (`JsonWebKey2020`), and its schema an `mdoc` block. The credential is base64url-encoded CBOR. Verifying it returns its `docType`, and a tampered copy fails (`proof: NOK`, or an error). Presenting an mdoc needs a wallet that builds a COSE-signed `DeviceResponse`, so it isn't shown here.
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#mdoc{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#mdoc{python}
 
 **A rendered credential** ([W3C VC Render Method](https://www.w3.org/TR/vc-render-method/), experimental): the schema's `renderMethod` holds an SVG template, and the credential links to it by URL with a `digestMultibase` (a SHA-256 multihash of the template), so a verifier can fetch it and confirm it wasn't changed. The service serves it as `image/svg+xml`:
 
-<<< @/deploy/compose/credentials/try-oid4vc.sh#render{bash}
+<<< @/deploy/compose/credentials/try-oid4vc.py#render{python}
 
 ***
 

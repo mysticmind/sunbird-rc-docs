@@ -7,7 +7,7 @@ description: "Run the Sunbird RC Credentials services with Docker Compose, on yo
 
 Runs the Credentials services on their own: Postgres, Vault, Identity, Credential Schema and Credential Issuance at Credentials {{version:credentials}}, plus the optional OID4VC service for wallets. The files are in [`deploy/compose/credentials`]({{repo-tree}}/deploy/compose/credentials) in this documentation's repository, and [Issue credentials from your own system](/credentials/guides/issue-from-your-system) walks through using them. For production, add the settings in [Production](#production).
 
-**You need** Docker with Compose v2, plus `curl` and `jq`, and about 2 GB of free memory. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes a few minutes.
+**You need** Docker with Compose v2, plus `curl` and `jq` for the commands and Python 3.9 or later for the example script, and about 2 GB of free memory. The images are built for `linux/amd64`; on Apple silicon they run under emulation, so the first start takes a few minutes.
 
 Clone the `deploy` folder of this documentation's repository (only that folder is downloaded), go to the Credentials setup, and start it:
 
@@ -17,10 +17,10 @@ cd sunbird-rc-docs && git sparse-checkout set deploy
 cd deploy/compose/credentials
 cp .env.example .env
 docker compose up -d --wait
-bash try.sh
+python3 try.py
 ```
 
-`try.sh` issues, verifies and revokes a credential. To update to a later release's files, run `git pull`: git ignores your `.env` and certificates in this folder.
+`try.py` issues, verifies and revokes a credential. To update to a later release's files, run `git pull`: git ignores your `.env` and certificates in this folder.
 
 To add the optional OID4VC service, start the stack with its Compose profile. For a real wallet, set `OID4VC_PUBLIC_URL` in `.env` to a URL the wallet can reach, including the port (for example `http://<host>:3400`). Keep the default, `http://localhost:3400`, to try the [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough with curl from this machine: proofs must name that address.
 

@@ -10,7 +10,7 @@ description: "A walkthrough of the Registry APIs, from invite to attestation, an
 The following guide walks you through the different Registry APIs using the example of a student-teacher registry.
 
 ::: info What this guide assumes
-It assumes `Teacher` and `Student` schemas whose `inviteRoles` include `anonymous` (so the invites need no token), whose `ownershipAttributes.userId` points at `phoneNumber`, and, for the claim at the end, a `Student` attestation policy whose attestor is `Teacher`. The [Docker Compose example](/registry/install/docker-compose) ships a different schema, `Learner`: there, invite with an [admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token) and sign in with the learner's email address. Its `try.sh` runs that flow end to end.
+It assumes `Teacher` and `Student` schemas whose `inviteRoles` include `anonymous` (so the invites need no token), whose `ownershipAttributes.userId` points at `phoneNumber`, and, for the claim at the end, a `Student` attestation policy whose attestor is `Teacher`. The [Docker Compose example](/registry/install/docker-compose) ships a different schema, `Learner`: there, invite with an [admin token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token) and sign in with the learner's email address. Its `try.py` runs that flow end to end.
 :::
 
 Run the steps in one shell (bash or zsh), in the folder of the [Docker Compose setup](/registry/install/docker-compose), so that `.env` is there. Each step keeps what later steps need (ids and tokens) in shell variables:
