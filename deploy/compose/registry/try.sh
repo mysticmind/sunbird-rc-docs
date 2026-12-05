@@ -30,7 +30,7 @@ echo "${ADMIN:0:24}..."
 step '2. Invite a learner'
 # A unique email, so the flow can run again
 # region invite
-EMAIL="asha.$(date +%s)@example.org"
+EMAIL="asha.$(date +%s)$RANDOM@example.org"
 ID=$(curl -sS --fail-with-body -X POST "$REGISTRY/api/v1/Learner/invite" \
   -H "Authorization: Bearer $ADMIN" -H 'Content-Type: application/json' \
   -d '{"name": "Asha Rao", "email": "'"$EMAIL"'", "phone": "9000000001", "course": "Data Literacy", "grade": "A"}' \

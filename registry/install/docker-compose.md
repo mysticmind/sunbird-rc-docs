@@ -61,7 +61,7 @@ The Registry reads schema files when it starts, so restart it after changing one
 docker compose restart registry && docker compose up -d --wait registry
 ```
 
-That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded, create a record of it with the administrator token from [Try it](#try-it), for example for a `Student`:
+That restarts it and waits until it's healthy, about half a minute; requests before then get an empty reply. To check the new schema loaded once the Registry is running, create a record of it with the administrator token (`$ADMIN`, from the first two blocks of [Try it](#try-it), in the same shell), for example for the `Student` schema in [Create your own schemas](/registry/schemas/creating-your-own-schemas#write-a-schema):
 
 ```bash
 curl -sS -X POST http://localhost:8081/api/v1/Student -H "Authorization: Bearer $ADMIN" \
