@@ -39,7 +39,7 @@ Tested with **Registry {{version:registry}}** and **Credentials {{version:creden
 * Issuer DID, credential schema, issuing in `ldp_vc`, `jwt_vc_json` and `vc+sd-jwt`, verifying, searching and revoking, as in [Issue credentials from your own system](/credentials/guides/issue-from-your-system).
 
 **Wallets (OID4VC service)**
-* The [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough, with curl standing in for a wallet: discovery, an offer, the token, proof of possession and the credential; a presentation request, response and status; `mso_mdoc` and `vc+sd-jwt`; and the failure cases (a reused code, an unknown schema, an impostor's presentation).
+* The [OID4VC Service API](/credentials/api-reference/oid4vc-service-api) walkthrough, with its Python script standing in for a wallet: discovery, an offer, the token, proof of possession and the credential; a presentation request, response and status; `mso_mdoc` and `vc+sd-jwt`; and the failure cases (a reused code, an unknown schema, an impostor's presentation).
 * With the Registry, creating offers and presentation requests needs a token from its Keycloak: no token or a bad one gets 401.
 * The public gateway refuses creating offers and presentation requests (403), and serves the wallet-facing paths and the documents credentials link to.
 
@@ -51,7 +51,7 @@ Tested with **Registry {{version:registry}}** and **Credentials {{version:creden
 
 These need things a test machine doesn't have, so they are documented but weren't run end to end:
 
-* **A real wallet app** scanning a QR code: the wallet's side was played with curl.
+* **A real wallet app** scanning a QR code: the wallet's side was played by a script (curl, then the walkthrough's Python script), not a wallet app.
 * **Public DNS and certificates**: Let's Encrypt, and HTTPS through a Kubernetes ingress controller.
 * **Cloud KMS auto-unseal** for Vault (AWS, Google Cloud, Azure); Transit auto-unseal was tested.
 * **An external PostgreSQL** (with TLS) and **Redis**: the chart's settings were checked, not run against a real server.

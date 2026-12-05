@@ -20,10 +20,9 @@ Pages, by their path on the site:
 **Checks**
 * `docker compose up -d --wait` exits 0; `registry`, `keycloak`, `claim-ms` and `db` are healthy; `keycloak-init`
   exits 0.
-* Try it's blocks, pasted as shown into a new shell, work: the admin token, the invite (prints the id), the learner
-  signing in and reading their record, the administrator reading and searching. Search leaves out `email` and
-  `phone`.
-* `python3 try.py` exits 0, and again on a second run.
+* `python3 try.py` exits 0, and again on a second run, and its output matches Try it's steps: the admin token, the
+  invite (prints the id), the learner signing in and reading their record, the administrator reading and searching.
+  Search leaves out `email` and `phone`.
 * A token requested from `localhost:8080` is rejected (401); through `--resolve keycloak:8080:127.0.0.1` it works.
 * After adding a schema file and the page's restart command, the new schema accepts a record.
 
@@ -32,13 +31,13 @@ Pages, by their path on the site:
 ## 2. Docker Compose: Credentials only, and wallets
 
 **Follow:** the Credentials Compose page; the Credentials guide's steps 1 to 7; then the `oid4vc` profile and the
-OID4VC Service API walkthrough with curl.
+OID4VC Service API walkthrough (`python3 try-oid4vc.py`).
 
 **Checks**
 * Start in under a minute (images cached); Swagger at `/api` on 3332, 3333 and 3000.
-* The guide's steps, pasted, match its shown outputs: issuer DID, schema, `ldp_vc` issue, verify, `vc+sd-jwt`, search,
-  revoke (`REVOKED`, then `revoked: NOK`); verifying the document still shows no revocation, as the page says.
-* `python3 try.py` exits 0.
+* `python3 try.py` exits 0, and its output matches the guide's shown outputs: issuer DID, schema, `ldp_vc` issue,
+  verify, `vc+sd-jwt`, search, revoke (`REVOKED`, then `revoked: NOK`); verifying the document still shows no
+  revocation, as the page says.
 * OID4VC: discovery; an OID4VCI-enabled schema appears in the issuer metadata; offer, token (a replay is refused),
   proof of possession (`aud` is the metadata's `credential_issuer`), credential; OID4VP request, response, status
   with all checks OK; the negative tests give their documented codes; authentication is off (no token needed).
@@ -58,7 +57,7 @@ profile); Signed credentials; Wallets; then Production on the same machine.
 **Checks: wallets**
 * The OID4VC service is healthy and reports Keycloak `UP`.
 * Creating an offer: no token or a bad token 401, the `admin-api` token 201.
-* The walkthrough completes with the token header.
+* The walkthrough's script completes with `ISSUER_TOKEN` set to the `admin-api` token, and stops with 401 without it.
 * With `OID4VC_ENABLED=true`, the Registry's own offer request is logged as refused, as the page warns.
 
 **Checks: the Registry's API, against the docs** (with signing on, before production)
@@ -107,7 +106,7 @@ with HA and Transit, Scale and exposure (Redis).
 
 **Checks: trial and wallets**
 * Install succeeds; `cd ../compose/credentials && python3 try.py` passes; the gateway serves the issuer metadata.
-* The walkthrough, through the page's port-forwards, completes for `jwt_vc_json`, `vc+sd-jwt`, `mso_mdoc` (signed
+* The walkthrough's script, through the page's port-forwards, completes for `jwt_vc_json`, `vc+sd-jwt`, `mso_mdoc` (signed
   by the mdoc issuer DID) and the rendered credential; through the gateway the three issuer calls give 403, and
   `/render-templates/`, `/contexts/` and `/vct/` are served.
 
