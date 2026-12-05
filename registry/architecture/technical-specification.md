@@ -7,25 +7,7 @@ description: "Terminology, schemas, configuration, attestation, enrolment, disco
 
 Terminology, schemas, configuration, [attestation](/help/terminology#attestation), enrolment, discovery and [consent](/help/terminology#consent) for the Sunbird RC registry.
 
-Feedback on the specification is welcome in the [Sunbird RC Technical Specification Feedback](https://github.com/Sunbird-RC/community/discussions/categories/sunbird-rc-technical-specification-feedback) category of GitHub Discussions.
-
-## Terminology
-
-Terms as this specification uses them; the [Glossary](/help/terminology) covers the rest.
-
-| Term | Definition |
-| --- | --- |
-| **Actor (Subject)** | A person, entity or thing that has been identified. |
-| **Transaction / Interaction Data** | Data representing details of an interaction or transaction done among one or more actors within a system. |
-| **SoR ([System of Record](/help/terminology#system-of-record))** | A software system that is the primary system enabling a specific set of transactions/interactions through a set of workflows and user interfaces. Identities of actors participating in these transactions/interactions may be linked to a registry. |
-| **Claim** | A statement made by an actor which can be verified. |
-| **Attestation** | The act of verifying and authorizing specific data in a digitally signed fashion by an authorized individual/entity (whose identities are typically linked to some other registries). |
-| **Assertion** | The act of verifying a claim. |
-| **Consent** | Approval given by an actor to another person/system to access the actor's data for purposes of a transaction/interaction. |
-| **Credential** | A digitally represented, verifiable artifact containing a qualification, achievement, milestone, fact, etc., issued to an actor so they can make claims. |
-| **Registry** | An electronic registry is a system acting as a single source of truth. It houses a set of common attributes of the actor in a trustable (attested) and non-repudiable (audited) fashion, under the actor's control, enabling actors to authenticate themselves and make claims about themselves, with their consent, which can be electronically verified by third-party systems. |
-| **Information Provider** | An authorized entity or person who manages a SoR to enable specific transactions/interactions among various actors. Using their systems of record, this entity provides digitally [verifiable credentials](/help/terminology#verifiable-credential), documents, certificates, transaction/interaction data, etc. back to actors. |
-| **Information Users** | An entity accessing credentials/data of an actor, with the actor's consent, to make assertions and provide various services/products. |
+Terms are in the [Glossary](/help/terminology). Feedback is welcome in the [Technical Specification Feedback](https://github.com/Sunbird-RC/community/discussions/categories/sunbird-rc-technical-specification-feedback) category of GitHub Discussions.
 
 ## Workflow
 
