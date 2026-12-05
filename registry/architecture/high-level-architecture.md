@@ -27,6 +27,8 @@ flowchart LR
     subgraph Stores["Data stores"]
         Database[(Database)]
         Datastore[("Events datastore<br/>(ClickHouse)")]
+        Files[("File storage<br/>(MinIO or S3)")]
+        Redis[(Redis)]
     end
 
     Keycloak <--> Registry
@@ -34,10 +36,12 @@ flowchart LR
     Registry <--> IDGen
     Registry <--> Encryption
     Registry --> Notification
-    Registry --> Metrics
     Registry <--> Elastic
     Registry <--> Kafka
+    Registry -.->|events, through Kafka| Metrics
+    Registry <--> Redis
     Registry <--> Database
+    Registry <--> Files
     Metrics --> Datastore
 
     classDef core fill:#dbe8f6,stroke:#4a7bab,color:#1d1d1f
@@ -47,7 +51,7 @@ flowchart LR
     class Registry core
     class Keycloak,Claims,IDGen,Encryption,Notification,Metrics aux
     class Elastic,Kafka scale
-    class Database,Datastore db
+    class Database,Datastore,Files,Redis db
 ```
 
 <DiagramKey keys="core: Core services, aux: Auxiliary services, scale: Scalability, db: Data stores" />
@@ -66,6 +70,8 @@ The microservices built as part of Sunbird RC, and their purpose, are explained 
 | **Elasticsearch** | To enable discovery of public data |
 | **[Keycloak](/help/terminology#keycloak)** | For authentication and authorization (replaceable) |
 | **Kafka** | For asynchronous entity creation under high load |
+| **Redis** | To run more than one Registry replica (`manager_type=DistributedDefinitionsManager`), and for the Metrics service |
+| **File storage** | To store files attached to records (MinIO or S3, `filestorage_enabled`) |
 | **Encryption** | To store private fields encrypted |
 | **ID Gen** | To generate formatted IDs for schema fields |
 
@@ -127,7 +133,15 @@ Enables authentication and authorization of users on the APIs. Any OpenID Connec
 
 ### Kafka
 
-Required to create entities asynchronously. If the system needs to handle high load and high availability, entity creation (with credential generation) can be processed asynchronously using Kafka.
+Required to create entities asynchronously. If the system needs to handle high load and high availability, entity creation (with credential generation) can be processed asynchronously using Kafka. The Metrics service reads the registry's events from it.
+
+### Redis
+
+Shares schema definitions between Registry replicas when `manager_type` is `DistributedDefinitionsManager`, so a schema added on one is seen by the others (see [Environment variables](/registry/configure/environment-variables)). The Metrics service also uses it to run its scheduled aggregation on one instance only.
+
+### File storage
+
+Stores files attached to records, in MinIO or any S3-compatible store, when `filestorage_enabled` is `true` (see the [File storage API](/registry/api-reference/file-storage-api)).
 
 ## Clients and user interface
 

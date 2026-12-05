@@ -23,7 +23,7 @@ The core issuance service. It takes a payload, validates it against its [credent
 
 ## OID4VC microservice (optional, v2.1.0+)
 
-A protocol facade that exposes issuance and verification over [OpenID4VCI](/help/terminology#openid4vci) and [OpenID4VP](/help/terminology#openid4vp) to standards-based [wallets](/help/terminology#wallet). It holds no credential keys or storage of its own and delegates to the three services above. See [How the OID4VC service works](/credentials/wallets/wallet-integration#how-the-oid4vc-service-works).
+A protocol facade that exposes issuance and verification over [OpenID4VCI](/help/terminology#openid4vci) and [OpenID4VP](/help/terminology#openid4vp) to standards-based [wallets](/help/terminology#wallet). It holds no credential keys or storage of its own and delegates to the three services above. It keeps offer and presentation sessions in memory, or in Redis when it runs more than one replica. See [How the OID4VC service works](/credentials/wallets/wallet-integration#how-the-oid4vc-service-works).
 
 ## High-level component diagram
 
@@ -38,7 +38,7 @@ flowchart TB
     end
     subgraph Aux["Auxiliary services"]
         Vault[HashiCorp Vault]
-        Redis[Redis]
+        Redis["Redis<br/>(optional)"]
     end
     IssuanceDB[(Credential issuance DB)]
     IdentityDB[(Identity service DB)]
@@ -51,7 +51,7 @@ flowchart TB
     OID4VC --> Creds
     OID4VC --> Identity
     OID4VC --> Schema
-    OID4VC --> Redis
+    OID4VC -.->|sessions, with more than one replica| Redis
     Creds --> Identity
     Creds --> Schema
     Creds --> IssuanceDB
