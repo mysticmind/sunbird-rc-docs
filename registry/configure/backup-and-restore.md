@@ -17,7 +17,7 @@ What to back up, and how, for the [Docker Compose](/registry/install/docker-comp
 
 ### PostgreSQL
 
-Postgres runs in the `db` service (database `registry`, user `postgres`). Back it up with a custom-format dump:
+Postgres runs in the `db` service (user `postgres`; database `registry`, or `credentials` in the Credentials-only setup: use that name in both commands). Back it up with a custom-format dump:
 
 ```bash
 docker compose exec -T db pg_dump -U postgres -Fc registry > registry.dump

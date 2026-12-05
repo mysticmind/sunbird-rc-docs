@@ -35,9 +35,7 @@ As downloaded, Vault runs in dev mode (in memory, so keys are lost when it stops
 
 Swagger UI: `<service-url>/api` on each service (for example `http://localhost:3332/api`).
 
-To stop the services, run one of these:
-
-To stop them and keep the data:
+To stop the services and keep the data:
 
 ```bash
 docker compose --profile oid4vc down
@@ -80,7 +78,7 @@ docker compose up -d --wait
 
 Add `--profile oid4vc` for wallets.
 
-After every restart of Vault, unseal it again. Back up the `db-data` and `vault-data` volumes, and keep Vault's unseal keys apart from them.
+After every restart of Vault, unseal it again. Back up Postgres and Vault, and keep Vault's unseal keys apart from them: see [Backup and restore](/registry/configure/backup-and-restore#docker-compose).
 
 ## Service configuration
 
