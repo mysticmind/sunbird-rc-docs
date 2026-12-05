@@ -9,61 +9,60 @@ How users, [issuers](/help/terminology#issuer), [holders](/help/terminology#hold
 
 <WorkflowDiagram />
 
-The flow runs from a trusted record to a verified credential. Sunbird RC handles the first two steps, with its two components; the holder's wallet and the verifier are outside it. You can start at either component: if you use the Registry, records flow from it into issuance; if you only use Credentials, issuance starts from your existing [system of record](/help/terminology#system-of-record) instead.
-
-The diagram's four steps, in more detail:
+Sunbird RC handles the first two steps; the holder's wallet and the verifier are outside it. Start at either component: with the Registry, records flow from it into issuance; with Credentials alone, issuance starts from your own [system of record](/help/terminology#system-of-record).
 
 :::: steps
 ::: step
 ### Registration and onboarding (Registry, optional)
 
-Users join a registry in one of three ways:
-
-* Self-registration
-* Registration by invitation
-* Integration with an existing registry or system, such as an HRMS
-
-A record can then be [attested](/help/terminology#attestation): someone the schema names reviews a claim about it and approves or rejects it (see [Attestation policies](/registry/schemas/attestation-policies)). Skip this step if your records already live in another system.
+Users join by self-registration, by invitation, or through integration with an existing system such as an HRMS. A record can then be [attested](/help/terminology#attestation): an attester named in the schema approves or rejects a claim about it (see [Attestation policies](/registry/schemas/attestation-policies)).
 :::
 
 ::: step
 ### Credential issuance (Credentials)
 
-The [issuer](/help/terminology#issuer) creates the credential from a trusted record and has it digitally signed with a key that only the issuer can use. The record comes from one of two places:
+The [issuer](/help/terminology#issuer)'s key, held in [Vault](/help/terminology#vault) by the Identity service, signs the credential. The record comes from:
 
-* **The Registry**, which has a credential issued when an entity is created, if the entity's schema has a credential template (with [Signature V2](/help/terminology#signature-v1-and-v2)). These credentials are JSON-LD (`ldp_vc`).
-* **Your own system of record**, which calls the Credentials APIs (see [Issue from your own system](/credentials/guides/issue-from-your-system)) and chooses the format per credential: JSON-LD (`ldp_vc`), JWT (`jwt_vc_json`) or SD-JWT (`vc+sd-jwt`); mdoc (`mso_mdoc`) is experimental.
+* **The Registry:** a credential is issued when an entity is created, if its schema has a credential template ([Signature V2](/help/terminology#signature-v1-and-v2)). Always JSON-LD (`ldp_vc`).
+* **Your own system:** it calls the Credentials APIs and picks the format: JSON-LD (`ldp_vc`), JWT (`jwt_vc_json`), SD-JWT (`vc+sd-jwt`), or mdoc (`mso_mdoc`, experimental). See [Issue from your own system](/credentials/guides/issue-from-your-system).
 
-The signature is made with the issuer's private key, held in [Vault](/help/terminology#vault) by the Identity service, so verifiers can confirm the credential hasn't been altered since it was issued. Verifiers get the issuer's public key from its [DID](/help/terminology#did) document, which the credential's proof refers to. With the default `did:rcw`, only your deployment can resolve that document; with `did:web`, anyone can.
+Verifiers find the issuer's public key in its [DID](/help/terminology#did) document. Only your deployment can resolve the default `did:rcw`; anyone can resolve `did:web`.
 :::
 
 ::: step
 ### Credential storage (Holder)
 
-The [holder](/help/terminology#holder) keeps the credential in a [wallet](/help/terminology#wallet), an eLocker or other storage they control. A standards-based wallet receives it directly from an offer, over OpenID4VCI (see below); otherwise the holder downloads it, as JSON, or as a PDF or HTML document rendered from the schema's template (which can carry a QR code). The wallet isn't part of Sunbird RC.
+The [holder](/help/terminology#holder) keeps the credential in a [wallet](/help/terminology#wallet) or eLocker. A standards-based wallet receives it over OpenID4VCI (below); otherwise the holder downloads it as JSON, or as a PDF or HTML document from the schema's template, which can carry a QR code.
 :::
 
 ::: step
 ### Credential verification (Verifier)
 
-The holder presents the credential to a [verifier](/help/terminology#verifier), such as a potential employer: as a QR code to scan, a file, or from a wallet over OpenID4VP (see below). The verifier checks it with the Credentials verify API or the OID4VC service; any standards-compliant verifier can check it too when the issuer uses a `did:web` DID, since only then can others resolve the issuer's key. Checking the issuer's signature confirms the credential hasn't been tampered with. Checking its status confirms it hasn't been revoked: the Credentials verify API looks it up by credential id. A [status list](/help/terminology#status-list) would let anyone check without asking the issuer, but status lists don't work in v2.1.0.1 (see [Revocation](/credentials/architecture/technical-specification#revocation)).
+The holder presents it as a QR code, a file, or from a wallet over OpenID4VP (below). The [verifier](/help/terminology#verifier) checks it with the Credentials verify API or the OID4VC service, or with any standards-compliant verifier when the issuer uses `did:web`.
+
+* **Signature:** proves the credential hasn't been altered.
+* **Status:** proves it hasn't been revoked. The verify API looks it up by id; [status lists](/help/terminology#status-list), which would let anyone check, don't work in v2.1.0.1 (see [Revocation](/credentials/architecture/technical-specification#revocation)).
 :::
 ::::
 
 ## Wallet-based flows
 
-The optional [OID4VC service](/help/terminology#oid4vc-service) lets standards-based wallets receive and present credentials without a Sunbird-specific SDK. It implements the [OpenID4VCI](/help/terminology#openid4vci) pre-authorized code flow and [OpenID4VP](/help/terminology#openid4vp) with [DCQL](/help/terminology#dcql), at mixed draft levels, and only some wallets have been tried (see [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols)).
+The optional [OID4VC service](/help/terminology#oid4vc-service) lets standards-based wallets receive and present credentials without a Sunbird-specific SDK: [OpenID4VCI](/help/terminology#openid4vci) (pre-authorized code flow) and [OpenID4VP](/help/terminology#openid4vp) with [DCQL](/help/terminology#dcql). They are implemented at mixed draft levels, and only some wallets have been tried (see [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols)).
 
 :::: tabs
 == Issuance (OpenID4VCI)
 
-The issuer's system creates an offer, or the Registry does after it issues a credential (with `oid4vc_enabled`), and it's shown to the holder as a QR code or link. The wallet fetches the offer, exchanges its single-use pre-authorized code for an access token and a nonce, proves it holds a key by signing that nonce, and receives the signed credential straight into its storage. Any of the formats can be offered: JSON-LD, JWT, SD-JWT, or mdoc (experimental).
+1. The issuer's system creates an offer (or the Registry does, after issuing, with `oid4vc_enabled`), shown as a QR code or link.
+2. The wallet exchanges the offer's single-use code for an access token and a nonce.
+3. The wallet signs the nonce to prove it holds a key, and receives the signed credential in any format, mdoc included (experimental).
 
 == Verification (OpenID4VP)
 
-The verifier's system creates a presentation request with a DCQL query for the claims it needs, shown as a QR code. The wallet returns a presentation signed with the holder's key: SD-JWT and mdoc credentials disclose only the requested claims, and the other formats are presented whole. The OID4VC service checks the holder's signature and nonce, each credential's issuer signature, that it's bound to the holder, and that the disclosed claims satisfy the query; the verifier's system then reads the result.
+1. The verifier's system creates a request with a DCQL query for the claims it needs, shown as a QR code.
+2. The wallet returns a presentation signed with the holder's key. SD-JWT and mdoc disclose only the requested claims; other formats are presented whole.
+3. The OID4VC service checks the holder's signature and nonce, the issuer's signature, holder binding, and that the claims satisfy the query. The verifier's system reads the result.
 
-In v2.1.0.1 the revocation check can't see revocations, because no credential gets a status list entry, so a revoked credential still passes (see [What the checks cover](/credentials/wallets/wallet-integration#verifier-flow)).
+In v2.1.0.1 a revoked credential still passes, because no credential gets a status list entry (see [What the checks cover](/credentials/wallets/wallet-integration#verifier-flow)).
 ::::
 
 **Next:** the [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture), then [Standards and interoperability](/learn/standards-and-interoperability). Other reading paths: [Where to start](/learn/where-to-start).

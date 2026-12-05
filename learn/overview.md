@@ -7,28 +7,26 @@ description: "Build live, reusable and trustworthy registries and verifiable cre
 
 Build live, reusable and trustworthy registries and [verifiable credentials](/help/terminology#verifiable-credential), with configuration, not code.
 
-Every digital platform runs on **master data**: structured, validated records about people, entities and things. Increasingly, this data lives in electronic registries with open APIs, so other systems can use attested, authenticated data instead of relying on paper-based checks. That lowers the cost of trust, especially when claims about people and entities need to be verified.
+Every digital platform runs on **master data**: records about people, entities and things. When that data lives in registries with open APIs and digital signatures, other systems can use it without paper-based checks, which lowers the cost of trust.
 
 ## The challenge
 
-As registries scale, most of them run into the same three problems:
+As registries scale, most run into the same three problems:
 
 | Goal | What goes wrong today |
 | --- | --- |
-| **Live** | Data goes stale fast. Contact details, credentials and records change constantly, and re-collecting them is slow and expensive. |
-| **Reusable** | Data trapped in one system can't be reused by another, so every department repeats the same collection and maintenance work. |
-| **Trustworthy** | Data without a digital signature or [attestation](/help/terminology#attestation) can't be trusted elsewhere. A CSV exported from a portal offers no guarantee it's authentic or unedited. |
-
-What's needed is an interoperable, unified registry infrastructure that makes registries live, reusable and trustworthy at once: a single source of truth that other systems can rely on without re-verifying it.
+| **Live** | Data goes stale fast, and re-collecting it is slow and expensive. |
+| **Reusable** | Data trapped in one system can't be reused by another, so every department collects it again. |
+| **Trustworthy** | Data without a digital signature or [attestation](/help/terminology#attestation) can't be trusted elsewhere: an exported CSV proves nothing about where it came from. |
 
 ## What is Sunbird RC?
 
-**Sunbird RC (Registry and Credentials)** is a low-code, open-source package for building electronic registries and issuing verifiable credentials. It has two components, which can be used on their own or together:
+**Sunbird RC (Registry and Credentials)** is a low-code, open-source package for building electronic registries and issuing verifiable credentials. Its two components work on their own or together:
 
-* **Registry**: builds an authoritative source of record for people, entities and things.
-* **Credentials**: issues, manages and revokes verifiable credentials from a trusted data source, and delivers them to standards-based wallets.
+* **Registry**: an authoritative source of record for people, entities and things.
+* **Credentials**: issues, manages and revokes verifiable credentials from any trusted data source, a Sunbird RC Registry or your own system, and delivers them to standards-based wallets.
 
-Instead of writing custom code, you describe your registry and credentials through configuration. Sunbird RC then generates the APIs, attestation and [consent](/help/terminology#consent) flows, and credential issuance and verification needed around them.
+You describe your registry and credentials in configuration; Sunbird RC generates the APIs, the attestation and [consent](/help/terminology#consent) flows, and credential issuance and verification.
 
 <div class="tip custom-block">
 
@@ -40,37 +38,28 @@ Instead of writing custom code, you describe your registry and credentials throu
 
 ## Why Sunbird RC
 
-Sunbird RC lets you quickly build registries of individuals, objects and entities, and issue verifiable credentials, for a wide variety of domains.
-
 <YouTube id="zWDyQWuB_lw" title="Why do we need Sunbird RC?" />
 
-### Build registries through configuration
+**Registries through configuration.** Define schemas and workflows; Sunbird RC creates the APIs and workflows each stakeholder needs.
 
-Adopters build core electronic registries using configurable schemas and workflows. Sunbird RC then automatically creates the APIs and workflows needed by key registry stakeholders.
+**Credentials people can carry and verify.** Schema-based credentials that follow the [W3C Verifiable Credentials](https://www.w3.org/TR/vc-data-model/) data model:
 
-### Issue credentials people can carry and verify
+* **Formats:** JSON-LD, JWT or SD-JWT (with selective disclosure); mdoc is experimental
+* **Wallets:** sent to and presented from a [wallet](/help/terminology#wallet) over OpenID4VCI and OpenID4VP (from v2.1.0)
+* **Print and display:** QR codes, and rendering in any language from your templates
+* **Verification:** with the [issuer](/help/terminology#issuer)'s public key; by anyone when the issuer uses a `did:web` DID, through your deployment with the default `did:rcw`
 
-Sunbird RC provides microservices to issue portable, schema-based credentials that follow the [W3C Verifiable Credentials](https://www.w3.org/TR/vc-data-model/) data model, with built-in attestation and verification flows. Credentials can be issued from a Sunbird RC Registry or from any existing [system of record](/help/terminology#system-of-record). These credentials:
-
-* can be issued as JSON-LD, JWT or SD-JWT (with selective disclosure); mdoc is experimental
-* can be sent to a [wallet](/help/terminology#wallet) and presented from it over OpenID4VCI and OpenID4VP (from v2.1.0)
-* can be printed with QR codes
-* can be rendered in any language, using templates you provide
-* can be verified with the [issuer](/help/terminology#issuer)'s public key: by anyone when the issuer uses a `did:web` DID, and through your deployment with the default `did:rcw`
-
-Along the way, Sunbird RC handles enrolment, authentication, data ownership, search, issuance and management of verifiable credentials, claim attestation between users and attesters, and sharing of credentials with user consent.
-
-### Built to scale and integrate
+**Built to scale and integrate.**
 
 | Quality | What it means |
 | --- | --- |
-| **Scalable** | Built from independently deployable microservices that can be scaled horizontally as volumes grow. |
-| **Always up to date** | Records are updated through the APIs, with an option to create records asynchronously through Kafka for high volumes. |
-| **Interoperable** | Built on open standards and protocols, so it integrates with other systems and applications without reinventing the wheel. |
+| **Scalable** | Independently deployable microservices, scaled horizontally as volumes grow |
+| **Always up to date** | Records are updated through the APIs, or asynchronously through Kafka for high volumes |
+| **Interoperable** | Open standards and protocols, so it integrates with other systems |
 
 ## A registry is an authoritative source, not just a database
 
-A Sunbird RC registry is more than a store with CRUD and search APIs. It is the place other systems go to for the **authoritative version** of a record:
+Other systems go to a Sunbird RC registry for the **authoritative version** of a record:
 
 * **Owned by an authority.** The body responsible for the data (a ministry, a council, an institution) defines the schema and the rules for who can create, change and see each record.
 * **Attested.** Claims can be checked by attesters before they are accepted, through configurable single- or multi-level attestation workflows.
@@ -78,26 +67,13 @@ A Sunbird RC registry is more than a store with CRUD and search APIs. It is the 
 * **Access-controlled.** Field-level privacy and consent decide who can see what.
 * **Reused, not re-collected.** Other systems read from the registry through its APIs instead of collecting and maintaining their own copies.
 
-The APIs are how systems use the registry; the trust in the data is what makes it authoritative. For more on the difference, see [Registry vs database](/learn/registries#registry-vs-database).
-
-## From data source to verifier
-
-A verifiable credential carries trusted data from where it is held to wherever it needs to be checked:
-
-1. **Data source**: the authoritative record. This can be a Sunbird RC Registry, or any existing system of record you already run.
-2. **Credential**: the Credentials component issues and signs a verifiable credential from that record.
-3. **[Holder](/help/terminology#holder)**: the person or organisation the credential is about keeps it in a wallet or other digital storage they control, received over OpenID4VCI or downloaded.
-4. **[Verifier](/help/terminology#verifier)**: an employer, agency or service checks the credential's signature and, through the issuer's deployment, whether it has been revoked.
-
-Because the Credentials component does not depend on where the data lives, you can issue credentials from an existing database or registry without moving it into Sunbird RC. If you also use the Registry component, the two connect directly. See [How it works](/learn/how-it-works) for each step in detail.
+See [Registry vs database](/learn/registries#registry-vs-database), and [How it works](/learn/how-it-works) for the flow from a record to a verified credential.
 
 ## Watch: What is Sunbird RC?
 
-Hear Dr Pramod Varma (then CTO of EkStep Foundation) explain the thinking behind Sunbird RC.
+Dr Pramod Varma (then CTO of EkStep Foundation) explains the thinking behind Sunbird RC.
 
 <YouTube id="HsQK5uSUnDk" title="What is Sunbird RC? by Dr Pramod Varma" />
-
-*What is Sunbird RC? by Dr Pramod Varma*
 
 ## What Sunbird RC provides
 

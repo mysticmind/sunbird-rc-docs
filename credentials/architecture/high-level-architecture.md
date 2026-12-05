@@ -7,25 +7,16 @@ description: "The microservices behind Sunbird RC Credentials, and how identity,
 
 The microservices behind Sunbird RC Credentials, and how identity, schema, issuance and verification flows work.
 
-Sunbird RC Credentials is made up of three core microservices, plus the optional [OID4VC service](/help/terminology#oid4vc-service) added in v2.1.0.
+## Services
 
-## Identity microservice
+| Service | What it does |
+| --- | --- |
+| **Identity** | Creates and resolves [DIDs](/help/terminology#did), keeps private keys in HashiCorp [Vault](/help/terminology#vault), and signs for [issuers](/help/terminology#issuer); keys never leave it. Issuer DIDs are `did:rcw` (default, resolved only by this deployment) or `did:web` (resolvable by anyone). Since v2.1.0.1, credential and schema ids get no DID document unless `RESOLVABLE_CREDENTIAL_IDS` / `RESOLVABLE_SCHEMA_IDS` is `true` |
+| **Credential Schema** | Stores each [verifiable credential](/help/terminology#verifiable-credential)'s schema and its view templates |
+| **Credential Issuance** | Validates a payload against its [credential schema](/help/terminology#credential-schema), builds the credential, and has Identity sign it: JSON-LD (`ldp_vc`, default), `jwt_vc_json`, `vc+sd-jwt` or `mso_mdoc` (experimental) |
+| **OID4VC** (optional, v2.1.0+) | Exposes issuance and verification to standards-based [wallets](/help/terminology#wallet) over [OpenID4VCI](/help/terminology#openid4vci) and [OpenID4VP](/help/terminology#openid4vp); holds no keys or credentials, and delegates to the three services above. Keeps sessions in memory, or in Redis to run more than one replica. See [How the OID4VC service works](/credentials/wallets/wallet-integration#how-the-oid4vc-service-works) |
 
-Creates and resolves [DIDs](/help/terminology#did), holds the private keys in HashiCorp [Vault](/help/terminology#vault), and signs on behalf of [issuers](/help/terminology#issuer); keys never leave it. Issuer DIDs are `did:rcw` by default (resolved only by this deployment) or `did:web` (resolvable by anyone over HTTPS). Since v2.1.0.1, credential and schema ids are minted without DID documents, so they don't resolve unless `RESOLVABLE_CREDENTIAL_IDS` / `RESOLVABLE_SCHEMA_IDS` is `true`.
-
-## Credential Schema microservice
-
-Stores the schema of each [verifiable credential](/help/terminology#verifiable-credential), along with its associated view template.
-
-## Credential Issuance microservice
-
-The core issuance service. It takes a payload, validates it against its [credential schema](/help/terminology#credential-schema), builds a W3C verifiable credential, and has the Identity service sign it with the issuer's key, as JSON-LD (`ldp_vc`, the default), `jwt_vc_json`, `vc+sd-jwt` or `mso_mdoc` (experimental).
-
-## OID4VC microservice (optional, v2.1.0+)
-
-A protocol facade that exposes issuance and verification over [OpenID4VCI](/help/terminology#openid4vci) and [OpenID4VP](/help/terminology#openid4vp) to standards-based [wallets](/help/terminology#wallet). It holds no credential keys or storage of its own and delegates to the three services above. It keeps offer and presentation sessions in memory, or in Redis when it runs more than one replica. See [How the OID4VC service works](/credentials/wallets/wallet-integration#how-the-oid4vc-service-works).
-
-## High-level component diagram
+## Component diagram
 
 ```mermaid
 flowchart TB
@@ -77,12 +68,7 @@ flowchart TB
 :::: tabs
 == Direct API flow
 
-This sequence diagram explains the following flows:
-
-* Creating an identity
-* Creating a schema
-* Issuing a credential
-* Verifying a credential
+Creating an issuer identity and a schema, then issuing and verifying a credential through the APIs.
 
 ```mermaid
 sequenceDiagram
@@ -141,13 +127,7 @@ sequenceDiagram
 
 == OID4VC / VP wallet flow
 
-This sequence diagram explains the OID4VC/VP flow:
-
-* Creating an identity
-* Creating a schema
-* Fetching issuer metadata (OID4VCI discovery)
-* Issuing a credential (OID4VCI, issuer-initiated pre-authorized code flow)
-* Verifying a credential (OID4VP, DCQL-based presentation)
+Creating an issuer identity and a schema, then wallet discovery, issuance (OpenID4VCI, pre-authorized code flow) and presentation (OpenID4VP, with DCQL).
 
 ```mermaid
 sequenceDiagram
