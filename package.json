@@ -5,11 +5,12 @@
   "description": "Sunbird RC documentation site (rc.sunbird.org), built with VitePress",
   "scripts": {
     "dev": "vitepress dev",
-    "build": "node scripts/api-docs/check.mjs && node scripts/versions/check.mjs && node scripts/capabilities/check.mjs && vitepress build",
+    "build": "node scripts/api-docs/check.mjs && node scripts/versions/check.mjs && node scripts/capabilities/check.mjs && node scripts/pages/check.mjs && vitepress build",
     "preview": "vitepress preview",
     "api-docs": "node scripts/api-docs/generate.mjs",
     "check-api-docs": "node scripts/api-docs/check.mjs",
     "check-api-contract": "node scripts/api-docs/contract.mjs",
+    "check-pages": "node scripts/pages/check.mjs",
     "check-versions": "node scripts/versions/check.mjs --online",
     "new-release": "node scripts/versions/new-release.mjs"
   },

@@ -16,8 +16,10 @@ npm run build      # production build into .vitepress/dist
 npm run preview    # serve the production build at http://localhost:4173
 ```
 
-`npm run build` first runs three checks: the API docs, the versions and the capabilities (see "API reference",
-"Releases" and "Capabilities"); then it fails on broken internal links. Run it before opening a pull request.
+`npm run build` first runs four checks: the API docs, the versions, the capabilities (see "API reference",
+"Releases" and "Capabilities") and the pages' commands (`npm run check-pages`: no comments in shell blocks or in
+the example regions they show, a `sleep` after a background port-forward before it's used, and one placeholder style
+per block); then it fails on broken internal links. Run it before opening a pull request.
 
 ## Fix or add a page
 
@@ -55,7 +57,7 @@ Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lo
 | `.vitepress/theme/index.ts` | Registers the components below, and adds image zoom and the behaviour described under "Built in" |
 | `.vitepress/theme/components/` | The components listed under "Writing syntax", the Mermaid renderer, the announcements, the newsletter box and the DPG badge |
 | `testing/` | How the setups are tested: the scenarios, their checks and the brief for an independent run (not part of the site) |
-| `scripts/` | API docs generation and check (`api-docs/`), the version check and `npm run new-release` (`versions/`), the capability check (`capabilities/`), and the one-off GitBook migration |
+| `scripts/` | API docs generation and check (`api-docs/`), the version check and `npm run new-release` (`versions/`), the capability check (`capabilities/`), the pages' command check (`pages/`), and the one-off GitBook migration |
 
 ## Writing syntax
 

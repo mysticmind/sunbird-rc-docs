@@ -1,0 +1,99 @@
+// Checks the commands on the pages, before every build, for problems the setup tests kept finding:
+//
+//   node scripts/pages/check.mjs
+//
+// It fails when:
+//   - a shell block on a page (```bash, sh, shell or zsh) has a comment. Pasted into zsh, the macOS default, a comment
+//     after a command is passed to it as arguments, and comment lines can redirect or open quotes. Put explanations
+//     in the text around the block.
+//   - a region of an example script that a page shows (<<< @/public/examples/...#region) has a comment, for the same
+//     reason (comments outside the regions are fine).
+//   - a block starts a port-forward in the background (`port-forward ... &`) and uses it on a later line without a
+//     `sleep` in between: the next command can run before the port-forward listens.
+//   - a walkthrough placeholder is written with single braces in a code block where double braces are used
+//     ('{offer_id}' among '{{...}}'), which mixes two styles. Path parameters like {id} in plain URLs are fine.
+// Release notes (<product>/releases/) record what shipped and aren't checked.
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
+
+const ROOT = resolve(new URL('../..', import.meta.url).pathname)
+const SKIP = new Set(['node_modules', '.vitepress', 'public', 'testing', 'scripts', 'openapi', '.git'])
+const SHELL = new Set(['bash', 'sh', 'shell', 'zsh'])
+const COMMENT = /(^\s*#)|(\s#(\s|$))/
+
+function pages(dir = ROOT) {
+  const out = []
+  for (const name of readdirSync(dir)) {
+    if (SKIP.has(name)) continue
+    const p = join(dir, name)
+    if (statSync(p).isDirectory()) out.push(...pages(p))
+    else if (name.endsWith('.md') && !['README.md', 'CONTRIBUTING.md'].includes(name)) out.push(p)
+  }
+  return out.filter((p) => !/\/releases\//.test(p))
+}
+
+// Lines of a region in an example file, between "# region <name>" and "# endregion <name>"
+function region(file, name) {
+  const lines = readFileSync(join(ROOT, file), 'utf8').split('\n')
+  const start = lines.findIndex((l) => l.trim() === `# region ${name}`)
+  const end = lines.findIndex((l) => l.trim() === `# endregion ${name}`)
+  return start >= 0 && end > start ? lines.slice(start + 1, end) : null
+}
+
+// A port-forward started in the background, then used before any sleep
+function raceProblems(lines) {
+  const out = []
+  let pending = false
+  for (const l of lines) {
+    const t = l.trim()
+    if (!t) continue
+    if (/port-forward\b.*&\s*$/.test(t)) { pending = true; continue }
+    if (/^(for |done\b|do\b)/.test(t)) continue // a loop of port-forwards
+    if (/^sleep\b/.test(t)) { pending = false; continue }
+    if (pending) { out.push(`\`${t.slice(0, 60)}\` runs right after a background port-forward: add \`sleep 3\` before it`); pending = false }
+  }
+  return out
+}
+
+const problems = []
+for (const path of pages()) {
+  const rel = relative(ROOT, path)
+  const lines = readFileSync(path, 'utf8').split('\n')
+  let fence = null
+  let block = []
+  let blockStart = 0
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
+    const open = line.match(/^\s*(`{3,})(\w*)/)
+    if (open && fence === null) { fence = { marks: open[1], lang: open[2] }; block = []; blockStart = i + 1; continue }
+    if (fence && line.trim().startsWith(fence.marks) && line.trim().replace(/`/g, '') === '') {
+      if (SHELL.has(fence.lang)) {
+        block.forEach((l, j) => { if (COMMENT.test(l)) problems.push(`${rel}:${blockStart + j + 1}: a comment in a shell block: ${l.trim().slice(0, 70)}`) })
+        raceProblems(block).forEach((p) => problems.push(`${rel}:${blockStart}: ${p}`))
+        const doubled = block.some((l) => /\{\{\w+\}\}/.test(l))
+        if (doubled) block.forEach((l, j) => {
+          for (const m of l.matchAll(/'[^'\s]*(?<!\{)\{(\w+)\}(?!\})[^'\s]*'/g)) {
+            problems.push(`${rel}:${blockStart + j + 1}: \`{${m[1]}}\` among \`{{...}}\` placeholders: write \`{{${m[1]}}}\``)
+          }
+        })
+      }
+      fence = null
+      continue
+    }
+    if (fence) { block.push(line); continue }
+    // Snippet imports: <<< @/public/examples/<file>#<region>{bash}
+    const snip = line.match(/^<<<\s+@\/(\S+?)#([\w-]+)\{(\w+)\}/)
+    if (snip && SHELL.has(snip[3])) {
+      const shown = region(snip[1], snip[2])
+      if (!shown) { problems.push(`${rel}:${i + 1}: region \`${snip[2]}\` not found in ${snip[1]}`); continue }
+      shown.forEach((l) => { if (COMMENT.test(l)) problems.push(`${rel}:${i + 1}: ${snip[1]}#${snip[2]} shows a comment: ${l.trim().slice(0, 60)}`) })
+      raceProblems(shown).forEach((p) => problems.push(`${rel}:${i + 1}: ${snip[1]}#${snip[2]}: ${p}`))
+    }
+  }
+}
+
+if (problems.length) {
+  console.error(`Page check failed (${problems.length}):\n` + problems.map((p) => `  ${p}`).join('\n'))
+  process.exit(1)
+}
+console.log('Page check passed: shell blocks paste cleanly, port-forwards wait, placeholders are consistent.')

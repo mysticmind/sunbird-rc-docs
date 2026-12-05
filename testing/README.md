@@ -8,22 +8,41 @@ How the setups these docs describe are tested, for maintainers. The reader-facin
 | --- | --- |
 | [`scenarios.md`](scenarios.md) | Each scenario: what it covers, its setup, the page sections to follow, the checks that must hold, clean-up, and what can't be tested locally |
 | [`audit-brief.md`](audit-brief.md) | The brief for an independent run that follows only the published site, one scenario at a time |
+| [`backlog.md`](backlog.md) | Unclear and Nit findings that were triaged and not fixed yet |
 
-## When to run them
+## Two kinds of testing
 
-* **Each release**, after `npm run new-release` and once the site is deployed: every scenario, then update the
-  versions on [Tested setups](../learn/tested-setups.md) if anything changed.
-* **After changing a setup page, an example file or the Helm chart**: the scenarios that use it.
+| | Regression checks | Exploratory audits |
+| --- | --- | --- |
+| What | The same steps every time: `npm run build` (API docs, versions, capabilities, page commands, links), `bash try.sh` in each setup, and the API contract checks (`npm run api-docs`, `npm run check-api-contract -- --registry <folder>`) | Someone new follows the published site from scratch, one scenario at a time ([`scenarios.md`](scenarios.md), with [`audit-brief.md`](audit-brief.md)) |
+| When | On every change to a page, example or the chart, and at every release | Once per release, after the site is deployed, and after a large change to a setup page |
+| Expect | Nothing new: a failure is a regression, fix it before publishing | Some Unclear and Nit findings every time: a new reader notices different things |
 
-## How
+When an audit finds a kind of problem that could come back, turn it into a regression check, so it can't: the page
+check (`scripts/pages/check.mjs`) came from the audits' zsh comment and port-forward findings.
+
+## When a scenario passes
+
+A scenario **passes** when every check in [`scenarios.md`](scenarios.md) holds and the run has no **Blocker** (following
+the page as written fails) and no **Wrong** (the page states something untrue). Those two are fixed before the next
+release goes out, and the scenario is run again.
+
+**Unclear** and **Nit** findings don't fail a run. Triage them: fix the ones that would really trip a reader up (a
+step that needs knowledge the page doesn't give, a command that misleads), and keep the rest in [`backlog.md`](backlog.md) for the next
+time the page is edited. Fixing every one as it comes up keeps rewriting pages, and each rewrite can bring new small
+problems of its own.
+
+A finding in Sunbird RC itself, not the docs, is stated on the page where it matters and added to the list of upstream
+fixes.
+
+## How to run an audit
 
 1. **Follow the published site, not this repository.** The point is to test what readers see: run each scenario
    from a new, empty folder, using only the pages and the files they link to. An agent or a colleague who hasn't
    worked on the change is best: give them [`audit-brief.md`](audit-brief.md) with the scenario filled in.
 2. **One scenario at a time.** The Compose setups share ports, and the Helm setups share a namespace.
-3. **Record findings** as Blocker (following the page fails), Wrong (the page says something untrue), Unclear (you
-   had to guess) or Nit, with the page, the command and the actual output.
-4. **Fix, publish, and run the scenario again** until it passes as written.
+3. **Record findings** as Blocker, Wrong, Unclear or Nit, with the page, the command and the actual output.
+4. **Fix the Blockers and Wrongs, publish, and run the scenario again** until it passes. Triage the rest.
 5. **Clean up completely**, and leave anything else on the machine or cluster as you found it.
 
 ## Environment
