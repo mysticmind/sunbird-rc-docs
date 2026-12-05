@@ -168,7 +168,7 @@ These services are in the full `sunbird-rc-core` Compose file but not in this se
 
 Production runs from the same files, with [`docker-compose.prod.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.prod.yml) and an [`nginx/`]({{repo-tree}}/deploy/compose/registry/nginx) folder on top. If you tried the setup on this machine first, remove it (`down -v`, see [Stop and clean up](#stop-and-clean-up)): production starts with new secrets and Vault as a server. The production files change these things:
 
-* **One way in.** nginx, with `sunbird-rc-core`'s image and routes (plus the OID4VC keys and credential documents, and refusals for the issuer calls), serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. The other services publish no port, apart from the private ones below.
+* **One way in.** nginx, with `sunbird-rc-core`'s image and routes (plus the OID4VC keys and credential documents, and refusals for the issuer calls; `ldp_vc` credentials still name the service's internal address for their contexts, see the [limits](/credentials/wallets/wallet-integration)), serves everything at one address over HTTPS (ports 80 and 443, with your certificate): `/registry/`, `/auth/` (Keycloak), `/claim-ms/`, and `/oid4vc/`, `/vp/` and `/.well-known/` for wallets. The other services publish no port, apart from the private ones below.
 * **Tokens for the public address.** Keycloak issues tokens with its public address as issuer, and the Registry (and the OID4VC service) check them against it.
 * **Issuer calls stay private.** nginx refuses creating OID4VC offers and presentation requests, and reading their status, from outside. Your systems reach the Credentials services on `BIND_ADDRESS` (`127.0.0.1` unless you set it in `.env`, never a public address): Identity on 3332 and Credential Schema on 3333 (for issuer DIDs and schemas), Credential Issuance on 3000, and OID4VC on 3400 (with a token).
 * **Vault as a server.** Its data is kept on a volume; you initialise it once and unseal it after every restart.
@@ -213,7 +213,16 @@ Put the certificate for `PUBLIC_HOST` in `certs/`: the certificate with its chai
 **Certificate not from a public certificate authority?** (Your organisation's CA, a national one, or a self-signed certificate for a test.) The Registry fetches Keycloak's keys from `https://<PUBLIC_HOST>`, so it must trust the certificate, or every token is rejected with 401. Put the CA certificate (or the self-signed certificate) in `certs/ca.pem`, and add the folder's [`docker-compose.ca.yml`]({{repo-url}}/deploy/compose/registry/docker-compose.ca.yml) to `COMPOSE_FILE` in `.env`: it adds your CA to a copy of the Registry's Java truststore.
 
 ```bash
-sed -i.bak 's/^COMPOSE_FILE=.*/COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.ca.yml/' .env
+sed -i.bak 's/^COMPOSE_FILE=.*/COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml:docker-compose.ca.yml/' .env && rm .env.bak
+```
+
+For a test without a certificate authority, make a self-signed certificate for `PUBLIC_HOST`, which is then its own CA:
+
+```bash
+source .env
+openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj "/CN=$PUBLIC_HOST" -addext "subjectAltName=DNS:$PUBLIC_HOST" \
+  -keyout certs/privkey.pem -out certs/fullchain.pem
+cp certs/fullchain.pem certs/ca.pem
 ```
 
 It takes effect at the next `up` (in the next steps). Clients outside the server must trust the certificate too, including `try.sh` on your machine: point curl at the CA, for example `export CURL_CA_BUNDLE=$PWD/certs/ca.pem`.
@@ -229,11 +238,12 @@ Skip this step if you don't use signed credentials. Otherwise start Vault on its
 ```bash
 docker compose --profile credentials up -d vault
 alias vault='docker compose exec -e VAULT_ADDR=http://127.0.0.1:8200 vault vault'
+for i in $(seq 60); do vault status >/dev/null 2>&1; [ $? -eq 2 ] && break; sleep 1; done
 vault operator init
 vault operator unseal
 ```
 
-`vault operator init` prints 5 unseal keys and a root token: keep them safe, and apart. Run `vault operator unseal` three times, with three different unseal keys.
+The loop waits until Vault answers (sealed, its state before `init`). `vault operator init` prints 5 unseal keys and a root token: keep them safe, and apart. Run `vault operator unseal` three times, with three different unseal keys.
 
 Then, as root, enable the key store and create a token for the Identity service that can only use it:
 

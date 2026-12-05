@@ -135,7 +135,7 @@ issue() {
 # endregion issue-function
 # region sd-jwt
 SD_JWT=$(issue "$SCHEMA_ID" 'vc+sd-jwt' '{"name": "Asha Rao", "age_over_18": true}')
-echo "$SD_JWT" | tr '~' '\n' | wc -l
+echo "$SD_JWT" | awk -F'~' '{print NF - 2, "disclosures"}'
 post "$CREDENTIAL/credentials/verify" '{"verifiableCredential": "'"$SD_JWT"'"}' | jq -c .checks
 # endregion sd-jwt
 # region mdoc
