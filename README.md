@@ -17,9 +17,10 @@ npm run preview    # serve the production build at http://localhost:4173
 ```
 
 `npm run build` first runs four checks: the API docs, the versions, the capabilities (see "API reference",
-"Releases" and "Capabilities") and the pages' commands (`npm run check-pages`: no comments in shell blocks or in
-the example regions they show, a wait for a background port-forward's port before it's used, and one placeholder style
-per block); then it fails on broken internal links. Run it before opening a pull request.
+"Releases" and "Capabilities") and the pages (`npm run check-pages`: no comments in shell blocks or in the script
+regions they show, a wait for a background port-forward's port before it's used, one placeholder style per block,
+repository links and images and videos that exist); then it fails on broken internal links. Run it before opening a
+pull request.
 
 ## Fix or add a page
 
@@ -37,7 +38,10 @@ per block); then it fails on broken internal links. Run it before opening a pull
    ---
    ```
 
-Images go in `public/images/` and are referenced as `/images/<name>.png`. Use lowercase names without spaces.
+Images go in `public/images/` and are referenced as `/images/<name>.png`; demo recordings go in `public/media/`. Name
+each file by what it shows, in lowercase with hyphens, grouped in a folder by where it's used (`adopters/divoc.png`,
+`community/github-new-issue.png`, `education-1-wallet-setup.mp4`). Give every image alt text, and every demo video a
+`label`.
 
 ## What goes where
 

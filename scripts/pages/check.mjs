@@ -15,6 +15,7 @@
 //     ('{offer_id}' among '{{...}}'), which mixes two styles. Path parameters like {id} in plain URLs are fine.
 //   - a link to this repository's files ({{repo-url}}/..., {{repo-tree}}/..., {{repo-raw}}/...) points to a path that
 //     doesn't exist, for example after a file or folder moves.
+//   - an image or video on a page (/images/... or /media/...) isn't in public/: VitePress doesn't check these.
 // Release notes (<product>/releases/) record what shipped and aren't checked.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
@@ -67,6 +68,11 @@ for (const path of pages()) {
   for (const m of text.matchAll(/\{\{repo-(url|tree|raw)\}\}\/([^\s)`'"]+)/g)) {
     const target = m[2].replace(/\$\w+$/, '').replace(/\/$/, '')
     if (target && !existsSync(join(ROOT, target))) problems.push(`${rel}: {{repo-${m[1]}}}/${m[2]} points to ${target}, which doesn't exist`)
+  }
+  // Images and videos must be in public/
+  for (const m of text.matchAll(/\((\/(?:images|media)\/[^)\s]+)\)|src="(\/(?:images|media)\/[^"]+)"/g)) {
+    const asset = m[1] ?? m[2]
+    if (!existsSync(join(ROOT, 'public', asset))) problems.push(`${rel}: ${asset} isn't in public/`)
   }
   const lines = text.split('\n')
   let fence = null

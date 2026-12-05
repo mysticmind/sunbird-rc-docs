@@ -112,7 +112,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 :::: column
 &#x20;
 
-<DemoVideo src="/media/gdrive-1idwvxqxvzwn.mp4" label="Education demo, part 1" />
+<DemoVideo src="/media/education-1-wallet-setup.mp4" label="Education demo, part 1" />
 
 ::::
 :::::
@@ -155,7 +155,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 :::: column
 &#x20;
 
-<DemoVideo src="/media/1792048329677995-db140535.mp4" />
+<DemoVideo src="/media/education-2-credentials-issued.mp4" label="Education demo, part 2" />
 
 ::::
 :::::
@@ -198,7 +198,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 :::: column
 &#x20;
 
-<DemoVideo src="/media/qr-presentation-7f43080d.mp4" />
+<DemoVideo src="/media/education-3-share-by-qr.mp4" label="Education demo, part 3" />
 
 ::::
 :::::
@@ -241,7 +241,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 :::: column
 &#x20;
 
-<DemoVideo src="/media/farmer-intro-7ee20e53.mp4" />
+<DemoVideo src="/media/agriculture-1-farmer-id.mp4" label="Agriculture demo, part 1" />
 
 ::::
 :::::
@@ -284,7 +284,7 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 :::: column
 &#x20;
 
-<DemoVideo src="/media/farmer-cred-17a640a7.mp4" label="Agriculture demo, part 2" />
+<DemoVideo src="/media/agriculture-2-land-record-and-loan.mp4" label="Agriculture demo, part 2" />
 
 ::::
 :::::
@@ -327,14 +327,14 @@ These videos walk through how Sunbird RC's Registry and Credentials components c
 :::: column
 &#x20;
 
-<DemoVideo src="/media/gdrive-1t7lyv2ueb9l.mp4" label="Agriculture demo, part 3" />
+<DemoVideo src="/media/agriculture-3-in-app-sharing-and-checks.mp4" label="Agriculture demo, part 3" />
 
 ::::
 :::::
 
 ### Presentation
 
-<DemoVideo src="/media/presentation-8ee7c962.mp4" controls />
+<DemoVideo src="/media/use-cases-presentation.mp4" label="Use cases presentation" controls />
 
 :::: tabs
 == English

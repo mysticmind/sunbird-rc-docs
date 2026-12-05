@@ -54,9 +54,12 @@ For code and documentation contributions to `sunbird-rc-core`, the [contributing
 
    You can engage using [Discussions](https://github.com/orgs/Sunbird-RC/discussions) for general questions, Ideas & Enhancement suggestions, Show & tell, etc.
 
-   ![GitHub Discussions categories for Sunbird RC](/images/image-139a7471.png)
-
 2. **Create an issue (or a ticket)**
+
+   [New issue](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) offers these choices:
+
+   ![The choices on Sunbird RC's GitHub New issue page: bug report, documentation, feature request, and links to discussions, the docs and security reporting](/images/community/github-new-issue.png)
+
    1. Provide sufficient details i.e. Title, Description, Screenshots, Videos, Environment, etc
    2. Create it in the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/issues/new/choose) by selecting the issue template: Bug report, Feature request or Documentation
    3. Never report a security vulnerability in a public issue; use the **Security → Report a vulnerability** tab on the [sunbird-rc-core repository](https://github.com/Sunbird-RC/sunbird-rc-core/security) instead
