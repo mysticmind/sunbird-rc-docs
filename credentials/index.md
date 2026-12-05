@@ -1,11 +1,11 @@
 ---
 title: "Credentials"
-description: "The Credentials component of Sunbird RC: issue, verify and revoke W3C verifiable credentials from any trusted data source."
+description: "The Credentials component of Sunbird RC: issue, verify and revoke verifiable credentials from any trusted data source."
 ---
 
 # Credentials
 
-Credentials issues, verifies and revokes W3C [verifiable credentials](/help/terminology#verifiable-credential) from a trusted data source. It is made up of the
+Credentials issues, verifies and revokes [verifiable credentials](/help/terminology#verifiable-credential) (W3C JSON-LD and JWT, SD-JWT, and experimental mdoc) from a trusted data source. It is made up of the
 Identity service ([DIDs](/help/terminology#did) and keys, held in HashiCorp [Vault](/help/terminology#vault)), the [Credential Schema](/help/terminology#credential-schema) service and the Credential Issuance
 service, plus the optional [OID4VC service](/help/terminology#oid4vc-service) for standards-based [wallets](/help/terminology#wallet). The current release is
 **{{version:credentials}}**.
@@ -14,7 +14,7 @@ service, plus the optional [OID4VC service](/help/terminology#oid4vc-service) fo
 
 * **On its own**, it issues credentials from data you already hold, in any system: your system calls its APIs. See
   [Issue credentials from your own system](/credentials/guides/issue-from-your-system).
-* **With the [Registry](/registry/)**, the Registry calls it to sign each record as a credential ([Signature V2](/help/terminology#signature-v1-and-v2)).
+* **With the [Registry](/registry/)**, the Registry calls it to sign each record whose schema has a credential template ([Signature V2](/help/terminology#signature-v1-and-v2)).
 
 The Credential Issuance service has no authentication, and the docs' setups turn it off on the others: keep them on a private network that only your systems reach (see
 [Security and privacy](/learn/security-and-privacy#credentials)).

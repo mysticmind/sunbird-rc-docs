@@ -5,9 +5,9 @@ description: "Choose Registry, Credentials or both, and run it with Docker Compo
 
 # Get started
 
-Sunbird RC has two components, **Registry** and **Credentials**, which you can use on their own or together. Both run with Docker Compose, on your machine and on a production server, or on Kubernetes with Helm, at the current releases: Registry {{version:registry}} and Credentials {{version:credentials}}.
+Two components, **Registry** {{version:registry}} and **Credentials** {{version:credentials}}, used on their own or together. Both run with Docker Compose (on your machine or one production server) or on Kubernetes with Helm.
 
-**You need** Docker with Compose v2 (`docker compose version`), plus `curl` and `jq` for the commands, and Python 3.9 or later for the example scripts (nothing to install with it). About 8 GB of memory for the Registry, 2 GB for Credentials alone. The commands in these docs are for bash; in zsh (the macOS default), run `setopt interactivecomments` first, so the comments in pasted commands are ignored, or start `bash`.
+**You need** Docker with Compose v2 (`docker compose version`), `curl` and `jq`, and Python 3.9 or later for the example scripts (standard library only). About 8 GB of memory for the Registry, 2 GB for Credentials alone. The commands work in bash and zsh.
 
 ## Choose your path
 
@@ -19,6 +19,6 @@ Sunbird RC has two components, **Registry** and **Credentials**, which you can u
 
 To issue to and verify from [wallets](/help/terminology#wallet) ([OpenID4VCI](/help/terminology#openid4vci) and [OpenID4VP](/help/terminology#openid4vp)), add the optional [OID4VC service](/help/terminology#oid4vc-service): see [Wallet integration](/credentials/wallets/wallet-integration).
 
-Each setup page ends with its **production** section: HTTPS, [Vault](/help/terminology#vault) as a server, and nothing else exposed. For production across several nodes, or at national scale, use [Kubernetes (Helm)](/use/kubernetes). For sizing, see [Requirements](/use/requirements); if something doesn't start, see [Troubleshooting](/use/troubleshooting).
+Each setup page ends with a **production** section: HTTPS, [Vault](/help/terminology#vault) as a server, nothing else exposed. Across several nodes or at national scale, use [Kubernetes (Helm)](/use/kubernetes). Sizing: [Requirements](/use/requirements). Problems: [Troubleshooting](/use/troubleshooting).
 
 **Already running Sunbird RC?** See [Upgrading](/use/upgrading).

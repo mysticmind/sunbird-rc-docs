@@ -13,8 +13,8 @@ records, with ownership and sign-in, field-level privacy, [consent](/help/termin
 ## Alone or with Credentials
 
 * **On its own**, the Registry needs Postgres and [Keycloak](/help/terminology#keycloak), plus the Claims service for attestation.
-* **With [Credentials](/credentials/)**, it issues a signed [verifiable credential](/help/terminology#verifiable-credential) for each record through the
-  Credentials services ([Signature V2](/help/terminology#signature-v1-and-v2)), and revokes it when the record changes or is deleted.
+* **With [Credentials](/credentials/)**, it issues a signed [verifiable credential](/help/terminology#verifiable-credential) for each record whose schema
+  has a credential template, through the Credentials services ([Signature V2](/help/terminology#signature-v1-and-v2)), and revokes it when the record changes or is deleted.
 
 ## Capabilities
 
