@@ -134,7 +134,7 @@ Not for production: Vault keeps keys in memory, and the trial secrets are in the
 
 Start from the mode's values file, and put your settings in your own values file (`my-values.yaml` below). Each step is one part of the setup; the optional ones say when you need them.
 
-To try an option on the trial first, add your values file after `values-trial.yaml` (`-f values-trial.yaml -f my-values.yaml`). To try your own secrets (the Secrets step), remove the trial and install fresh: its Postgres keeps the trial's password, and the Secrets step creates the namespace. The trial turns the Ingress and the PodDisruptionBudgets off: set `ingress.enabled: true` (and `podDisruptionBudget: true`) in yours to try those.
+To try an option on the trial first, add your values file after the trial's (`-f sunbird-rc/values-<mode>.yaml -f sunbird-rc/values-trial.yaml -f my-values.yaml`). Leave `publicHost` and `publicScheme` out of it: the trial's in-cluster address is the one its pods can reach, and an example's `rc.example.org` isn't. To try your own secrets (the Secrets step), remove the trial and install fresh: its Postgres keeps the trial's password, and the Secrets step creates the namespace. The trial turns the Ingress and the PodDisruptionBudgets off: set `ingress.enabled: true` (and `podDisruptionBudget: true`) in yours to try those.
 
 ::::: steps
 :::: step
@@ -339,7 +339,7 @@ ingress:
 
 With Let's Encrypt, cert-manager proves the host name is yours with an HTTP-01 challenge: Let's Encrypt fetches a token from `http://<publicHost>/.well-known/acme-challenge/...`, which cert-manager serves through your ingress controller. So `publicHost`'s DNS must point at the ingress controller, and port 80 must be reachable from the internet. Try it first with Let's Encrypt's staging server (`https://acme-staging-v02.api.letsencrypt.org/directory`), which has generous rate limits, then switch `server` to production. If port 80 can't be opened, use a [DNS-01 solver](https://cert-manager.io/docs/configuration/acme/dns01/) with your DNS provider instead.
 
-Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks them against that address, so pods must reach it through the ingress too. If TLS ends before the ingress (at a load balancer), leave `certManager` out and set nothing for TLS.
+Keycloak issues tokens for `https://<publicHost>/auth`, and the Registry checks them against that address, so pods must reach it through the ingress too. To try the Ingress and the certificate on the trial, your values file needs only `ingress` (with `enabled: true`, your controller's class and the ClusterIssuer); keep the trial's `publicHost`. The certificate then becomes Ready (`kubectl -n sunbird-rc get certificate`), though without an ingress controller the Ingress gets no address. If TLS ends before the ingress (at a load balancer), leave `certManager` out and set nothing for TLS.
 
 To remove cert-manager later (`helm uninstall` keeps its resource types, so delete those too):
 
@@ -348,7 +348,10 @@ kubectl delete clusterissuer --all
 helm uninstall cert-manager -n cert-manager
 kubectl get crd -o name | grep cert-manager.io | xargs kubectl delete
 kubectl delete namespace cert-manager
+kubectl -n kube-system delete lease cert-manager-controller cert-manager-cainjector-leader-election --ignore-not-found
 ```
+
+The last line removes the two leader-election records cert-manager keeps in `kube-system`.
 ::::
 
 :::: step
@@ -369,7 +372,13 @@ trustedCA:
   key: ca.crt
 ```
 
-At startup, the Registry adds it to a copy of Java's truststore and uses that.
+At startup, the Registry adds it to a copy of Java's truststore and uses that. To confirm, look for "Certificate was added to keystore" in the log of the Registry pod's init container:
+
+```bash
+kubectl -n sunbird-rc logs deploy/registry -c trust-ca
+```
+
+The truststore is only used for HTTPS, so on the trial (plain HTTP) this is as far as it can be checked.
 ::::
 
 :::: step
@@ -380,7 +389,11 @@ keycloak:
   replicas: 2
 ```
 
-With more than one replica, the chart turns on Keycloak's clustering: the pods find each other through a headless Service (`keycloak-cluster`, JGroups `DNS_PING` over TCP) and keep two copies of every session, so a pod can go down without signing anyone out. The chart also adds a PodDisruptionBudget. All replicas share the database.
+With more than one replica, the chart turns on Keycloak's clustering: the pods find each other through a headless Service (`keycloak-cluster`, JGroups `DNS_PING` over TCP) and keep two copies of every session, so a pod can go down without signing anyone out. The chart also adds a PodDisruptionBudget. All replicas share the database. To confirm the pods formed one cluster, look for Infinispan's cluster view in a Keycloak pod's log; it lists every member:
+
+```bash
+kubectl -n sunbird-rc logs deploy/keycloak | grep ISPN000094
+```
 ::::
 
 :::: step
@@ -441,6 +454,17 @@ kubectl -n sunbird-rc create configmap my-schemas --from-file=schemas/ --dry-run
 helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f my-values.yaml --wait
 ```
 :::
+
+To check the new schema on the trial, create a record of it through the gateway's port-forward from Try it, with the `admin-api` token. Ask for the token at `http://localhost:8080/auth`: the trial's Keycloak issues tokens for its `publicHost`, which is what the Registry checks, whatever address you reach it at. For the Student example:
+
+```bash
+TOKEN=$(curl -s http://localhost:8080/auth/realms/sunbird-rc/protocol/openid-connect/token \
+  -d grant_type=client_credentials -d client_id=admin-api -d client_secret=trial-client-secret | jq -r .access_token)
+curl -sS -X POST http://localhost:8080/registry/api/v1/Student -H "Authorization: Bearer $TOKEN" \
+  -H 'Content-Type: application/json' -d '{"name": "Ravi", "phoneNumber": "9000000002", "email": "ravi@example.org", "school": "Example School"}'
+```
+
+The [Registry APIs](/registry/api-reference/registry/using-the-apis) work the same way, with `REGISTRY=http://localhost:8080/registry`.
 
 
 ## Upgrade
