@@ -203,6 +203,7 @@
 }
 .vp-doc .demo-steps-img { display: block; max-width: 100%; max-height: 640px; width: auto; margin: 0 auto; }
 .vp-doc .demo-steps-img[hidden] { display: none; }
+.vp-doc .demo-steps-player { object-fit: contain; background: #000; }
 .demo-steps-nav {
   display: flex;
   flex-wrap: wrap;

@@ -3,7 +3,8 @@
 // Usage in Markdown:
 //   <DemoSteps name="education-1-wallet-setup" :steps="3" label="Education demo, part 1"
 //     video="/media/education-1-wallet-setup.mp4" cues="0,4,12" />
-// Screenshots: public/media/steps/<name>-1.webp, -2.webp, ... With video, "Watch as a video" plays it in place
+// Screenshots: public/media/steps/<name>-1.webp, -2.webp, ... All load with the page (they are small), so
+// stepping never waits for one and the page doesn't shift. With video, "Watch as a video" plays it in place
 // of the screenshot; cues (the second each step starts at) keep the steps and the video in step: the
 // highlighted bullet follows the video, and choosing a step jumps the video there.
 //
@@ -20,6 +21,7 @@ const active = ref(0)
 const alt = ref('')
 const watching = ref(false)
 const player = ref<HTMLVideoElement>()
+const frameBox = ref<{ width: number; height: number } | null>(null)
 const starts = computed(() => (props.cues ?? '').split(',').map((s) => s.trim()).filter(Boolean).map(Number))
 const images = computed(() => Array.from({ length: props.steps }, (_, i) => withBase(`/media/steps/${props.name}-${i + 1}.webp`)))
 
@@ -65,6 +67,9 @@ function onTime() {
   if (i !== active.value) { active.value = i; highlight() }
 }
 function toggleVideo() {
+  // Keep the frame the size of the screenshot, so the page doesn't move when the video replaces it.
+  const img = root.value?.querySelector<HTMLImageElement>('.demo-steps-img:not([hidden])')
+  if (!watching.value && img) frameBox.value = { width: img.offsetWidth, height: img.offsetHeight }
   watching.value = !watching.value
   if (watching.value) {
     nextTick(() => {
@@ -114,7 +119,8 @@ onBeforeUnmount(() => {
       <video
         v-if="watching && video"
         ref="player"
-        class="demo-steps-img"
+        class="demo-steps-img demo-steps-player"
+        :style="frameBox ? { width: `${frameBox.width}px`, height: `${frameBox.height}px` } : undefined"
         :src="withBase(video)"
         :aria-label="label"
         controls
@@ -129,7 +135,6 @@ onBeforeUnmount(() => {
         :src="src"
         :alt="i === active ? alt : ''"
         :hidden="watching || i !== active"
-        :loading="i === 0 ? 'eager' : 'lazy'"
         class="demo-steps-img"
       />
     </div>
