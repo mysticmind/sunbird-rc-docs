@@ -30,7 +30,7 @@ Example registries, and the credentials each can issue:
 
 ## Demo walkthroughs
 
-Reference flows for one domain each, from creating records to issuing and verifying credentials; not production deployments.
+Reference flows for one domain each, from creating records to issuing and verifying credentials; not production deployments. Go through each one at your own pace: pick a step, use the arrows, or click a point beside it. Or watch it as a video; the points follow along.
 
 ### Education
 
@@ -41,28 +41,25 @@ Reference flows for one domain each, from creating records to issuing and verify
 
 **Where the student’s journey begins**
 
-* A brand new [wallet](/help/terminology#wallet) on the student’s phone, with nothing in it yet
-* A PIN binds the wallet to this device, so it can’t be copied elsewhere
-* Fingerprint unlock can be added for faster, everyday access
-* Three registries are ready to issue: School, College, and University
+* A new [wallet](/help/terminology#wallet) on the student’s phone, with nothing in it yet
+* A six-digit PIN, entered twice, secures the wallet; the student enters it every time they share
+* Biometrics can be turned on for faster access, or set up later
 
 == Português (Brasil)
 
-**Onde a jornada do estudante começa ?**
+**Onde começa a jornada do estudante**
 
 * Uma carteira nova no celular do estudante, ainda sem nada dentro
-* Um PIN vincula a carteira a este aparelho, impedindo que seja copiada para outro
-* A digital pode ser adicionada para um desbloqueio mais rápido no dia a dia
-* Três registros prontos para emitir: Escola, Faculdade e Universidade
+* Um PIN de seis dígitos, digitado duas vezes, protege a carteira; o estudante o digita sempre que compartilha
+* A biometria pode ser ativada para um acesso mais rápido, ou configurada depois
 
 == Español
 
-**¿Dónde comienza el recorrido del estudiante?**
+**Dónde comienza el recorrido del estudiante**
 
 * Una billetera nueva en el teléfono del estudiante, todavía vacía
-* Un PIN vincula la billetera a este dispositivo, para que no pueda copiarse a otro
-* Se puede agregar el desbloqueo con huella digital para un acceso más rápido en el día a día
-* Tres registros listos para emitir: Escuela, Instituto y Universidad
+* Un PIN de seis dígitos, ingresado dos veces, protege la billetera; el estudiante lo ingresa cada vez que comparte
+* La biometría se puede activar para un acceso más rápido, o configurar más tarde
 
 :::
 ::::
@@ -70,7 +67,7 @@ Reference flows for one domain each, from creating records to issuing and verify
 :::: column
 &#x20;
 
-<DemoVideo src="/media/education-1-wallet-setup.mp4" label="Education demo, part 1" />
+<DemoSteps name="education-1-wallet-setup" :steps="3" label="Education demo, part 1" video="/media/education-1-wallet-setup.mp4" cues="0,4,12" />
 
 ::::
 :::::
@@ -82,30 +79,33 @@ Reference flows for one domain each, from creating records to issuing and verify
 ::: tabs key:language
 == English
 
-**Credentials that belong to the student**
+**A credential that belongs to the student**
 
-* Each registry issues a digital credential directly to the wallet
-* School, college, and university records now sit in one place
-* The wallet is closed and reopened, and all three credentials are still there
-* No re-downloading, no requesting copies from each institution again
+* The student taps Get a card, picks an institute, Instituto Horizonte, and its Student Credential
+* The student signs in with the institute, so only they can claim the card
+* The student checks every field on the card before accepting it
+* The card is in the wallet
+* Opening it shows who issued it, that it is active, and its details
 
 == Português (Brasil)
 
-**Credenciais que pertencem ao estudante**
+**Uma credencial que pertence ao estudante**
 
-* Cada registro emite uma credencial digital direto para a carteira
-* Os registros da escola, faculdade e universidade ficam em um só lugar
-* A carteira é fechada e reaberta, e as três credenciais continuam lá
-* Sem baixar de novo, sem pedir cópias a cada instituição
+* O estudante toca em Get a card e escolhe uma instituição, o Instituto Horizonte, e sua Student Credential
+* O estudante entra com a conta da instituição, para que só ele possa receber o cartão
+* O estudante confere cada campo do cartão antes de aceitá-lo
+* O cartão está na carteira
+* Ao abri-lo, aparecem quem o emitiu, que está ativo e seus dados
 
 == Español
 
-**Credenciales que pertenecen al estudiante**
+**Una credencial que pertenece al estudiante**
 
-* Cada registro emite una credencial digital directamente a la billetera
-* Los registros de la escuela, el instituto y la universidad quedan en un solo lugar
-* La billetera se cierra y se vuelve a abrir, y las tres credenciales siguen ahí
-* Sin volver a descargar, sin pedir copias a cada institución
+* El estudiante toca Get a card y elige una institución, el Instituto Horizonte, y su Student Credential
+* El estudiante inicia sesión con la institución, para que solo él pueda recibir la tarjeta
+* El estudiante revisa cada campo de la tarjeta antes de aceptarla
+* La tarjeta está en la billetera
+* Al abrirla se ve quién la emitió, que está activa y sus datos
 
 :::
 ::::
@@ -113,7 +113,7 @@ Reference flows for one domain each, from creating records to issuing and verify
 :::: column
 &#x20;
 
-<DemoVideo src="/media/education-2-credentials-issued.mp4" label="Education demo, part 2" />
+<DemoSteps name="education-2-credentials-issued" :steps="5" label="Education demo, part 2" video="/media/education-2-credentials-issued.mp4" cues="0,9,12,22,30" />
 
 ::::
 :::::
@@ -127,28 +127,28 @@ Reference flows for one domain each, from creating records to issuing and verify
 
 **Verified in seconds, with the student’s [consent](/help/terminology#consent)**
 
-* The [verifier](/help/terminology#verifier) displays a QR code requesting the three credentials
-* The student sees exactly what’s being asked for before sharing
+* The [verifier](/help/terminology#verifier) shows a QR code requesting three credentials: school, college and university records, and the student scans it
+* The student sees who is asking and exactly which cards, before sharing
 * One approval sends all three at once
-* The credentials are verified instantly and the result appears on screen
+* The verifier checks them and shows the result: each requirement is met
 
 == Português (Brasil)
 
 **Verificado em segundos, com o consentimento do estudante**
 
-* O verificador exibe um QR code solicitando as três credenciais
-* O estudante vê exatamente o que está sendo pedido antes de compartilhar
+* O verificador exibe um QR code solicitando três credenciais, os registros da escola, da faculdade e da universidade, e o estudante o escaneia
+* O estudante vê quem está pedindo e exatamente quais cartões, antes de compartilhar
 * Uma única aprovação envia as três de uma vez
-* As credenciais são verificadas na hora e o resultado aparece na tela
+* O verificador as confere e mostra o resultado: cada requisito foi cumprido
 
 == Español
 
 **Verificado en segundos, con el consentimiento del estudiante**
 
-* El verificador muestra un código QR que solicita las tres credenciales
-* El estudiante ve exactamente qué se le pide antes de compartir
+* El verificador muestra un código QR que solicita tres credenciales, los registros de la escuela, el instituto y la universidad, y el estudiante lo escanea
+* El estudiante ve quién lo pide y exactamente qué tarjetas, antes de compartir
 * Una sola aprobación envía las tres a la vez
-* Las credenciales se verifican al instante y el resultado aparece en pantalla
+* El verificador las comprueba y muestra el resultado: se cumple cada requisito
 
 :::
 ::::
@@ -156,7 +156,7 @@ Reference flows for one domain each, from creating records to issuing and verify
 :::: column
 &#x20;
 
-<DemoVideo src="/media/education-3-share-by-qr.mp4" label="Education demo, part 3" />
+<DemoSteps name="education-3-share-by-qr" :steps="4" label="Education demo, part 3" video="/media/education-3-share-by-qr.mp4" cues="0,5,19,20" />
 
 ::::
 :::::
@@ -170,28 +170,28 @@ Reference flows for one domain each, from creating records to issuing and verify
 
 **Where the farmer’s journey begins**
 
-* A new wallet on the farmer’s phone, secured with a PIN and biometrics
-* Two registries are ready to issue: the Farmer Registry and the Land Registry
-* The farmer signs in to the Farmer Registry and reviews the card before accepting it
-* A Farmer Identity Credential, with farmer ID, district and category, lands in the wallet
+* A new wallet on the farmer’s phone
+* A six-digit PIN, entered twice, secures the wallet
+* The farmer gives a name for the wallet to greet them by
+* Biometrics are offered on top of the PIN, and the wallet opens, empty
 
 == Português (Brasil)
 
-**Onde a jornada do agricultor começa**
+**Onde começa a jornada do agricultor**
 
-* Uma carteira nova no celular do agricultor, protegida por PIN e biometria
-* Dois registros prontos para emitir: o Registro de Agricultores e o Registro de Terras
-* O agricultor entra no Registro de Agricultores e revisa o cartão antes de aceitá-lo
-* Uma Credencial de Identidade do Agricultor, com ID, distrito e categoria, chega à carteira
+* Uma carteira nova no celular do agricultor
+* Um PIN de seis dígitos, digitado duas vezes, protege a carteira
+* O agricultor informa um nome, para a carteira cumprimentá-lo
+* A biometria é oferecida além do PIN, e a carteira abre, vazia
 
 == Español
 
 **Dónde comienza el recorrido del agricultor**
 
-* Una billetera nueva en el teléfono del agricultor, protegida con PIN y biometría
-* Dos registros listos para emitir: el Registro de Agricultores y el Registro de Tierras
-* El agricultor inicia sesión en el Registro de Agricultores y revisa la tarjeta antes de aceptarla
-* Una Credencial de Identidad del Agricultor, con su ID, distrito y categoría, llega a la billetera
+* Una billetera nueva en el teléfono del agricultor
+* Un PIN de seis dígitos, ingresado dos veces, protege la billetera
+* El agricultor indica un nombre, para que la billetera lo salude
+* Se ofrece la biometría además del PIN, y la billetera se abre, vacía
 
 :::
 ::::
@@ -199,7 +199,7 @@ Reference flows for one domain each, from creating records to issuing and verify
 :::: column
 &#x20;
 
-<DemoVideo src="/media/agriculture-1-farmer-id.mp4" label="Agriculture demo, part 1" />
+<DemoSteps name="agriculture-1-farmer-id" :steps="4" label="Agriculture demo, part 1" video="/media/agriculture-1-farmer-id.mp4" cues="0,4,12,16" />
 
 ::::
 :::::
@@ -211,30 +211,30 @@ Reference flows for one domain each, from creating records to issuing and verify
 ::: tabs key:language
 == English
 
-**One consent, two cards, one loan decision**
+**The farmer’s first card**
 
-* The wallet is closed and reopened, and the farmer identity card is still there
-* The farmer collects a Land Ownership Credential from a second registry, the Land Registry
-* Gramin Bank shows a QR code on a laptop, and the farmer’s phone answers it
-* One consent shares both cards, and the bank shows the farmer is eligible, with the maximum loan worked out
+* The farmer taps Get a card and picks the Agriculture Ministry’s Farmer Profile Credential
+* The farmer signs in with the issuer to claim it
+* The farmer checks the card (farmer and land ids, land certificate, name, address, land area) before accepting it
+* The card is in the wallet
 
 == Português (Brasil)
 
-**Um consentimento, dois cartões, uma decisão de crédito**
+**O primeiro cartão do agricultor**
 
-* A carteira é fechada e reaberta, e o cartão de identidade do agricultor continua lá
-* O agricultor recebe uma Credencial de Propriedade da Terra de um segundo registro, o Registro de Terras
-* O Gramin Bank exibe um QR code em um notebook, e o celular do agricultor responde
-* Um único consentimento compartilha os dois cartões, e o banco mostra que o agricultor é elegível, com o valor máximo do empréstimo calculado
+* O agricultor toca em Get a card e escolhe a Farmer Profile Credential do Ministério da Agricultura
+* O agricultor entra com a conta do emissor para recebê-la
+* O agricultor confere o cartão (IDs do agricultor e da terra, certificado da terra, nome, endereço, área) antes de aceitá-lo
+* O cartão está na carteira
 
 == Español
 
-**Un consentimiento, dos tarjetas, una decisión de crédito**
+**La primera tarjeta del agricultor**
 
-* La billetera se cierra y se vuelve a abrir, y la tarjeta de identidad del agricultor sigue ahí
-* El agricultor recibe una Credencial de Propiedad de la Tierra de un segundo registro, el Registro de Tierras
-* Gramin Bank muestra un código QR en una computadora portátil, y el teléfono del agricultor lo responde
-* Un solo consentimiento comparte ambas tarjetas, y el banco muestra que el agricultor es elegible, con el monto máximo del préstamo calculado
+* El agricultor toca Get a card y elige la Farmer Profile Credential del Ministerio de Agricultura
+* El agricultor inicia sesión con el emisor para recibirla
+* El agricultor revisa la tarjeta (ID del agricultor y de la tierra, certificado de la tierra, nombre, dirección, superficie) antes de aceptarla
+* La tarjeta está en la billetera
 
 :::
 ::::
@@ -242,7 +242,7 @@ Reference flows for one domain each, from creating records to issuing and verify
 :::: column
 &#x20;
 
-<DemoVideo src="/media/agriculture-2-land-record-and-loan.mp4" label="Agriculture demo, part 2" />
+<DemoSteps name="agriculture-2-land-record-and-loan" :steps="4" label="Agriculture demo, part 2" video="/media/agriculture-2-land-record-and-loan.mp4" cues="0,10,12,26" />
 
 ::::
 :::::
@@ -256,28 +256,31 @@ Reference flows for one domain each, from creating records to issuing and verify
 
 **The same check, different outcomes**
 
-* The Farm Credit app on the same phone asks the wallet directly, with no QR code
-* The bank asks for only six facts, not the farmer’s National ID, name or size of holding
-* A second farmer passes every cryptographic check but is refused, because the land is not actively owned
-* Two genuine cards that don’t belong together are refused, even though every check passes
+* Gramin Bank’s Farm Credit app, on the same phone, asks the wallet directly, with no QR code; the farmer reviews the request and confirms with the PIN
+* The bank gets only six facts from the farmer identity and land ownership cards, not the National ID, name or size of holding, and shows the farmer is eligible, with the maximum loan worked out
+* A second farmer, whose land card says the ownership is inactive, passes every cryptographic check but is refused
+* Two genuine cards that name different farmers are refused together, even though every check passes
+* A farmer who stops sharing gives the bank nothing, and the bank says no data was shared
 
 == Português (Brasil)
 
 **A mesma verificação, resultados diferentes**
 
-* O app Farm Credit, no mesmo celular, pede os dados direto à carteira, sem QR code
-* O banco pede apenas seis informações, e não o documento nacional, o nome ou o tamanho da propriedade
-* Um segundo agricultor passa em todas as verificações criptográficas, mas é recusado, porque a terra não está com posse ativa
-* Dois cartões legítimos que não combinam entre si são recusados, mesmo com todas as verificações aprovadas
+* O app Farm Credit, do Gramin Bank, no mesmo celular, pede os dados direto à carteira, sem QR code; o agricultor revisa o pedido e confirma com o PIN
+* O banco recebe apenas seis informações dos cartões de identidade do agricultor e de propriedade da terra, e não o documento nacional, o nome ou o tamanho da propriedade, e mostra que o agricultor é elegível, com o valor máximo do empréstimo calculado
+* Um segundo agricultor, cujo cartão da terra indica posse inativa, passa em todas as verificações criptográficas, mas é recusado
+* Dois cartões legítimos que nomeiam agricultores diferentes são recusados juntos, mesmo com todas as verificações aprovadas
+* Um agricultor que interrompe o compartilhamento não entrega nada ao banco, e o banco informa que nenhum dado foi compartilhado
 
 == Español
 
 **La misma verificación, resultados distintos**
 
-* La app Farm Credit, en el mismo teléfono, le pide los datos directamente a la billetera, sin código QR
-* El banco pide solo seis datos, no el documento nacional, el nombre ni el tamaño de la propiedad
-* Un segundo agricultor pasa todas las verificaciones criptográficas, pero es rechazado, porque la tierra no tiene propiedad activa
-* Dos tarjetas auténticas que no corresponden entre sí son rechazadas, aunque se cumplan todas las verificaciones
+* La app Farm Credit, de Gramin Bank, en el mismo teléfono, le pide los datos directamente a la billetera, sin código QR; el agricultor revisa la solicitud y confirma con el PIN
+* El banco recibe solo seis datos de las tarjetas de identidad del agricultor y de propiedad de la tierra, no el documento nacional, el nombre ni el tamaño de la propiedad, y muestra que el agricultor es elegible, con el monto máximo del préstamo calculado
+* Un segundo agricultor, cuya tarjeta de la tierra indica propiedad inactiva, pasa todas las verificaciones criptográficas, pero es rechazado
+* Dos tarjetas auténticas que nombran a agricultores distintos son rechazadas juntas, aunque se cumplan todas las verificaciones
+* Un agricultor que deja de compartir no le entrega nada al banco, y el banco indica que no se compartió ningún dato
 
 :::
 ::::
@@ -285,14 +288,14 @@ Reference flows for one domain each, from creating records to issuing and verify
 :::: column
 &#x20;
 
-<DemoVideo src="/media/agriculture-3-in-app-sharing-and-checks.mp4" label="Agriculture demo, part 3" />
+<DemoSteps name="agriculture-3-in-app-sharing-and-checks" :steps="5" label="Agriculture demo, part 3" video="/media/agriculture-3-in-app-sharing-and-checks.mp4" cues="0,19,24,37,50" />
 
 ::::
 :::::
 
 ### Presentation
 
-<DemoVideo src="/media/use-cases-presentation.mp4" label="Use cases presentation" controls />
+<DemoSteps name="use-cases-presentation" :steps="5" label="Use cases presentation" video="/media/use-cases-presentation.mp4" cues="0,3,15,18,21" />
 
 :::: tabs
 == English

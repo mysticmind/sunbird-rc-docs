@@ -188,6 +188,88 @@
 }
 
 
+/* Demo walkthroughs (DemoSteps): one screenshot per step, step buttons, and the numbered bullets beside them */
+.vp-doc figure.demo-steps {
+  margin: 16px 0;
+  text-align: center;
+}
+.demo-steps-frame {
+  display: inline-block;
+  max-width: 100%;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  overflow: hidden;
+  line-height: 0;
+}
+.vp-doc .demo-steps-img { display: block; max-width: 100%; max-height: 640px; width: auto; margin: 0 auto; }
+.vp-doc .demo-steps-img[hidden] { display: none; }
+.demo-steps-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.demo-steps-dot,
+.demo-steps-arrow {
+  min-width: 30px;
+  height: 30px;
+  padding: 0 6px;
+  border-radius: 15px;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo-steps-arrow { font-size: 20px; line-height: 1; color: var(--vp-c-text-1); }
+.demo-steps-dot:hover, .demo-steps-arrow:hover { color: var(--vp-c-brand-1); }
+.demo-steps-dot.active { background: var(--vp-c-brand-1); color: var(--vp-c-white); }
+.demo-steps-dot:focus-visible, .demo-steps-arrow:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 2px; }
+.vp-doc .demo-steps-video { margin-top: 6px; font-size: 13px; }
+.demo-steps-toggle {
+  color: var(--vp-c-brand-1);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.demo-steps-toggle:hover { color: var(--vp-c-brand-2); }
+.vp-doc .rc-stepped .plugin-tabs--content > ul {
+  list-style: none;
+  padding-left: 0;
+}
+.vp-doc .rc-stepped .plugin-tabs--content > ul > li {
+  position: relative;
+  margin: 2px 0;
+  padding: 4px 8px 4px 38px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+.vp-doc .rc-stepped .plugin-tabs--content > ul > li::before {
+  content: attr(data-step);
+  position: absolute;
+  left: 8px;
+  top: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--vp-c-default-soft);
+  color: var(--vp-c-text-2);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+.vp-doc .rc-stepped .plugin-tabs--content > ul > li:hover { background: var(--vp-c-default-soft); }
+.vp-doc .rc-stepped .plugin-tabs--content > ul > li.rc-step-active { background: var(--vp-c-brand-soft); }
+.vp-doc .rc-stepped .plugin-tabs--content > ul > li.rc-step-active::before {
+  background: var(--vp-c-brand-1);
+  color: var(--vp-c-white);
+}
+
 /* Footer links: underline on hover only, so the three links read cleanly */
 .VPFooter .container .message a,
 .VPFooter .container .copyright a {

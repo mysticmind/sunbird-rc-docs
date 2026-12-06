@@ -17,6 +17,7 @@ import CoreVerbs from './components/CoreVerbs.vue'
 import VcUseCases from './components/VcUseCases.vue'
 import YouTube from './components/YouTube.vue'
 import DemoVideo from './components/DemoVideo.vue'
+import DemoSteps from './components/DemoSteps.vue'
 import NewsletterBox from './components/NewsletterBox.vue'
 import DiagramKey from './components/DiagramKey.vue'
 import CopyOrDownloadAsMarkdownButtons from 'vitepress-plugin-llms/vitepress-components/CopyOrDownloadAsMarkdownButtons.vue'
@@ -94,6 +95,7 @@ export default {
     app.component('VcUseCases', VcUseCases)
     app.component('YouTube', YouTube)
     app.component('DemoVideo', DemoVideo)
+    app.component('DemoSteps', DemoSteps)
     app.component('NewsletterBox', NewsletterBox)
     app.component('DiagramKey', DiagramKey)
     app.component('CopyOrDownloadAsMarkdownButtons', CopyOrDownloadAsMarkdownButtons)
