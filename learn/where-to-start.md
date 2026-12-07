@@ -1,38 +1,39 @@
 ---
 title: "Where to start"
-description: "A short reading path for each role: programme managers, architects, developers, DevOps engineers, wallet integrators and existing adopters."
+description: "A short reading path for each audience: decision-makers and programme owners, architects and implementation teams, and developers and technology teams."
 ---
 
 # Where to start
 
-A short path through the docs for each role, in the order to read it. Each one goes from understanding Sunbird RC to running it; follow yours, or start with [Get started](/use/getting-started) if you want it running first.
+A short path through the docs for each audience, in the order to read it. Want to see it working first? Try the [presentation sandbox and demos](/learn/use-cases#demo-walkthroughs), or [run it yourself](/use/getting-started).
 
 New to the terms (issuer, holder, DID, attestation, OpenID4VCI)? The [Glossary](/help/terminology) explains each, and pages link a term there the first time they use it.
 
-## Programme manager
+## Decision-makers and programme owners
 
 Decide whether Sunbird RC fits your programme.
 
-1. [Why Sunbird RC](/learn/overview#why-sunbird-rc): the problems it solves. New to the ideas? [Registries explained](/learn/registries) and [Verifiable credentials explained](/learn/verifiable-credentials) cover the basics.
-2. [Core capabilities](/learn/core-capabilities): what Registry and Credentials do, and the status of each capability.
-3. [Use cases](/learn/use-cases): where it applies, with demo walkthroughs.
-4. [Security and privacy](/learn/security-and-privacy): how data and keys are protected, and what stays your responsibility.
-5. [Tested setups](/learn/tested-setups): which setups were tested, and what wasn't.
-6. [Adopters](/learn/adopters): who runs it today.
-7. [Roadmap](/learn/roadmap): what comes next.
+1. [Overview](/learn/overview): what it enables, and how you can adopt it one step at a time. New to the ideas? [Registries explained](/learn/registries) and [Verifiable credentials explained](/learn/verifiable-credentials) cover the basics.
+2. [Use cases](/learn/use-cases) and [Adopters](/learn/adopters): where it applies, demo walkthroughs, and who runs it today.
+3. [Core capabilities](/learn/core-capabilities): what Registry and Credentials do, and the status of each capability.
+4. [What you get and what you build](/learn/what-you-get-and-what-you-build): what Sunbird RC covers, and what your programme still needs.
+5. [Security and privacy](/learn/security-and-privacy): how data and keys are protected, and what stays your responsibility.
+6. [Roadmap](/learn/roadmap): what comes next.
 
-## Technical architect
+## Architects and implementation teams
 
-Evaluate how Sunbird RC fits your systems and standards.
+Design how Sunbird RC fits your systems, then run it.
 
-1. [Overview](/learn/overview) and [How it works](/learn/how-it-works): the components and the flows between them.
-2. [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture): the services, and what each needs.
-3. [Standards and interoperability](/learn/standards-and-interoperability): the formats, proofs, DIDs and wallet protocols it implements, and what it doesn't.
-4. [What you get and what you build](/learn/what-you-get-and-what-you-build): where Sunbird RC stops and your work starts.
-5. [Security and privacy](/learn/security-and-privacy): authentication, keys, consent and their limits.
-6. [Requirements](/use/requirements): software versions and sizing.
+1. [How it works](/learn/how-it-works), then the [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture): the services, the flows between them, and what each needs.
+2. [Standards and interoperability](/learn/standards-and-interoperability): the formats, proofs, DIDs and wallet protocols it implements, and what it doesn't.
+3. [What you get and what you build](/learn/what-you-get-and-what-you-build) and [Security and privacy](/learn/security-and-privacy): where Sunbird RC stops and your work starts.
+4. [Get started](/use/getting-started): which setup you need. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/docker-compose#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/use/kubernetes).
+5. [Requirements](/use/requirements) and [Tested setups](/learn/tested-setups): sizing, and what was tested and what wasn't.
+6. Operate: [Environment variables](/registry/configure/environment-variables), [Backup and restore](/registry/configure/backup-and-restore) and [Troubleshooting](/use/troubleshooting).
 
-## Developer
+**Already running Sunbird RC?** See [What's new](/use/releases) for Registry {{version:registry}} and Credentials {{version:credentials}}, then [Upgrading](/use/upgrading).
+
+## Developers and technology teams
 
 Build on the APIs.
 
@@ -50,30 +51,10 @@ Build on the APIs.
 2. [Credentials APIs](/credentials/api-reference/credential-issuance-apis): issuing, and the [schema](/credentials/api-reference/credential-schema-apis) and [identity](/credentials/api-reference/identity-service-apis) APIs.
 3. [Standards and interoperability](/learn/standards-and-interoperability): choosing a credential format.
 
-## DevOps engineer
+**With wallets**: issue to wallets and verify what they present.
 
-Run Sunbird RC, locally and in production.
+1. Run the OID4VC service: the `oid4vc` profile of the [Credentials](/credentials/install/docker-compose) or [Registry](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp) setup.
+2. [Wallet integration](/credentials/wallets/wallet-integration): the issuer and verifier flows, the compatibility flags, and the [wallets tested so far](/learn/standards-and-interoperability#wallets-tested).
+3. The [OID4VC service API](/credentials/api-reference/oid4vc-service-api): every request, step by step.
 
-1. [Get started](/use/getting-started): which setup you need.
-2. The Docker Compose setup for the [Registry](/registry/install/docker-compose) or [Credentials](/credentials/install/docker-compose).
-3. Production: on one server, the Docker Compose [Registry](/registry/install/docker-compose#production) or [Credentials](/credentials/install/docker-compose#production) section; across several nodes or at national scale, [Kubernetes (Helm)](/use/kubernetes).
-4. [Requirements](/use/requirements#typical-production-requirements): sizing, and [Tested setups](/learn/tested-setups) for what was tested and what wasn't.
-5. [Backup and restore](/registry/configure/backup-and-restore) and [Environment variables](/registry/configure/environment-variables).
-6. [Troubleshooting](/use/troubleshooting): health checks and the common fixes.
-
-## Wallet and verifier integrator
-
-Issue credentials to wallets, and verify what they present.
-
-1. [Standards and interoperability](/learn/standards-and-interoperability#wallet-protocols): the OpenID4VCI and OpenID4VP profile Sunbird RC implements, and the [wallets tested so far](/learn/standards-and-interoperability#wallets-tested).
-2. Run the OID4VC service: the `oid4vc` profile of the [Credentials](/credentials/install/docker-compose) or [Registry](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp) setup.
-3. [Wallet integration](/credentials/wallets/wallet-integration): the issuer and verifier flows, how the OID4VC service works, and the compatibility flags.
-4. The [OID4VC service API](/credentials/api-reference/oid4vc-service-api): every request, step by step.
-
-## Already running Sunbird RC
-
-Move to the current releases: Registry {{version:registry}} and Credentials {{version:credentials}}.
-
-1. [What's new](/use/releases): the latest releases, and which work together.
-2. [Upgrading](/use/upgrading): what changed, compatibility and the upgrade steps.
-3. The release notes: [Registry](/registry/releases) and [Credentials](/credentials/releases).
+For complete applications to learn from, see the [reference implementations](https://github.com/Sunbird-RC/sunbird-rc-reference-implementations).

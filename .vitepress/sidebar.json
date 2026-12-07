@@ -28,6 +28,19 @@
         ]
       },
       {
+        "text": "See it in action",
+        "items": [
+          {
+            "text": "Use cases and demos",
+            "link": "/learn/use-cases"
+          },
+          {
+            "text": "Adopters",
+            "link": "/learn/adopters"
+          }
+        ]
+      },
+      {
         "text": "Evaluate",
         "items": [
           {
@@ -49,14 +62,6 @@
           {
             "text": "Tested setups",
             "link": "/learn/tested-setups"
-          },
-          {
-            "text": "Use cases",
-            "link": "/learn/use-cases"
-          },
-          {
-            "text": "Adopters",
-            "link": "/learn/adopters"
           },
           {
             "text": "Roadmap",

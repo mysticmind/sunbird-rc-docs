@@ -48,8 +48,8 @@ each file by what it shows, in lowercase with hyphens, grouped in a folder by wh
 
 | Path | Contents |
 | --- | --- |
-| `index.md` | The home page: one card per role ("Choose your path"), each linking to its reading path on `learn/where-to-start.md`, then the intro and "Why Sunbird RC" |
-| `learn/`, `use/`, `community/`, `help/` | Learn ("Where to start", then Understand: Overview, How it works and the two primers; and Evaluate: capabilities, standards, what you get, security and privacy, tested setups, use cases, adopters, Roadmap), Get started (`use/`: Get started, Requirements, Kubernetes with Helm, Upgrading, Troubleshooting, What's new), Community, and Reference (`help/`: FAQs, Glossary, attributions) |
+| `index.md` | The home page: the DPG positioning, one card per audience (decision-makers, architects and implementation teams, developers), each linking to its reading path on `learn/where-to-start.md`, then what it enables, adopting at your own pace, and "See it in action" (sandbox, demos, reference implementations, adopters) |
+| `learn/`, `use/`, `community/`, `help/` | Learn ("Where to start", then Understand: Overview, How it works and the two primers; See it in action: use cases and demos, adopters; and Evaluate: capabilities, standards, what you get, security and privacy, tested setups, Roadmap), Get started (`use/`: Get started, Requirements, Kubernetes with Helm, Upgrading, Troubleshooting, What's new), Community, and Reference (`help/`: FAQs, Glossary, attributions) |
 | `registry/` | Everything for the Registry: `index.md` (the landing page: what it is, its capabilities, and links to set up, integrate and operate), `architecture/`, `install/` (Docker Compose), `schemas/` (with attestation policies and existing data stores), `configure/`, `identity/`, `develop/`, `api-reference/`, `releases/` |
 | `credentials/` | Everything for Credentials: `index.md` (the landing page), `architecture/`, `install/` (Docker Compose), `guides/`, `wallets/`, `develop/`, `api-reference/`, `releases/` |
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
