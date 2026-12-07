@@ -32,7 +32,7 @@ const svg = (name: string, size = 18) => icon(name, size)
         <div class="wf-panel">
           <div class="wf-node"><span class="wf-icon" v-html="svg('database')" /><span>Or your own system<small>Through the API</small></span></div>
           <div class="wf-step"><span class="wf-arrow" v-html="svg('arrowDown', 16)" /></div>
-          <div class="wf-node wf-key"><span class="wf-icon" v-html="svg('award')" /><span>Issue a signed VC<small>JSON-LD, JWT or SD-JWT</small></span></div>
+          <div class="wf-node wf-key"><span class="wf-icon" v-html="svg('award')" /><span>Issue a signed VC<small><span class="wf-nowrap">JSON-LD</span>, JWT or <span class="wf-nowrap">SD-JWT</span></small></span></div>
         </div>
       </section>
 
@@ -72,7 +72,7 @@ const svg = (name: string, size = 18) => icon(name, size)
 .wf-wrap { container-type: inline-size; margin: 24px 0 8px; }
 .wf {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 60px minmax(0, 1fr) 60px minmax(0, 1fr) 60px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr) 56px minmax(0, 1fr) 56px minmax(0, 1fr);
   align-items: stretch;
 }
 
@@ -122,7 +122,7 @@ const svg = (name: string, size = 18) => icon(name, size)
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 16px 8px;
+  padding: 16px 6px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 10px;
   background: var(--vp-c-bg);
@@ -158,6 +158,7 @@ const svg = (name: string, size = 18) => icon(name, size)
 
 .wf-step { display: flex; align-items: center; gap: 6px; }
 .wf-arrow { color: var(--vp-c-text-3); }
+.wf-nowrap { white-space: nowrap; }
 
 /* Labelled arrow between columns */
 .wf-gutter {
@@ -166,7 +167,7 @@ const svg = (name: string, size = 18) => icon(name, size)
   align-items: center;
   justify-content: center;
   gap: 4px;
-  padding: 58px 2px 0; /* clear the header bands, so the arrow points at the panels */
+  padding: 58px 0 0; /* clear the header bands, so the arrow points at the panels */
 }
 .wf-tag {
   font-size: 11.5px;
@@ -190,6 +191,15 @@ const svg = (name: string, size = 18) => icon(name, size)
 }
 .wf-swatch { width: 14px; height: 10px; border: 1.5px solid #a84a2a; border-radius: 3px; background: #a84a2a; }
 .wf-swatch-out { margin-left: 10px; background: transparent; }
+
+/* Wide screens, where the page outline sits on the right: let the diagram reach a little past the text column on
+   both sides, into the empty margins, so the four columns have more room */
+@media (min-width: 1280px) {
+  .wf-wrap { margin-inline: -32px; }
+}
+@media (min-width: 1440px) {
+  .wf-wrap { margin-inline: -64px; }
+}
 
 /* Narrow spaces (phones, or a narrow text column): the columns stack and the arrows point down */
 @container (max-width: 639px) {
