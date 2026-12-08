@@ -20,7 +20,7 @@ Sunbird RC schemas are JSON Schema (draft-07) documents, extended with `_osConfi
 | `enableLogin` | Default `true`: create owner accounts from `ownershipAttributes` |
 | `enableSearch` | Default `true`: `false` blocks the search API for this entity |
 | `attestationPolicies` | List of attestation policies (see [Attestation policies](#attestation-policies)) |
-| `credentialTemplate` | W3C VC template for signing records: inline object or a string |
+| `credentialTemplate` | W3C VC template for signing records: inline object or a string. Its `@context` sets the data model version. Its `credentialSubject` needs an `id`, or creating a record fails; `{{osid}}` is empty when a record is created, so build the id from another field, such as `mailto:{{email}}` |
 | `certificateTemplates` | Visual-certificate templates by key, e.g. `svg` (`http`/`https` or `minio://` URLs) |
 | `privateFieldConfig` / `internalFieldConfig` | How private/internal fields appear in emitted events: `NONE` (dropped, default), `MASK`, `HASH`, `HASH_MASK`, `FULL` |
 | `uniqueIdentifierFields` | Auto-generated formatted IDs (see [Generated IDs](#generated-ids)) |

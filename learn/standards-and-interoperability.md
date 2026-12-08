@@ -23,6 +23,24 @@ The open standards Sunbird RC implements, how far, and what it doesn't. Checked 
 | Identity and access | OAuth 2.0 and OpenID Connect bearer tokens; [Keycloak](/help/terminology#keycloak) by default, other providers through a plug-in (experimental) | |
 | Other | | Blockchain anchoring, DIDComm, a holder wallet (see [What you get and what you build](/learn/what-you-get-and-what-you-build)) |
 
+## Specification compliance
+
+Each specification, its standing, and how far Sunbird RC follows it. Where Sunbird RC uses an earlier draft, verifiers and wallets built only for the current standard won't accept that part.
+
+| Specification | Standing | Sunbird RC |
+| --- | --- | --- |
+| [W3C VC Data Model v2.0](https://www.w3.org/TR/vc-data-model-2.0/) | W3C Recommendation, May 2025 | Supported: the v2 context, `validFrom` and `validUntil`, and `EnvelopedVerifiableCredential` around the JWT formats |
+| [W3C VC Data Model v1.1](https://www.w3.org/TR/vc-data-model-1.1/) | W3C Recommendation, March 2022 | Supported. The Registry's sample templates use it, and `jwt_vc_json` follows its JWT encoding (a `vc` claim) |
+| [W3C VC Data Integrity 1.0](https://www.w3.org/TR/vc-data-integrity/), [EdDSA Cryptosuites v1.0](https://www.w3.org/TR/vc-di-eddsa/) | W3C Recommendations, May 2025 | Not supported. `ldp_vc` proofs use Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018, earlier Credentials Community Group (CCG) suites |
+| [W3C Bitstring Status List v1.0](https://www.w3.org/TR/vc-bitstring-status-list/) | W3C Recommendation, May 2025 | Not supported. The status list is RevocationList2020, the CCG draft it replaces, and doesn't work in v2.1.0.1 |
+| [W3C VC JOSE COSE](https://www.w3.org/TR/vc-jose-cose/) | W3C Recommendation, October 2026 | Not supported. `jwt_vc_json` wraps the credential in a `vc` claim; this standard signs the credential itself |
+| [W3C VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) | W3C Candidate Recommendation Draft, February 2025 | Not this specification. Credential schemas use its earlier CCG draft (`type: https://w3c-ccg.github.io/vc-json-schemas/`), not its `JsonSchema` or `JsonSchemaCredential` |
+| [W3C DID v1.0](https://www.w3.org/TR/did-core/) | W3C Recommendation, July 2022 | Supported for DID documents. `did:rcw` is not a registered method and resolves only in the deployment that made it |
+| [W3C Controlled Identifiers v1.0](https://www.w3.org/TR/cid-1.0/) | W3C Recommendation, May 2025 | Not supported: no Multikey. Keys are Ed25519VerificationKey2020 and 2018, RsaVerificationKey2018 and JsonWebKey2020 |
+| [OpenID4VCI 1.0](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html) | OpenID Final Specification | Partly: a mix of draft and 1.0 shapes (see [Issuance](#issuance-openid4vci)) |
+| [OpenID4VP 1.0](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) | OpenID Final Specification | Partly: DCQL and `direct_post` (see [Presentation](#presentation-openid4vp)) |
+| [IETF SD-JWT VC](https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/) | IETF Internet-Draft | Issued under the earlier drafts' name, `vc+sd-jwt` (see [Formats and proofs](#formats-and-proofs)) |
+
 ## Verifiable credentials
 
 ### Data model
@@ -62,7 +80,7 @@ Only `rcw` and `web` produce working DIDs: the Identity service accepts any meth
 ## Schemas
 
 * **Registry** schemas are JSON Schema (validated as draft-07), with Sunbird RC's `_osConfig` extensions for privacy, ownership, [attestation](/help/terminology#attestation) and more. See [Schemas](/registry/schemas/creating-your-own-schemas).
-* **[Credential schemas](/help/terminology#credential-schema)** wrap a JSON Schema (2019-09) in the W3C Credentials Community Group [VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) 2.0 envelope, with versions and a status (draft, published, deprecated, revoked). The status is not checked when issuing, so a draft or revoked schema can still be used. See [Credential Schema](/credentials/architecture/technical-specification#credential-schema).
+* **[Credential schemas](/help/terminology#credential-schema)** wrap a JSON Schema (2019-09) in the W3C Credentials Community Group's VC JSON Schema 2.0 envelope (an earlier draft, not the [W3C VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) specification), with versions and a status (draft, published, deprecated, revoked). The status is not checked when issuing, so a draft or revoked schema can still be used. See [Credential Schema](/credentials/architecture/technical-specification#credential-schema).
 
 ## Revocation and status
 

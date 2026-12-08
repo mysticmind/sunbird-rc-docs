@@ -82,7 +82,7 @@ Create it once and keep the DID: every credential you issue names it. `rcw` DIDs
 ::: step
 ### 2. Create a credential schema
 
-The schema says what a credential of this kind contains: a JSON Schema for `credentialSubject`, wrapped in the [VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) envelope.
+The schema says what a credential of this kind contains: a JSON Schema for `credentialSubject`, wrapped in a VC JSON Schema envelope (the W3C Credentials Community Group's draft; see [Specification compliance](/learn/standards-and-interoperability#specification-compliance)).
 
 <<< @/deploy/compose/credentials/try.py#schema{python}
 

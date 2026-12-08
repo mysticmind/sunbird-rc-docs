@@ -26,7 +26,7 @@ Both contexts are bundled in the Credential Issuance and Identity services, so s
 
 ## Credential Schema
 
-Schemas are stored as JSON documents combining metadata (the [VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) envelope) with an embedded JSON Schema (2019-09) for the credential subject. A create request (`POST /credential-schema`):
+Schemas are stored as JSON documents combining metadata (the W3C Credentials Community Group's VC JSON Schema envelope, an earlier draft of [W3C VC JSON Schema](https://www.w3.org/TR/vc-json-schema/)) with an embedded JSON Schema (2019-09) for the credential subject. A create request (`POST /credential-schema`):
 
 ```json
 {
