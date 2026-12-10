@@ -1,10 +1,9 @@
 // Adds a new Registry or Credentials release to the docs: the mechanical part. Writing the release notes is left to a
 // person, from the commit list this puts in them; the build fails until they are finished (see release-todo below).
 //
-//   npm run new-release -- credentials v2.1.0.2              a Credentials-only release
-//   npm run new-release -- registry v2.1.1                   a Registry-only release
-//   npm run new-release -- both v2.2.0                       a release of both
-//   ... --registry v2.1.0         the Registry release a Credentials-only release runs with (default: the current one)
+//   npm run new-release -- both v2.2.0                       a release of Registry and Credentials
+//   npm run new-release -- registry|credentials <version>    a release of one of them
+//   ... --registry <version>      the Registry release a Credentials release runs with (default: the current one)
 //   ... --core ../sunbird-rc-core use a local checkout of sunbird-rc-core instead of cloning it
 //   ... --api-docs                also regenerate the API reference (npm run api-docs; needs Docker), and list the
 //                                 fields and operations that are new, for x-since tags
@@ -47,7 +46,7 @@ function fail(message) {
   process.exit(1)
 }
 if (!['registry', 'credentials', 'both'].includes(which) || !VERSION.test(version ?? '')) {
-  fail('usage: npm run new-release -- <registry|credentials|both> <vX.Y.Z or vX.Y.Z.N> [--registry vX.Y.Z] [--core <path>] [--api-docs] [--dry-run]')
+  fail('usage: npm run new-release -- <registry|credentials|both> <vX.Y.Z> [--registry vX.Y.Z] [--core <path>] [--api-docs] [--dry-run]')
 }
 const products = which === 'both' ? ['registry', 'credentials'] : [which]
 

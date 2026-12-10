@@ -16,7 +16,7 @@ const BRANCH = 'main'
 
 // The current Registry and Credentials releases, from "current" in versions.json. They give the release announcement
 // on the home page: one row for both, linking to the releases overview on this site (a release does not always have a
-// GitHub release, such as Credentials v2.1.0.1), and "Sunbird RC vX is out" when both have the same version. For a new release, change versions.json and add its release notes page.
+// GitHub release), and "Sunbird RC vX is out" when both have the same version. For a new release, change versions.json and add its release notes page.
 // Set SHOW_RELEASES to false to show none of this.
 const SHOW_RELEASES = true
 const RELEASES = SHOW_RELEASES

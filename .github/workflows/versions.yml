@@ -1,5 +1,5 @@
 # Once a week, check .vitepress/versions.json against GHCR and sunbird-rc-core. A release does not always get a
-# GitHub release (Credentials v2.1.0.1 had none), so this is how a new release, or an image tag the docs point to that
+# GitHub release, so this is how a new release, or an image tag the docs point to that
 # has gone, reaches the docs. When the check fails, open an issue with its output, or comment on the open one.
 name: Check versions
 

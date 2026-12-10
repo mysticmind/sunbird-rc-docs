@@ -78,7 +78,7 @@ no form for something (a video, a redrawn diagram), use a component. On top of s
 | Two columns | `:::: columns` wrapping two `::: column` blocks |
 | Link card | `::: card` around a single link |
 | API operation | `<ApiOperation spec="issue-api" path="/credentials/issue" method="post" />`, from the spec in `openapi/`. It shows the parameters, body, responses and a curl example, with the base address and token as shell variables (`$REGISTRY`, `$TOKEN`). Add `variant="..."` for an endpoint documented more than once (see the spec's `x-variants`) |
-| API version | `<ApiVersion spec="identity-api" />` under the title of every page with `<ApiOperation>`, naming the specs the page uses (`spec="registry-api,keycloak-api"` for several). It shows the release the page documents ("Documents Credentials v2.1.0.1"), linking to its release notes (see "API reference") |
+| API version | `<ApiVersion spec="identity-api" />` under the title of every page with `<ApiOperation>`, naming the specs the page uses (`spec="registry-api,keycloak-api"` for several). It shows the release the page documents ("Documents Credentials v2.1.0"), linking to its release notes (see "API reference") |
 | YouTube video | `<YouTube id="HsQK5uSUnDk" title="What is Sunbird RC?" />` |
 | Demo recording (plays like a GIF) | `<DemoVideo src="/media/demo.mp4" label="What it shows" />` |
 | Demo walkthrough, stepped by the reader | `<DemoSteps name="education-1-wallet-setup" :steps="3" label="Education demo, part 1" video="/media/education-1-wallet-setup.mp4" cues="0,4,12" />`, with screenshots in `public/media/steps/<name>-1.webp` onwards. "Watch as a video" plays the video in place; `cues` (the second each step starts at) keep the highlighted step following it. Put it beside (in columns) or just before language tabs with one bullet per step: the current step's bullet is highlighted, and clicking a bullet shows its step |
@@ -145,19 +145,18 @@ const ANNOUNCEMENTS = [
 Remove an entry when it is no longer news. An empty list (`[]`) shows nothing and leaves no gap.
 
 The first announcement is the release announcement, one row built from the current releases in
-`.vitepress/versions.json`: "Sunbird RC v2.2.0 is out." when Registry and Credentials have the same version, or
-"Latest releases: Registry v2.1.0 · Credentials v2.1.0.1" when they differ. It links to the releases overview
+`.vitepress/versions.json`: "Sunbird RC v2.1.0 is out." when Registry and Credentials have the same version, as
+they do now, or "Latest releases: Registry … · Credentials …" when they differ. It links to the releases overview
 (`use/releases.md`). For a new release, update `versions.json` (see "Releases") and the announcement follows.
 
 ## Releases
 
-Registry and Credentials are two products released from one repository, `sunbird-rc-core`, on one version line. A
-full release (`v2.1.0`) covers both. A patch release covers only the product it changes, and gets a fourth number
-(Credentials `v2.1.0.1`, which runs with Registry `v2.1.0`). Upstream doesn't always publish a GitHub release for a
+Registry and Credentials are two products released from one repository, `sunbird-rc-core`, with the same version:
+the current release is `v2.1.0`. Versions have three numbers (`vX.Y.Z`). Upstream doesn't always publish a GitHub release for a
 tag, or an image for every service at the release version, so the docs go by what has actually been published.
 
 **A release counts as released when its images are on GHCR,** not when it has a GitHub release. Branches being
-worked on upstream (such as `v2.1.1`) stay out of the docs until they are tagged and their images are published.
+worked on upstream (such as `v2.1.1`, which will be released as `v2.2.0`) stay out of the docs until they are tagged and their images are published.
 
 ### Versions
 
@@ -167,8 +166,8 @@ every image that goes with it, plus which releases of the two work together:
 ```json
 {
   "registry":    { "current": "v2.1.0",   "releases": { "v2.1.0":   { "sunbird-rc-core": "v2.1.0", "id-gen-service": "v2.0.3" } } },
-  "credentials": { "current": "v2.1.0.1", "releases": { "v2.1.0.1": { "sunbird-rc-identity-service": "v2.1.0.1" } } },
-  "compatibility": [ { "registry": "v2.1.0", "credentials": ["v2.1.0.1", "v2.1.0"] } ]
+  "credentials": { "current": "v2.1.0",   "releases": { "v2.1.0":   { "sunbird-rc-identity-service": "v2.1.0" } } },
+  "compatibility": [ { "registry": "v2.1.0", "credentials": ["v2.1.0"] } ]
 }
 ```
 
@@ -177,7 +176,7 @@ Pages use placeholders instead of typing versions in, and the build fills them i
 | Placeholder | Becomes |
 | --- | --- |
 | `{{version:registry}}` | The current Registry release, for example `v2.1.0` |
-| `{{version:credentials}}` | The current Credentials release, for example `v2.1.0.1` |
+| `{{version:credentials}}` | The current Credentials release, for example `v2.1.0` |
 | `{{version:registry:id-gen-service}}` | The version of that image for the current Registry release, for example `v2.0.3` |
 | `{{version:credentials:sunbird-rc-identity-service}}` | The same, for a Credentials image |
 | `{{version-compatibility}}` | A table of the Registry and Credentials releases that work together, with the current Credentials release marked "recommended" |
@@ -191,8 +190,7 @@ The current releases also drive the release announcement on the home page (see "
 `node scripts/versions/check.mjs` runs before every build, offline. It fails when a placeholder doesn't resolve, when
 a page outside the release notes types an image tag (`ghcr.io/sunbird-rc/<image>:vX.Y.Z`) instead of using a
 placeholder, when a setup's Compose file or the Helm chart (`deploy/`) has a Sunbird RC image tag that isn't the
-current release's or comes from a variable, or when `versions.json` is malformed: a version that isn't `vX.Y.Z` or
-`vX.Y.Z.N`, no images for a current release, one image under both products, or a compatibility list that doesn't pair
+current release's or comes from a variable, or when `versions.json` is malformed: a version that isn't `vX.Y.Z`, no images for a current release, one image under both products, or a compatibility list that doesn't pair
 the two current releases.
 
 `npm run check-versions` runs the same check and also asks GHCR and GitHub. It fails when a listed version has no
@@ -206,20 +204,21 @@ by hand from the repository's **Actions** tab.
 
 ### For a new release
 
-When the weekly check reports a new tag (or you hear of a release), run one command for the product it covers:
+When the weekly check reports a new tag (or you hear of a release), run one command. For `v2.2.0`, the next release (not released yet), once it is tagged and its images are on GHCR:
 
 ```bash
-npm run new-release -- credentials v2.1.0.2 --api-docs   # a Credentials-only release
-npm run new-release -- registry v2.1.1 --api-docs        # a Registry-only release
-npm run new-release -- both v2.2.0 --api-docs            # a release of both
-npm run new-release -- credentials v2.1.0.2 --dry-run    # show what it would change, write nothing
+npm run new-release -- both v2.2.0 --dry-run    # show what it would change, write nothing
+npm run new-release -- both v2.2.0 --api-docs   # then add it
 ```
+
+`both` means the release covers Registry and Credentials; the script also takes `registry` or `credentials` for a
+release of one of them.
 
 It needs the tag in `sunbird-rc-core` and the release's images on GHCR. It then:
 
 1. records the release in `.vitepress/versions.json`: each image at the new version where GHCR has one, otherwise
    at its previous version (it lists those), makes it current and adds it to the compatibility list. A
-   Credentials-only release is paired with the current Registry release; pass `--registry v2.1.0` for another.
+   release of Credentials alone is paired with the current Registry release, or the one given with `--registry`.
 2. writes the release notes page, `<product>/releases/<version>.md`: the header, a link to the GitHub release or, when
    there is none, to the changes since the previous release, the images, and `release-todo` notes holding the
    commits that touch the product;
@@ -366,12 +365,12 @@ release; never edit them by hand.
 
 ```bash
 npm run api-docs                                              # the current releases in .vitepress/versions.json
-npm run api-docs -- --registry v2.1.0 --credentials v2.1.0.1  # or name them
-npm run api-docs -- v2.2.0                                    # one version for both
+npm run api-docs -- --registry v2.1.0 --credentials v2.1.0    # or name them
+npm run api-docs -- v2.1.0                                    # one version for both
 npm run api-docs -- --core ../sunbird-rc-core                 # use a local checkout instead of cloning
 ```
 
-Registry and Credentials can be on different versions, so the generator takes one of each and defaults to the current
+The generator takes a Registry and a Credentials version and defaults to the current
 releases in `.vitepress/versions.json`, which `npm run new-release` updates for a new release (see "Releases"). It clones
 `sunbird-rc-core` at the Registry version, starts the services with `scripts/api-docs/compose.yml` (a throwaway
 database, a dev-mode Vault and Keycloak; the Registry image at the Registry version and the Credentials images at the
@@ -400,14 +399,14 @@ generated paths, and `.vitepress/theme/openapi-merge.js` merges them in for both
 * `x-variants` holds other requests to the same endpoint, shown with `<ApiOperation ... variant="name" />`.
 * `x-instance-of: "PUT /api/v1/{entityName}/{entityId}/**"` shows a generated operation under a concrete path.
 * `x-undocumented: <reason>` leaves a generated operation off the pages on purpose.
-* `x-since: v2.1.0.1` on a field (under `components.schemas.<Schema>.properties.<field>`) or on a parameter shows
-  a "since v2.1.0.1" tag beside it, for a field added after the release people may still run. Add one for each
+* `x-since: <version>` on a field (under `components.schemas.<Schema>.properties.<field>`) or on a parameter shows
+  a "since <version>" tag beside it, for a field added after the release people may still run. Add one for each
   new field the release notes mention.
 
 ### Versions on the API pages
 
 `npm run api-docs` stamps each spec with the release it was generated from, for example
-`x-release: { product: credentials, version: v2.1.0.1 }`. The Credentials specs get the Credentials release; the
+`x-release: { product: credentials, version: v2.1.0 }`. The Credentials specs get the Credentials release; the
 Registry, Metrics and Keycloak specs get the Registry release. `<ApiVersion>` under each API page's title shows that
 release, so a page always says which version it documents.
 
@@ -422,7 +421,7 @@ release, so a page always says which version it documents.
 * a spec's `x-release` is not the current release of its product in `.vitepress/versions.json`, so after updating
   that file for a new release, the build fails until the specs are regenerated
 * a page with `<ApiOperation>` has no `<ApiVersion>` naming the specs it uses
-* an `x-since` isn't `vX.Y.Z` or `vX.Y.Z.N`, is newer than its spec, or marks a field the generated spec doesn't have
+* an `x-since` isn't `vX.Y.Z`, is newer than its spec, or marks a field the generated spec doesn't have
 
 So after `npm run api-docs` for a new release, fix what the check reports: add new routes to a page or mark them
 undocumented, move overlay entries to renamed routes, and give new operations a summary.
