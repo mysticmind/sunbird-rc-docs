@@ -183,6 +183,8 @@ server:
         service_registration "kubernetes" {}
 ```
 
+The `server.affinity` default puts each server on a different node; keep it. On a one-node test cluster the second and third servers can't schedule, so add `--set server.affinity=""` to the `helm install` below.
+
 ```bash
 helm repo add hashicorp https://helm.releases.hashicorp.com
 helm install vault hashicorp/vault -n vault --create-namespace -f vault-values.yaml
@@ -207,8 +209,6 @@ vault token create -policy=sunbird-rc -orphan -ttl=87600h -field=token
 vault:
   address: http://vault-active.vault:8200   # always the current leader
 ```
-
-The `server.affinity` default puts each server on a different node; keep it. (On a one-node test cluster the second and third servers can't schedule: add `--set server.affinity=""` to the install.)
 
 On the trial, `values-trial.yaml` runs its own dev-mode Vault: to try this Vault instead, also set `vault.dev: false` and the new token (`secrets.vaultToken`) in your values file, and upgrade with the files you installed with, yours last. Then restart the OID4VC service: it creates its signing DID through the Identity service when it starts, and may have started before Identity was ready with the new Vault (its token requests then fail with `Error signing JWT`):
 
