@@ -6,30 +6,17 @@ title: "Credentials releases"
 
 Release history for the Credentials services: Identity, Credential Schema, Credential Issuance and (from v2.1.0) OID4VC.
 
-Registry and Credentials are both released from the `sunbird-rc-core` repository, on one version line. A full release
-such as `v2.1.0` covers both; a patch release such as `v2.1.0.1` covers only the product it changes. Use a Credentials
-release with a Registry release it is listed with:
+Registry and Credentials are both released from the `sunbird-rc-core` repository, with the same version. Use a Credentials
+release with the Registry release it is listed with:
 
 {{version-compatibility}}
-
-## v2.1.0.1: Keys only for DIDs that sign
-
-*2026-11-27 · fixes · Credentials only, runs with Registry `v2.1.0`*
-
-::: card
-[v2.1.0.1: latest release](/credentials/releases/v2.1.0.1)
-:::
-
-A patch on top of v2.1.0. The Identity service creates keys only for DIDs that sign, and credential, status list and schema ids are created without DID documents by default (a behaviour change; `RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS` bring them back). There is no GitHub release for this tag.
-
----
 
 ## v2.1.0: Standards-based wallet interoperability
 
 *2026-08-10 · new release, improvements*
 
 ::: card
-[v2.1.0](/credentials/releases/v2.1.0)
+[v2.1.0: latest release](/credentials/releases/v2.1.0)
 :::
 
 The first feature-bearing release in roughly two years. A new `oid4vc-service` makes the platform speak **OpenID4VCI** for issuance (pre-authorized code flow) and **OpenID4VP** for presentation (DCQL queries), so a wallet that supports that profile can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier without a Sunbird-specific SDK. Four credential formats are supported end-to-end (`mso_mdoc` is experimental), and W3C VC Data Model 2.0 lands alongside the existing 1.1 support.

@@ -41,7 +41,7 @@ The [holder](/help/terminology#holder) keeps the credential in a [wallet](/help/
 The holder presents it as a QR code, a file, or from a wallet over OpenID4VP (below). The [verifier](/help/terminology#verifier) checks it with the Credentials verify API or the OID4VC service, or with any standards-compliant verifier when the issuer uses `did:web`.
 
 * **Signature:** proves the credential hasn't been altered.
-* **Status:** proves it hasn't been revoked. The verify API looks it up by id; [status lists](/help/terminology#status-list), which would let anyone check, don't work in v2.1.0.1 (see [Revocation](/credentials/architecture/technical-specification#revocation)).
+* **Status:** proves it hasn't been revoked. The verify API looks it up by id; [status lists](/help/terminology#status-list), which would let anyone check, don't work in v2.1.0 (see [Revocation](/credentials/architecture/technical-specification#revocation)).
 :::
 ::::
 
@@ -62,7 +62,7 @@ The optional [OID4VC service](/help/terminology#oid4vc-service) lets standards-b
 2. The wallet returns a presentation signed with the holder's key. SD-JWT and mdoc disclose only the requested claims; other formats are presented whole.
 3. The OID4VC service checks the holder's signature and nonce, the issuer's signature, holder binding, and that the claims satisfy the query. The verifier's system reads the result.
 
-In v2.1.0.1 a revoked credential still passes, because no credential gets a status list entry (see [What the checks cover](/credentials/wallets/wallet-integration#verifier-flow)).
+In v2.1.0 a revoked credential still passes, because no credential gets a status list entry (see [What the checks cover](/credentials/wallets/wallet-integration#verifier-flow)).
 ::::
 
 **Next:** the [Registry architecture](/registry/architecture/high-level-architecture) and [Credentials architecture](/credentials/architecture/high-level-architecture), then [Standards and interoperability](/learn/standards-and-interoperability). Other reading paths: [Where to start](/learn/where-to-start).

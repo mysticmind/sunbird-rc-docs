@@ -6,9 +6,8 @@ title: "Registry releases"
 
 Release history of the Registry.
 
-Registry and Credentials are both released from the `sunbird-rc-core` repository, on one version line. A full release
-such as `v2.1.0` covers both; a patch release such as Credentials `v2.1.0.1` covers only the product it changes. Run a
-Registry release with a Credentials release it is listed with:
+Registry and Credentials are both released from the `sunbird-rc-core` repository, with the same version. Run a
+Registry release with the Credentials release it is listed with:
 
 {{version-compatibility}}
 

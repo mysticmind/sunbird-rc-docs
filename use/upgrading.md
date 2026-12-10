@@ -9,13 +9,9 @@ What changed, what stays compatible, and how to upgrade an existing Sunbird RC d
 
 ## Before you upgrade
 
-Two changes in the current releases affect an upgrade ([What's new](/use/releases) has the rest):
-
-* **Credentials v2.1.0.1** creates credential, status list and schema ids without DID documents by default. If
-  anything resolves those ids, set `RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS` (see the
-  [release notes](/credentials/releases/v2.1.0.1)).
-* **v2.1.0** adds the OID4VC service, **opt-in**: it runs only with the `oid4vc` profile (see
-  [below](#optional-enable-the-oid4vc-service)).
+One change in the current release affects an upgrade ([What's new](/use/releases) has the rest):
+**v2.1.0** adds the OID4VC service, **opt-in**: it runs only with the `oid4vc` profile (see
+[below](#optional-enable-the-oid4vc-service)).
 
 ## What changed from v1 to v2
 
@@ -76,10 +72,6 @@ Then pull the new images and restart:
 docker compose pull
 docker compose up -d --wait
 ```
-
-::: info
-Credentials `{{version:credentials}}` creates credential, status list and schema ids without DID documents by default; see the [release notes](/credentials/releases/{{version:credentials}}) to keep them resolvable.
-:::
 ::::
 
 :::: step
@@ -120,7 +112,6 @@ After switching, the Registry no longer verifies credentials issued under V1 (se
 
 **Credentials**
 
-* [v2.1.0.1](/credentials/releases/v2.1.0.1)
 * [v2.1.0](/credentials/releases/v2.1.0)
 * [v2.0.3](/credentials/releases/v2.0.3)
 * [v2.0.0](/credentials/releases/v2.0.0)

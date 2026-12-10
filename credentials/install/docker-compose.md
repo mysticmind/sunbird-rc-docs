@@ -113,7 +113,6 @@ Supported signature suites: `Ed25519Signature2020`, `Ed25519Signature2018`, `Rsa
 | `IDENTITY_BASE_URL` | Identity service URL, e.g. `http://identity:3332`               |
 | `JWKS_URI`          | JWKS URI of the OAuth2 resource server                          |
 | `ENABLE_AUTH`       | Set `false` to turn authentication off. Unset or empty means on |
-| `RESOLVABLE_SCHEMA_IDS` | `true` stores a keyless DID document for each schema id, so it resolves through the Identity service. Default `false` (from v2.1.0.1): ids are `did:schema:<uuid>` with no DID document |
 | `PORT`              | Listen port (default `3333`)                                    |
 
 == Credential Issuance Service
@@ -125,8 +124,7 @@ Supported signature suites: `Ed25519Signature2020`, `Ed25519Signature2018`, `Rsa
 | `SCHEMA_BASE_URL`             | Credential schema service URL, e.g. `http://credential-schema:3333`                        |
 | `CREDENTIAL_SERVICE_BASE_URL` | Base URL for the credential service, used to set the verify URL in the QR code             |
 | `QR_TYPE`                     | Set to `W3C_VC` to embed a compressed VC in the QR code instead of a verify-credential URL |
-| `STATUS_LIST_ENABLED`         | Set to `true` to embed a RevocationList2020 status entry in issued credentials and check it on verify (default off). Doesn't work in v2.1.0.1: see [Revocation](/credentials/architecture/technical-specification#revocation) |
-| `RESOLVABLE_CREDENTIAL_IDS`   | `true` stores a keyless DID document for each credential and status list id, so it resolves. Default `false` (from v2.1.0.1): ids are `did:rcw:<uuid>` that don't resolve |
+| `STATUS_LIST_ENABLED`         | Set to `true` to embed a RevocationList2020 status entry in issued credentials and check it on verify (default off). Doesn't work in v2.1.0: see [Revocation](/credentials/architecture/technical-specification#revocation) |
 | `PORT`                        | Listen port (default `3000`)                                                               |
 
 The Compose file also passes `JWKS_URI` and `ENABLE_AUTH` here, but credentials-service has no auth guard and does not read them.

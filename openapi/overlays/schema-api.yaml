@@ -1,5 +1,5 @@
 # Additions and corrections for openapi/schema-api.yaml (credential-schema), merged in by ApiOperation.vue.
-# Checked against services/credential-schema at v2.1.0.1. The generated spec describes the create and update
+# Checked against services/credential-schema at v2.1.0. The generated spec describes the create and update
 # bodies as the bare schema (VCModelSchema), but the service takes it wrapped with tags, status and
 # oid4vciConfig (CreateCredentialDTO); it also gets several parameters wrong.
 components:
@@ -186,7 +186,7 @@ paths:
         A body with only a status changes that version's status in place. Anything else creates a new version with the
         same id and deprecates the current one. For a DRAFT or DEPRECATED schema, a changed schema bumps the minor
         version and other changes the patch version; for a PUBLISHED schema, a changed schema bumps the major version
-        and other changes the minor version. A REVOKED schema cannot be updated. In v2.1.0.1 the new version does
+        and other changes the minor version. A REVOKED schema cannot be updated. In v2.1.0 the new version does
         not keep the schema's oid4vciConfig, so it is no longer offered to wallets.
       parameters:
         - name: id

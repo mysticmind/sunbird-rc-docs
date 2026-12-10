@@ -43,7 +43,7 @@ A single source of truth, run by the authority that owns the data. Its seven cor
 | --- | --- |
 | **Issuance** | W3C [verifiable credentials](/help/terminology#verifiable-credential) (VC Data Model 1.1 or 2.0), as `ldp_vc` (JSON-LD, the default), `jwt_vc_json` or `vc+sd-jwt`, chosen per credential; `mso_mdoc` is experimental. Credential ids are `did:rcw:<uuid>` by default |
 | **Revocation** | Revoke only: no update or suspend |
-| **Verification** | The verify API checks the signature, and by credential id, revocation. Verifiers outside your deployment can check the signature only with a `did:web` issuer, and can't see revocation: [status lists](/help/terminology#status-list) don't work in v2.1.0.1 (see [Revocation and status](/learn/standards-and-interoperability#revocation-and-status)) |
+| **Verification** | The verify API checks the signature, and by credential id, revocation. Verifiers outside your deployment can check the signature only with a `did:web` issuer, and can't see revocation: [status lists](/help/terminology#status-list) don't work in v2.1.0 (see [Revocation and status](/learn/standards-and-interoperability#revocation-and-status)) |
 | **Wallets** (opt-in) | The [OID4VC service](/help/terminology#oid4vc-service) issues to wallets over [OpenID4VCI](/help/terminology#openid4vci) (pre-authorized code flow only) and verifies presentations over [OpenID4VP](/help/terminology#openid4vp) (DCQL only); the holder chooses what to disclose. Draft levels and limits: [Wallet protocols](/learn/standards-and-interoperability#wallet-protocols) |
 
 ## Using Registry and Credentials together

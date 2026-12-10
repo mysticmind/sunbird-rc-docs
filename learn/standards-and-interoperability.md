@@ -16,7 +16,7 @@ The open standards Sunbird RC implements, how far, and what it doesn't. Checked 
 | Proofs and signatures | Ed25519Signature2020, Ed25519Signature2018, RsaSignature2018 (JSON-LD); ES256 (JWT, SD-JWT, mdoc) | JsonWebSignature2020, BBS+, Data Integrity cryptosuites such as `eddsa-rdfc-2022` |
 | Identifiers | `did:web`, `did:rcw` (Sunbird RC's own method); [holders](/help/terminology#holder) may use `did:key`, `did:jwk` or a plain JWK | Universal [DID](/help/terminology#did) resolution; issuing real `did:key` DIDs |
 | Key storage | HashiCorp [Vault](/help/terminology#vault) | Other key managers or HSMs |
-| [Revocation](/help/terminology#revocation) | Database status, seen by verifying by id; a RevocationList2020 [status list](/help/terminology#status-list) (experimental: doesn't work in v2.1.0.1) | Revocation visible to [verifiers](/help/terminology#verifier) holding only the credential, StatusList2021, W3C Bitstring Status List, suspension |
+| [Revocation](/help/terminology#revocation) | Database status, seen by verifying by id; a RevocationList2020 [status list](/help/terminology#status-list) (experimental: doesn't work in v2.1.0) | Revocation visible to [verifiers](/help/terminology#verifier) holding only the credential, StatusList2021, W3C Bitstring Status List, suspension |
 | [Wallet](/help/terminology#wallet) issuance | [OpenID4VCI](/help/terminology#openid4vci), pre-authorized code flow (opt-in) | Authorization code flow, transaction codes (PIN), working deferred issuance |
 | Wallet presentation | [OpenID4VP](/help/terminology#openid4vp) with [DCQL](/help/terminology#dcql) (opt-in) | DIF Presentation Exchange |
 | Schemas | JSON Schema draft-07 (Registry); W3C CCG VC JSON Schema 2.0 with JSON Schema 2019-09 (Credentials) | |
@@ -32,7 +32,7 @@ Each specification, its standing, and how far Sunbird RC follows it. Where Sunbi
 | [W3C VC Data Model v2.0](https://www.w3.org/TR/vc-data-model-2.0/) | W3C Recommendation, May 2025 | Supported: the v2 context, `validFrom` and `validUntil`, and `EnvelopedVerifiableCredential` around the JWT formats |
 | [W3C VC Data Model v1.1](https://www.w3.org/TR/vc-data-model-1.1/) | W3C Recommendation, March 2022 | Supported. The Registry's sample templates use it, and `jwt_vc_json` follows its JWT encoding (a `vc` claim) |
 | [W3C VC Data Integrity 1.0](https://www.w3.org/TR/vc-data-integrity/), [EdDSA Cryptosuites v1.0](https://www.w3.org/TR/vc-di-eddsa/) | W3C Recommendations, May 2025 | Not supported. `ldp_vc` proofs use Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018, earlier Credentials Community Group (CCG) suites |
-| [W3C Bitstring Status List v1.0](https://www.w3.org/TR/vc-bitstring-status-list/) | W3C Recommendation, May 2025 | Not supported. The status list is RevocationList2020, the CCG draft it replaces, and doesn't work in v2.1.0.1 |
+| [W3C Bitstring Status List v1.0](https://www.w3.org/TR/vc-bitstring-status-list/) | W3C Recommendation, May 2025 | Not supported. The status list is RevocationList2020, the CCG draft it replaces, and doesn't work in v2.1.0 |
 | [W3C VC JOSE COSE](https://www.w3.org/TR/vc-jose-cose/) | W3C Recommendation, October 2026 | Not supported. `jwt_vc_json` wraps the credential in a `vc` claim; this standard signs the credential itself |
 | [W3C VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) | W3C Candidate Recommendation Draft, February 2025 | Not this specification. Credential schemas use its earlier CCG draft (`type: https://w3c-ccg.github.io/vc-json-schemas/`), not its `JsonSchema` or `JsonSchemaCredential` |
 | [W3C DID v1.0](https://www.w3.org/TR/did-core/) | W3C Recommendation, July 2022 | Supported for DID documents. `did:rcw` is not a registered method and resolves only in the deployment that made it |
@@ -87,9 +87,9 @@ Only `rcw` and `web` produce working DIDs: the Identity service accepts any meth
 | | How it works | Status |
 | --- | --- | --- |
 | **Database status** | Revoking marks the credential revoked. Verifying by id (`GET /credentials/{id}/verify`) reports it; verifying a presented credential doesn't. | {{status:credentials-issuance}} |
-| **Status list** | With `STATUS_LIST_ENABLED=true`, each credential is meant to carry a **RevocationList2020** entry (W3C CCG draft; 100,000 entries per issuer list). **Doesn't work in v2.1.0.1:** allocating an entry fails (`base64url.encode is not a function`, in `@techsavvyash/bitstring`), so no credential gets one; `vc+sd-jwt` couldn't carry one anyway (it's built from the credential subject only). | {{status:credentials-status-list}} |
+| **Status list** | With `STATUS_LIST_ENABLED=true`, each credential is meant to carry a **RevocationList2020** entry (W3C CCG draft; 100,000 entries per issuer list). **Doesn't work in v2.1.0:** allocating an entry fails (`base64url.encode is not a function`, in `@techsavvyash/bitstring`), so no credential gets one; `vc+sd-jwt` couldn't carry one anyway (it's built from the credential subject only). | {{status:credentials-status-list}} |
 
-So in v2.1.0.1 only the issuing deployment can tell a credential was revoked. Even with a working list, its id is a DID, not an HTTPS URL, so outside verifiers would need the deployment's API to fetch it. See [Revocation](/credentials/architecture/technical-specification#revocation).
+So in v2.1.0 only the issuing deployment can tell a credential was revoked. Even with a working list, its id is a DID, not an HTTPS URL, so outside verifiers would need the deployment's API to fetch it. See [Revocation](/credentials/architecture/technical-specification#revocation).
 
 ## Wallet protocols
 
@@ -107,7 +107,7 @@ Provided by the optional [OID4VC service](/help/terminology#oid4vc-service). See
 * **Query language**: DCQL. DIF Presentation Exchange (`presentation_definition`) is not supported.
 * **Request**: by reference (`request_uri`), answered with `direct_post`. Signed (JAR) by default with the verifier's DID as `client_id` (`VERIFIER_DID`, or a `did:web` issuer DID; with neither, creating the request fails). The docs' setups send it unsigned (`OID4VP_SIGN_REQUEST=false`), with a `redirect_uri:` client id. A legacy `client_id_scheme` mode serves older wallets.
 * **Formats verified**: `vc+sd-jwt` (with key binding), `jwt_vc_json`, `ldp_vc`, and `mso_mdoc` (not the full ISO/IEC 18013-7 profile).
-* **Limits**: revocation is checked only through a status list, so in v2.1.0.1 a revoked credential passes; `ldp_vc` gets no separate holder signature check.
+* **Limits**: revocation is checked only through a status list, so in v2.1.0 a revoked credential passes; `ldp_vc` gets no separate holder signature check.
 
 ## Identity and access
 
@@ -122,7 +122,7 @@ Provided by the optional [OID4VC service](/help/terminology#oid4vc-service). See
 
 ## Wallets tested
 
-Reported working in the OID4VC service's README (v2.1.0.1):
+Reported working in the OID4VC service's README (v2.1.0):
 
 | Wallet | Issuance | Presentation |
 | --- | --- | --- |

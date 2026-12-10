@@ -154,7 +154,7 @@ REVOKED
 {"status":"REVOKED","checks":[{"revoked":"NOK","expired":"OK","proof":"OK"}]}
 ```
 
-Verifying by id now reports it revoked. Verifying the credential document doesn't, because [revocation](/help/terminology#revocation) is only recorded in this deployment's database. `STATUS_LIST_ENABLED=true` is meant to add a RevocationList2020 status entry to each credential for verifiers who only hold the credential, but in v2.1.0.1 allocating the entry fails and credentials are issued without one (see [Revocation](/credentials/architecture/technical-specification#revocation)). Until that is fixed, verifiers must verify by id through your deployment to see revocations. See also [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
+Verifying by id now reports it revoked. Verifying the credential document doesn't, because [revocation](/help/terminology#revocation) is only recorded in this deployment's database. `STATUS_LIST_ENABLED=true` is meant to add a RevocationList2020 status entry to each credential for verifiers who only hold the credential, but in v2.1.0 allocating the entry fails and credentials are issued without one (see [Revocation](/credentials/architecture/technical-specification#revocation)). Until that is fixed, verifiers must verify by id through your deployment to see revocations. See also [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
 :::
 
 :::::
@@ -171,7 +171,7 @@ The example is for local use. Before issuing real credentials:
 * **Vault.** The example runs Vault in dev mode: in memory, so the issuer's keys are lost when it stops. The [production setup](/credentials/install/docker-compose#production) runs it as a server, with storage and unsealing.
 * **Secrets.** Change `POSTGRES_PASSWORD` and `VAULT_TOKEN`, and keep them out of version control.
 * **DIDs.** Use `did:web` for issuers whose credentials are verified outside your deployment.
-* **Revocation.** Decide whether verifiers need to see revocations. In v2.1.0.1 they can only by verifying by id through your deployment (`GET /credentials/{id}/verify`), because the [status list](/help/terminology#status-list) doesn't work yet.
+* **Revocation.** Decide whether verifiers need to see revocations. In v2.1.0 they can only by verifying by id through your deployment (`GET /credentials/{id}/verify`), because the [status list](/help/terminology#status-list) doesn't work yet.
 
 ## Reference
 

@@ -43,7 +43,7 @@ Vault is needed only with signed credentials (Signature V2), which also need the
 | Node.js | 20.11.0 (the images' base, `node:20.11.0-alpine3.18`) | Building from source |
 | Redis | Any current release | More than one OID4VC service replica (optional): `SESSION_STORE=redis` and `REDIS_URL`, or `oid4vc.redisUrl` in the chart; otherwise sessions stay in memory |
 
-Node.js 20 reached end of life in April 2026; the v2.1.0.1 images still use it.
+Node.js 20 reached end of life in April 2026; the v2.1.0 images still use it.
 
 ## Typical production requirements
 

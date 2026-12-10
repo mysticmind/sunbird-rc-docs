@@ -14,8 +14,7 @@ Each capability's status: [Core capabilities](/learn/core-capabilities#capabilit
 
 ## Current
 
-* **Credentials v2.1.0.1**: a patch on v2.1.0 that runs with Registry v2.1.0. See the [release notes](/credentials/releases/v2.1.0.1).
-* **Registry v2.1.0**: see the [release notes](/registry/releases/v2.1.0).
+* **v2.1.0** (Registry and Credentials): see the [Registry](/registry/releases/v2.1.0) and [Credentials](/credentials/releases/v2.1.0) release notes.
 
 ## Next
 

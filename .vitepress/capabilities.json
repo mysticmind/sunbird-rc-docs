@@ -163,15 +163,7 @@
       "status": "experimental",
       "since": "v2.1.0",
       "page": "/credentials/architecture/technical-specification#revocation",
-      "note": "Doesn't work in v2.1.0.1: allocating an entry fails, so no credential gets one"
-    },
-    {
-      "id": "credentials-keyless-ids",
-      "product": "credentials",
-      "name": "Credential, status list and schema ids without DID documents",
-      "status": "released",
-      "since": "v2.1.0.1",
-      "page": "/credentials/releases/v2.1.0.1"
+      "note": "Doesn't work in v2.1.0: allocating an entry fails, so no credential gets one"
     },
     {
       "id": "credentials-oid4vci",

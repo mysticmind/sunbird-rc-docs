@@ -2,7 +2,7 @@
 
 Runs Sunbird RC on Kubernetes: the Registry with Keycloak and the Claims service, the Credentials services (Identity,
 Credential Schema, Credential Issuance), and the optional OID4VC service for wallets, behind one gateway (nginx with
-`sunbird-rc-core`'s routes, plus a few of its own). The images are Registry v2.1.0 and Credentials v2.1.0.1.
+`sunbird-rc-core`'s routes, plus a few of its own). The images are Registry v2.1.0 and Credentials v2.1.0.
 
 The docs page that explains it step by step is [Kubernetes (Helm)](../../../use/kubernetes.md).
 

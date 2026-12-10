@@ -24,7 +24,7 @@ No demo issuer or verifier app ships with the release. To try both halves of the
 A schema must be PUBLISHED and opt in with an `oid4vciConfig` block (`oid4vciEnabled: true`, plus `oid4vciFormats`) before it's visible to wallets. Discovery is a live lookup, so newly-opted-in schemas show up immediately: no cache to bust. Then call `POST /oid4vc/offer` and show the returned `qr_data` to the [holder](/help/terminology#holder) as a QR code.
 
 ::: warning
-Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0.1, so it stops being offered. Create a new schema with the config instead.
+Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0, so it stops being offered. Create a new schema with the config instead.
 :::
 ::::
 
@@ -35,10 +35,10 @@ Create a presentation request with a DCQL query (`POST /vp/request`), show the r
 
 The status reports six core checks: `holderSignature`, `nonce`, `credentialSignatures`, `holderBinding`, `revocation`, `dcql` (plus `audience` for non-mdoc presentations). All passing means the presenter controls the holder key, the credential's signature is valid, it's bound to that holder, and the disclosed claims satisfy the query; see the limits below for [revocation](/help/terminology#revocation) and `ldp_vc`. Any failure shows which stage failed.
 
-::: warning What the checks cover in v2.1.0.1
-* `revocation` can only see revocations recorded in a [status list](/help/terminology#status-list), and in v2.1.0.1 no credential gets a status list entry (allocation fails even with `STATUS_LIST_ENABLED=true`; see [Revocation](/credentials/architecture/technical-specification#revocation)). So a revoked credential still passes. The check is attempted for credentials presented in a JWT VP or as an SD-JWT; for `mso_mdoc` it is reported as passed without a check.
+::: warning What the checks cover in v2.1.0
+* `revocation` can only see revocations recorded in a [status list](/help/terminology#status-list), and in v2.1.0 no credential gets a status list entry (allocation fails even with `STATUS_LIST_ENABLED=true`; see [Revocation](/credentials/architecture/technical-specification#revocation)). So a revoked credential still passes. The check is attempted for credentials presented in a JWT VP or as an SD-JWT; for `mso_mdoc` it is reported as passed without a check.
 * Credentials issued through OpenID4VCI list the service's internal address (`INTERNAL_URL`, for example `http://oid4vc-service:3400/contexts/...`) in their `@context`. A verifier outside your network can't fetch it, so `ldp_vc` credentials from this flow can't be verified elsewhere unless that address is reachable.
-* An `ldp_vc` credential verifies only inside a JWT presentation (the `vp_token` entry is a JWT VP). Presented as a plain JSON-LD object, it always fails in v2.1.0.1: the service asks for the verifier's nonce in the issuer's own proof, which it never carries.
+* An `ldp_vc` credential verifies only inside a JWT presentation (the `vp_token` entry is a JWT VP). Presented as a plain JSON-LD object, it always fails in v2.1.0: the service asks for the verifier's nonce in the issuer's own proof, which it never carries.
 :::
 ::::
 :::::
@@ -134,7 +134,7 @@ The wallet posts to `/vp/response` (`direct_post`) with its `vp_token`: a JSON o
 :::: step
 #### Verification chain
 
-`oid4vc-service` checks, in order: holder/device signature, nonce/session-transcript freshness, each embedded credential's signature and revocation status, holder binding, and finally DCQL satisfaction against the disclosed claims. Some checks are limited in v2.1.0.1: see What the checks cover under [Verifier flow](#verifier-flow).
+`oid4vc-service` checks, in order: holder/device signature, nonce/session-transcript freshness, each embedded credential's signature and revocation status, holder binding, and finally DCQL satisfaction against the disclosed claims. Some checks are limited in v2.1.0: see What the checks cover under [Verifier flow](#verifier-flow).
 ::::
 
 :::: step
