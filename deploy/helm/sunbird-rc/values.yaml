@@ -129,8 +129,9 @@ oid4vc:
 # Service that faces outside. Expose it through the ingress below, or a LoadBalancer Service.
 gateway:
   replicas: 2
-  # The Claims service has no authentication of its own: set false to leave /claim-ms/ out
-  exposeClaims: true
+  # The Claims service has no authentication of its own, so the gateway leaves /claim-ms/ out. The Registry reaches it
+  # inside the cluster, and claims work through the Registry's APIs: set true only behind your own authentication
+  exposeClaims: false
   service:
     type: ClusterIP
 

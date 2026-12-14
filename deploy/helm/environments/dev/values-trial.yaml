@@ -2,6 +2,10 @@
 # production: Vault keeps keys in memory, and the secrets below are known to everyone.
 #
 #   cd deploy/helm
+#   ./install.sh dev <registry|credentials|registry_credentials>
+#
+# Without the script:
+#
 #   helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
 #     -f sunbird-rc/values-registry-credentials.yaml -f images.yaml -f environments/dev/values-trial.yaml
 #

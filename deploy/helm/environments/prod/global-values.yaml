@@ -1,5 +1,9 @@
 # Production's environment settings. Fill in every <REQUIRED ...> value: the install stops while one is left. Then,
-# from deploy/helm:
+# from deploy/helm (the first time, it asks for the passwords):
+#
+#   ./install.sh prod <registry|credentials|registry_credentials>
+#
+# Without the script (create the Secret first):
 #
 #   helm upgrade --install rc ./sunbird-rc -n sunbird-rc --create-namespace \
 #     -f sunbird-rc/values-<mode>.yaml -f images.yaml -f environments/prod/global-values.yaml
@@ -13,7 +17,8 @@
 #
 # To size prod differently, add the services' resources here (e.g. registry.resources); they override values.yaml.
 #
-# No passwords here: they are in a Secret you create in the namespace before installing (secrets.existingSecret).
+# No passwords here: they are in the Secret named in secrets.existingSecret, which ./install.sh prod creates from
+# what you type (or, from CI, from environment variables), or which you create yourself.
 
 # The address users and wallets use, without the scheme, e.g. rc.example.org. Keycloak issues tokens for it and the
 # Registry checks them there, so pods must reach it too (through your ingress or load balancer)

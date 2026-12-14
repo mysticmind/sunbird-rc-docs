@@ -8,43 +8,37 @@ The docs page that explains it step by step is [Kubernetes (Helm)](../../../use/
 
 ## Modes
 
-Choose what runs with a values file, then add your own (`my-values.yaml`) after it:
+Choose what runs with the last word of `./install.sh` (`registry`, `credentials` or `registry_credentials`), which
+picks the mode's values file:
 
-| Mode | Values file | Runs |
-| --- | --- | --- |
-| Registry only | `values-registry.yaml` | The Registry, Keycloak and the Claims service |
-| Credentials only | `values-credentials.yaml` | Identity, Credential Schema and Credential Issuance, and the OID4VC service |
-| Registry and Credentials | `values-registry-credentials.yaml` | All of them: the Registry signs a credential for each record |
+| Mode | `install.sh` | Values file | Runs |
+| --- | --- | --- | --- |
+| Registry only | `registry` | `values-registry.yaml` | The Registry, Keycloak and the Claims service |
+| Credentials only | `credentials` | `values-credentials.yaml` | Identity, Credential Schema and Credential Issuance, and the OID4VC service |
+| Registry and Credentials | `registry_credentials` | `values-registry-credentials.yaml` | All of them: the Registry signs a credential for each record |
 
 ## Try it
 
-`environments/dev/values-trial.yaml`, added after the mode's file, runs Postgres and a dev-mode Vault inside the release, one replica of
-each service, with no Ingress, and with known secrets. Use it with `kubectl port-forward`, on any cluster:
+From `deploy/helm`, on any cluster, with the mode you want:
 
 ```bash
-helm install rc ./sunbird-rc -n sunbird-rc --create-namespace \
-  -f sunbird-rc/values-registry.yaml -f images.yaml -f environments/dev/values-trial.yaml --wait --timeout 20m
+./install.sh dev registry          # or: dev credentials, dev registry_credentials
 ```
 
-Not for production. To try it, reach the gateway with `kubectl port-forward` and run the Docker Compose setups'
-example scripts against it (Python 3.9 or later; nothing to install). For Registry only:
+`dev` (`environments/dev/values-trial.yaml`) runs Postgres and a dev-mode Vault inside the release, one replica of each
+service, with no Ingress, and with known secrets. The script checks the cluster, installs, waits for every pod, and
+then tests the install with the Docker Compose setups' example scripts (see [Deployment files](#deployment-files)).
+Reach it with `kubectl -n sunbird-rc port-forward svc/gateway 8080:80`; remove it with `./install.sh uninstall dev`.
 
-```bash
-kubectl -n sunbird-rc port-forward svc/gateway 8080:80 &
-for i in $(seq 30); do curl -s -o /dev/null http://localhost:8080 && break; sleep 1; done
-cd ../compose/registry
-KEYCLOAK_SECRET=trial-client-secret KEYCLOAK_DEFAULT_USER_PASSWORD=trial-owner SIGNATURE_ENABLED=false \
-  REGISTRY=http://localhost:8080/registry AUTH=http://localhost:8080 python3 try.py
-```
-
-The trial's secrets are in `environments/dev/values-trial.yaml`. The docs page has the commands for the other modes (Credentials
-`try.py`, signed credentials with `SIGNATURE_ENABLED=true`) and for the wallet walkthrough, `try-oid4vc.py`, which
-needs the Credentials services port-forwarded at their own ports.
+Not for production. The trial's secrets are in `environments/dev/values-trial.yaml`. The docs page explains each
+step, and the wallet walkthrough (`try-oid4vc.py`) by hand.
 
 ## Production
 
 `values.yaml` has production defaults: an external Postgres and Vault, two replicas of each service with resource
-limits, health checks and PodDisruptionBudgets, ordered start-up, and one Ingress to the gateway. Set at least:
+limits, health checks and PodDisruptionBudgets, ordered start-up, and one Ingress to the gateway. Put your settings in
+`environments/prod/global-values.yaml` (replace its `<REQUIRED ...>` values), then `./install.sh prod <mode>`. Set at
+least:
 
 | Setting | What it is |
 | --- | --- |
@@ -57,7 +51,7 @@ limits, health checks and PodDisruptionBudgets, ordered start-up, and one Ingres
 Options: `trustedCA` (the Registry trusts your own certificate authority), `keycloak.replicas` above 1 (clustered
 Keycloak), `keycloak.extraEnv` (for example `VALIDATE_NONCE: "false"` for DigiLocker sign-in), `oid4vc.redisUrl` (OID4VC with two replicas), `oid4vc.issuerDid` (the DID that signs wallets' access tokens; set one in production), `oid4vc.auth` (bearer auth on the OID4VC issuer calls with
 Credentials only; with the Registry it uses the release's Keycloak), `schemas.existingConfigMap` (your own schemas),
-`gateway.exposeClaims`, `progressDeadlineSeconds`, `nodeSelector` and `tolerations` (where the pods run), and for
+`gateway.exposeClaims` (off by default: the Claims service has no authentication), `progressDeadlineSeconds`, `nodeSelector` and `tolerations` (where the pods run), and for
 locked-down clusters `podSecurityContext` and `securityContext`. Each setting is explained in `values.yaml`.
 
 ## Deployment files
@@ -81,9 +75,7 @@ cd deploy/helm
 ./install.sh dev registry_credentials             # or: dev registry, dev credentials; then tests it by itself
 
 # prod: replace the <REQUIRED ...> values in environments/prod/global-values.yaml, then
-export POSTGRES_PASSWORD='...' KEYCLOAK_ADMIN_PASSWORD='...' KEYCLOAK_CLIENT_SECRET='...' \
-       KEYCLOAK_USER_PASSWORD='...' VAULT_TOKEN='...'
-./install.sh prod registry_credentials            # or: prod registry, prod credentials
+./install.sh prod registry_credentials            # or: prod registry, prod credentials; asks for the passwords
 
 ./install.sh test dev registry_credentials        # run the example scripts against it (see below)
 ./install.sh status                               # pods, the Keycloak setup Job, the Ingress
@@ -93,8 +85,9 @@ export POSTGRES_PASSWORD='...' KEYCLOAK_ADMIN_PASSWORD='...' KEYCLOAK_CLIENT_SEC
 ```
 
 The script checks the tools, the cluster (reachable, amd64 nodes, permissions), and the `<REQUIRED ...>` values;
-for prod it stores the passwords in the Secret named in `secrets.existingSecret` (or uses that Secret if it already
-exists); then it installs, waits for every pod and the Keycloak setup, and prints how to reach it. Run the same
+for prod it asks for the passwords, hidden (from CI, it reads them from environment variables), and stores them in
+the Secret named in `secrets.existingSecret` (or uses that Secret if it already exists); it stops if you give a
+mode that would remove the installed one's services (`CHANGE_MODE=yes` to go ahead); then it installs, waits for every pod and the Keycloak setup, and prints how to reach it. Run the same
 command again to upgrade.
 
 A dev install tests itself once every pod is ready (`SKIP_TEST=yes` to skip); `./install.sh test` runs the same

@@ -35,8 +35,8 @@
 #   credentials            ../compose/credentials/try.py and try-oid4vc.py
 #   registry_credentials   all three
 #
-# prod passwords: set as environment variables, never written to git. The script stores them in the Secret named
-# in secrets.existingSecret (or uses that Secret if it already exists):
+# prod passwords: never written to git. The script stores them in the Secret named in secrets.existingSecret (or
+# uses that Secret if it already exists). It asks for each one, hidden; from CI, set them as environment variables:
 #   POSTGRES_PASSWORD                                                        registry, credentials, registry_credentials
 #   KEYCLOAK_ADMIN_PASSWORD, KEYCLOAK_CLIENT_SECRET, KEYCLOAK_USER_PASSWORD  registry, registry_credentials
 #   VAULT_TOKEN                                                              credentials, registry_credentials
@@ -44,6 +44,7 @@
 # Optional env vars:
 #   RELEASE (default rc)   NAMESPACE (default sunbird-rc)   TIMEOUT (default 15m, dev 30m)
 #   SKIP_TEST=yes          install dev without running the tests
+#   CHANGE_MODE=yes        install another mode over a release, removing the services it doesn't run
 # =============================================================================
 set -euo pipefail
 
@@ -172,23 +173,65 @@ prepare_secret() {
   fi
   [[ "$MODE" != registry ]] && keys+=("vault-token:VAULT_TOKEN")
 
-  local args=() missing=() pair key var
+  local args=() missing=() pair key var value again
   for pair in "${keys[@]}"; do
     key="${pair%%:*}"; var="${pair#*:}"
-    if [[ -n "${!var:-}" ]]; then args+=(--from-literal="$key=${!var}"); else missing+=("$var"); fi
+    if [[ -n "${!var:-}" ]]; then args+=(--from-literal="$key=${!var}"); else missing+=("$pair"); fi
   done
 
-  if [[ ${#missing[@]} -eq 0 ]]; then
-    kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
-    kubectl -n "$NAMESPACE" create secret generic "$secret" "${args[@]}" --dry-run=client -o yaml \
-      | kubectl apply -f - >/dev/null
-    ok "Secret '$secret' created or updated from the environment variables"
-  elif kubectl -n "$NAMESPACE" get secret "$secret" >/dev/null 2>&1; then
-    ok "Secret '$secret' already exists - using it"
-  else
-    for var in "${missing[@]}"; do echo "    export $var='...'"; done
-    die "Secret '$secret' does not exist: set the passwords above as environment variables and run this again"
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    if kubectl -n "$NAMESPACE" get secret "$secret" >/dev/null 2>&1; then
+      ok "Secret '$secret' already exists - using it"
+      return 0
+    fi
+    # no Secret yet: ask for the missing passwords, hidden, so they never land in the shell history
+    if [[ ! -t 0 ]]; then
+      for pair in "${missing[@]}"; do echo "    ${pair#*:}"; done
+      die "Secret '$secret' does not exist: set the passwords above as environment variables (from CI) and run this again"
+    fi
+    log "Secret '$secret' does not exist yet: type each password (hidden, and kept out of your shell history)"
+    for pair in "${missing[@]}"; do
+      key="${pair%%:*}"; var="${pair#*:}"; value=""
+      while [[ -z "$value" ]]; do read -rs -p "    $var: " value; echo; done
+      read -rs -p "    $var again: " again; echo
+      [[ "$value" == "$again" ]] || die "the two $var entries don't match: run it again"
+      args+=(--from-literal="$key=$value")
+    done
   fi
+
+  kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+  kubectl -n "$NAMESPACE" create secret generic "$secret" "${args[@]}" --dry-run=client -o yaml \
+    | kubectl apply -f - >/dev/null
+  ok "Secret '$secret' created or updated"
+}
+
+# Installing another mode over a release removes the services the new mode doesn't run: stop, unless asked to
+check_mode_change() {
+  local target="$1" current removes=""
+  helm status "$RELEASE" -n "$NAMESPACE" >/dev/null 2>&1 || return 0
+  command -v python3 >/dev/null 2>&1 || { warn "python3 not found: can't check the installed mode"; return 0; }
+  current="$(helm get values "$RELEASE" -n "$NAMESPACE" -o json | python3 -c '
+import json, sys
+v = json.load(sys.stdin) or {}
+r = (v.get("registry") or {}).get("enabled") is True
+c = (v.get("credentials") or {}).get("enabled") is True
+print({(True, False): "registry", (False, True): "credentials", (True, True): "registry_credentials"}.get((r, c), ""))')" \
+    || current=""
+  [[ -z "$current" || "$current" == "$target" ]] && return 0
+
+  [[ "$current" != credentials && "$target" == credentials ]] && removes="the Registry, Keycloak and the Claims service"
+  [[ "$current" != registry && "$target" == registry ]] && removes="the Credentials services"
+  if [[ -z "$removes" ]]; then
+    warn "release '$RELEASE' runs '$current': installing '$target' adds services to it"
+    return 0
+  fi
+  if [[ "${CHANGE_MODE:-}" == yes ]]; then
+    warn "release '$RELEASE' runs '$current': installing '$target' removes $removes (CHANGE_MODE=yes)"
+    return 0
+  fi
+  local hint="CHANGE_MODE=yes ./install.sh $ENVIRONMENT $target"
+  [[ "$ENVIRONMENT" == dev ]] && hint="./install.sh uninstall dev, then ./install.sh dev $target"
+  die "release '$RELEASE' runs '$current', and '$target' would remove $removes. Run the same mode (./install.sh $ENVIRONMENT $current), or to change it on purpose: $hint"
 }
 
 # A first install that failed cannot be upgraded cleanly. Remove the failed
@@ -236,7 +279,9 @@ cmd_template() {
 
 cmd_install() {
   parse_target "$@"
-  check_tools; check_files; check_required; check_cluster; prepare_secret
+  check_tools; check_files; check_required; check_cluster
+  check_mode_change "$2"
+  prepare_secret
 
   handle_failed_release
 
