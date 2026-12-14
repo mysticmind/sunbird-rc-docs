@@ -79,7 +79,7 @@ export default {
     'layout-top': () => h(Announcements),
     'layout-bottom': () => h(CornerBadges),
     'home-hero-image': () => h('a', { class: 'rc-hero-link', href: withBase('/learn/overview'), 'aria-label': 'Sunbird RC overview' },
-      [h('img', { class: 'VPImage image-src', src: withBase('/logo.svg'), alt: 'Sunbird RC' })]),
+      [h('img', { class: 'VPImage image-src', src: withBase('/sunbird-logo.svg'), alt: 'Sunbird' })]),
   }),
   enhanceApp({ app }) {
     enhanceAppWithTabs(app)

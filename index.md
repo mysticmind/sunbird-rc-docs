@@ -8,8 +8,8 @@ hero:
   text: '<span class="rc-hero-label rc-hero-tilt">Digital Public Good for</span><span class="rc-hero-label">Trusted Registries and Verifiable Credentials</span>'
   tagline: An open-source Digital Public Good that enables governments, institutions and ecosystems to build trusted digital registries, issue and verify digital credentials, and establish interoperable digital trust infrastructure using open standards.
   image:
-    src: /logo.svg
-    alt: Sunbird RC
+    src: /sunbird-logo.svg
+    alt: Sunbird
   actions:
     - theme: brand
       text: Overview →
