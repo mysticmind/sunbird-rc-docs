@@ -67,7 +67,7 @@ The issuer metadata then lists one configuration per format, `<schemaId>_<format
 | `renderMethod` | (optional, experimental) a W3C VC Render Method template for `ldp_vc` and `jwt_vc_json` credentials: `{ type, name, url }` or `{ type, name, svg }` |
 
 ::: warning
-Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0.1, so it stops being offered. Create a new schema instead.
+Updating a schema (`PUT /credential-schema/{id}/{ver}`) creates a new version without its `oid4vciConfig` in v2.1.0, so it stops being offered. Create a new schema instead.
 :::
 
 ## 2. Issue a credential to the wallet
@@ -112,7 +112,7 @@ The holder signs a presentation of the credential for the verifier (`aud` is the
 
 <<< @/deploy/compose/credentials/try-oid4vc.py#vp-response{python}
 
-The response is `{"redirect_uri":null,"status":"ok"}`, and the status is `verified`, with seven checks: `holderSignature`, `nonce`, `audience`, `credentialSignatures`, `holderBinding`, `revocation` and `dcql`. See [what they cover](/credentials/wallets/wallet-integration) and their limits in v2.1.0.1 (revocation is checked only through a status list, which doesn't work in this release).
+The response is `{"redirect_uri":null,"status":"ok"}`, and the status is `verified`, with seven checks: `holderSignature`, `nonce`, `audience`, `credentialSignatures`, `holderBinding`, `revocation` and `dcql`. See [what they cover](/credentials/wallets/wallet-integration) and their limits in v2.1.0 (revocation is checked only through a status list, which doesn't work in this release).
 
 ## 5. Presentation failures
 

@@ -75,6 +75,6 @@ Written to be portable to `sunbird-rc-core`, which has no Credentials-only Compo
 `docker-compose.yml` starts the whole platform, and its `.env.example` doesn't set the Vault and service URL
 variables that the Credentials services need.
 
-Tested with Credentials v2.1.0.1 on Docker 29 (amd64 images under emulation on Apple silicon). Under emulation the
+Tested with Credentials v2.1.0 on Docker 29 (amd64 images under emulation on Apple silicon). Under emulation the
 Credential Issuance service sometimes can't connect to Postgres within Prisma's default 5 second timeout, so
 `DATABASE_URL` sets `connect_timeout=60`.

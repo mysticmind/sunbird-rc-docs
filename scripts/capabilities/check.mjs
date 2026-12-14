@@ -51,7 +51,7 @@ for (const [i, c] of (caps.capabilities ?? []).entries()) {
   if (!c.name) errors.push(`${at}: no name`)
   if (c.since !== undefined) {
     if (['in-development', 'roadmap'].includes(c.status)) errors.push(`${at}: an unreleased capability has no "since"`)
-    else if (!VERSION.test(c.since)) errors.push(`${at}: since "${c.since}" is not vX.Y.Z or vX.Y.Z.N`)
+    else if (!VERSION.test(c.since)) errors.push(`${at}: since "${c.since}" is not vX.Y.Z`)
     else {
       const products = c.product === 'both' ? ['registry', 'credentials'] : [c.product]
       const known = products.filter((p) => existsSync(join(ROOT, `${p}/releases/${c.since}.md`)))

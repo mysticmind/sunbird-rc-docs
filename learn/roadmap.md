@@ -14,17 +14,17 @@ Each capability's status: [Core capabilities](/learn/core-capabilities#capabilit
 
 ## Current
 
-* **Credentials v2.1.0.1**: a patch on v2.1.0 that runs with Registry v2.1.0. See the [release notes](/credentials/releases/v2.1.0.1).
-* **Registry v2.1.0**: see the [release notes](/registry/releases/v2.1.0).
+* **v2.1.0** (Registry and Credentials): see the [Registry](/registry/releases/v2.1.0) and [Credentials](/credentials/releases/v2.1.0) release notes.
 
 ## Next
 
-**Merged, not yet released.** On `sunbird-rc-core`'s main branch since v2.1.0.1, in no release yet, and not tested by these docs:
+**v2.2.0, in development.** On `sunbird-rc-core`'s `v2.1.1` branch, not released yet, and not tested by these docs:
 
 * **Status lists fixed:** allocating an entry no longer fails, so credentials get a revocation status entry; SD-JWT VCs carry `credentialStatus`; the list length is configurable (`STATUS_LIST_LENGTH`).
 * **OpenID4VP:** DIF Presentation Exchange (`presentation_definition`) alongside DCQL.
 * **Inji Wallet:** compatibility fixes for OpenID4VCI and OpenID4VP.
 * **Tests:** test suites for the Credentials services, and a Postman collection for adopters.
+* **Keys only for DIDs that sign:** credential, status list and schema ids get no DID document or key pair by default (`RESOLVABLE_CREDENTIAL_IDS` and `RESOLVABLE_SCHEMA_IDS` keep them resolvable), and `POST /did/generate` takes `withKey`.
 
 **In development:**
 

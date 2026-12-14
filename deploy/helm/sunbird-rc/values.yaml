@@ -2,6 +2,9 @@
 # values-registry-credentials.yaml, and add values-trial.yaml for a trial. The defaults are for production: Postgres and Vault are yours (external), every service
 # runs with resource limits and probes, and secrets come from Kubernetes Secrets. For a trial on one cluster, see
 # values-trial.yaml, which runs Postgres and a dev-mode Vault inside the release.
+#
+# Image versions are those of Registry v2.1.0 and Credentials v2.1.0, written in full: the docs build checks them
+# against .vitepress/versions.json, and npm run new-release updates them.
 
 # The address users, wallets and other systems use, without the scheme, e.g. rc.example.org. Keycloak issues tokens
 # for <publicScheme>://<publicHost>/auth, and the Registry checks them against it, so pods must reach that address too

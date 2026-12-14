@@ -8,7 +8,7 @@
 //   - a spec's x-release (the release it was generated from) is missing or is not the current release of its
 //     product in .vitepress/versions.json: regenerate with npm run api-docs
 //   - a page with <ApiOperation> has no <ApiVersion> naming the specs it uses
-//   - an overlay marks a field x-since with a version that is not vX.Y.Z or vX.Y.Z.N, is newer than the spec's
+//   - an overlay marks a field x-since with a version that is not vX.Y.Z, is newer than the spec's
 //     release, or names a field the generated spec does not have
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
@@ -106,7 +106,7 @@ for (const [name, gen] of Object.entries(generated)) {
 
   // x-since in the overlay: a valid version, no newer than the spec, on a field the generated spec has
   const since = (where, v) => {
-    if (!VERSION.test(v ?? '')) errors.push(`openapi/overlays/${name}.yaml: ${where}: x-since "${v}" is not vX.Y.Z or vX.Y.Z.N`)
+    if (!VERSION.test(v ?? '')) errors.push(`openapi/overlays/${name}.yaml: ${where}: x-since "${v}" is not vX.Y.Z`)
     else if (r?.version && newer(v, r.version)) errors.push(`openapi/overlays/${name}.yaml: ${where}: x-since ${v} is newer than the spec (${r.version})`)
   }
   for (const [schema, s] of Object.entries(overlays[name]?.components?.schemas ?? {})) {

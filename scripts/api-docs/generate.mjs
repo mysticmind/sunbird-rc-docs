@@ -1,9 +1,9 @@
 // Regenerates every spec in openapi/ from the current Registry and Credentials releases, then checks the API pages
-// against them. Registry and Credentials can be on different versions (Credentials v2.1.0.1 runs with Registry v2.1.0).
+// against them. It takes a Registry and a Credentials version.
 //
 //   npm run api-docs                              the current releases in .vitepress/versions.json
 //   npm run api-docs -- v2.1.0                    one version for both
-//   npm run api-docs -- --registry v2.1.0 --credentials v2.1.0.1
+//   npm run api-docs -- --registry v2.1.0 --credentials v2.1.0
 //   npm run api-docs -- --core ../sunbird-rc-core use a local checkout (the Registry tag is checked out to a temp dir)
 //   npm run api-docs -- --keep                    leave the services running afterwards
 //

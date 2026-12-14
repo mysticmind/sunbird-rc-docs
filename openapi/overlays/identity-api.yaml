@@ -1,5 +1,5 @@
 # Additions for openapi/identity-api.yaml (identity-service), merged in by ApiOperation.vue.
-# Checked against services/identity-service at v2.1.0.1. The mdoc routes take untyped bodies, so the generated
+# Checked against services/identity-service at v2.1.0. The mdoc routes take untyped bodies, so the generated
 # spec has none for them.
 paths:
   # POST routes answer 201 (NestJS default; the code declares 200 in its Swagger decorators)
@@ -76,5 +76,3 @@ components:
   schemas:
     GenerateDidDTO:
       properties:
-        withKey:
-          x-since: v2.1.0.1
