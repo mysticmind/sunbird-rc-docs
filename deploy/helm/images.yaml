@@ -1,7 +1,7 @@
-# All container images, in one place. Registry v2.1.0 and Credentials v2.1.0.1: the docs build checks the Sunbird RC
+# All container images, in one place. Registry v2.1.0 and Credentials v2.1.0: the docs build checks the Sunbird RC
 # tags against .vitepress/versions.json, and npm run new-release updates them.
 #
-# Image versions are those of Registry v2.1.0 and Credentials v2.1.0.1, written in full: the docs build checks them
+# Image versions are those of Registry v2.1.0 and Credentials v2.1.0, written in full: the docs build checks them
 # against .vitepress/versions.json, and npm run new-release updates them.
 #
 # images.yaml                              -> this file: image versions, the same in every environment
@@ -24,19 +24,19 @@ images:
 
   identity_service: &identity_service
     repository: "ghcr.io/sunbird-rc/sunbird-rc-identity-service"
-    tag: "v2.1.0.1"
+    tag: "v2.1.0"
 
   credential_schema_service: &credential_schema_service
     repository: "ghcr.io/sunbird-rc/sunbird-rc-credential-schema"
-    tag: "v2.1.0.1"
+    tag: "v2.1.0"
 
   credentials_service: &credentials_service
     repository: "ghcr.io/sunbird-rc/sunbird-rc-credentials-service"
-    tag: "v2.1.0.1"
+    tag: "v2.1.0"
 
   oid4vc_service: &oid4vc_service
     repository: "ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service"
-    tag: "v2.1.0.1"
+    tag: "v2.1.0"
 
   gateway: &gateway
     repository: "ghcr.io/sunbird-rc/sunbird-rc-nginx"
