@@ -1,5 +1,5 @@
 # Additions for openapi/oid4vc-api.yaml (oid4vc-service), merged in by ApiOperation.vue.
-# Checked against services/oid4vc-service at v2.1.0.1. Its controllers take untyped bodies, so the generated spec
+# Checked against services/oid4vc-service at v2.1.0. Its controllers take untyped bodies, so the generated spec
 # has none. The issuer and verifier routes (offer, vp/request, vp/status) need a bearer token only when
 # ENABLE_AUTH=true; credential, deferred and notification take the access token from the token endpoint.
 x-wallet-token: &wallet-token
@@ -26,7 +26,7 @@ paths:
                 format: { type: string, enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc], description: "Defaults to the schema's first format. mso_mdoc is experimental" }
                 claims: { type: object, description: The credentialSubject claims to issue, example: { name: Jane Doe } }
                 tags: { type: array, items: { type: string }, description: Tags for the issued credential }
-                deferred_claim_id: { type: string, description: 'Ties the offer to a Registry claim. Deferred issuance is a placeholder in v2.1.0.1: the claim is treated as ready, so the credential is issued immediately' }
+                deferred_claim_id: { type: string, description: 'Ties the offer to a Registry claim. Deferred issuance is a placeholder in v2.1.0: the claim is treated as ready, so the credential is issued immediately' }
       responses:
         '201':
           description: The offer, with a QR payload for the wallet
@@ -91,13 +91,13 @@ paths:
                     jwt: { type: string, example: eyJhbGciOiJFUzI1NiJ9... }
       responses:
         '200':
-          description: The credential. (A transaction_id is never returned in v2.1.0.1, because deferred issuance is a placeholder.)
+          description: The credential. (A transaction_id is never returned in v2.1.0, because deferred issuance is a placeholder.)
           content:
             application/json:
               example: { credential: eyJhbGciOiJFUzI1NiJ9..., c_nonce: ..., format: jwt_vc_json }
   /oid4vc/deferred:
     post:
-      description: Placeholder in v2.1.0.1. Credentials are always issued immediately, so no transaction_id is ever handed out.
+      description: Placeholder in v2.1.0. Credentials are always issued immediately, so no transaction_id is ever handed out.
       parameters: *wallet-token
       requestBody:
         required: true

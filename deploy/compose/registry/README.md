@@ -106,4 +106,4 @@ public key and context proxy services, DigiLocker, bulk issuance. (nginx is in t
 
 More, with what the docs say about each, is on the docs' [Tested setups](../../../learn/tested-setups.md) page.
 
-Tested with Registry v2.1.0 and Credentials v2.1.0.1 on Docker 29 (amd64 images under emulation on Apple silicon).
+Tested with Registry v2.1.0 and Credentials v2.1.0 on Docker 29 (amd64 images under emulation on Apple silicon).

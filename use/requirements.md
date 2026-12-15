@@ -60,7 +60,7 @@ Registry only (the Registry, Keycloak, the Claims service and the gateway) reque
 | Node.js | 20.11.0 (the images' base, `node:20.11.0-alpine3.18`) | Building from source |
 | Redis | Any current release | More than one OID4VC service replica (optional): `SESSION_STORE=redis` and `REDIS_URL`, or `oid4vc.redisUrl` in the chart; otherwise sessions stay in memory |
 
-Node.js 20 reached end of life in April 2026; the v2.1.0.1 images still use it.
+Node.js 20 reached end of life in April 2026; the v2.1.0 images still use it.
 
 ::: info CPU and memory on Kubernetes
 Credentials only (Identity, Credential Schema, Credential Issuance, the OID4VC service and the gateway) requests **2.0 CPU and 3.6 GiB** with the chart's production defaults: two replicas of each service, one OID4VC service. With the Registry too, **4.0 CPU and 7.6 GiB**. Kubernetes reserves this on the nodes; add your PostgreSQL and Vault. See [Cluster size](/use/kubernetes#cluster-size).

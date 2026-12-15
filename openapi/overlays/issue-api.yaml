@@ -1,13 +1,13 @@
 # Additions and corrections for openapi/issue-api.yaml (credentials-service), merged in by ApiOperation.vue.
 # The generated spec has no summaries and empty request bodies, because the service's DTOs carry no Swagger
-# decorators. Checked against services/credentials-service at v2.1.0.1.
+# decorators. Checked against services/credentials-service at v2.1.0.
 paths:
   /credentials/issue:
     post:
       summary: Issue a credential
       description: >-
-        Validates the credential against its schema, gives it an id (did:rcw:<uuid>, which resolves only with
-        RESOLVABLE_CREDENTIAL_IDS=true), has the Identity service sign it with the issuer's key in the requested
+        Validates the credential against its schema, gives it an id (did:rcw:<uuid>, with a DID document in
+        the Identity service), has the Identity service sign it with the issuer's key in the requested
         format, and stores it. The schema's status is not checked.
       requestBody:
         required: true
@@ -146,7 +146,7 @@ paths:
       summary: Revoke a credential
       description: >-
         Marks the credential revoked in the database. With STATUS_LIST_ENABLED=true it is also meant to set the
-        credential's bit in its status list, but in v2.1.0.1 credentials are issued without a status list entry.
+        credential's bit in its status list, but in v2.1.0 credentials are issued without a status list entry.
       responses:
         '200':
           description: The revoked credential record
@@ -197,7 +197,7 @@ paths:
       summary: Get a status list credential
       description: >-
         The signed RevocationList2020 status list credential that credentials point to when STATUS_LIST_ENABLED=true.
-        In v2.1.0.1 allocating a status list fails, so none are created.
+        In v2.1.0 allocating a status list fails, so none are created.
   /credentials/revocation-list:
     get:
       summary: List revoked credentials

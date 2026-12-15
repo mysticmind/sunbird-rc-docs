@@ -246,7 +246,7 @@ server:
 EOF
 ```
 
-Install it, and set it up:
+The `server.affinity` default puts each server on a different node; keep it. On a one-node test cluster the second and third servers can't schedule, so add `--set server.affinity=""` to the `helm install` below.
 
 ```bash
 helm repo add hashicorp https://helm.releases.hashicorp.com

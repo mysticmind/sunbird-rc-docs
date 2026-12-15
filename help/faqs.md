@@ -32,7 +32,7 @@ Yes. A credential is rendered (as HTML or PDF) from a template attached to its s
 
 ### Are the credentials issued by Sunbird RC usable offline?
 
-Partly. A credential can be held and presented offline. Verifying it needs the issuer's public key (from its DID document), and checking revocation needs the issuer's deployment (in v2.1.0.1, verifying by id; the status list doesn't work). A verifier that has cached the issuer's DID document can check the signature offline, but cannot confirm revocation without the network.
+Partly. A credential can be held and presented offline. Verifying it needs the issuer's public key (from its DID document), and checking revocation needs the issuer's deployment (in v2.1.0, verifying by id; the status list doesn't work). A verifier that has cached the issuer's DID document can check the signature offline, but cannot confirm revocation without the network.
 
 ### Does Sunbird RC support bulk issuance of credentials via file upload?
 

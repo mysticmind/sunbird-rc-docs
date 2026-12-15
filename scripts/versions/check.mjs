@@ -5,7 +5,7 @@
 //   node scripts/versions/check.mjs --online --fail-on-new  also fails on a newer tag (the weekly workflow)
 //
 // Offline, it fails when:
-//   - versions.json is malformed: a version is not vX.Y.Z or vX.Y.Z.N, a product's current release has no images
+//   - versions.json is malformed: a version is not vX.Y.Z, a product's current release has no images
 //     listed, an image is listed under both products, or the compatibility list leaves out the current releases
 //   - a page has a {{version:...}} placeholder that does not resolve
 //   - a page still has a release-todo note from npm run new-release (unfinished release notes)
@@ -35,12 +35,12 @@ const notes = []
 const owner = {}
 for (const component of components(versions)) {
   const c = versions[component]
-  if (!VERSION.test(c.current ?? '')) errors.push(`versions.json: ${component}.current "${c.current}" is not vX.Y.Z or vX.Y.Z.N`)
+  if (!VERSION.test(c.current ?? '')) errors.push(`versions.json: ${component}.current "${c.current}" is not vX.Y.Z`)
   if (!c.releases?.[c.current]) errors.push(`versions.json: ${component} has no images listed for its current release ${c.current}`)
   for (const [release, images] of Object.entries(c.releases ?? {})) {
-    if (!VERSION.test(release)) errors.push(`versions.json: ${component} release "${release}" is not vX.Y.Z or vX.Y.Z.N`)
+    if (!VERSION.test(release)) errors.push(`versions.json: ${component} release "${release}" is not vX.Y.Z`)
     for (const [image, version] of Object.entries(images)) {
-      if (!VERSION.test(version)) errors.push(`versions.json: ${component} ${release} ${image} "${version}" is not vX.Y.Z or vX.Y.Z.N`)
+      if (!VERSION.test(version)) errors.push(`versions.json: ${component} ${release} ${image} "${version}" is not vX.Y.Z`)
       if (owner[image] && owner[image] !== component) errors.push(`versions.json: ${image} is listed under both ${owner[image]} and ${component}`)
       owner[image] = component
     }
@@ -49,7 +49,7 @@ for (const component of components(versions)) {
 const compatibility = versions.compatibility ?? []
 for (const row of compatibility) {
   for (const v of [row.registry, ...(row.credentials ?? [])]) {
-    if (!VERSION.test(v ?? '')) errors.push(`versions.json: compatibility has "${v}", which is not vX.Y.Z or vX.Y.Z.N`)
+    if (!VERSION.test(v ?? '')) errors.push(`versions.json: compatibility has "${v}", which is not vX.Y.Z`)
   }
 }
 const currentRow = compatibility.find((row) => row.registry === versions.registry?.current)

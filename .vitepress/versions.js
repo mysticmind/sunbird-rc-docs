@@ -2,7 +2,7 @@
 // for the rendered pages, the search index and the Markdown copies, and by scripts/versions/check.mjs.
 //
 //   {{version:registry}}                      the current Registry release, e.g. v2.1.0
-//   {{version:credentials}}                   the current Credentials release, e.g. v2.1.0.1
+//   {{version:credentials}}                   the current Credentials release, e.g. v2.1.0
 //   {{version:registry:id-gen-service}}       the image version that goes with the current Registry release
 //   {{version:credentials:sunbird-rc-identity-service}}
 //   {{version-compatibility}}                 a table of the Registry and Credentials releases that work together
@@ -12,10 +12,10 @@
 export const PLACEHOLDER = /\{\{version:([a-z]+)(?::([a-z0-9-]+))?\}\}/g
 export const COMPATIBILITY = /\{\{version-compatibility\}\}/g
 
-// Release versions: v2.1.0, or four parts for a patch release of one product such as v2.1.0.1
-export const VERSION = /^v\d+\.\d+\.\d+(\.\d+)?$/
+// Release versions: vX.Y.Z, such as v2.1.0
+export const VERSION = /^v\d+\.\d+\.\d+$/
 
-// True when version a is newer than b: v2.1.0.1 is newer than v2.1.0 and older than v2.1.1
+// True when version a is newer than b, such as v2.1.0 and v2.0.3
 export function isNewer(a, b) {
   const x = a.slice(1).split('.').map(Number), y = b.slice(1).split('.').map(Number)
   for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0)
