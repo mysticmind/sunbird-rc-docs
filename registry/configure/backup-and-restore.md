@@ -64,12 +64,23 @@ On the trial, Postgres runs in the release (`db-0`). Dump it:
 kubectl -n sunbird-rc exec db-0 -- pg_dump -U postgres -Fc registry > registry.dump
 ```
 
-To restore, stop the services, restore, then bring them back by upgrading with the files you installed with:
+To restore, stop the services and restore the dump:
 
 ```bash
 kubectl -n sunbird-rc scale deploy --all --replicas=0
 kubectl -n sunbird-rc exec -i db-0 -- pg_restore -U postgres -d registry --clean --if-exists < registry.dump
-helm upgrade rc ./sunbird-rc -n sunbird-rc -f sunbird-rc/values-<mode>.yaml -f sunbird-rc/values-trial.yaml --wait
+```
+
+Then bring the services back by running the install again, from `deploy/helm`, with the mode you installed. Once every pod is ready, it runs the tests, which check the release works with the restored data (and add a few sample records):
+
+```bash
+./install.sh dev <mode>
+```
+
+To bring the services back without running the tests, so that only the restored data is there:
+
+```bash
+SKIP_TEST=yes ./install.sh dev <mode>
 ```
 
 ### Vault

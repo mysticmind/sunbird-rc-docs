@@ -1,13 +1,15 @@
 ---
 title: "Get started"
-description: "Choose Registry, Credentials or both, and run it with Docker Compose."
+description: "Choose Registry, Credentials or both, and run it with Docker Compose or on Kubernetes."
 ---
 
 # Get started
 
 Two components, **Registry** {{version:registry}} and **Credentials** {{version:credentials}}, used on their own or together. Both run with Docker Compose (on your machine or one production server) or on Kubernetes with Helm.
 
-**You need** Docker with Compose v2 (`docker compose version`), `curl` and `jq`, and Python 3.9 or later for the example scripts (standard library only). About 8 GB of memory for the Registry, 2 GB for Credentials alone. The commands work in bash and zsh.
+**You need**, with Docker Compose: Docker with Compose v2 (`docker compose version`), `curl` and `jq`, and Python 3.9 or later for the example scripts (standard library only). About 8 GB of memory for the Registry, with or without Credentials, or 2 GB for Credentials alone. The commands work in bash and zsh.
+
+**On Kubernetes** instead: a cluster, `kubectl` and Helm, and Python 3.9 or later; one command installs and tests it. See [Kubernetes (Helm)](/use/kubernetes), and [Requirements](/use/requirements) for the CPU and memory it needs.
 
 ## Choose your path
 
