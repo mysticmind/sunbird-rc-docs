@@ -1,0 +1,85 @@
+# Pages CMS (https://pagescms.org): a web editor for the wording of the docs. See "Edit with Pages CMS" in README.md.
+#
+# - Page bodies use the Markdown source editor (type: code), not rich text, which could rewrite Mermaid diagrams,
+#   ::: blocks, {{placeholders}} and Vue components.
+# - Creating, renaming and deleting pages is off: each also needs a change to .vitepress/sidebar.json and to links.
+# - Left out, for developers: the home page (index.md), the API reference (from openapi/) and the release pages
+#   (from npm run new-release).
+media:
+  - name: images
+    label: Images
+    input: public/images
+    output: /images
+    categories: [image]
+    rename: safe
+    maxsize: 2MB
+
+content:
+  - name: learn
+    label: Learn
+    type: collection
+    path: learn
+    operations: false
+    fields: &page
+      - name: title
+        label: Title
+        type: string
+        required: true
+        description: The name in the browser tab and search results. The heading on the page is the `#` line in the content; keep the two the same.
+      - name: description
+        label: Description
+        type: string
+        description: One sentence, shown in search results.
+      - name: body
+        label: Content
+        type: code
+        required: true
+        description: Markdown. Leave `:::` lines, `{{...}}`, `<Component />` tags and code blocks as they are.
+        options:
+          format: markdown
+
+  - name: get-started
+    label: Get started
+    type: collection
+    path: use
+    exclude: [releases.md]
+    operations: false
+    fields: *page
+
+  - name: registry
+    label: Registry
+    type: collection
+    path: registry
+    exclude: [api-reference, releases, releases.md]
+    operations: false
+    fields: *page
+
+  - name: credentials
+    label: Credentials
+    type: collection
+    path: credentials
+    exclude: [api-reference, releases, releases.md]
+    operations: false
+    fields: *page
+
+  - name: community
+    label: Community
+    type: collection
+    path: community
+    operations: false
+    fields: *page
+
+  - name: help
+    label: Help
+    type: collection
+    path: help
+    operations: false
+    fields: *page
+
+settings:
+  content:
+    # Keep front matter keys that aren't in the form
+    merge: true
+  commit:
+    templates:
+      update: "Edit {path} (via Pages CMS)"

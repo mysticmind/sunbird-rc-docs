@@ -44,6 +44,33 @@ each file by what it shows, in lowercase with hyphens, grouped in a folder by wh
 `community/github-new-issue.png`, `education-1-wallet-setup.mp4`). Give every image alt text, and every demo video a
 `label`.
 
+## Edit with Pages CMS
+
+[Pages CMS](https://pagescms.org) is a web editor for changing the wording of a page without Git. `.pages.yml` sets
+what it shows: the pages under Learn, Get started, Registry, Credentials, Community and Help, and the images in
+`public/images/`. The home page, API reference, release pages, sidebar and theme are left to developers, as is adding,
+renaming or deleting a page.
+
+Editors work on the `content` branch, because each save is a commit and a commit to `main` publishes the site.
+
+**For editors**
+
+1. Sign in at [app.pagescms.org](https://app.pagescms.org), open this project and choose the `content` branch.
+2. Open a page, change the text and save. Leave `:::` lines, `{{...}}`, `<Component />` tags and code blocks as they are.
+3. Tell a developer when the changes are ready.
+
+**For developers**
+
+1. Once: with `.pages.yml` on `main`, create the `content` branch from it, install the Pages CMS GitHub App on this
+   repository only, and invite editors by email under **Collaborators**. They don't need a GitHub account.
+2. To preview the edits: `git fetch`, `git switch content`, `git pull`, then `npm run dev`.
+3. To publish them: open a pull request from `content` to `main`, which runs **Check docs**. Use a merge commit, not
+   a squash, and keep the branch.
+4. Before the next round of edits, merge `main` into `content`.
+
+The first save of a page also tidies its front matter (quotes, line wrapping, the blank line after it). The page
+itself doesn't change.
+
 ## What goes where
 
 | Path | Contents |
@@ -55,6 +82,7 @@ each file by what it shows, in lowercase with hyphens, grouped in a folder by wh
 | `openapi/` | OpenAPI specs generated from the current release (see "API reference"), and `overlays/` with hand-written additions to them |
 | `public/` | Served as-is: the logos (`sunbird-logo.svg` on the home page hero, `logo-light.svg` and `logo-dark.svg` in the nav bar, and `logo.svg`, the full Sunbird RC wordmark), its icons (`favicon.svg`, `favicon-32.png`, and `apple-touch-icon.png`, the name iOS looks for), `CNAME` (the custom domain, for GitHub Pages), and `images/` and `media/` (see "Fix or add a page") |
 | `deploy/` | The Docker Compose setups and the Helm chart that the setup pages use (see "Deployment files"); not part of the site |
+| `.pages.yml` | What editors can change in Pages CMS (see "Edit with Pages CMS") |
 | `.vitepress/config.mts` | Site settings (see "Site settings"), navigation and plugins |
 | `.vitepress/sidebar.json` | The sidebar, shared by every page. Edit it directly; `npm run new-release` adds release entries. |
 | `.vitepress/capabilities.json` | Each capability's status, the release it arrived in and the page that documents it (see "Capabilities") |
