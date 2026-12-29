@@ -168,8 +168,6 @@ paths:
                   attestationOSID: 1-c809dccf-4d93-453f-a110-d04443f5d679
         '401':
           description: The caller is not authorized for this entity
-        '500':
-          description: The attestation could not be raised (details in `params.errmsg`)
       requestBody:
         required: true
         content:
@@ -240,8 +238,6 @@ paths:
                 err: ''
                 status: SUCCESSFUL
                 errmsg: ''
-        '500':
-          description: The claim could not be attested (details in `errmsg`)
       requestBody:
         required: true
         content:
@@ -305,8 +301,6 @@ paths:
                     attestationName: '{attestationName}'
                     closed: false
                 totalElements: 1
-        '500':
-          description: The claims could not be fetched
   /api/v1/{entityName}/claims/{claimId}:
     get:
       summary: Get Claim by ID
@@ -346,8 +340,6 @@ paths:
                   attestationName: '{attestationName}'
                   closed: false
                 notes: []
-        '500':
-          description: The claim could not be fetched (errors from the claim service are passed through with their status code)
   /api/v1/{entityName}/search:
     post:
       summary: Search An Entity
@@ -450,11 +442,6 @@ paths:
               example: OK
         '403':
           description: The caller is not authorized for this entity
-        '500':
-          description: The file could not be deleted
-          content:
-            application/json:
-              example: Failed deleting the document
     get:
       summary: Get Uploaded File
       parameters:
@@ -506,11 +493,6 @@ paths:
               example: '{file contents}'
         '403':
           description: The caller is neither authorized for this entity nor an attestor for it
-        '500':
-          description: The file could not be fetched
-          content:
-            application/json:
-              example: Failed fetching the document
     put:
       summary: Replace a file
       responses:
@@ -940,21 +922,6 @@ paths:
                 responseCode: OK
         '401':
           description: The caller is not authorized for this record
-        '500':
-          description: The credential is already revoked (shown), the record has no credential, or revoking failed
-          content:
-            application/json:
-              example:
-                id: sunbird-rc.utils.revoke
-                ver: '1.0'
-                ets: 1687421091703
-                params:
-                  resmsgid: ''
-                  msgid: 70047a46-a0f1-453a-b6cf-c1cfe8e1a544
-                  err: ''
-                  status: UNSUCCESSFUL
-                  errmsg: Credential is already revoked
-                responseCode: OK
   /api/v1/{entityName}/{entityId}/{property}:
     post:
       summary: Create A Property Of An Entity
@@ -1054,10 +1021,6 @@ paths:
           description: The data failed schema validation
         '404':
           description: The entity type is not part of the system
-        '500':
-          description: >-
-            The record could not be created, including when the caller lacks one of the schema's `roles` (details in
-            `params.errmsg`)
       requestBody:
         required: true
         content:
@@ -1165,8 +1128,6 @@ paths:
                 responseCode: OK
         '404':
           description: The entity type is not part of the system
-        '500':
-          description: The entity could not be deleted (details in `params.errmsg`)
     get:
       summary: Get An Entity By Id
       parameters:
@@ -1242,9 +1203,7 @@ paths:
         '403':
           description: The caller is neither the owner nor an attestor for this entity
         '404':
-          description: The entity type is not part of the system
-        '500':
-          description: The record could not be read, for example because the ID does not exist (details in `params.errmsg`). When the schema needs authorization and the caller isn't an attestor, a missing ID gives 403 instead
+          description: The entity type is not part of the system, or the ID does not exist. When the schema needs authorization and the caller isn't an attestor, a missing ID gives 403 instead
     put:
       summary: Update An Entity
       parameters:
@@ -1286,8 +1245,6 @@ paths:
           description: The caller may not change this record
         '404':
           description: The entity type is not part of the system
-        '500':
-          description: The record could not be updated (details in `params.errmsg`)
       requestBody:
         required: true
         content:
@@ -1476,6 +1433,7 @@ paths:
   /api/v1/Schema/{entityId}:
     delete:
       summary: Delete Schema
+      description: A published schema can't be deleted.
       parameters:
         - name: entityId
           in: path
@@ -1508,8 +1466,6 @@ paths:
                   status: SUCCESSFUL
                   errmsg: ''
                 responseCode: OK
-        '500':
-          description: The schema could not be deleted, for example because it is published (details in `params.errmsg`)
       x-instance-of: DELETE /api/v1/{entityName}/{entityId}
     get:
       summary: Get Schema

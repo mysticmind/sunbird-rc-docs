@@ -17,6 +17,8 @@ paths:
           x-remove: true
         '201':
           description: VC Signed
+        '500':
+          x-remove: true
   /utils/sign-jwt:
     post:
       responses:
