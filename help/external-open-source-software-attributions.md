@@ -73,10 +73,10 @@ What a deployment runs alongside the Sunbird RC services.
 
 | Library | Used for | Licence |
 | --- | --- | --- |
-| [Digital Bazaar](https://github.com/digitalbazaar) `vc`, `jsonld-signatures`, Ed25519 2018 and 2020 suites and keys, `crypto-ld`, [jsonld.js](https://github.com/digitalbazaar/jsonld.js) | Signing and verifying `ldp_vc` credentials | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) |
+| [Digital Bazaar](https://github.com/digitalbazaar) `vc`, `jsonld-signatures`, Ed25519 2018 and 2020 suites and keys, Data Integrity (EdDSA and ECDSA cryptosuites), `crypto-ld`, [jsonld.js](https://github.com/digitalbazaar/jsonld.js) | Signing and verifying `ldp_vc` credentials | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) |
 | [did-resolver](https://github.com/decentralized-identity/did-resolver), [web-did-resolver](https://github.com/decentralized-identity/web-did-resolver) | Resolving DIDs | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [did-jwt-vc](https://github.com/decentralized-identity/did-jwt-vc) | JWT credentials | [ISC](https://spdx.org/licenses/ISC.html) |
-| [jose](https://github.com/panva/jose) | JWT and JWS for `jwt_vc_json`, `vc+sd-jwt` and OID4VC | [MIT](https://spdx.org/licenses/MIT.html) |
+| [jose](https://github.com/panva/jose) | JWT and JWS for `jwt_vc_json`, SD-JWT and OID4VC | [MIT](https://spdx.org/licenses/MIT.html) |
 | [@auth0/mdl](https://github.com/auth0-lab/mdl) | `mso_mdoc` credentials | [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) |
 | [@peculiar/x509](https://github.com/PeculiarVentures/x509) | Certificates for `mso_mdoc` | [MIT](https://spdx.org/licenses/MIT.html) |
 | [bitstring](https://github.com/techsavvyash/bitstring) | Revocation status lists | [BSD-3-Clause](https://spdx.org/licenses/BSD-3-Clause.html) |

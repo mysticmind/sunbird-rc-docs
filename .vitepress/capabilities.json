@@ -102,6 +102,15 @@
       "page": "/credentials/architecture/technical-specification#did-and-key-generation"
     },
     {
+      "id": "credentials-key-providers",
+      "product": "credentials",
+      "name": "Signing keys in Vault Transit, Azure Key Vault or your own provider",
+      "status": "opt-in",
+      "since": "v2.2.0",
+      "note": "Not tested by these docs",
+      "page": "/credentials/install/docker-compose#key-providers"
+    },
+    {
       "id": "credentials-schemas",
       "product": "credentials",
       "name": "Credential schemas with versions, a status lifecycle and templates",
@@ -115,7 +124,7 @@
       "name": "W3C verifiable credential issuance, verification and revocation",
       "status": "released",
       "page": "/credentials/architecture/technical-specification#credential-issuance-api",
-      "note": "Revocation is seen only by verifying a credential by id through your deployment"
+      "note": "Without status lists, revocation is seen only by verifying a credential by id through your deployment"
     },
     {
       "id": "credentials-standalone",
@@ -135,9 +144,18 @@
     {
       "id": "credentials-ldp-vc",
       "product": "credentials",
-      "name": "Credential format ldp_vc (JSON-LD with Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018 proofs)",
+      "name": "Credential format ldp_vc (JSON-LD), with Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018 proofs",
       "status": "released",
       "page": "/learn/standards-and-interoperability#formats-and-proofs"
+    },
+    {
+      "id": "credentials-data-integrity",
+      "product": "credentials",
+      "name": "W3C Data Integrity proofs for ldp_vc (eddsa-rdfc-2022, ecdsa-rdfc-2019)",
+      "status": "released",
+      "since": "v2.2.0",
+      "note": "Chosen by the issuer DID's key type",
+      "page": "/credentials/architecture/technical-specification#did-and-key-generation"
     },
     {
       "id": "credentials-jwt-formats",
@@ -145,6 +163,14 @@
       "name": "Credential formats jwt_vc_json and vc+sd-jwt (selective disclosure)",
       "status": "released",
       "since": "v2.1.0",
+      "page": "/learn/standards-and-interoperability#formats-and-proofs"
+    },
+    {
+      "id": "credentials-dc-sd-jwt",
+      "product": "credentials",
+      "name": "SD-JWT under its current name, dc+sd-jwt",
+      "status": "released",
+      "since": "v2.2.0",
       "page": "/learn/standards-and-interoperability#formats-and-proofs"
     },
     {
@@ -159,11 +185,11 @@
     {
       "id": "credentials-status-list",
       "product": "credentials",
-      "name": "Revocation status list (RevocationList2020)",
-      "status": "experimental",
-      "since": "v2.1.0",
+      "name": "Status lists for revocation and suspension (W3C Bitstring, IETF Token Status List)",
+      "status": "opt-in",
+      "since": "v2.2.0",
       "page": "/credentials/architecture/technical-specification#revocation",
-      "note": "Doesn't work in v2.1.0: allocating an entry fails, so no credential gets one"
+      "note": "Off by default (STATUS_LIST_ENABLED). Not for mso_mdoc"
     },
     {
       "id": "credentials-oid4vci",
@@ -171,7 +197,17 @@
       "name": "Wallet issuance via OpenID4VCI, pre-authorized code flow",
       "status": "opt-in",
       "since": "v2.1.0",
-      "page": "/credentials/wallets/wallet-integration#how-the-oid4vc-service-works"
+      "page": "/credentials/wallets/wallet-integration#how-the-oid4vc-service-works",
+      "note": "Doesn't work in v2.2.0: the credential request always fails with 401"
+    },
+    {
+      "id": "credentials-oid4vci-auth-code",
+      "product": "credentials",
+      "name": "Wallet issuance via OpenID4VCI, authorization code flow with your OpenID Connect provider",
+      "status": "opt-in",
+      "since": "v2.2.0",
+      "note": "Tested with Keycloak and a scripted sign-in, not with a phone wallet",
+      "page": "/credentials/wallets/wallet-integration"
     },
     {
       "id": "credentials-oid4vp",
@@ -179,6 +215,14 @@
       "name": "Wallet presentation via OpenID4VP, with DCQL queries",
       "status": "opt-in",
       "since": "v2.1.0",
+      "page": "/credentials/wallets/wallet-integration"
+    },
+    {
+      "id": "credentials-oid4vp-pex",
+      "product": "credentials",
+      "name": "OpenID4VP with DIF Presentation Exchange",
+      "status": "opt-in",
+      "since": "v2.2.0",
       "page": "/credentials/wallets/wallet-integration"
     },
     {

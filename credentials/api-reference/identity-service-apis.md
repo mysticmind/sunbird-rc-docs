@@ -31,3 +31,5 @@ title: "Identity service APIs"
 <ApiOperation spec="identity-api" path="/utils/sign-mdoc" method="post" />
 
 <ApiOperation spec="identity-api" path="/utils/verify-mdoc" method="post" />
+
+<ApiOperation spec="identity-api" path="/utils/verify-mdoc-issuer" method="post" />

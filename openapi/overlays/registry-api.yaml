@@ -1488,7 +1488,7 @@ paths:
           required: true
           description: >-
             Set to `Bearer $TOKEN`. Meant for the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.2.0 any valid token
             is accepted: the role isn't checked
           schema:
             type: string
@@ -1525,7 +1525,7 @@ paths:
           required: true
           description: >-
             Set to `Bearer $TOKEN`. Meant for the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.2.0 any valid token
             is accepted: the role isn't checked
           schema:
             type: string
@@ -1559,7 +1559,7 @@ paths:
           required: true
           description: >-
             Set to `Bearer $TOKEN`. Meant for the `admin` role (see [Generate admin
-            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
+            token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.2.0 any valid token
             is accepted: the role isn't checked
           schema:
             type: string
@@ -1608,7 +1608,7 @@ paths:
               required: true
               description: >-
                 Set to `Bearer $TOKEN`. Meant for the `admin` role (see [Generate admin
-                token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.1.0 any valid token
+                token](/registry/api-reference/registry/using-the-apis#generate-an-admin-token)), but in v2.2.0 any valid token
                 is accepted: the role isn't checked
               schema:
                 type: string

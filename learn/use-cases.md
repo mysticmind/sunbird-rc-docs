@@ -305,7 +305,7 @@ Reference flows for one domain each, from creating records to issuing and verify
 * Generate a QR code requesting the credentials you need
 * The student scans it and approves what to share
 * Credentials arrive directly from the student’s wallet
-* Each one is checked instantly: the [issuer](/help/terminology#issuer)'s signature, and [revocation](/help/terminology#revocation) when the issuer publishes a status list (which doesn't work in {{version:credentials}})
+* Each one is checked instantly: the [issuer](/help/terminology#issuer)'s signature, and [revocation](/help/terminology#revocation) when the issuer publishes a status list
 * The result appears on your screen, with nothing to chase and nothing to re-check manually
 
 == Português (Brasil)

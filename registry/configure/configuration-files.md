@@ -20,7 +20,7 @@ Turn it on with `audit_enabled`; see `audit_frame_store`, `audit_suffix`, `audit
 
 == Notifications
 
-Sunbird RC can notify an entity's owner on invite, create, update and delete. Configure notification templates per schema, per operation: `create`, `update`, `invite`, `delete`; each a list, so multiple templates per operation are supported. (A `revoke` template is accepted but not sent in v2.1.0.) Notifications go to the owner's email and mobile from `ownershipAttributes`, when `notification_enabled=true`.
+Sunbird RC can notify an entity's owner on invite, create, update and delete. Configure notification templates per schema, per operation: `create`, `update`, `invite`, `delete`; each a list, so multiple templates per operation are supported. (A `revoke` template is accepted but not sent in v2.2.0.) Notifications go to the owner's email and mobile from `ownershipAttributes`, when `notification_enabled=true`.
 
 Both email (`subject` + `body`) and SMS (`body` only) are supported. Delivery is either:
 

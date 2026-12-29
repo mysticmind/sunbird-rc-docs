@@ -36,7 +36,7 @@ OID4VC Service API walkthrough (`python3 try-oid4vc.py`).
 **Checks**
 * Start in under a minute (images cached); Swagger at `/api` on 3332, 3333 and 3000.
 * `python3 try.py` exits 0, and its output matches the guide's shown outputs: issuer DID, schema, `ldp_vc` issue,
-  verify, `vc+sd-jwt`, search, revoke (`REVOKED`, then `revoked: NOK`); verifying the document still shows no
+  verify, `dc+sd-jwt`, search, revoke (`REVOKED`, then `revoked: NOK`); verifying the document still shows no
   revocation, as the page says.
 * OID4VC: discovery; an OID4VCI-enabled schema appears in the issuer metadata; offer, token (a replay is refused),
   proof of possession (`aud` is the metadata's `credential_issuer`), credential; OID4VP request, response, status

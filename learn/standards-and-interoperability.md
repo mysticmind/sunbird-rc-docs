@@ -12,13 +12,13 @@ The open standards Sunbird RC implements, how far, and what it doesn't. Checked 
 | Area | Supported | Not supported |
 | --- | --- | --- |
 | Credential data model | W3C VC Data Model 1.1 and 2.0 | |
-| Credential formats | `ldp_vc`, `jwt_vc_json`, `vc+sd-jwt`; `mso_mdoc` (experimental) | `dc+sd-jwt` as an issued format |
-| Proofs and signatures | Ed25519Signature2020, Ed25519Signature2018, RsaSignature2018 (JSON-LD); ES256 (JWT, SD-JWT, mdoc) | JsonWebSignature2020, BBS+, Data Integrity cryptosuites such as `eddsa-rdfc-2022` |
+| Credential formats | `ldp_vc`, `jwt_vc_json`, `dc+sd-jwt` (and its earlier name, `vc+sd-jwt`); `mso_mdoc` (experimental) | |
+| Proofs and signatures | Ed25519Signature2020, Ed25519Signature2018, RsaSignature2018 and Data Integrity (`eddsa-rdfc-2022`, `ecdsa-rdfc-2019`) for JSON-LD; ES256 (JWT, SD-JWT, mdoc) | JsonWebSignature2020 on issued credentials, BBS+ |
 | Identifiers | `did:web`, `did:rcw` (Sunbird RC's own method); [holders](/help/terminology#holder) may use `did:key`, `did:jwk` or a plain JWK | Universal [DID](/help/terminology#did) resolution; issuing real `did:key` DIDs |
-| Key storage | HashiCorp [Vault](/help/terminology#vault) | Other key managers or HSMs |
-| [Revocation](/help/terminology#revocation) | Database status, seen by verifying by id; a RevocationList2020 [status list](/help/terminology#status-list) (experimental: doesn't work in v2.1.0) | Revocation visible to [verifiers](/help/terminology#verifier) holding only the credential, StatusList2021, W3C Bitstring Status List, suspension |
-| [Wallet](/help/terminology#wallet) issuance | [OpenID4VCI](/help/terminology#openid4vci), pre-authorized code flow (opt-in) | Authorization code flow, transaction codes (PIN), working deferred issuance |
-| Wallet presentation | [OpenID4VP](/help/terminology#openid4vp) with [DCQL](/help/terminology#dcql) (opt-in) | DIF Presentation Exchange |
+| Key storage | HashiCorp [Vault](/help/terminology#vault): KV (default) or Transit; Azure Key Vault or Managed HSM; your own provider module | |
+| [Revocation](/help/terminology#revocation) | Database status, seen by verifying by id; opt-in [status lists](/help/terminology#status-list) for revocation and suspension: W3C Bitstring Status List and IETF Token Status List | Status in `mso_mdoc` credentials; fetching other deployments' lists when verifying |
+| [Wallet](/help/terminology#wallet) issuance | [OpenID4VCI](/help/terminology#openid4vci) (opt-in): pre-authorized code flow with optional transaction codes ([broken in v2.2.0](/credentials/wallets/wallet-integration#known-problem)), authorization code flow with your OpenID Connect provider | Working deferred issuance, batch issuance |
+| Wallet presentation | [OpenID4VP](/help/terminology#openid4vp) with [DCQL](/help/terminology#dcql) or DIF Presentation Exchange (opt-in) | |
 | Schemas | JSON Schema draft-07 (Registry); W3C CCG VC JSON Schema 2.0 with JSON Schema 2019-09 (Credentials) | |
 | Identity and access | OAuth 2.0 and OpenID Connect bearer tokens; [Keycloak](/help/terminology#keycloak) by default, other providers through a plug-in (experimental) | |
 | Other | | Blockchain anchoring, DIDComm, a holder wallet (see [What you get and what you build](/learn/what-you-get-and-what-you-build)) |
@@ -31,15 +31,16 @@ Each specification, its standing, and how far Sunbird RC follows it. Where Sunbi
 | --- | --- | --- |
 | [W3C VC Data Model v2.0](https://www.w3.org/TR/vc-data-model-2.0/) | W3C Recommendation, May 2025 | Supported: the v2 context, `validFrom` and `validUntil`, and `EnvelopedVerifiableCredential` around the JWT formats |
 | [W3C VC Data Model v1.1](https://www.w3.org/TR/vc-data-model-1.1/) | W3C Recommendation, March 2022 | Supported. The Registry's sample templates use it, and `jwt_vc_json` follows its JWT encoding (a `vc` claim) |
-| [W3C VC Data Integrity 1.0](https://www.w3.org/TR/vc-data-integrity/), [EdDSA Cryptosuites v1.0](https://www.w3.org/TR/vc-di-eddsa/) | W3C Recommendations, May 2025 | Not supported. `ldp_vc` proofs use Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018, earlier Credentials Community Group (CCG) suites |
-| [W3C Bitstring Status List v1.0](https://www.w3.org/TR/vc-bitstring-status-list/) | W3C Recommendation, May 2025 | Not supported. The status list is RevocationList2020, the CCG draft it replaces, and doesn't work in v2.1.0 |
+| [W3C VC Data Integrity 1.0](https://www.w3.org/TR/vc-data-integrity/), [EdDSA](https://www.w3.org/TR/vc-di-eddsa/) and [ECDSA](https://www.w3.org/TR/vc-di-ecdsa/) Cryptosuites v1.0 | W3C Recommendations, May 2025 | Supported from v2.2.0, by the issuer's key type: `eddsa-rdfc-2022` with a Multikey, `ecdsa-rdfc-2019` with P-256. The default key type still gives an Ed25519Signature2020 proof, an earlier Credentials Community Group (CCG) suite |
+| [W3C Bitstring Status List v1.0](https://www.w3.org/TR/vc-bitstring-status-list/) | W3C Recommendation, May 2025 | Supported from v2.2.0 (opt-in), for revocation and suspension. RevocationList2020 lists made earlier still verify |
+| [IETF Token Status List](https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/) | IETF specification | Supported from v2.2.0 (opt-in), for revocation of SD-JWT credentials |
 | [W3C VC JOSE COSE](https://www.w3.org/TR/vc-jose-cose/) | W3C Recommendation, October 2026 | Not supported. `jwt_vc_json` wraps the credential in a `vc` claim; this standard signs the credential itself |
 | [W3C VC JSON Schema](https://www.w3.org/TR/vc-json-schema/) | W3C Candidate Recommendation Draft, February 2025 | Not this specification. Credential schemas use its earlier CCG draft (`type: https://w3c-ccg.github.io/vc-json-schemas/`), not its `JsonSchema` or `JsonSchemaCredential` |
 | [W3C DID v1.0](https://www.w3.org/TR/did-core/) | W3C Recommendation, July 2022 | Supported for DID documents. `did:rcw` is not a registered method and resolves only in the deployment that made it |
-| [W3C Controlled Identifiers v1.0](https://www.w3.org/TR/cid-1.0/) | W3C Recommendation, May 2025 | Not supported: no Multikey. Keys are Ed25519VerificationKey2020 and 2018, RsaVerificationKey2018 and JsonWebKey2020 |
-| [OpenID4VCI 1.0](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html) | OpenID Final Specification | Partly: a mix of draft and 1.0 shapes (see [Issuance](#issuance-openid4vci)) |
-| [OpenID4VP 1.0](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) | OpenID Final Specification | Partly: DCQL and `direct_post` (see [Presentation](#presentation-openid4vp)) |
-| [IETF SD-JWT VC](https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/) | IETF Internet-Draft | Issued under the earlier drafts' name, `vc+sd-jwt` (see [Formats and proofs](#formats-and-proofs)) |
+| [W3C Controlled Identifiers v1.0](https://www.w3.org/TR/cid-1.0/) | W3C Recommendation, May 2025 | Partly: Multikey verification methods for Ed25519 keys (from v2.2.0). Other keys are Ed25519VerificationKey2020 and 2018, RsaVerificationKey2018 and JsonWebKey2020 |
+| [OpenID4VCI 1.0](https://openid.net/specs/openid-4-verifiable-credential-issuance-1_0.html) | OpenID Final Specification | Partly: the 1.0 shapes, one credential per offer, no working deferred issuance (see [Issuance](#issuance-openid4vci)) |
+| [OpenID4VP 1.0](https://openid.net/specs/openid-4-verifiable-presentations-1_0.html) | OpenID Final Specification | Partly: DCQL and `direct_post`, plus Presentation Exchange from the earlier drafts (see [Presentation](#presentation-openid4vp)) |
+| [IETF SD-JWT VC](https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/) | IETF Internet-Draft | Issued under the current name, `dc+sd-jwt`, or the earlier `vc+sd-jwt` (see [Formats and proofs](#formats-and-proofs)) |
 
 ## Verifiable credentials
 
@@ -50,7 +51,7 @@ Each specification, its standing, and how far Sunbird RC follows it. Where Sunbi
 * **1.1**: `https://www.w3.org/2018/credentials/v1`, with `issuanceDate` and `expirationDate`
 * **2.0**: `https://www.w3.org/ns/credentials/v2`, with `validFrom` and `validUntil` (from Credentials v2.1.0)
 
-Both contexts are bundled, so signing and verifying fetch nothing external (except the RevocationList2020 context, with the status list on). See [Data model versions](/credentials/architecture/technical-specification#data-model-versions).
+Both contexts are bundled, so signing and verifying fetch nothing external. See [Data model versions](/credentials/architecture/technical-specification#data-model-versions).
 
 ### Formats and proofs
 
@@ -58,20 +59,20 @@ Chosen per credential at issuance, on the Credential Issuance API or through Ope
 
 | Format | What it is | Signature | Status |
 | --- | --- | --- | --- |
-| `ldp_vc` | JSON-LD credential with an embedded proof (the default) | Ed25519Signature2020, Ed25519Signature2018 or RsaSignature2018 | {{status:credentials-ldp-vc}} |
+| `ldp_vc` | JSON-LD credential with an embedded proof (the default) | By key type: Ed25519Signature2020 (default), Ed25519Signature2018, RsaSignature2018, or Data Integrity (`eddsa-rdfc-2022`, `ecdsa-rdfc-2019`) | {{status:credentials-ldp-vc}} |
 | `jwt_vc_json` | Credential as a signed JWT (VC-JWT, Data Model 1.1 style `vc` claim) | ES256 | {{status:credentials-jwt-formats}} |
-| `vc+sd-jwt` | SD-JWT VC, with [selective disclosure](/help/terminology#selective-disclosure) of chosen top-level claims and holder key binding | ES256, SHA-256 disclosures | {{status:credentials-jwt-formats}} |
+| `dc+sd-jwt`, `vc+sd-jwt` | SD-JWT VC, with [selective disclosure](/help/terminology#selective-disclosure) of chosen top-level claims and holder key binding | ES256, SHA-256 disclosures | {{status:credentials-jwt-formats}} |
 | `mso_mdoc` | ISO/IEC 18013-5 mobile document (MSO) | ES256, with a self-signed [issuer](/help/terminology#issuer) certificate: verifiers outside the deployment can't chain it to a trusted authority | {{status:credentials-mdoc}} |
 
-`vc+sd-jwt` is the earlier SD-JWT VC drafts' name; current drafts call it `dc+sd-jwt`. Sunbird RC issues `vc+sd-jwt`, and its verifier accepts both.
+`dc+sd-jwt` is the current name and `vc+sd-jwt` the earlier drafts'; only the `typ` header differs, and the verifier accepts both. The Credential Issuance API issues whichever you ask for. The OID4VC service issues `dc+sd-jwt`, or `vc+sd-jwt` with `DRAFT13_COMPAT_MODE=true`.
 
 ## Identifiers and keys
 
 | | Supported |
 | --- | --- |
 | **Issuer DIDs** | `did:rcw:<uuid>` (default; resolved only by the deployment that made it) and `did:web` (resolvable by anyone over HTTPS) |
-| **Key types** | Ed25519VerificationKey2020, Ed25519VerificationKey2018, RsaVerificationKey2018, JsonWebKey2020 (EC P-256, for ES256) |
-| **Key storage** | Private keys are generated in the Identity service and held in HashiCorp Vault; they are never returned |
+| **Key types** | Ed25519VerificationKey2020 (default), Multikey (Ed25519), Ed25519VerificationKey2018, RsaVerificationKey2018, JsonWebKey2020 (EC P-256) |
+| **Key storage** | HashiCorp Vault KV by default; or Vault Transit, Azure Key Vault or your own provider, where keys never leave the provider ([Key providers](/credentials/install/docker-compose#key-providers)). No API returns a private key |
 | **Resolution** | The deployment's own DIDs, and `did:web` DIDs hosted elsewhere (needs `WEB_DID_BASE_URL`) |
 | **Holder binding** (OpenID4VCI) | `did:web`, `did:key`, `did:jwk` or a JWK in the proof |
 
@@ -87,9 +88,9 @@ Only `rcw` and `web` produce working DIDs: the Identity service accepts any meth
 | | How it works | Status |
 | --- | --- | --- |
 | **Database status** | Revoking marks the credential revoked. Verifying by id (`GET /credentials/{id}/verify`) reports it; verifying a presented credential doesn't. | {{status:credentials-issuance}} |
-| **Status list** | With `STATUS_LIST_ENABLED=true`, each credential is meant to carry a **RevocationList2020** entry (W3C CCG draft; 100,000 entries per issuer list). **Doesn't work in v2.1.0:** allocating an entry fails (`base64url.encode is not a function`, in `@techsavvyash/bitstring`), so no credential gets one; `vc+sd-jwt` couldn't carry one anyway (it's built from the credential subject only). | {{status:credentials-status-list}} |
+| **Status lists** | With `STATUS_LIST_ENABLED=true`, each credential carries a revocation and a suspension entry, pointing at signed lists your deployment publishes: W3C Bitstring Status List, and for SD-JWT also an IETF Token Status List (revocation only). `mso_mdoc` has none. | {{status:credentials-status-list}} |
 
-So in v2.1.0 only the issuing deployment can tell a credential was revoked. Even with a working list, its id is a DID, not an HTTPS URL, so outside verifiers would need the deployment's API to fetch it. See [Revocation](/credentials/architecture/technical-specification#revocation).
+Without status lists, only the issuing deployment can tell a credential was revoked. With them, a verifier elsewhere can check, if it can fetch the list and resolve the issuer's DID (`did:web`). Sunbird RC's own verifier reads its deployment's lists only: it refuses a credential whose list it can't check, unless `ALLOW_UNCHECKED_STATUS=true`. See [Revocation](/credentials/architecture/technical-specification#revocation).
 
 ## Wallet protocols
 
@@ -97,17 +98,18 @@ Provided by the optional [OID4VC service](/help/terminology#oid4vc-service). See
 
 ### Issuance: OpenID4VCI {{status:credentials-oid4vci}}
 
-* **Flow**: pre-authorized code only: an offer by reference (`openid-credential-offer://` link or QR code), a code exchanged for an access token, then a JWT proof of key possession (ES256) with a nonce.
-* **Not supported**: authorization code flow, pushed authorization requests, transaction codes (PIN).
-* **Draft level**: issuer metadata and offers use the newer shapes (`credential_configurations_supported`, a nonce endpoint), while credential requests and responses use the earlier single `proof` and `credential` rather than the `proofs` and `credentials` of OpenID4VCI 1.0. `DRAFT13_COMPAT_MODE=true` switches to draft 13 shapes for wallets that need them.
+* **Pre-authorized code**: an offer by reference (`openid-credential-offer://` link or QR code), a code exchanged for an access token, then a JWT proof of key possession (ES256 or EdDSA) with a nonce. From v2.2.0 an offer can also need a transaction code (`tx_code`). **Broken in v2.2.0**: see [Known problem](/credentials/wallets/wallet-integration#known-problem).
+* **Authorization code** (from v2.2.0): the holder signs in at your OpenID Connect provider, with PKCE. Tested with Keycloak and a scripted sign-in, not with a phone wallet.
+* **Not supported**: pushed authorization requests, more than one credential per offer.
+* **Draft level**: OpenID4VCI 1.0 shapes; the credential endpoint accepts `proof` or `proofs` and returns both `credential` and `credentials`. `DRAFT13_COMPAT_MODE=true` switches to draft 13 shapes for wallets that need them.
 * **Deferred issuance and notifications** {{status:credentials-oid4vci-deferred}}: the endpoints exist, but credentials are always issued immediately and notifications are only logged.
 
 ### Presentation: OpenID4VP {{status:credentials-oid4vp}}
 
-* **Query language**: DCQL. DIF Presentation Exchange (`presentation_definition`) is not supported.
+* **Query language**: DCQL or, from v2.2.0, DIF Presentation Exchange (`presentation_definition`).
 * **Request**: by reference (`request_uri`), answered with `direct_post`. Signed (JAR) by default with the verifier's DID as `client_id` (`VERIFIER_DID`, or a `did:web` issuer DID; with neither, creating the request fails). The docs' setups send it unsigned (`OID4VP_SIGN_REQUEST=false`), with a `redirect_uri:` client id. A legacy `client_id_scheme` mode serves older wallets.
-* **Formats verified**: `vc+sd-jwt` (with key binding), `jwt_vc_json`, `ldp_vc`, and `mso_mdoc` (not the full ISO/IEC 18013-7 profile).
-* **Limits**: revocation is checked only through a status list, so in v2.1.0 a revoked credential passes; `ldp_vc` gets no separate holder signature check.
+* **Formats verified**: `dc+sd-jwt` and `vc+sd-jwt` (with key binding), `jwt_vc_json`, `ldp_vc`, and `mso_mdoc` (not the full ISO/IEC 18013-7 profile).
+* **Limits**: revocation is checked only through status lists, so a revoked credential issued without them passes, reported as `NOT_CHECKED`.
 
 ## Identity and access
 
@@ -122,7 +124,7 @@ Provided by the optional [OID4VC service](/help/terminology#oid4vc-service). See
 
 ## Wallets tested
 
-Reported working in the OID4VC service's README (v2.1.0):
+Reported working in the OID4VC service's README, on an earlier version than {{version:credentials}}:
 
 | Wallet | Issuance | Presentation |
 | --- | --- | --- |

@@ -1,4 +1,4 @@
-{{- if and .Values.ingress.enabled (or .Values.registry.enabled (and .Values.credentials.enabled .Values.oid4vc.enabled)) }}
+{{- if and .Values.ingress.enabled (or .Values.registry.enabled (and .Values.credentials.enabled (or .Values.oid4vc.enabled .Values.credentials.statusList))) }}
 {{- /* One Ingress for everything: the gateway does the path routing, so any ingress controller works */}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress

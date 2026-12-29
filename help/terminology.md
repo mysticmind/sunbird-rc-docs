@@ -33,7 +33,7 @@ An actor's approval for another person or system to see their data for a purpose
 A digital record of a qualification, achievement, fact or right, issued to an actor so they can prove it. When it is signed so that anyone can check it, it is a [verifiable credential](#verifiable-credential).
 
 ### Credential format {#credential-format}
-How a verifiable credential is encoded and signed. Sunbird RC issues `ldp_vc` (JSON-LD with an embedded proof), `jwt_vc_json` (a signed JWT) and `vc+sd-jwt` (an SD-JWT, for [selective disclosure](#selective-disclosure)); `mso_mdoc` is experimental. See [Standards and interoperability](/learn/standards-and-interoperability#formats-and-proofs).
+How a verifiable credential is encoded and signed. Sunbird RC issues `ldp_vc` (JSON-LD with an embedded proof), `jwt_vc_json` (a signed JWT) and `dc+sd-jwt` (an SD-JWT, also under its earlier name `vc+sd-jwt`, for [selective disclosure](#selective-disclosure)); `mso_mdoc` is experimental. See [Standards and interoperability](/learn/standards-and-interoperability#formats-and-proofs).
 
 ### Credential schema {#credential-schema}
 The definition of what a kind of credential contains: a JSON Schema for its subject, with a version and a status. Kept by the Credential Schema service.
@@ -78,7 +78,7 @@ The open-source identity and access manager that signs users in and issues acces
 The optional Sunbird RC service that implements [OpenID4VCI](#openid4vci) and [OpenID4VP](#openid4vp), so standard wallets can receive and present credentials. See [Wallet integration](/credentials/wallets/wallet-integration).
 
 ### OpenID4VCI {#openid4vci}
-OpenID for Verifiable Credential Issuance: the protocol a wallet uses to receive a credential from an issuer. Sunbird RC supports its pre-authorized code flow.
+OpenID for Verifiable Credential Issuance: the protocol a wallet uses to receive a credential from an issuer. Sunbird RC supports its pre-authorized and authorization code flows.
 
 ### OpenID4VP {#openid4vp}
 OpenID for Verifiable Presentations: the protocol a verifier uses to ask a wallet for credentials, and the wallet to present them.
@@ -111,13 +111,13 @@ Withdrawing a credential so that it no longer verifies. In Sunbird RC {{version:
 A machine-readable definition of data. In the Registry, a JSON Schema per entity, with Sunbird RC's `_osConfig` settings for privacy, ownership and attestation. See [Create your own schemas](/registry/schemas/creating-your-own-schemas).
 
 ### Selective disclosure {#selective-disclosure}
-Presenting only some of a credential's claims, for example a date of birth but not an address. The `vc+sd-jwt` format supports it, and `mso_mdoc` (experimental).
+Presenting only some of a credential's claims, for example a date of birth but not an address. The `dc+sd-jwt` format supports it, and `mso_mdoc` (experimental).
 
 ### Signature V1 and V2 {#signature-v1-and-v2}
 The two ways the Registry signs credentials from its records. V2 uses the Credentials services and DIDs; V1, the older certificate signer, is legacy but still the Registry's default setting.
 
 ### Status list {#status-list}
-A published list, one bit per credential, that lets anyone check whether a credential was revoked. Sunbird RC's RevocationList2020 status list doesn't work in {{version:credentials}}.
+A published list, one bit per credential, that lets anyone check whether a credential was revoked or suspended. Sunbird RC can publish W3C Bitstring and IETF Token Status Lists; off by default. See [Revocation](/credentials/architecture/technical-specification#revocation).
 
 ### Subject {#subject}
 The actor a record or credential is about: a student, a child, a citizen.

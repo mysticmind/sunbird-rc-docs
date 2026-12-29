@@ -1,4 +1,4 @@
-{{- if or .Values.registry.enabled (and .Values.credentials.enabled .Values.oid4vc.enabled) }}
+{{- if or .Values.registry.enabled (and .Values.credentials.enabled (or .Values.oid4vc.enabled .Values.credentials.statusList)) }}
 {{- /* nginx with sunbird-rc-core's routes, plus the OID4VC keys and credential documents and refusals for the issuer calls. Routes are written for the services this release runs, so nginx needs
 no DNS resolver of its own (sunbird-rc-core's nginx.conf uses Docker's, which Kubernetes doesn't have). */ -}}
 apiVersion: v1
@@ -42,6 +42,14 @@ data:
             proxy_set_header    X-Forwarded-Proto  {{ .Values.publicScheme }};
         }
         {{- end }}
+        {{- if and .Values.credentials.enabled .Values.credentials.statusList }}
+        # Status lists, for verifiers holding a credential: read only, and not logged, so nobody records who checks what
+        location /credentials/status-list/ {
+            limit_except GET { deny all; }
+            access_log off;
+            proxy_pass http://credential:3000;
+        }
+        {{- end }}
         {{- if and .Values.credentials.enabled .Values.oid4vc.enabled }}
         # Issuer and verifier calls are never wallet-facing, and the service runs without authentication: refuse them
         # here; issuers call http://oid4vc-service:3400 inside the cluster
@@ -58,6 +66,9 @@ data:
             proxy_pass http://oid4vc-service:3400;
         }
         location /.well-known/openid-configuration {
+            proxy_pass http://oid4vc-service:3400;
+        }
+        location = /.well-known/oauth-authorization-server {
             proxy_pass http://oid4vc-service:3400;
         }
         location = /.well-known/jwks.json {

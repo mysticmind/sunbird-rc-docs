@@ -31,7 +31,7 @@ role or `anonymous`. Owners (`osOwner`) can read and change their own record. Al
 change any record. See [Schema configuration](/registry/schemas/schema-configuration#osconfig-extensions).
 
 **Field visibility.** Private fields (`privateFields`) are visible to the owner and to third parties with consent.
-Internal fields (`internalFields`) are meant never to be returned, but in v2.1.0 the Registry treats them like private
+Internal fields (`internalFields`) are meant never to be returned, but in v2.2.0 the Registry treats them like private
 fields: a direct read of the record returns them to its owner. Search leaves both out, and events (for example to the
 Metrics service) drop, mask or hash them (`privateFieldConfig`, `internalFieldConfig`). Don't rely on `internalFields`
 to hide data from owners.
@@ -57,7 +57,8 @@ private network: in production their ports listen only on `BIND_ADDRESS`, and on
 routes are public. See [Credentials with Docker Compose](/credentials/install/docker-compose#production).
 
 **Keys in Vault.** The Identity service creates each issuer's private key (Ed25519, RSA or P-256) and stores it in
-HashiCorp Vault (KV v2); no API returns it. [Verifiers](/help/terminology#verifier) use the public key in the issuer's
+HashiCorp Vault (KV v2); no API returns it. It reads the key to sign; with another
+[key provider](/credentials/install/docker-compose#key-providers), keys never leave the provider. [Verifiers](/help/terminology#verifier) use the public key in the issuer's
 [DID](/help/terminology#did) document. The setups reach Vault over plain HTTP (`VAULT_BASE_URL` can be HTTPS): keep it on
 the private network. In production, give the Identity service a token limited to the key store, not the root token, and
 plan for unsealing after restarts, by hand or with auto-unseal (see [Kubernetes (Helm)](/use/kubernetes#vault-credentials)).
@@ -67,10 +68,11 @@ query asks for. See [Wallet integration](/credentials/wallets/wallet-integration
 
 ## Revocation
 
-* **Credentials:** revoking marks the credential revoked in the database, and in {{version:credentials}} only
-  verifying by id (`GET /credentials/{id}/verify`) reports it. The [status list](/help/terminology#status-list)
-  {{status:credentials-status-list}} doesn't work, so a verifier checking a credential it was handed, OpenID4VP included,
-  doesn't see the revocation. See [Revocation](/credentials/architecture/technical-specification#revocation).
+* **Credentials:** revoking marks the credential revoked in the database, which verifying by id
+  (`GET /credentials/{id}/verify`) reports. A verifier checking a credential it was handed, OpenID4VP included, sees the
+  revocation only if the credential was issued with [status lists](/help/terminology#status-list) on
+  {{status:credentials-status-list}}. Lists are public but show only positions: they don't say whose credential each
+  bit is. See [Revocation](/credentials/architecture/technical-specification#revocation).
 * **Registry:** revoking, updating or deleting a record revokes its credential. Its Verify API returns `false` only
   when you verify by id; verifying the whole credential still returns `true`. See [Entity APIs](/registry/api-reference/registry#revoke-a-credential).
 

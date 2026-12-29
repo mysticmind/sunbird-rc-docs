@@ -11,11 +11,11 @@ Sunbird RC schemas are JSON Schema (draft-07) documents, extended with `_osConfi
 | Key | What it does |
 | --- | --- |
 | `privateFields` | Visible to the owner and consenting third parties; encrypted at rest when `encryption_enabled=true` |
-| `internalFields` | Meant to be never exposed, but in v2.1.0 treated like `privateFields`: left out of search, the search index and certificates, while a direct read of the record returns them |
+| `internalFields` | Meant to be never exposed, but in v2.2.0 treated like `privateFields`: left out of search, the search index and certificates, while a direct read of the record returns them |
 | `systemFields` | `osCreatedAt`, `osUpdatedAt`, `osCreatedBy`, `osUpdatedBy`, `_osClaimId`, `_osCredentialId`, `_osSignedData`, `_osAttestedData` |
 | `indexFields` | Index field set for faster lookups |
 | `uniqueIndexFields` | Primary keys: enforces uniqueness |
-| `roles` / `inviteRoles` | Gate create/manage and invite by Keycloak role; either can be `"anonymous"` for open access. (`deleteRoles` is accepted but has no effect in v2.1.0: delete uses the owner check.) Only enforced when `authentication_enabled=true` |
+| `roles` / `inviteRoles` | Gate create/manage and invite by Keycloak role; either can be `"anonymous"` for open access. (`deleteRoles` is accepted but has no effect in v2.2.0: delete uses the owner check.) Only enforced when `authentication_enabled=true` |
 | `ownershipAttributes` | Email/mobile/userId/password JSON paths of the record's owner; the Registry creates a Keycloak account for them |
 | `enableLogin` | Default `true`: create owner accounts from `ownershipAttributes` |
 | `enableSearch` | Default `true`: `false` blocks the search API for this entity |
@@ -29,7 +29,7 @@ Sunbird RC schemas are JSON Schema (draft-07) documents, extended with `_osConfi
 
 Property types are String, Enum, Number, Integer, Object, Array, Boolean; see [type-specific keywords](https://json-schema.org/understanding-json-schema/reference/type).
 
-Notification templates are configured per-schema, per-operation (`create`/`invite`/`update`/`delete`); a `revoke` template is accepted but not sent in v2.1.0.
+Notification templates are configured per-schema, per-operation (`create`/`invite`/`update`/`delete`); a `revoke` template is accepted but not sent in v2.2.0.
 
 ## Attestation policies
 

@@ -3,7 +3,7 @@
 # runs with resource limits and probes, and secrets come from Kubernetes Secrets. For a trial on one cluster, see
 # values-trial.yaml, which runs Postgres and a dev-mode Vault inside the release.
 #
-# Image versions are those of Registry v2.1.0 and Credentials v2.1.0, written in full: the docs build checks them
+# Image versions are those of Registry v2.2.0 and Credentials v2.2.0, written in full: the docs build checks them
 # against .vitepress/versions.json, and npm run new-release updates them.
 
 # The address users, wallets and other systems use, without the scheme, e.g. rc.example.org. Keycloak issues tokens
@@ -64,12 +64,12 @@ keycloak:
 registry:
   # The Registry, with Keycloak and (registry.claims) the Claims service. false for Credentials only
   enabled: true
-  image: ghcr.io/sunbird-rc/sunbird-rc-core:v2.1.0
+  image: ghcr.io/sunbird-rc/sunbird-rc-core:v2.2.0
   replicas: 2
   claims: true
   # Signed credentials from records (Signature V2): needs credentials.enabled
   signing: false
-  # The Registry's wallet-offer hook: needs oid4vc.enabled. In v2.1.0 the offer isn't returned or stored, so holders
+  # The Registry's wallet-offer hook: needs oid4vc.enabled. In v2.2.0 the offer isn't returned or stored, so holders
   # can't use it; create offers with the OID4VC service API instead
   oid4vcOffers: false
   # Extra environment variables, e.g. search_providerName for Elasticsearch
@@ -79,7 +79,7 @@ registry:
     limits: { memory: 2Gi }
 
 claimMs:
-  image: ghcr.io/sunbird-rc/sunbird-rc-claim-ms:v2.1.0
+  image: ghcr.io/sunbird-rc/sunbird-rc-claim-ms:v2.2.0
   replicas: 2
   resources:
     requests: { cpu: 250m, memory: 512Mi }
@@ -93,15 +93,19 @@ schemas:
 # The Credentials services (Identity, Credential Schema, Credential Issuance)
 credentials:
   enabled: false
+  # true gives each credential a revocation and a suspension entry in status lists, which the gateway publishes at
+  # <publicScheme>://<publicHost>/credentials/status-list/. The address is signed into each credential
   statusList: false
+  # With statusList, JSON-LD credentials must use VC 2.0: "2.0" converts VC 1.1 requests, "" refuses them
+  statusListCredentialVersion: "2.0"
   identity:
-    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:v2.1.0
+    image: ghcr.io/sunbird-rc/sunbird-rc-identity-service:v2.2.0
     replicas: 2
   credentialSchema:
-    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:v2.1.0
+    image: ghcr.io/sunbird-rc/sunbird-rc-credential-schema:v2.2.0
     replicas: 2
   credential:
-    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:v2.1.0
+    image: ghcr.io/sunbird-rc/sunbird-rc-credentials-service:v2.2.0
     replicas: 2
   resources:
     requests: { cpu: 250m, memory: 512Mi }
@@ -111,7 +115,7 @@ credentials:
 # replica unless redisUrl is set.
 oid4vc:
   enabled: false
-  image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:v2.1.0
+  image: ghcr.io/sunbird-rc/sunbird-rc-oid4vc-service:v2.2.0
   redisUrl: ""
   # The DID that signs wallets' access tokens, and the issuer for schemas without an author. Empty: the service
   # creates a temporary one through the Identity service each time it starts. In production, create a DID once (POST

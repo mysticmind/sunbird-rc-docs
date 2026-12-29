@@ -151,6 +151,7 @@ async function credentialsChecks() {
   ctx.holder = need(await did('holder'), 'no holder DID')
   await call('identity', 'GET', `/did/resolve/${encodeURIComponent(ctx.issuer)}`)
   await call('identity', 'POST', '/utils/sign-jwt', { body: { DID: ctx.issuer, payload: { sub: 'contract-check' } } })
+  await call('identity', 'POST', '/utils/verify-mdoc-issuer', { body: { certificate: 'AAAA' }, note: 'not a certificate', loose: true })
 
   // Credential Schema: a schema, opted into OpenID4VCI
   const schema = (await call('schema', 'POST', '/credential-schema', {
@@ -174,16 +175,15 @@ async function credentialsChecks() {
   await call('schema', 'GET', '/credential-schema/oid4vci-configs')
 
   // Credential Issuance: issue, read, render, verify, search, revoke
-  const issued = (await call('issue', 'POST', '/credentials/issue', {
-    body: {
-      credential: {
-        '@context': ['https://www.w3.org/2018/credentials/v1', { '@vocab': 'https://example.org/terms#' }],
-        type: ['VerifiableCredential', 'ContractCheck'], issuer: ctx.issuer, issuanceDate: '2026-01-01T00:00:00Z',
-        credentialSubject: { id: ctx.holder, name: 'Contract Check' },
-      },
-      credentialSchemaId: ctx.schemaId, credentialSchemaVersion: ctx.schemaVersion, tags: ['contract'],
+  const issueBody = {
+    credential: {
+      '@context': ['https://www.w3.org/2018/credentials/v1', { '@vocab': 'https://example.org/terms#' }],
+      type: ['VerifiableCredential', 'ContractCheck'], issuer: ctx.issuer, issuanceDate: '2026-01-01T00:00:00Z',
+      credentialSubject: { id: ctx.holder, name: 'Contract Check' },
     },
-  })).data
+    credentialSchemaId: ctx.schemaId, credentialSchemaVersion: ctx.schemaVersion, tags: ['contract'],
+  }
+  const issued = (await call('issue', 'POST', '/credentials/issue', { body: issueBody })).data
   ctx.credential = issued?.credential
   ctx.credentialId = need(ctx.credential?.id, 'no credential was issued')
   const id = encodeURIComponent(ctx.credentialId)
@@ -193,14 +193,25 @@ async function credentialsChecks() {
   await call('issue', 'GET', `/credentials/${id}/verify`)
   await call('issue', 'POST', '/credentials/search', { body: { subject: { id: ctx.holder } } })
   await call('issue', 'POST', '/credentials/search', { body: { subject: { id: `did:example:nobody-${t}` } }, note: 'no match' })
-  await call('issue', 'DELETE', `/credentials/${id}`)
+  await call('issue', 'GET', '/credentials/status-reasons?action=suspend')
+  // Suspending needs a status list entry, and the setups' default is no status list: 409
+  await call('issue', 'POST', `/credentials/${id}/suspend`, { body: { reasonCode: 'OTHER' }, note: 'without a status list' })
+  await call('issue', 'POST', `/credentials/${id}/reinstate`, { body: { reasonCode: 'OTHER' }, note: 'not suspended' })
+  await call('issue', 'POST', `/credentials/${id}/revoke`, { body: {}, note: 'without a reason' })
+  await call('issue', 'POST', `/credentials/${id}/revoke`, { body: { reasonCode: 'ISSUED_IN_ERROR' } })
+  await call('issue', 'GET', `/credentials/${id}/status-history`)
+  const second = (await call('issue', 'POST', '/credentials/issue', { body: issueBody, note: 'to revoke with DELETE' })).data
+  if (second?.credential?.id) await call('issue', 'DELETE', `/credentials/${encodeURIComponent(second.credential.id)}`)
   await call('issue', 'GET', `/credentials/${id}/verify`, { note: 'after revoking' })
   await call('issue', 'GET', `/credentials/revocation-list?issuerId=${encodeURIComponent(ctx.issuer)}`)
 
   // OID4VC: discovery, an offer, the token, proof of possession, the credential; a presentation request
   const meta = (await call('oid4vc', 'GET', '/.well-known/openid-credential-issuer')).data
   await call('oid4vc', 'GET', '/.well-known/openid-configuration')
+  await call('oid4vc', 'GET', '/.well-known/oauth-authorization-server')
   await call('oid4vc', 'GET', '/.well-known/jwks.json')
+  await call('oid4vc', 'GET', '/qr?data=contract-check')
+  await call('oid4vc', 'GET', '/qr', { note: 'without data' })
   const offer = (await call('oid4vc', 'POST', '/oid4vc/offer', {
     body: { credential_configuration_id: ctx.schemaId, format: 'jwt_vc_json', claims: { name: 'Contract Check' } },
   })).data
