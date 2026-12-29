@@ -5,7 +5,7 @@ description: "Which Sunbird RC setups these docs were tested on, what each test 
 
 # Tested setups
 
-Every setup these docs describe was run end to end from the published pages, in a clean folder, as a new user would. Each problem found was fixed in the docs, the examples or the Helm chart, and the setup run again. Tested with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, on Docker Compose and single-node Kubernetes. For v2.2.0, the Docker Compose setups were run again on one machine; the Kubernetes, production and high availability results are from v2.1.0, and the chart was only rendered with the new versions.
+Every setup these docs describe was run end to end from the published pages, in a clean folder, as a new user would. Each problem found was fixed in the docs, the examples or the Helm chart, and the setup run again. Tested with **Registry {{version:registry}}** and **Credentials {{version:credentials}}**, on Docker Compose and single-node Kubernetes. For v2.2.0, the Docker Compose setups and the Kubernetes trials were run again; the production and high availability results are from v2.1.0.
 
 ## What was tested
 
@@ -16,7 +16,7 @@ Every setup these docs describe was run end to end from the published pages, in 
 | Registry only | Tested | Tested with the trial settings |
 | Credentials only | Tested | Tested with the trial settings |
 | Registry and Credentials, with signed credentials | Tested | Tested with the trial settings |
-| Wallets: the OID4VC service (OpenID4VCI and OpenID4VP) | Pre-authorized offers fail in v2.2.0 (see [Known problems](#known-problems-found-while-testing)) | Not tested on v2.2.0 |
+| Wallets: the OID4VC service (OpenID4VCI and OpenID4VP) | Pre-authorized offers fail in v2.2.0 (see [Known problems](#known-problems-found-while-testing)) | Same as Docker Compose |
 | Production settings | Tested on one machine: nginx with HTTPS, Vault as a server | Tested: your own Secret, your own certificate authority |
 | High availability | n/a | Tested: Keycloak with two replicas; Vault with three servers and Transit auto-unseal |
 | Adding or changing a schema | Tested | Tested |
