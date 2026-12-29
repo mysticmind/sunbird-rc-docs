@@ -11,12 +11,24 @@ release with the Registry release it is listed with:
 
 {{version-compatibility}}
 
+## v2.2.0: Status lists, key providers and OpenID4VCI 1.0
+
+*2026-12-22 · features, fixes*
+
+::: card
+[v2.2.0: latest release](/credentials/releases/v2.2.0)
+:::
+
+Credentials can be suspended, and their status published for anyone to check. Signing keys can stay in Vault Transit or Azure Key Vault, `ldp_vc` can carry W3C Data Integrity proofs, and the wallet protocols move to OpenID4VCI 1.0. **Known problem:** wallets [can't collect credentials](/credentials/wallets/wallet-integration#known-problem) from pre-authorized offers.
+
+---
+
 ## v2.1.0: Standards-based wallet interoperability
 
 *2026-08-10 · new release, improvements*
 
 ::: card
-[v2.1.0: latest release](/credentials/releases/v2.1.0)
+[v2.1.0](/credentials/releases/v2.1.0)
 :::
 
 The first feature-bearing release in roughly two years. A new `oid4vc-service` makes the platform speak **OpenID4VCI** for issuance (pre-authorized code flow) and **OpenID4VP** for presentation (DCQL queries), so a wallet that supports that profile can receive a credential from a Sunbird RC deployment and present it back to a Sunbird RC verifier without a Sunbird-specific SDK. Four credential formats are supported end-to-end (`mso_mdoc` is experimental), and W3C VC Data Model 2.0 lands alongside the existing 1.1 support.

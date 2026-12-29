@@ -78,7 +78,7 @@ no form for something (a video, a redrawn diagram), use a component. On top of s
 | Two columns | `:::: columns` wrapping two `::: column` blocks |
 | Link card | `::: card` around a single link |
 | API operation | `<ApiOperation spec="issue-api" path="/credentials/issue" method="post" />`, from the spec in `openapi/`. It shows the parameters, body, responses and a curl example, with the base address and token as shell variables (`$REGISTRY`, `$TOKEN`). Add `variant="..."` for an endpoint documented more than once (see the spec's `x-variants`) |
-| API version | `<ApiVersion spec="identity-api" />` under the title of every page with `<ApiOperation>`, naming the specs the page uses (`spec="registry-api,keycloak-api"` for several). It shows the release the page documents ("Documents Credentials v2.1.0"), linking to its release notes (see "API reference") |
+| API version | `<ApiVersion spec="identity-api" />` under the title of every page with `<ApiOperation>`, naming the specs the page uses (`spec="registry-api,keycloak-api"` for several). It shows the release the page documents ("Documents Credentials v2.2.0"), linking to its release notes (see "API reference") |
 | YouTube video | `<YouTube id="HsQK5uSUnDk" title="What is Sunbird RC?" />` |
 | Demo recording (plays like a GIF) | `<DemoVideo src="/media/demo.mp4" label="What it shows" />` |
 | Demo walkthrough, stepped by the reader | `<DemoSteps name="education-1-wallet-setup" :steps="3" label="Education demo, part 1" video="/media/education-1-wallet-setup.mp4" cues="0,4,12" />`, with screenshots in `public/media/steps/<name>-1.webp` onwards. "Watch as a video" plays the video in place; `cues` (the second each step starts at) keep the highlighted step following it. Put it beside (in columns) or just before language tabs with one bullet per step: the current step's bullet is highlighted, and clicking a bullet shows its step |
@@ -145,18 +145,18 @@ const ANNOUNCEMENTS = [
 Remove an entry when it is no longer news. An empty list (`[]`) shows nothing and leaves no gap.
 
 The first announcement is the release announcement, one row built from the current releases in
-`.vitepress/versions.json`: "Sunbird RC v2.1.0 is out." when Registry and Credentials have the same version, as
+`.vitepress/versions.json`: "Sunbird RC v2.2.0 is out." when Registry and Credentials have the same version, as
 they do now, or "Latest releases: Registry … · Credentials …" when they differ. It links to the releases overview
 (`use/releases.md`). For a new release, update `versions.json` (see "Releases") and the announcement follows.
 
 ## Releases
 
 Registry and Credentials are two products released from one repository, `sunbird-rc-core`, with the same version:
-the current release is `v2.1.0`. Versions have three numbers (`vX.Y.Z`). Upstream doesn't always publish a GitHub release for a
+the current release is `v2.2.0`. Versions have three numbers (`vX.Y.Z`). Upstream doesn't always publish a GitHub release for a
 tag, or an image for every service at the release version, so the docs go by what has actually been published.
 
 **A release counts as released when its images are on GHCR,** not when it has a GitHub release. Branches being
-worked on upstream (such as `v2.1.1`, which will be released as `v2.2.0`) stay out of the docs until they are tagged and their images are published.
+worked on upstream (such as `v2.1.1`, which became `v2.2.0`) stay out of the docs until they are tagged and their images are published.
 
 ### Versions
 
@@ -165,9 +165,9 @@ every image that goes with it, plus which releases of the two work together:
 
 ```json
 {
-  "registry":    { "current": "v2.1.0",   "releases": { "v2.1.0":   { "sunbird-rc-core": "v2.1.0", "id-gen-service": "v2.0.3" } } },
-  "credentials": { "current": "v2.1.0",   "releases": { "v2.1.0":   { "sunbird-rc-identity-service": "v2.1.0" } } },
-  "compatibility": [ { "registry": "v2.1.0", "credentials": ["v2.1.0"] } ]
+  "registry":    { "current": "v2.2.0",   "releases": { "v2.2.0":   { "sunbird-rc-core": "v2.2.0", "id-gen-service": "v2.0.3" } } },
+  "credentials": { "current": "v2.2.0",   "releases": { "v2.2.0":   { "sunbird-rc-identity-service": "v2.2.0" } } },
+  "compatibility": [ { "registry": "v2.2.0", "credentials": ["v2.2.0"] } ]
 }
 ```
 
@@ -175,8 +175,8 @@ Pages use placeholders instead of typing versions in, and the build fills them i
 
 | Placeholder | Becomes |
 | --- | --- |
-| `{{version:registry}}` | The current Registry release, for example `v2.1.0` |
-| `{{version:credentials}}` | The current Credentials release, for example `v2.1.0` |
+| `{{version:registry}}` | The current Registry release, for example `v2.2.0` |
+| `{{version:credentials}}` | The current Credentials release, for example `v2.2.0` |
 | `{{version:registry:id-gen-service}}` | The version of that image for the current Registry release, for example `v2.0.3` |
 | `{{version:credentials:sunbird-rc-identity-service}}` | The same, for a Credentials image |
 | `{{version-compatibility}}` | A table of the Registry and Credentials releases that work together, with the current Credentials release marked "recommended" |
@@ -365,8 +365,8 @@ release; never edit them by hand.
 
 ```bash
 npm run api-docs                                              # the current releases in .vitepress/versions.json
-npm run api-docs -- --registry v2.1.0 --credentials v2.1.0    # or name them
-npm run api-docs -- v2.1.0                                    # one version for both
+npm run api-docs -- --registry v2.2.0 --credentials v2.2.0    # or name them
+npm run api-docs -- v2.2.0                                    # one version for both
 npm run api-docs -- --core ../sunbird-rc-core                 # use a local checkout instead of cloning
 ```
 
@@ -406,7 +406,7 @@ generated paths, and `.vitepress/theme/openapi-merge.js` merges them in for both
 ### Versions on the API pages
 
 `npm run api-docs` stamps each spec with the release it was generated from, for example
-`x-release: { product: credentials, version: v2.1.0 }`. The Credentials specs get the Credentials release; the
+`x-release: { product: credentials, version: v2.2.0 }`. The Credentials specs get the Credentials release; the
 Registry, Metrics and Keycloak specs get the Registry release. `<ApiVersion>` under each API page's title shows that
 release, so a page always says which version it documents.
 

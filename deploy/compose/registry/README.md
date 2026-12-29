@@ -63,10 +63,10 @@ docker compose --profile credentials --profile oid4vc down -v
 
 ## How it differs from sunbird-rc-core's docker-compose.yml
 
-Written to be portable to `sunbird-rc-core`. Compared with its root `docker-compose.yml` at `v2.1.0`:
+Written to be portable to `sunbird-rc-core`. Compared with its root `docker-compose.yml` at `v2.2.0`:
 
 * **Image versions written in full**, from the releases: no `RELEASE_VERSION`, no pin file. Upstream uses
-  `RELEASE_VERSION` for images that have no `v2.1.0` tag (notification, ID generation, encryption), `:latest` for
+  `RELEASE_VERSION` for images that have no `v2.2.0` tag (notification, ID generation, encryption), `:latest` for
   Keycloak, and no tag for eight others.
 * **`platform: linux/amd64`** on the Sunbird RC images, which are published for amd64 only; without it, Docker on
   Apple silicon fails to pull some of them ("no matching manifest for linux/arm64").
@@ -87,7 +87,7 @@ Written to be portable to `sunbird-rc-core`. Compared with its root `docker-comp
 * **OID4VC authentication on**, against this setup's Keycloak (`ENABLE_AUTH=true`, `JWKS_URI`, `AUTH_ISSUER`), with
   the service waiting for Keycloak; upstream runs it with authentication off, so anyone can create an offer.
 * **nginx routes for production**: upstream's paths, plus `/.well-known/jwks.json` (where the OID4VC service's discovery
-  says its keys are) and the documents issued credentials link to (`/render-templates/`, `/contexts/`, `/vct/`), and
+  says its keys are), `/.well-known/oauth-authorization-server` and the documents issued credentials link to (`/render-templates/`, `/contexts/`, `/vct/`), and
   403 for the issuer-side OID4VC calls.
 
 Not included: Elasticsearch, notifications, ID generation, encryption, metrics (Kafka, ClickHouse, Redis), MinIO,
@@ -106,4 +106,4 @@ public key and context proxy services, DigiLocker, bulk issuance. (nginx is in t
 
 More, with what the docs say about each, is on the docs' [Tested setups](../../../learn/tested-setups.md) page.
 
-Tested with Registry v2.1.0 and Credentials v2.1.0 on Docker 29 (amd64 images under emulation on Apple silicon).
+Tested with Registry v2.2.0 and Credentials v2.2.0 on Docker 29 (amd64 images under emulation on Apple silicon).

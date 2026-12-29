@@ -15,8 +15,9 @@
 //   helm-both            The Registry and Credentials trial: try.py with signing, then try-oid4vc.py with the token
 //
 // Needs Docker with Compose, Python 3.9 or later, and for Helm, helm, kubectl and a cluster (--kube-context). The
-// Compose setups run from a temporary copy of their folder, with a fresh .env from .env.example, so a .env of your own
-// is left alone. It refuses to start when a port a setup needs is in use, or when the sunbird-rc namespace exists.
+// Compose setups run from a temporary copy of their folder, under their own project name (rc-check-...) and with a fresh
+// .env from .env.example, so your own stack and .env are left alone. It refuses to start when a port a setup needs is
+// in use, or when the sunbird-rc namespace exists.
 import { spawn, spawnSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import net from 'node:net'
@@ -80,6 +81,12 @@ function composeCopy(name, envChanges = {}) {
   temporary.push(parent)
   const dir = join(parent, name)
   cpSync(join(ROOT, 'deploy/compose', name), dir, { recursive: true })
+  // Its own project name: with the setup's own, cleaning up (down -v) would delete a stack you run from the same setup
+  const compose = join(dir, 'docker-compose.yml')
+  const own = readFileSync(compose, 'utf8')
+  const renamed = own.replace(/^name: .*$/m, `name: rc-check-${name}`)
+  if (renamed === own) throw new Error(`${name}/docker-compose.yml has no name: line to replace`)
+  writeFileSync(compose, renamed)
   let env = readFileSync(join(dir, '.env.example'), 'utf8')
   for (const [key, value] of Object.entries(envChanges)) env = env.replace(new RegExp(`^${key}=.*$`, 'm'), `${key}=${value}`)
   writeFileSync(join(dir, '.env'), env)

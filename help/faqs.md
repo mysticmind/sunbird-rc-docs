@@ -24,7 +24,7 @@ Yes. The Credentials services (identity, credential schema, credential issuance 
 
 ### What makes Sunbird RC verifiable credentials secure and tamper-evident?
 
-Each credential carries a digital signature made with the issuer's private key (Ed25519, RSA, or ES256 on P-256), which is held in HashiCorp Vault and never leaves the Identity service. Any change to the credential breaks the signature, and verifiers check it with the issuer's public key from its DID document. The QR code on a rendered credential links to its verify endpoint by default, or with `QR_TYPE=W3C_VC` contains the whole signed credential, encoded with MOSIP PixelPass. See [Standards and interoperability](/learn/standards-and-interoperability).
+Each credential carries a digital signature made with the issuer's private key (Ed25519, RSA, or ES256 on P-256), which the Identity service keeps in HashiCorp Vault and never returns. Any change to the credential breaks the signature, and verifiers check it with the issuer's public key from its DID document. The QR code on a rendered credential links to its verify endpoint by default, or with `QR_TYPE=W3C_VC` contains the whole signed credential, encoded with MOSIP PixelPass. See [Standards and interoperability](/learn/standards-and-interoperability).
 
 ### Can the credentials issued by Sunbird RC be in multiple languages?
 
@@ -32,7 +32,7 @@ Yes. A credential is rendered (as HTML or PDF) from a template attached to its s
 
 ### Are the credentials issued by Sunbird RC usable offline?
 
-Partly. A credential can be held and presented offline. Verifying it needs the issuer's public key (from its DID document), and checking revocation needs the issuer's deployment (in v2.1.0, verifying by id; the status list doesn't work). A verifier that has cached the issuer's DID document can check the signature offline, but cannot confirm revocation without the network.
+Partly. A credential can be held and presented offline. Verifying it needs the issuer's public key (from its DID document), and checking revocation needs the issuer's deployment (verifying by id) or its published status list. A verifier that has cached the issuer's DID document can check the signature offline, but cannot confirm revocation without the network.
 
 ### Does Sunbird RC support bulk issuance of credentials via file upload?
 
@@ -134,7 +134,7 @@ The registry requires a main DB that is used as the main store for storing all d
 * **PostgreSQL** (`database_provider=SQLG`, the default) is the supported database. The Docker Compose setups run it, and the end-to-end tests use it.
 * The other providers in the code are **experimental**: no release tests them, and some don't work as shipped.
 
-| Provider | `database_provider` | State in Registry v2.1.0 |
+| Provider | `database_provider` | State in Registry v2.2.0 |
 | --- | --- | --- |
 | Microsoft SQL Server, through Sqlg | `SQLG` with a `jdbc:sqlserver:` URL | Driver included, untested |
 | Neo4j | `NEO4J` | Connects without authentication: the code passes no credentials |

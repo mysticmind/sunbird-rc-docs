@@ -86,7 +86,7 @@ The schema says what a credential of this kind contains: a JSON Schema for `cred
 
 <<< @/deploy/compose/credentials/try.py#schema{python}
 
-The service rejects a schema without these, with an unhelpful `[object Object]` message:
+The service rejects a schema without these:
 
 * the inner schema needs `$id`, `$schema`, `description`, `type`, `properties`, `required` and `additionalProperties`;
 * with `"additionalProperties": false`, list `id` among the properties if your credentials will have a subject id, or issuing fails with "must NOT have additional properties".
@@ -113,18 +113,30 @@ Verify it by id, or by sending the credential itself; both go through your deplo
 
 <<< @/deploy/compose/credentials/try.py#verify{python}
 
-```json
-{"status":"ISSUED","checks":[{"revoked":"OK","expired":"OK","proof":"OK"}]}
-{"checks":[{"expired":"OK","proof":"OK"}]}
+```
+{
+  "verified": true,
+  "status": "ISSUED",
+  "checks": [{ "revoked": "OK", "statusPolicy": "OK", "expired": "OK", "validFrom": "OK", "proof": "OK" }],
+  "statusCheck": { "result": "OK", ... },
+  "validity": { ... }
+}
+{
+  "verified": true,
+  "checks": [{ "statusPolicy": "OK", "expired": "OK", "validFrom": "OK", "proof": "OK" }],
+  "statusCheck": { "result": "NOT_CHECKED", "accepted": true, ... },
+  "warnings": ["status not checked: NO_STATUS_ENTRY"],
+  "validity": { ... }
+}
 ```
 
-Verifying the credential itself has no `revoked` check; see step 7.
+`verified` is the overall result. Verifying the credential itself has no `revoked` check, and says so in `statusCheck` and `warnings`; see step 7.
 :::
 
 ::: step
 ### 5. Choose a format
 
-The same call issues other formats with a `format` field: `jwt_vc_json`, or `vc+sd-jwt` for [selective disclosure](/help/terminology#selective-disclosure). The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time (unless the DID already has a P-256 key).
+The same call issues other formats with a `format` field: `jwt_vc_json`, or `dc+sd-jwt` for [selective disclosure](/help/terminology#selective-disclosure). The issuer needs nothing extra; the Identity service adds an ES256 key for these formats the first time (unless the DID already has a P-256 key).
 
 <<< @/deploy/compose/credentials/try.py#sd-jwt{python}
 
@@ -145,16 +157,22 @@ Look up a holder's credentials by subject (or by tags with `GET /credentials?tag
 ::: step
 ### 7. Revoke it
 
-When the record behind a credential changes or is withdrawn, revoke the credential:
+When the record behind a credential changes or is withdrawn, revoke the credential, giving a reason (`GET /credentials/status-reasons` lists the codes):
 
 <<< @/deploy/compose/credentials/try.py#revoke{python}
 
 ```
 REVOKED
-{"status":"REVOKED","checks":[{"revoked":"NOK","expired":"OK","proof":"OK"}]}
+{
+  "verified": false,
+  "status": "REVOKED",
+  "checks": [{ "revoked": "NOK", "statusPolicy": "NOK", "expired": "OK", "validFrom": "OK", "proof": "OK" }],
+  "statusCheck": { "result": "FAILED", "accepted": false, ... },
+  "validity": { ... }
+}
 ```
 
-Verifying by id now reports it revoked. Verifying the credential document doesn't, because [revocation](/help/terminology#revocation) is only recorded in this deployment's database. `STATUS_LIST_ENABLED=true` is meant to add a RevocationList2020 status entry to each credential for verifiers who only hold the credential, but in v2.1.0 allocating the entry fails and credentials are issued without one (see [Revocation](/credentials/architecture/technical-specification#revocation)). Until that is fixed, verifiers must verify by id through your deployment to see revocations. See also [Revocation and status](/learn/standards-and-interoperability#revocation-and-status).
+Verifying by id now reports it revoked. Verifying the credential document doesn't, because [revocation](/help/terminology#revocation) is only recorded in this deployment's database: it still gives `verified: true`, with a warning. To let verifiers who hold only the credential see revocations, and to suspend credentials, turn on [status lists](/credentials/architecture/technical-specification#revocation) (`STATUS_LIST_ENABLED=true` in `.env`).
 :::
 
 :::::
@@ -171,7 +189,7 @@ The example is for local use. Before issuing real credentials:
 * **Vault.** The example runs Vault in dev mode: in memory, so the issuer's keys are lost when it stops. The [production setup](/credentials/install/docker-compose#production) runs it as a server, with storage and unsealing.
 * **Secrets.** Change `POSTGRES_PASSWORD` and `VAULT_TOKEN`, and keep them out of version control.
 * **DIDs.** Use `did:web` for issuers whose credentials are verified outside your deployment.
-* **Revocation.** Decide whether verifiers need to see revocations. In v2.1.0 they can only by verifying by id through your deployment (`GET /credentials/{id}/verify`), because the [status list](/help/terminology#status-list) doesn't work yet.
+* **Revocation.** Decide whether verifiers need to see revocations. By default they can only by verifying by id through your deployment (`GET /credentials/{id}/verify`). To let them check for themselves, turn on [status lists](/credentials/architecture/technical-specification#revocation) before you issue: credentials issued earlier get no entry.
 
 ## Reference
 

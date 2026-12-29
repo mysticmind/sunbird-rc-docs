@@ -11,9 +11,9 @@ The microservices behind Sunbird RC Credentials, and how identity, schema, issua
 
 | Service | What it does |
 | --- | --- |
-| **Identity** | Creates and resolves [DIDs](/help/terminology#did), keeps private keys in HashiCorp [Vault](/help/terminology#vault), and signs for [issuers](/help/terminology#issuer); keys never leave it. Issuer DIDs are `did:rcw` (default, resolved only by this deployment) or `did:web` (resolvable by anyone). Credential, status list and schema ids are DIDs too, each with a DID document and key pair |
+| **Identity** | Creates and resolves [DIDs](/help/terminology#did), keeps private keys in HashiCorp [Vault](/help/terminology#vault), and signs for [issuers](/help/terminology#issuer); keys never leave it. Issuer DIDs are `did:rcw` (default, resolved only by this deployment) or `did:web` (resolvable by anyone). Credential, status list and schema ids look like DIDs too, but have no DID document or keys by default |
 | **Credential Schema** | Stores each [verifiable credential](/help/terminology#verifiable-credential)'s schema and its view templates |
-| **Credential Issuance** | Validates a payload against its [credential schema](/help/terminology#credential-schema), builds the credential, and has Identity sign it: JSON-LD (`ldp_vc`, default), `jwt_vc_json`, `vc+sd-jwt` or `mso_mdoc` (experimental) |
+| **Credential Issuance** | Validates a payload against its [credential schema](/help/terminology#credential-schema), builds the credential, and has Identity sign it: JSON-LD (`ldp_vc`, default), `jwt_vc_json`, `dc+sd-jwt` or `mso_mdoc` (experimental). Also verifies, revokes, and publishes [status lists](/help/terminology#status-list) when they are on |
 | **OID4VC** (optional, v2.1.0+) | Exposes issuance and verification to standards-based [wallets](/help/terminology#wallet) over [OpenID4VCI](/help/terminology#openid4vci) and [OpenID4VP](/help/terminology#openid4vp); holds no keys or credentials, and delegates to the three services above. Keeps sessions in memory, or in Redis to run more than one replica. See [How the OID4VC service works](/credentials/wallets/wallet-integration#how-the-oid4vc-service-works) |
 
 ## Component diagram
@@ -97,7 +97,7 @@ sequenceDiagram
 
     loop Creating a credential Schema and template for presentation
         Caller->>+Schema: Create Schema
-        Schema->>Identity: Generate a did:schema DID
+        Schema->>Schema: Mint a did:schema id<br/>(no keys)
         Schema-->>DB: Persist Schema into Database
         Schema-->>-Caller: Return schema Identifier
         Caller->>+Schema: Add template to schema
@@ -130,7 +130,7 @@ sequenceDiagram
 
 == OID4VC / VP wallet flow
 
-Creating an issuer identity and a schema, then wallet discovery, issuance (OpenID4VCI, pre-authorized code flow) and presentation (OpenID4VP, with DCQL).
+Creating an issuer identity and a schema, then wallet discovery, issuance (OpenID4VCI, pre-authorized code flow) and presentation (OpenID4VP). In v2.2.0 this flow's credential request fails: see the [known problem](/credentials/wallets/wallet-integration#known-problem).
 
 ```mermaid
 sequenceDiagram
@@ -190,11 +190,11 @@ sequenceDiagram
         Creds-->>-OID4VC: Signed Verifiable Credential
         OID4VC-->>-Wallet: Issue W3C / SD-JWT / mdoc (experimental)<br/>Verifiable Credential + new c_nonce
     end
-    Note over Wallet,OID4VC: POST /oid4vc/deferred exists, but in v2.1.0 credentials<br/>are always issued immediately, so wallets never need it.
+    Note over Wallet,OID4VC: POST /oid4vc/deferred exists, but in v2.2.0 credentials<br/>are always issued immediately, so wallets never need it.
 
     Note over Caller,Database: OID4VP: Credential Presentation
     loop Verify a Sunbird-RC issued Verifiable Credential
-        Caller->>+OID4VC: POST /vp/request<br/>(dcql_query)
+        Caller->>+OID4VC: POST /vp/request<br/>(dcql_query or presentation_definition)
         opt OID4VP_SIGN_REQUEST=true and a VERIFIER_DID or did:web ISSUER_DID (off in the shipped setups)
             OID4VC->>Identity: Sign request object (JAR)<br/>with verifier DID
         end
@@ -202,7 +202,7 @@ sequenceDiagram
         OID4VC-->>-Caller: transaction_id, request_uri, qr_data
         Caller-->>Wallet: Present verification QR / deep link
         Wallet->>+OID4VC: GET /vp/request-object/:id
-        OID4VC-->>-Wallet: Signed/unsigned request object<br/>(dcql_query)
+        OID4VC-->>-Wallet: Signed/unsigned request object<br/>(with the query)
         Wallet->>Wallet: Select matching credential(s),<br/>build vp_token + holder binding proof
         Wallet->>+OID4VC: POST /vp/response<br/>(vp_token, state)
         OID4VC->>OID4VC: Validate client_id/response_uri,<br/>holder signature, nonce, audience
@@ -213,7 +213,7 @@ sequenceDiagram
         Creds->>Creds: Check status list entry, if any
         Creds-->>-OID4VC: Verification checks result
         OID4VC->>OID4VC: Check holder binding
-        OID4VC->>OID4VC: Evaluate DCQL match,<br/>store verified result
+        OID4VC->>OID4VC: Evaluate the query match,<br/>store verified result
         OID4VC-->>-Wallet: status: ok
         Caller->>+OID4VC: GET /vp/status/:id
         OID4VC-->>-Caller: Verification status + disclosed claims

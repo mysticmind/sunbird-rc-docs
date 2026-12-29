@@ -79,8 +79,8 @@ The **Certificate Api service** and **Certificate signer service** sections belo
 | `signature_v2_issuer_did_method`                                                                                                         | DID method for the issuer DID                                                                                                 |
 | `signature_v2_schema_author`                                                                                                             | credential schema author name                                                                                                 |
 | `signature_v2_schema_author_did_method`                                                                                                  | DID method for the schema author                                                                                              |
-| `signature_v2_health_check_url` / `_issue_url` / `_get_url` / `_delete_url` / `_verify_url` / `_verify_any_url` | SignatureV2 service endpoints (`_revocation_list_url` is also read, but unused in v2.1.0) |
-| `signature_v2_schema_health_check_url` / `_create_url` / `_update_url` / `_search_by_tags_url` | SignatureV2 credential-schema endpoints (`_get_by_id_and_version_url` is also read, but unused in v2.1.0) |
+| `signature_v2_health_check_url` / `_issue_url` / `_get_url` / `_delete_url` / `_verify_url` / `_verify_any_url` | SignatureV2 service endpoints (`_revocation_list_url` is also read, but unused in v2.2.0) |
+| `signature_v2_schema_health_check_url` / `_create_url` / `_update_url` / `_search_by_tags_url` | SignatureV2 credential-schema endpoints (`_get_by_id_and_version_url` is also read, but unused in v2.2.0) |
 | `sign_url` / `sign_health_check_url`                                                                                                     | certificate signer endpoints                                                                                                  |
 | `certificate_enabled`                                                                                                                    | whether certificates are generated; the registry defaults to `true`, the project's `docker-compose.yml` sets `false` unless `CERTIFICATE_ENABLED` is set |
 | `pdf_url`                                                                                                                                | URL to fetch the certificate from the certificate API service                                                                 |
@@ -174,7 +174,7 @@ The registry also reads these settings (from `application.yml`). Defaults are th
 | `signature_v2_schema_create_url` / `signature_v2_schema_update_url` / `signature_v2_schema_get_by_id_and_version_url` / `signature_v2_schema_search_by_tags_url` | `http://localhost:3333/credential-schema...` | Credential schema service endpoints used by Signature V2 |
 
 ::: info
-These settings are in `application.yml` but have no effect in v2.1.0:
+These settings are in `application.yml` but have no effect in v2.2.0:
 
 * `registry_rootentity_type`: nothing in the registry code reads it.
 * `elastic_search_enabled`: nothing reads it; `search_providerName` selects Elasticsearch.
@@ -194,7 +194,7 @@ Listens on port 8082 and has no authentication of its own.
 | --- | --- |
 | `sunbirdrc_url` | URL (host + port) the claims service uses to reach the registry |
 | `connectionInfo_uri` / `connectionInfo_username` / `connectionInfo_password` | PostgreSQL connection for the claims tables (same names as the registry's) |
-| `uuid_property_name` | record id property, default `osid`; must match the registry's `database_uuidPropertyName` |
+| `uuid_property_name` | record id property, default `osid`; must match the registry's `database_uuidPropertyName`. Set it with the v2.2.0 image, which has no default and stops at startup (`Could not resolve placeholder 'uuid-property-name'`) |
 
 ## Certificate Api Service
 

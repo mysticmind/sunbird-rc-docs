@@ -65,7 +65,8 @@ const runsWith = which === 'credentials' ? (opt('--registry') ?? versions.regist
 
 // The release's source: the tag, its date and the commits since the previous release
 const core = opt('--core') ? resolve(opt('--core')) : mkdtempSync(join(tmpdir(), 'rc-core-'))
-const git = (...a) => execFileSync('git', ['-C', core, ...a], { encoding: 'utf8', maxBuffer: 64 << 20 })
+// No background maintenance: it would still be writing to the clone while it is removed
+const git = (...a) => execFileSync('git', ['-c', 'maintenance.auto=false', '-c', 'gc.auto=0', '-C', core, ...a], { encoding: 'utf8', maxBuffer: 64 << 20 })
 if (opt('--core')) git('fetch', '--tags', '--quiet')
 else execFileSync('git', ['clone', '--quiet', '--filter=blob:none', '--no-checkout', 'https://github.com/Sunbird-RC/sunbird-rc-core.git', core])
 try {
@@ -80,7 +81,8 @@ const commitsFor = (p) => {
   return git('log', '--no-merges', '--format=%s', `${previous[p]}..${version}`, '--', ...paths).trim().split('\n').filter(Boolean)
 }
 const composeAtTag = (() => { try { return git('show', `${version}:docker-compose.yml`) } catch { return '' } })()
-if (!opt('--core')) rmSync(core, { recursive: true, force: true })
+const commitsOf = Object.fromEntries(products.map((p) => [p, commitsFor(p)])) // read before the clone is removed
+if (!opt('--core')) rmSync(core, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
 
 const ghRelease = await (async () => {
   const res = await github(`releases/tags/${version}`)
@@ -125,7 +127,7 @@ for (const p of products) {
   const { label, dir } = PRODUCTS[p]
   const file = `${dir}/releases/${version}.md`
   if (existsSync(join(ROOT, file))) fail(`${file} already exists`)
-  const commits = commitsFor(p)
+  const commits = commitsOf[p]
   const source = ghRelease
     ? `See also the [GitHub release](${ghRelease.html_url}).`
     : `::: info\nThere is no GitHub release for this tag. These notes are written from\n[the changes between \`${previous[p]}\` and \`${version}\`](${compare(p)}).\n:::`

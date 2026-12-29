@@ -154,7 +154,7 @@ show(post(f"{CREDENTIAL}/credentials/verify", {"verifiableCredential": issued["c
 step("5. Issue the same credential as an SD-JWT")
 # region sd-jwt
 sd_jwt_request = copy.deepcopy(issue_request)
-sd_jwt_request["format"] = "vc+sd-jwt"
+sd_jwt_request["format"] = "dc+sd-jwt"
 del sd_jwt_request["credential"]["expirationDate"]
 
 sd_jwt = post(f"{CREDENTIAL}/credentials/issue", sd_jwt_request)["credential"]
@@ -170,7 +170,7 @@ for credential in found:
 
 step("7. Revoke the credential, then verify it again")
 # region revoke
-revoked = delete(f"{CREDENTIAL}/credentials/{credential_id}")
+revoked = post(f"{CREDENTIAL}/credentials/{credential_id}/revoke", {"reasonCode": "ISSUED_IN_ERROR"})
 print(revoked["status"])
 
 after = get(f"{CREDENTIAL}/credentials/{credential_id}/verify")

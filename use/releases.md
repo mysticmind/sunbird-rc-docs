@@ -5,16 +5,34 @@ title: "What's new"
 # What's new
 
 Registry and Credentials are both released from `sunbird-rc-core`, with the same version. The latest release is
-`v2.1.0`; the next, `v2.2.0`, is in development (see the [Roadmap](/learn/roadmap#next)).
+`{{version:registry}}`; for what comes next, see the [Roadmap](/learn/roadmap#next).
 
 | Product | Latest release | Released |
 | --- | --- | --- |
-| Registry | [`{{version:registry}}`](/registry/releases/{{version:registry}}) | 10 August 2026 |
-| Credentials | [`{{version:credentials}}`](/credentials/releases/{{version:credentials}}) | 10 August 2026 |
+| Registry | [`{{version:registry}}`](/registry/releases/{{version:registry}}) | 22 December 2026 |
+| Credentials | [`{{version:credentials}}`](/credentials/releases/{{version:credentials}}) | 22 December 2026 |
 
 Use a Registry release with a Credentials release it is listed with:
 
 {{version-compatibility}}
+
+## v2.2.0: Status lists, key providers and OpenID4VCI 1.0
+
+**Released 22 December 2026** · Tagged `v2.2.0` · Registry and Credentials
+
+* **Status:** published status lists that work (opt-in), suspension, and reasons for each change.
+* **Keys and proofs:** Vault Transit, Azure Key Vault or your own key provider; W3C Data Integrity proofs.
+* **Wallets:** transaction codes, sign-in with your OpenID Connect provider, `dc+sd-jwt`, and Presentation Exchange.
+* **Known problem:** wallets [can't collect credentials](/credentials/wallets/wallet-integration#known-problem) from pre-authorized offers. Stay on v2.1.0 if you use them.
+* **Registry:** no code changes, but the Claims service [needs a new setting](/registry/releases/v2.2.0) to start.
+
+::: card
+[Registry v2.2.0](/registry/releases/v2.2.0)
+:::
+
+::: card
+[Credentials v2.2.0](/credentials/releases/v2.2.0)
+:::
 
 ## v2.1.0: Standards-based wallet interoperability
 
@@ -32,7 +50,7 @@ The first feature release since v2.0.2 (August 2024); every service was updated.
 :::
 
 ::: card
-[Registry v2.1.0: latest Registry release](/registry/releases/v2.1.0)
+[Registry v2.1.0](/registry/releases/v2.1.0)
 :::
 
 ::: info

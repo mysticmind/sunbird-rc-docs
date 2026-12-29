@@ -1,5 +1,5 @@
 # Additions for openapi/oid4vc-api.yaml (oid4vc-service), merged in by ApiOperation.vue.
-# Checked against services/oid4vc-service at v2.1.0. Its controllers take untyped bodies, so the generated spec
+# Checked against services/oid4vc-service at v2.2.0. Its controllers take untyped bodies, so the generated spec
 # has none. The issuer and verifier routes (offer, vp/request, vp/status) need a bearer token only when
 # ENABLE_AUTH=true; credential, deferred and notification take the access token from the token endpoint.
 x-wallet-token: &wallet-token
@@ -9,6 +9,8 @@ paths:
     post:
       summary: Create a credential offer
       description: Called by the issuer (or the Registry). Needs a bearer token when ENABLE_AUTH=true.
+      parameters:
+        - { name: authorization, in: header, required: false, description: 'Bearer token, when ENABLE_AUTH=true', schema: { type: string } }
       requestBody:
         required: true
         content:
@@ -23,10 +25,13 @@ paths:
                     The schema id, or schemaId_<format> for a schema with several formats, as listed in the issuer
                     metadata
                   example: did:schema:schema-id
-                format: { type: string, enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc], description: "Defaults to the schema's first format. mso_mdoc is experimental" }
+                format: { type: string, enum: [ldp_vc, jwt_vc_json, dc+sd-jwt, vc+sd-jwt, mso_mdoc], description: "vc+sd-jwt means dc+sd-jwt, unless DRAFT13_COMPAT_MODE=true. Defaults to the schema's first format. mso_mdoc is experimental" }
                 claims: { type: object, description: The credentialSubject claims to issue, example: { name: Jane Doe } }
                 tags: { type: array, items: { type: string }, description: Tags for the issued credential }
-                deferred_claim_id: { type: string, description: 'Ties the offer to a Registry claim. Deferred issuance is a placeholder in v2.1.0: the claim is treated as ready, so the credential is issued immediately' }
+                deferred_claim_id: { type: string, description: 'Ties the offer to a Registry claim. Deferred issuance is a placeholder in v2.2.0: the claim is treated as ready, so the credential is issued immediately' }
+                tx_code_required: { type: boolean, x-since: v2.2.0, description: Ask the holder for a 6-digit code. The response returns it once, as tx_code; send it by another channel. Three wrong attempts end the offer }
+                grant: { type: string, x-since: v2.2.0, example: authorization_code, description: Set authorization_code for the holder to sign in at your OIDC provider (OIDC_ISSUER) instead of using a pre-authorized code }
+                expiration_date: { type: string, x-since: v2.2.0, description: When the issued credential expires; must be in the future, example: '2027-01-01T00:00:00Z' }
       responses:
         '201':
           description: The offer, with a QR payload for the wallet
@@ -52,6 +57,7 @@ paths:
               properties:
                 grant_type: { type: string, example: 'urn:ietf:params:oauth:grant-type:pre-authorized_code' }
                 pre-authorized_code: { type: string, description: From the offer's grants, example: '{pre-authorized-code}' }
+                tx_code: { type: string, x-since: v2.2.0, description: The code the holder was given, when the offer asks for one }
       responses:
         '200':
           description: Access token and nonce
@@ -59,7 +65,7 @@ paths:
             application/json:
               example: { access_token: ..., token_type: Bearer, expires_in: 300, c_nonce: ..., c_nonce_expires_in: 300 }
         '400':
-          description: The code is unknown, expired or already used (each code works once)
+          description: The code is unknown, expired or already used (each code works once), or the tx_code is missing or wrong
           content:
             application/json:
               example: { statusCode: 400, message: 'invalid_grant: bad or used code', error: Bad Request }
@@ -81,23 +87,25 @@ paths:
           application/json:
             schema:
               type: object
-              required: [proof]
               properties:
                 proof:
                   type: object
-                  description: Proof of possession, signed by the holder's key over the c_nonce
+                  description: >-
+                    Proof of possession, signed by the holder's key over the c_nonce. Its typ header must be
+                    openid4vci-proof+jwt. Send this or proofs
                   properties:
                     proof_type: { type: string, example: jwt }
                     jwt: { type: string, example: eyJhbGciOiJFUzI1NiJ9... }
+                proofs: { type: object, x-since: v2.2.0, description: 'The OpenID4VCI 1.0 form, {"jwt": [proof]}. An offer yields one credential' }
       responses:
         '200':
-          description: The credential. (A transaction_id is never returned in v2.1.0, because deferred issuance is a placeholder.)
+          description: The credential. (A transaction_id is never returned in v2.2.0, because deferred issuance is a placeholder.)
           content:
             application/json:
-              example: { credential: eyJhbGciOiJFUzI1NiJ9..., c_nonce: ..., format: jwt_vc_json }
+              example: { credential: eyJhbGciOiJFUzI1NiJ9..., credentials: [{ credential: eyJhbGciOiJFUzI1NiJ9... }], c_nonce: ..., format: jwt_vc_json }
   /oid4vc/deferred:
     post:
-      description: Placeholder in v2.1.0. Credentials are always issued immediately, so no transaction_id is ever handed out.
+      description: Placeholder in v2.2.0. Credentials are always issued immediately, so no transaction_id is ever handed out.
       parameters: *wallet-token
       requestBody:
         required: true
@@ -128,9 +136,10 @@ paths:
           description: Logged; no body
   /vp/request:
     post:
-      summary: Create a presentation request (DCQL)
+      summary: Create a presentation request
       description: >-
-        Called by the verifier. Needs a bearer token when ENABLE_AUTH=true. The request object is signed (JAR)
+        Called by the verifier, with exactly one of dcql_query or presentation_definition. Needs a bearer token when
+        ENABLE_AUTH=true. The request object is signed (JAR)
         unless OID4VP_SIGN_REQUEST=false or the body has "signed": false.
       requestBody:
         required: true
@@ -138,14 +147,14 @@ paths:
           application/json:
             schema:
               type: object
-              required: [dcql_query]
               properties:
                 dcql_query:
                   type: object
-                  description: The credentials and claims requested
+                  description: The credentials and claims requested, in DCQL
                   example:
                     credentials:
                       - { id: pilot_cred, format: jwt_vc_json, claims: [{ path: [credentialSubject, name] }] }
+                presentation_definition: { type: object, x-since: v2.2.0, description: The credentials and claims requested, in DIF Presentation Exchange }
                 signed: { type: boolean, description: Set false for an unsigned request object }
       responses:
         '201':
@@ -167,7 +176,7 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [state, vp_token]
+              required: [state]
               properties:
                 state: { type: string, description: From the request object, example: '{state}' }
                 vp_token:
@@ -177,6 +186,8 @@ paths:
                     JSON-encoded. For jwt_vc_json, each presentation is a VP JWT whose aud is the request object's
                     client_id and whose nonce is its nonce.
                   example: '{"pilot_cred":["eyJhbGciOiJFUzI1NiJ9..."]}'
+                presentation_submission: { type: string, x-since: v2.2.0, description: 'For a presentation_definition request: where each requested credential is in vp_token, JSON-encoded' }
+                error: { type: string, x-since: v2.2.0, description: Sent instead of vp_token when the holder declines, example: access_denied }
                 mdoc_generated_nonce: { type: string, description: (mso_mdoc) the wallet's nonce }
       responses:
         '200':
@@ -187,7 +198,26 @@ paths:
         '400':
           description: Missing or unknown state, or the transaction isn't pending (already answered)
         '403':
-          description: Verification failed. The body has verified false, the checks that passed, and the error.
+          description: Verification failed. The body has verified false, the checks that passed, an error and an errorCode.
   /vp/status/{id}:
     get:
-      description: Needs a bearer token when ENABLE_AUTH=true. Returns the checks and the disclosed claims.
+      description: >-
+        Needs a bearer token when ENABLE_AUTH=true. Returns the checks, the disclosed claims, a report per credential and,
+        on failure, an errorCode: SIGNATURE_INVALID, EXPIRED, NOT_YET_VALID, REVOKED, STATUS_UNVERIFIED,
+        HOLDER_BINDING_FAILED, NONCE_MISMATCH, CLAIMS_NOT_SATISFIED, MALFORMED_CREDENTIAL, ISSUER_KEY_UNRESOLVED,
+        UNSUPPORTED_PROOF, UNSUPPORTED_FORMAT or PRESENTATION_DECLINED.
+      parameters:
+        - { name: consume, in: query, required: false, description: 'true returns a final result once, then deletes it (404 after). Since v2.2.0', schema: { type: string } }
+  /qr:
+    get:
+      summary: Render a QR code
+      description: Since v2.2.0. Returns a PNG of the text in data, for example an offer's qr_data.
+      parameters:
+        - { name: data, in: query, required: true, description: The text to encode, at most 4096 characters, schema: { type: string } }
+      responses:
+        '200': { description: The PNG image }
+        '400': { description: data is missing or too long }
+  /.well-known/oauth-authorization-server:
+    get:
+      summary: Authorization server metadata (RFC 8414)
+      description: Since v2.2.0. The same document as /.well-known/openid-configuration, where OpenID4VCI 1.0 wallets look.

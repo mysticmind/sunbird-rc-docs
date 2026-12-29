@@ -1,14 +1,16 @@
 # Additions and corrections for openapi/issue-api.yaml (credentials-service), merged in by ApiOperation.vue.
 # The generated spec has no summaries and empty request bodies, because the service's DTOs carry no Swagger
-# decorators. Checked against services/credentials-service at v2.1.0.
+# decorators. Checked against services/credentials-service at v2.2.0.
 paths:
   /credentials/issue:
     post:
       summary: Issue a credential
       description: >-
-        Validates the credential against its schema, gives it an id (did:rcw:<uuid>, with a DID document in
-        the Identity service), has the Identity service sign it with the issuer's key in the requested
-        format, and stores it. The schema's status is not checked.
+        Validates the credential against its schema, gives it an id (did:rcw:<uuid>, which has no DID
+        document unless RESOLVABLE_CREDENTIAL_IDS=true), has the Identity service sign it with the issuer's key in the requested
+        format, and stores it. The schema's status is not checked. With STATUS_LIST_ENABLED=true, the credential also gets
+        status list entries (not mso_mdoc), and a VC 1.1 ldp_vc is converted to VC 2.0 when
+        STATUS_LIST_CREDENTIAL_VERSION=2.0, or refused (400) when it is empty.
       requestBody:
         required: true
         content:
@@ -49,8 +51,10 @@ paths:
                   example: rcw
                 format:
                   type: string
-                  enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, mso_mdoc]
-                  description: Signing format. Defaults to ldp_vc. mso_mdoc is experimental.
+                  enum: [ldp_vc, jwt_vc_json, vc+sd-jwt, dc+sd-jwt, mso_mdoc]
+                  description: >-
+                    Signing format. Defaults to ldp_vc. dc+sd-jwt (since v2.2.0) is the current name of vc+sd-jwt; the
+                    two differ only in the typ header. mso_mdoc is experimental.
                 disclosable:
                   type: array
                   items: { type: string }
@@ -145,29 +149,137 @@ paths:
     delete:
       summary: Revoke a credential
       description: >-
-        Marks the credential revoked in the database. With STATUS_LIST_ENABLED=true it is also meant to set the
-        credential's bit in its status list, but in v2.1.0 credentials are issued without a status list entry.
+        Revokes without a reason (UNSPECIFIED in the status history). Prefer POST /credentials/{id}/revoke, which records
+        one. With status lists on, both set the credential's revocation bit.
       responses:
         '200':
           description: The revoked credential record
+  /credentials/{id}/revoke:
+    post:
+      summary: Revoke a credential, with a reason
+      description: >-
+        Since v2.2.0. Permanent. With status lists on, also sets the credential's revocation bit.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reasonCode]
+              properties:
+                reasonCode: { type: string, description: 'A code from GET /credentials/status-reasons?action=revoke', example: ISSUED_IN_ERROR }
+                note: { type: string, description: A short note kept in the status history }
+      responses:
+        default: { x-remove: true }
+        '201':
+          description: The new status
+          content:
+            application/json:
+              example: { id: 'did:rcw:credential-id', status: REVOKED, previousStatus: ISSUED, action: REVOKE, reasonCode: ISSUED_IN_ERROR, note: null }
+        '400': { description: The reason code is missing or not one for this action }
+        '404': { description: No credential has this id }
+        '409': { description: The credential is already revoked }
+  /credentials/{id}/suspend:
+    post:
+      summary: Suspend a credential
+      description: >-
+        Since v2.2.0. Reversible, with reinstate. Needs a suspension entry, so only credentials issued with STATUS_LIST_ENABLED=true can be suspended.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reasonCode]
+              properties:
+                reasonCode: { type: string, description: 'A code from GET /credentials/status-reasons?action=suspend', example: UNDER_INVESTIGATION }
+                note: { type: string, description: A short note kept in the status history }
+      responses:
+        default: { x-remove: true }
+        '201':
+          description: The new status
+          content:
+            application/json:
+              example: { id: 'did:rcw:credential-id', status: SUSPENDED, previousStatus: ISSUED, action: SUSPEND, reasonCode: UNDER_INVESTIGATION, note: null }
+        '400': { description: The reason code is missing or not one for this action }
+        '404': { description: No credential has this id }
+        '409': { description: The credential is not in the ISSUED state, or was issued without a suspension entry }
+  /credentials/{id}/reinstate:
+    post:
+      summary: Reinstate a suspended credential
+      description: >-
+        Since v2.2.0. Returns a suspended credential to ISSUED.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reasonCode]
+              properties:
+                reasonCode: { type: string, description: 'A code from GET /credentials/status-reasons?action=reinstate', example: INVESTIGATION_CLEARED }
+                note: { type: string, description: A short note kept in the status history }
+      responses:
+        default: { x-remove: true }
+        '201':
+          description: The new status
+          content:
+            application/json:
+              example: { id: 'did:rcw:credential-id', status: ISSUED, previousStatus: SUSPENDED, action: REINSTATE, reasonCode: INVESTIGATION_CLEARED, note: null }
+        '400': { description: The reason code is missing or not one for this action }
+        '404': { description: No credential has this id }
+        '409': { description: The credential is not suspended; a revoked credential cannot be reinstated }
+  /credentials/{id}/status-history:
+    get:
+      summary: Get a credential's status history
+      description: Since v2.2.0. Every status change, oldest first. A revocation by DELETE has the reason UNSPECIFIED.
+      responses:
+        default: { x-remove: true }
+        '200':
+          description: The status changes
+          content:
+            application/json:
+              example:
+                - { id: 4f1c..., credentialId: 'did:rcw:credential-id', action: SUSPEND, fromStatus: ISSUED, toStatus: SUSPENDED, reasonCode: UNDER_INVESTIGATION, note: null, createdAt: '2026-01-01T00:00:00.000Z' }
+  /credentials/status-reasons:
+    get:
+      summary: List the status change reasons
+      description: Since v2.2.0. The reason codes for revoke, suspend and reinstate, with text to show in a user interface.
+      responses:
+        default: { x-remove: true }
+        '200':
+          description: The reasons, by action
+          content:
+            application/json:
+              example:
+                SUSPEND:
+                  - { code: UNDER_INVESTIGATION, label: Under investigation, description: The credential is paused while a case is reviewed. }
   /credentials/{id}/verify:
     get:
       summary: Verify a stored credential
+      description: >-
+        Checks the signature, the validity dates and the status in the database, so it sees every revocation. verified is
+        the overall result.
       responses:
         '200':
           description: Verification result
           content:
             application/json:
               example:
+                verified: true
                 status: ISSUED
-                checks: [{ revoked: OK, expired: OK, proof: OK }]
+                checks: [{ revoked: OK, statusPolicy: OK, expired: OK, validFrom: OK, proof: OK }]
+                statusCheck: { result: OK, accepted: true, details: [{ purpose: revocation, result: OK, reason: DB_STATE }] }
+                validity: { notBefore: '2026-01-01T00:00:00.000Z', notAfter: null }
   /credentials/verify:
     post:
       summary: Verify a credential passed in the body
       description: >-
         Verifies a credential in any supported format without it being stored in this service: an ldp_vc
-        object, or a jwt_vc_json, vc+sd-jwt or mso_mdoc string. The database revocation status is not checked
-        here; use GET /credentials/{id}/verify.
+        object, or a jwt_vc_json, SD-JWT or mso_mdoc string. verified is the overall result. The status is read from the
+        credential's status list entry; one without an entry is accepted with statusCheck.result NOT_CHECKED and a
+        warning, even if it was revoked. For your own credentials, GET /credentials/{id}/verify always sees revocations.
+        An entry that can't be checked, such as another deployment's list, is refused unless ALLOW_UNCHECKED_STATUS=true.
       requestBody:
         required: true
         content:
@@ -191,13 +303,30 @@ paths:
           content:
             application/json:
               example:
-                checks: [{ expired: OK, proof: OK }]
+                verified: true
+                checks: [{ revoked: OK, suspended: OK, statusPolicy: OK, expired: OK, validFrom: OK, proof: OK }]
+                statusCheck: { result: OK, accepted: true, details: [{ purpose: revocation, result: OK }, { purpose: suspension, result: OK }] }
+                validity: { notBefore: '2026-01-01T00:00:00.000Z', notAfter: null }
   /credentials/status-list/{id}:
     get:
       summary: Get a status list credential
       description: >-
-        The signed RevocationList2020 status list credential that credentials point to when STATUS_LIST_ENABLED=true.
-        In v2.1.0 allocating a status list fails, so none are created.
+        The signed W3C Bitstring Status List credential that credentials point to when STATUS_LIST_ENABLED=true, one list
+        for revocation and one for suspension. Public and cacheable: it has an ETag and Cache-Control, and answers 304 to
+        a matching If-None-Match.
+  /credentials/status-list/{id}/token:
+    get:
+      summary: Get a status list token
+      description: >-
+        Since v2.2.0. The same revocation list as an IETF Token Status List, for SD-JWT credentials
+        (status.status_list.uri). Cacheable like the status list credential.
+      responses:
+        default: { x-remove: true }
+        '200':
+          description: The signed token (typ statuslist+jwt)
+          content:
+            application/statuslist+jwt:
+              example: eyJ0eXAiOiJzdGF0dXNsaXN0K2p3dCJ9...
   /credentials/revocation-list:
     get:
       summary: List revoked credentials
