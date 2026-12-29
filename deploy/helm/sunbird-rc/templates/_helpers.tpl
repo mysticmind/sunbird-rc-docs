@@ -39,10 +39,10 @@ postgres://{{ include "rc.dbUser" .ctx }}:$(DB_PASSWORD)@{{ include "rc.dbHost" 
 
 {{- define "rc.publicUrl" -}}{{ .Values.publicScheme }}://{{ required "publicHost is required" .Values.publicHost }}{{- end -}}
 
-{{/* An image: "repository:tag" from images.yaml ({ repository, tag }), or one "repository:tag" string */}}
+{{/* An image: "repository:tag" ({ repository, tag }), or one "repository:tag" string */}}
 {{- define "rc.image" -}}
 {{- if kindIs "map" . -}}{{ required "an image needs a repository" .repository }}:{{ required "an image needs a tag" .tag }}
-{{- else -}}{{ required "no image: add -f images.yaml (deploy/helm/images.yaml) to the helm command" . }}
+{{- else -}}{{ required "an image is empty in your values" . }}
 {{- end -}}
 {{- end -}}
 

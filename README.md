@@ -312,7 +312,7 @@ and asks for the setup to be run again.
 | `compose/credentials/` | Postgres, Vault and the Credentials services; profile `oid4vc` | Credentials with Docker Compose, Issue credentials from your own system |
 | `helm/install.sh` | The installer: `./install.sh <dev\|prod> <registry\|credentials\|registry_credentials>` checks the cluster, installs the chart with the right files, waits for the pods, and in dev runs the `compose` setups' example scripts against it; also `test`, `status`, `template` and `uninstall <dev\|prod>` | Kubernetes (Helm) |
 | `helm/sunbird-rc/` | A Helm chart, with a values file per mode (`values-registry.yaml`, `values-credentials.yaml`, `values-registry-credentials.yaml`); `../environments/dev/values-trial.yaml` (the trial, or dev) adds Postgres and a dev-mode Vault | Kubernetes (Helm), at `use/kubernetes.md` |
-| `helm/images.yaml` | Every image of the Helm chart (`repository` and `tag`), added to every install with `-f images.yaml` | |
+| `helm/images.yaml` | Every image of the Helm chart (`repository` and `tag`), the same as the chart's defaults; change it to use other registries or versions | |
 | `helm/environments/` | `dev/values-trial.yaml` (Postgres and a dev-mode Vault in the release, test passwords) and `prod/global-values.yaml` (your address, Postgres, Vault and ingress, with `<REQUIRED ...>` placeholders) | Kubernetes (Helm) |
 
 **Production.** The two Compose setups each have a `docker-compose.prod.yml`, used on top of the same file

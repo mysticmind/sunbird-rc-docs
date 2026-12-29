@@ -62,7 +62,7 @@ locked-down clusters `podSecurityContext` and `securityContext`. Each setting is
 deploy/helm/
 ├── install.sh                           ./install.sh <dev|prod> <registry|credentials|registry_credentials>
 ├── sunbird-rc/                          the chart; values.yaml holds its defaults, resources included
-├── images.yaml                          image versions (repository and tag), the same in every environment
+├── images.yaml                          optional: every image in one place, to use other registries or versions
 └── environments/
     ├── dev/values-trial.yaml            dev: Postgres and a dev-mode Vault in the release, test passwords, port-forward
     └── prod/global-values.yaml          prod: address, Secret, Postgres, Vault, ingress; two replicas, PDBs
@@ -84,18 +84,13 @@ cd deploy/helm
 ./install.sh uninstall prod                       # removes the release only: your Secret and data are kept
 ```
 
-The script checks the tools, the cluster (reachable, amd64 nodes, permissions), and the `<REQUIRED ...>` values;
-for prod it asks for the passwords, hidden (from CI, it reads them from environment variables), and stores them in
-the Secret named in `secrets.existingSecret` (or uses that Secret if it already exists); it stops if you give a
-mode that would remove the installed one's services (`CHANGE_MODE=yes` to go ahead); then it installs, waits for every pod and the Keycloak setup, and prints how to reach it. Run the same
-command again to upgrade.
+Run the same command again to upgrade. For prod, the script asks for each password the Secret in
+`secrets.existingSecret` doesn't have yet; from CI, or to change one, set it as an environment variable. It stops if the
+mode you give would remove services (`CHANGE_MODE=yes` to go ahead).
 
-A dev install tests itself once every pod is ready (`SKIP_TEST=yes` to skip); `./install.sh test` runs the same
-tests again any time. They are the Docker Compose setups' example scripts, run against the release, through port-forwards
-(local ports 8080, 3332, 3333, 3000 and 3400), with the passwords read from the release's Secret: `registry` runs
-`../compose/registry/try.py`, `credentials` runs `../compose/credentials/try.py` and `try-oid4vc.py`, and
-`registry_credentials` all three. It needs Python 3.9 or later. On prod it creates sample records, so it asks first
-(or `CONFIRM=yes`).
+The tests are the Docker Compose setups' example scripts, run through port-forwards (Python 3.9 or later). With the
+v2.2.0 images, `try-oid4vc.py` stops at a 401, a known problem. The [docs page](../../../use/kubernetes.md) explains
+each step, and what to do when one fails.
 
 Without the script, the same install is:
 
@@ -104,21 +99,9 @@ helm upgrade --install rc ./sunbird-rc -n sunbird-rc --create-namespace \
   -f sunbird-rc/values-registry-credentials.yaml -f images.yaml -f environments/prod/global-values.yaml
 ```
 
-## Size
-
-The production defaults (two replicas of each service) request about:
-
-| Mode | CPU | Memory |
-| --- | --- | --- |
-| Registry only | 2.2 | 4.1 GiB |
-| Credentials only | 2.0 | 3.6 GiB |
-| Registry and Credentials | 4.0 | 7.6 GiB |
-
-Plus your Postgres and Vault. With the default rolling update, a Registry restart (after a schema change) also needs
-room for one more Registry pod (0.5 CPU, 1 GiB) while it runs beside the old ones.
-
 ## Notes
 
+* CPU and memory for each mode: see [Cluster size](../../../use/kubernetes.md#cluster-size).
 * Install one release per namespace: the services keep their Docker Compose names (`registry`, `keycloak`, ...).
 * Upgrade with the same values files you installed with, in the same order: another mode's file removes that mode's
   services. The Registry restarts by itself when its schemas change.

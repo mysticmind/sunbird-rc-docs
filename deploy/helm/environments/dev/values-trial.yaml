@@ -17,6 +17,10 @@ publicScheme: http
 ingress:
   enabled: false
 
+# On any node, so that a trial also runs on an arm64 laptop's cluster, under emulation
+nodeSelector:
+  kubernetes.io/arch: null
+
 # Room for a slow first start (pulling the images, Keycloak creating its tables): Helm's --wait gives up when a
 # Deployment passes this, whatever its --timeout
 progressDeadlineSeconds: 1800

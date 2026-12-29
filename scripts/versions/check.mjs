@@ -104,9 +104,9 @@ for (const name of exampleYaml) {
       else if (tag !== want.v) errors.push(`${file}:${i + 1}: ${image}:${tag}, but ${want.c} ${versions[want.c].current} has ${want.v}`)
     }
   })
-  // images.yaml's form: a repository line, then its tag
+  // The chart's form: a repository, then its tag, on one line or two
   const content = readFileSync(join(ROOT, file), 'utf8')
-  for (const m of content.matchAll(/repository:\s*"?ghcr\.io\/sunbird-rc\/([a-z0-9-]+)"?\s*\n\s*tag:\s*"?([^"\s]+)/g)) {
+  for (const m of content.matchAll(/repository:\s*"?ghcr\.io\/sunbird-rc\/([a-z0-9-]+)"?,?\s*tag:\s*"?([^"\s}]+)/g)) {
     const [, image, tag] = m
     const line = content.slice(0, m.index).split('\n').length
     const want = currentImages[image]

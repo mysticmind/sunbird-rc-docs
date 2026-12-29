@@ -83,7 +83,7 @@ Every command on this page runs from `deploy/helm`. What's in it:
 | [`install.sh`]({{repo-url}}/deploy/helm/install.sh) | The script you run |
 | [`environments/dev/values-trial.yaml`]({{repo-url}}/deploy/helm/environments/dev/values-trial.yaml) | The trial's settings, with its test passwords |
 | [`environments/prod/global-values.yaml`]({{repo-url}}/deploy/helm/environments/prod/global-values.yaml) | Your production settings: you fill this in |
-| [`images.yaml`]({{repo-url}}/deploy/helm/images.yaml) | The version of every service |
+| [`images.yaml`]({{repo-url}}/deploy/helm/images.yaml) | The version of every service: change it to use your own registry |
 | [`sunbird-rc/`]({{repo-tree}}/deploy/helm/sunbird-rc) | The chart. [`values.yaml`]({{repo-url}}/deploy/helm/sunbird-rc/values.yaml) explains every setting |
 
 ## Try it
@@ -111,6 +111,10 @@ The script:
 1. **Checks** your tools and your cluster, and says what's missing.
 2. **Installs** everything, and waits until it's all running. The first time takes a few minutes; on a slow cluster, such as an arm64 laptop's, up to 30.
 3. **Tests** it, and ends with `ALL TESTS PASSED` or `SOME TESTS FAILED`. The tests are the Docker Compose examples' scripts, run against the cluster through tunnels on local ports 8080, 3332, 3333, 3000 and 3400 (if one is taken, the script uses a free one and says so). They need Python 3.9 or later, with nothing to install.
+
+::: warning In v2.2.0 the wallet test fails
+With `credentials` or `registry_credentials`, the install ends with `SOME TESTS FAILED: OID4VC`: a [known problem](/credentials/wallets/wallet-integration#known-problem) with pre-authorized offers. If that's the only one, the rest works.
+:::
 
 If something isn't running by the end of the wait, the script stops with an error and skips the tests; the services keep starting. Check them with `./install.sh status`, and once they're all running, run the tests with the mode you installed:
 
@@ -438,8 +442,8 @@ Use a database password without `@`, `/` or `:`, or URL-encode it.
 
 Give them to the script in one of these ways:
 
-* **Let the script ask (simplest).** Just run the install. The first time, it asks for each password, twice, to catch typos. What you type isn't shown, and isn't saved in your shell history.
-* **Export them first**, in the terminal where you'll run the install. They last until you close it. Start the line with a space, so bash doesn't save it in your shell history:
+* **Let the script ask (simplest).** Just run the install. It asks for each password the Secret doesn't have yet, twice, to catch typos. What you type isn't shown, and isn't saved in your shell history.
+* **Export them first**, in the terminal where you'll run the install. They last until you close it. To keep them out of your shell history, start the line with a space (in zsh, macOS's default, run `setopt HIST_IGNORE_SPACE` first):
 
   ```bash
   export POSTGRES_PASSWORD='...' KEYCLOAK_ADMIN_PASSWORD='...' KEYCLOAK_CLIENT_SECRET='...' KEYCLOAK_USER_PASSWORD='...' VAULT_TOKEN='...'
@@ -448,7 +452,7 @@ Give them to the script in one of these ways:
 * **From CI** (GitHub Actions, say): keep them in the pipeline's secrets, and pass them to the script with the names above.
 * **Create the Secret yourself**, or with a secret manager (External Secrets, say), with the keys `postgres-password`, `keycloak-admin-password`, `keycloak-client-secret`, `keycloak-user-password` and `vault-token`.
 
-To change a password later, change it in your database or Vault first (for those two), then export all of them and run the install again.
+To change a password later, change it in your database or Vault first (for those two), then export it and run the install again. The others stay as they are.
 ::::
 
 :::: step
@@ -637,7 +641,7 @@ kubectl -n sunbird-rc create configmap my-schemas --from-file=schemas/ --dry-run
 
 ## Upgrade
 
-[`images.yaml`]({{repo-url}}/deploy/helm/images.yaml) holds the version of every service. Read [Upgrading](/use/upgrading) first, for what changed between releases. Then:
+[`images.yaml`]({{repo-url}}/deploy/helm/images.yaml) lists the version of every service (the same as the chart's defaults). Read [Upgrading](/use/upgrading) first, for what changed between releases. Then:
 
 1. **Back up** your Postgres and Vault ([Backup and restore](/registry/configure/backup-and-restore)). A new release can change the database, and only a backup undoes that.
 2. **Get the new `deploy/helm`**, keeping your `environments/prod/global-values.yaml`. Compare it with the new one for new or renamed settings.
@@ -690,10 +694,10 @@ Start with what's running:
 | --- | --- |
 | `replace the <REQUIRED ...> values above` | Fill in the values it lists, in `environments/prod/global-values.yaml` |
 | `the two ... entries don't match` | You typed a password differently the second time: run the install again |
-| `Secret '...' does not exist: set the passwords above as environment variables (from CI)` | It ran where it can't ask, such as CI: set the passwords it lists ([Passwords](#passwords)) |
+| `Secret '...' does not have the passwords above` | It ran where it can't ask, such as CI: set the passwords it lists ([Passwords](#passwords)) |
 | `release 'rc' runs '...', and '...' would remove ...` | You gave a different mode from the one installed: use the installed one. To change mode on purpose: on the trial, `./install.sh uninstall dev` first; in production, put `CHANGE_MODE=yes` in front of the command |
 | `cannot reach the cluster` | `kubectl` isn't connected to your cluster: check `kubectl config current-context` |
-| `no amd64 (x86_64) nodes in the cluster` | Add amd64 nodes: the images run on amd64 only |
+| `no amd64 (x86_64) nodes in the cluster` | Production only: add amd64 nodes, as the images run on amd64 only |
 | `missing permissions in namespace ...` | Ask your cluster admin for the permissions it lists as `NOT allowed` |
 | `release 'rc' is stuck in 'pending-install'` (or `pending-upgrade`) | An earlier install was interrupted. If none is running, run the `helm uninstall` command it prints (your data is kept), then install again |
 

@@ -35,8 +35,8 @@
 #   credentials            ../compose/credentials/try.py and try-oid4vc.py
 #   registry_credentials   all three
 #
-# prod passwords: never written to git. The script stores them in the Secret named in secrets.existingSecret (or
-# uses that Secret if it already exists). It asks for each one, hidden; from CI, set them as environment variables:
+# prod passwords: never written to git. The script keeps them in the Secret named in secrets.existingSecret. It asks for
+# each one the Secret doesn't have, hidden; from CI, or to change one, set it as an environment variable:
 #   POSTGRES_PASSWORD                                                        registry, credentials, registry_credentials
 #   KEYCLOAK_ADMIN_PASSWORD, KEYCLOAK_CLIENT_SECRET, KEYCLOAK_USER_PASSWORD  registry, registry_credentials
 #   VAULT_TOKEN                                                              credentials, registry_credentials
@@ -129,8 +129,13 @@ check_cluster() {
   # the Sunbird RC images are built for amd64 only, and the chart places its pods on amd64 nodes
   local amd64
   amd64="$(kubectl get nodes -l kubernetes.io/arch=amd64 -o name 2>/dev/null | wc -l | tr -d ' ')"
-  [[ "$amd64" -gt 0 ]] || die "no amd64 (x86_64) nodes in the cluster: the Sunbird RC images run on amd64 only"
-  ok "$amd64 amd64 node(s)"
+  if [[ "$amd64" -gt 0 ]]; then
+    ok "$amd64 amd64 node(s)"
+  elif [[ "$ENVIRONMENT" == dev ]]; then
+    warn "no amd64 (x86_64) nodes: the images will run under emulation, if the cluster has it, and slowly"
+  else
+    die "no amd64 (x86_64) nodes in the cluster: the Sunbird RC images run on amd64 only"
+  fi
 
   local missing=0 check checks="create deployments|create services|create secrets|create configmaps|create jobs"
   [[ "$ENVIRONMENT" == dev ]] && checks="$checks|create statefulsets|create persistentvolumeclaims"
@@ -158,7 +163,8 @@ check_cluster() {
   fi
 }
 
-# prod: the Secret with the passwords, from environment variables (or one that already exists)
+# prod: the Secret with the passwords. Each one the mode needs comes from its environment variable, else from the Secret
+# as it is, else it's asked for. Keys the script doesn't set are left alone.
 prepare_secret() {
   [[ "$ENVIRONMENT" == prod ]] || return 0
   local secret
@@ -173,36 +179,52 @@ prepare_secret() {
   fi
   [[ "$MODE" != registry ]] && keys+=("vault-token:VAULT_TOKEN")
 
-  local args=() missing=() pair key var value again
+  # --ignore-not-found: only a missing Secret is empty; any other failure (no permission, say) stops here
+  local found existing=""
+  found="$(kubectl -n "$NAMESPACE" get secret "$secret" --ignore-not-found -o name)" || die "can't read Secret '$secret'"
+  if [[ -n "$found" ]]; then
+    existing="$(kubectl -n "$NAMESPACE" get secret "$secret" \
+      -o go-template='{{range $k, $v := .data}}{{if $v}}{{$k}}{{"\n"}}{{end}}{{end}}')" || die "can't read Secret '$secret'"
+  fi
+
+  local lines="" names="" missing=() pair key var value again
   for pair in "${keys[@]}"; do
     key="${pair%%:*}"; var="${pair#*:}"
-    if [[ -n "${!var:-}" ]]; then args+=(--from-literal="$key=${!var}"); else missing+=("$pair"); fi
+    if [[ -n "${!var:-}" ]]; then lines+="$key=${!var}"$'\n'; names+=" $key"
+    elif ! grep -qx "$key" <<<"$existing"; then missing+=("$pair"); fi
   done
 
   if [[ ${#missing[@]} -gt 0 ]]; then
-    if kubectl -n "$NAMESPACE" get secret "$secret" >/dev/null 2>&1; then
-      ok "Secret '$secret' already exists - using it"
-      return 0
-    fi
-    # no Secret yet: ask for the missing passwords, hidden, so they never land in the shell history
     if [[ ! -t 0 ]]; then
       for pair in "${missing[@]}"; do echo "    ${pair#*:}"; done
-      die "Secret '$secret' does not exist: set the passwords above as environment variables (from CI) and run this again"
+      die "Secret '$secret' does not have the passwords above: set them as environment variables (from CI) and run this again"
     fi
-    log "Secret '$secret' does not exist yet: type each password (hidden, and kept out of your shell history)"
+    log "Type each password Secret '$secret' does not have yet (hidden, and kept out of your shell history)"
     for pair in "${missing[@]}"; do
       key="${pair%%:*}"; var="${pair#*:}"; value=""
       while [[ -z "$value" ]]; do read -rs -p "    $var: " value; echo; done
       read -rs -p "    $var again: " again; echo
       [[ "$value" == "$again" ]] || die "the two $var entries don't match: run it again"
-      args+=(--from-literal="$key=$value")
+      lines+="$key=$value"$'\n'; names+=" $key"
     done
   fi
 
-  kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
-  kubectl -n "$NAMESPACE" create secret generic "$secret" "${args[@]}" --dry-run=client -o yaml \
-    | kubectl apply -f - >/dev/null
-  ok "Secret '$secret' created or updated"
+  if [[ -z "$lines" ]]; then
+    ok "Secret '$secret' has every password this mode needs"
+    return 0
+  fi
+  # The passwords go to kubectl through a pipe, never as arguments, which other users of this machine could see
+  if [[ -n "$found" ]]; then
+    kubectl -n "$NAMESPACE" patch secret "$secret" --type merge --patch-file <(
+      kubectl create secret generic "$secret" --from-env-file=<(printf '%s' "$lines") --dry-run=client \
+        -o jsonpath='{"{\"data\":"}{.data}{"}"}') >/dev/null || die "could not update Secret '$secret'"
+    ok "Secret '$secret' updated:$names (the rest is unchanged)"
+  else
+    kubectl create namespace "$NAMESPACE" --dry-run=client -o yaml | kubectl apply -f - >/dev/null
+    kubectl -n "$NAMESPACE" create secret generic "$secret" --from-env-file=<(printf '%s' "$lines") >/dev/null \
+      || die "could not create Secret '$secret'"
+    ok "Secret '$secret' created"
+  fi
 }
 
 # Installing another mode over a release removes the services the new mode doesn't run: stop, unless asked to
@@ -496,6 +518,7 @@ cmd_test() {
     echo -e "\033[1;32mALL TESTS PASSED\033[0m"
   else
     echo -e "\033[1;31mSOME TESTS FAILED:\033[0m$TEST_FAILED (see the output above)"
+    [[ "$TEST_FAILED" == *OID4VC* ]] && warn "with the v2.2.0 images, the OID4VC test stops at a 401: a known problem (docs: Wallet integration)"
   fi
   stop_port_forwards; PF_PIDS=()
   [[ -z "$TEST_FAILED" ]]
