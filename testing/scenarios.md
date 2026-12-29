@@ -52,7 +52,7 @@ profile); Signed credentials; Wallets; then Production on the same machine.
 **Checks: signed credentials**
 * `SIGNATURE_ENABLED=true python3 try.py` passes all steps: the record's credential has an `Ed25519Signature2020` proof;
   verify by id `true`, revoke `SUCCESSFUL`, verify by id `false`.
-* Verifying the whole credential stays `true` after revoking; a tampered copy is `false`; a second revoke gives 500.
+* Verifying the whole credential stays `true` after revoking; a tampered copy is `false`; a second revoke fails with `Credential is already revoked`.
 
 **Checks: wallets**
 * The OID4VC service is healthy and reports Keycloak `UP`.

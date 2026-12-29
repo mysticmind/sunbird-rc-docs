@@ -142,7 +142,7 @@ To check a credential, send its id to the [Verify API](/registry/api-reference/o
 
 <<< @/deploy/compose/registry/try.py#verify-revoke{python}
 
-It prints `true`, then `SUCCESSFUL`, then `false`. Verify by id after revoking: verifying the whole credential document doesn't check revocation. (To verify the whole document after revoking anyway, save it first: once it's revoked, the Registry returns 500 for it.) Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) returns 500. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
+It prints `true`, then `SUCCESSFUL`, then `false`. Verify by id after revoking: verifying the whole credential document doesn't check revocation. (To verify the whole document after revoking anyway, save it first: once it's revoked, the Registry no longer returns it.) Records created by invitation have no credential, so asking for one (`Accept: application/vc+ld+json`) fails. See [Signature V1 or V2](/registry/develop/source-code#signature-v1-or-v2).
 
 ::: info
 Vault runs in dev mode in this setup: in memory, so the issuer's keys are lost when it stops. [Production](#production) runs it as a server.

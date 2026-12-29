@@ -10,7 +10,7 @@ description: "Raise an attestation of a record's fields, and let attestors list,
 Attestation starts when a record's owner raises a request to attest some of the record's fields, against one of the [attestation policies](/registry/schemas/attestation-policies) of its schema. The request becomes a claim, which an attestor lists and approves or rejects with the claims APIs. The caller's token for the claims APIs must belong to a user who has a record of the attestor's entity type. Once attested, the data can be retrieved as a verifiable credential (and as PDF, HTML or SVG, rendered from a template).
 
 ::: info Needs the Claims service
-The raise and claims APIs exist only when the Registry runs with `claims_enabled=true` (the default), and need the Claims service at `claims_url` (unreachable, they fail with 500). The attestation certificate API doesn't depend on this setting. With `claims_enabled=false`, the requests fall through to the entity APIs and fail: a request to raise an attestation is taken as a create request for an entity type named `send`, and fails with 404.
+The raise and claims APIs exist only when the Registry runs with `claims_enabled=true` (the default), and need the Claims service at `claims_url` (they fail while it's unreachable). The attestation certificate API doesn't depend on this setting. With `claims_enabled=false`, the requests fall through to the entity APIs and fail: a request to raise an attestation is taken as a create request for an entity type named `send`, and fails with 404.
 :::
 
 ## Raise an attestation

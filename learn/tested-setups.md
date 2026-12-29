@@ -66,6 +66,7 @@ Problems in Sunbird RC itself, stated where they apply; fixes are being prepared
 
 * Wallets can't collect credentials from pre-authorized offers in Credentials {{version:credentials}}: each ends in a 401. The sign-in flow works. See [Known problem](/credentials/wallets/wallet-integration#known-problem).
 * The Claims service's v2.2.0 image doesn't start unless `uuid_property_name` is set; the setups here set it. See the [Claims service's variables](/registry/configure/environment-variables#claims-service).
+* Some requests the services can't accept, such as creating a record with a value already used, get a server error instead of a 4xx. If one fails, check the request before the service.
 * The Registry's own wallet-offer setting doesn't give holders a usable offer: see [Wallets](/registry/install/docker-compose#wallets-openid4vci-and-openid4vp).
 
 **Next:** [Get started](/use/getting-started), or [Requirements](/use/requirements) for sizing. Other reading paths: [Where to start](/learn/where-to-start).
